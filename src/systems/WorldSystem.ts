@@ -392,11 +392,13 @@ export function buildSceneLayout(room: Room, def: SceneDef, flip: boolean): Room
 }
 
 /** 依房型挑一張場景（同一間房固定、相鄰房盡量不同） */
-export function pickScene(room: Room, seed: number): { def: SceneDef; flip: boolean } {
+export function pickScene(room: Room, seed: number, region = 'greenhouse'): { def: SceneDef; flip: boolean } {
   const want = room.type === 'boss' ? 'boss' : room.type === 'start' ? 'start'
     : room.type === 'combat' || room.type === 'elite' ? 'combat' : 'calm';
-  const pool = SCENES.filter((s) => s.tags.includes(want));
-  const list = pool.length ? pool : SCENES;
+  const inRegion = SCENES.filter((s) => (s.region ?? 'greenhouse') === region);
+  const regionPool = inRegion.length ? inRegion : SCENES.filter((s) => !s.region);
+  const pool = regionPool.filter((s) => s.tags.includes(want));
+  const list = pool.length ? pool : regionPool;
   const h = Math.abs(Math.imul(room.gx * 73856093 ^ room.gy * 19349663, 2654435761) + seed) >>> 0;
   return { def: list[h % list.length], flip: ((h >> 8) & 1) === 1 };
 }

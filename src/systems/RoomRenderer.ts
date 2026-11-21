@@ -260,7 +260,7 @@ export class RoomRenderer {
    * 出口狀態（黑帝斯式）：戰鬥中不畫任何柵欄；清空後每個出口亮起光暈，上方浮著「下一間是什麼」的圖示。
    * iconFor：回傳該方向下一間房的圖示 frame（icons 圖集），visited＝去過的房間圖示變暗。
    */
-  setExits(l: RoomLayout | undefined, locked: boolean, iconFor: (dir: Dir) => { frame?: string; visited: boolean }): void {
+  setExits(l: RoomLayout | undefined, locked: boolean, iconFor: (dir: Dir) => { frame?: string; key?: string; visited: boolean; skull?: boolean }): void {
     this.clearBarriers();
     if (!l || locked) return;
     const s = this.scene;
@@ -275,17 +275,22 @@ export class RoomRenderer {
         .setDepth(DEPTH.floor + 1);
       s.tweens.add({ targets: glow, alpha: info.visited ? 0.15 : 0.85, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
       this.barriers.push(glow);
-      if (info.frame && s.textures.exists('icons') && s.textures.get('icons').has(info.frame)) {
+      // 圖示可以是 icons 圖集的 frame，或一般貼圖（元素素材、金幣、愛心）
+      const okFrame = info.frame && s.textures.exists('icons') && s.textures.get('icons').has(info.frame);
+      const okKey = info.key && s.textures.exists(info.key);
+      if (okFrame || okKey) {
         const iy = c.dir === 's' ? my - 70 : my - 95;
-        const plate = s.add.image(mx, iy, 'ui_minimap').setDisplaySize(64, 64).setDepth(DEPTH.fx - 1)
+        const plate = s.add.image(mx, iy, 'ui_minimap').setDisplaySize(70, 70).setDepth(DEPTH.fx - 1)
           .setAlpha(s.textures.exists('ui_minimap') ? 1 : 0);
-        const icon = s.add.image(mx, iy, 'icons', info.frame).setDisplaySize(40, 40).setDepth(DEPTH.fx);
-        if (info.visited) {
-          plate.setAlpha(0.5);
-          icon.setAlpha(0.5);
+        const icon = okKey ? s.add.image(mx, iy, info.key!) : s.add.image(mx, iy, 'icons', info.frame);
+        icon.setDisplaySize(44, 44).setDepth(DEPTH.fx);
+        const parts: Phaser.GameObjects.Image[] = [plate, icon];
+        if (info.skull && s.textures.get('icons').has('room_elite')) {
+          parts.push(s.add.image(mx + 26, iy + 24, 'icons', 'room_elite').setDisplaySize(28, 28).setDepth(DEPTH.fx + 1));
         }
-        s.tweens.add({ targets: [plate, icon], y: iy - 8, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-        this.barriers.push(plate, icon);
+        if (info.visited) parts.forEach((o) => o.setAlpha(0.5));
+        s.tweens.add({ targets: parts, y: '-=8', duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+        this.barriers.push(...parts);
       }
     }
   }

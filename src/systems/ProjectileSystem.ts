@@ -138,6 +138,11 @@ export class ProjectileSystem {
         }
       }
       // 撞到桌子、牆塊、石柱：子彈消失並噴一點火花（水池不擋）
+      // 打到罐子：打破罐子、子彈消失
+      if (b.friendly && !b.dead && this.game.finds?.hitAt(b.x, b.y)) {
+        b.dead = true;
+        continue;
+      }
       if (!b.returning && !b.dead && blocksShot(b.x, b.y)) {
         this.game.fx.sparks(b.x, b.y, b.friendly ? b.opts.color ?? COLORS.bullet : 0xffd0a0, 4);
         b.dead = true;

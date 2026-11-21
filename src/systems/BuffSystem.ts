@@ -7,6 +7,7 @@ import type { GameScene } from '../scenes/GameScene';
 import type { Brew, CharacterDef, ElementId } from '../types';
 import type { Zone } from './EffectSystem';
 import { MetaStore } from './MetaStore';
+import { CurseStore } from './CurseStore';
 
 /** 角色在本局的即時數值 */
 export interface Stats {
@@ -152,6 +153,8 @@ export class BuffSystem extends Phaser.Events.EventEmitter {
 
     // 大坩堝永久升級
     s.maxHp += MetaStore.level('vitality');
+    // 詛咒：脆弱（至少留 2 點血）
+    s.maxHp = Math.max(2, s.maxHp - CurseStore.rank('frail'));
     s.damage *= 1 + 0.06 * MetaStore.level('claws');
     s.dashCooldown *= 1 - 0.06 * MetaStore.level('paws');
     s.pickupRadius *= 1 + 0.15 * MetaStore.level('whiskers');
@@ -255,6 +258,7 @@ export class BuffSystem extends Phaser.Events.EventEmitter {
 
   /** 主武器命中：灼熱爆炸、帶電連鎖 */
   onHit(e: Enemy, damage: number): void {
+    this.game.duos?.onHit(e, damage);
     const s = this.stats;
     const area = 1 + this.game.mutations.value('spread') / 100;
     if (s.explodeChance > 0 && Math.random() < s.explodeChance) {
@@ -266,6 +270,7 @@ export class BuffSystem extends Phaser.Events.EventEmitter {
   }
 
   onKill(e: Enemy): void {
+    this.game.duos?.onKill(e);
     this.each((id, c) => PASSIVES[id]?.onKill?.(c, e));
   }
 }

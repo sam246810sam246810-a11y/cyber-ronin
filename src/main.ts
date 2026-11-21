@@ -4,6 +4,8 @@ import { BootScene } from './scenes/BootScene';
 import { PreloadScene } from './scenes/PreloadScene';
 import { MainMenuScene } from './scenes/MainMenuScene';
 import { GameScene } from './scenes/GameScene';
+import { CurseScene } from './scenes/CurseScene';
+import { DialogueScene } from './scenes/DialogueScene';
 import { MetaScene } from './scenes/MetaScene';
 import { RelicShelfScene } from './scenes/RelicShelfScene';
 import { CardSelectScene } from './scenes/CardSelectScene';
@@ -49,7 +51,7 @@ function createGame(): void {
     },
     input: { activePointers: 4 },
     render: { antialias: true, roundPixels: false },
-    scene: [BootScene, PreloadScene, MainMenuScene, GameScene, CardSelectScene, PauseScene, ResultScene, CodexScene, EventScene, MetaScene, RelicShelfScene],
+    scene: [BootScene, PreloadScene, MainMenuScene, GameScene, CardSelectScene, PauseScene, ResultScene, CodexScene, EventScene, MetaScene, RelicShelfScene, CurseScene, DialogueScene],
   });
   (window as unknown as { __phaser?: Phaser.Game }).__phaser = game;
   if (!debugInstalled && (import.meta.env.DEV || new URLSearchParams(location.search).has('debug'))) {

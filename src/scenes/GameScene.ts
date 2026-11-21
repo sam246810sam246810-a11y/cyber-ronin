@@ -17,7 +17,7 @@ import { MutationSystem, rollRarity } from '../systems/MutationSystem';
 import { ProgressStore } from '../systems/ProgressStore';
 import { ProjectileSystem } from '../systems/ProjectileSystem';
 import { TelegraphSystem } from '../systems/TelegraphSystem';
-import { DungeonSystem, DIRS, isRift, type Dir, type Room } from '../systems/DungeonSystem';
+import { DungeonSystem, DIRS, isRift, rewardIcon, type Dir, type RewardKind, type Room } from '../systems/DungeonSystem';
 import { Minimap } from '../ui/Minimap';
 import { WeaponSystem, rollWeapon } from '../systems/WeaponSystem';
 import { SkillSystem } from '../systems/SkillSystem';
@@ -27,6 +27,12 @@ import { RelicSystem } from '../systems/RelicSystem';
 import { MetaStore } from '../systems/MetaStore';
 import { Dummy } from '../entities/enemies/Dummy';
 import { RoomRenderer } from '../systems/RoomRenderer';
+import { FindSystem } from '../systems/FindSystem';
+import { CurseStore } from '../systems/CurseStore';
+import { StoryStore } from '../systems/StoryStore';
+import { MERCHANT_IDLE, type Speaker } from '../data/story';
+import { DUOS, DUO_NEED, DuoSystem } from '../systems/DuoSystem';
+import { SCENES } from '../data/scenes';
 import { WORLD, navUpdate, activateLayout, buildSceneLayout, corridorExit, entryPoint, generateLayout, pickScene, inGrass, nearestFree, type RoomLayout } from '../systems/WorldSystem';
 import { TerrainSystem } from '../systems/TerrainSystem';
 import { GuardianFlower } from '../entities/Ally';
@@ -112,6 +118,9 @@ export class GameScene extends Phaser.Scene {
   private layoutSeed = 0;
   private grassHidden = false;
   private dashBuffer = 0;
+  private pendingStory?: { sc: { id: string; lines: [Speaker, string][] }; t: number };
+  finds!: FindSystem;
+  duos!: DuoSystem;
   private navT = 0;
   private lastKillStop = 0;
   private vignette?: Phaser.GameObjects.Image;
@@ -211,6 +220,8 @@ export class GameScene extends Phaser.Scene {
     this.doorGfx = this.add.graphics().setDepth(DEPTH.floor + 1);
     this.hazards = new HazardSystem(this);
     this.encounters = new EventSystem(this);
+    this.finds = new FindSystem(this);
+    this.duos = new DuoSystem(this);
     this.relics = new RelicSystem(this);
     this.terrain = new TerrainSystem(this);
     this.crucible.qualityBonusProvider = () => this.encounters.takeQualityBonus() + this.relics.qualityBonus();
@@ -359,14 +370,26 @@ export class GameScene extends Phaser.Scene {
     const dt = realDt;
     if (this.dungeon.phase !== 'cards') this.runTime += dt;
 
+    if (this.pendingStory) {
+      this.pendingStory.t -= realDt;
+      if (this.pendingStory.t <= 0) {
+        const sc = this.pendingStory.sc;
+        this.pendingStory = undefined;
+        this.openOverlay('Dialogue', { lines: sc.lines, onDone: () => StoryStore.markSeen(sc.id) });
+        return;
+      }
+    }
     const actions = this.input2.consume();
     const move = this.input2.move;
     // 輸入緩衝：衝刺鍵在還不能衝的時候按下，0.2 秒內一能衝就自動衝（不會覺得按了沒反應）
     if (actions.dash) this.dashBuffer = 0.2;
     if (this.dashBuffer > 0) {
+      const dx0 = this.player.x;
+      const dy0 = this.player.y;
       if (this.player.tryDash(move.x, move.y)) {
         this.dashBuffer = 0;
         Sound.play('dash');
+        this.effects.delay(0.16, () => this.duos.onDash(dx0, dy0, this.player.x, this.player.y));
         this.effects.delay(0.16, () => this.relics.onDash(this.player.x, this.player.y));
       } else this.dashBuffer -= dt;
     }
@@ -409,6 +432,7 @@ export class GameScene extends Phaser.Scene {
     this.allies.forEach((a) => a.update(dt));
     this.updateBox(dt);
     this.updateGrass();
+    this.finds.update(dt);
     this.camTarget.setPosition(this.player.x, this.player.y - 40);
     this.updateTeaser(dt);
     this.dungeon.update(dt);
@@ -457,6 +481,14 @@ export class GameScene extends Phaser.Scene {
     }
     this.buffs.drink(brew);
     this.tutorial.notify('drink');
+    // 元素組合：兩種元素都夠多就解鎖
+    const fresh = this.duos.check();
+    fresh.forEach((d, k) => this.time.delayedCall(1400 + k * 1600, () => {
+      this.hud.showToast(`元素組合・${d.name}`, d.desc, '#ffd166');
+      this.fx.anim('vfx_aura', this.player.x, this.player.y - 20, 240, { tint: d.color });
+      this.cameras.main.flash(180, 255, 220, 150);
+      Sound.play('fission');
+    }));
     this.fx.anim('vfx_aura', this.player.x, this.player.y - 20, 190);
     if (brew.kind === 'mythic') {
       this.unlocks.push(...ProgressStore.record({ fission: true }));
@@ -795,6 +827,8 @@ export class GameScene extends Phaser.Scene {
     const worldRoom = this.mode === 'run' && room.type !== 'lobby';
     if (worldRoom) {
       this.enterWorldRoom(room, fromDir);
+      this.finds.populate(room);
+      this.finds.load(room);
       this.terrain.load(room.terrain ?? []);
       this.clearRoomExtras();
       if (room.box) this.spawnBox(room.box.x, room.box.y);
@@ -810,6 +844,7 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     this.leaveWorld();
+    this.finds.clear();
     const cx = (ARENA.x + ARENA_RIGHT) / 2;
     const inset = 70;
     const p = this.player;
@@ -841,7 +876,7 @@ export class GameScene extends Phaser.Scene {
     if (!room.layout) {
       const seed = this.layoutSeed + this.dungeon.floor * 31 + this.dungeon.regionIndex * 977;
       // 黑帝斯式：優先用手工場景（整張畫好的房間），沒載入才退回積木房間
-      const pick = pickScene(room, seed);
+      const pick = pickScene(room, seed, this.dungeon.region.id);
       room.layout = this.textures.exists(pick.def.key)
         ? buildSceneLayout(room, pick.def, pick.flip)
         : generateLayout(room, seed, GAME_W);
@@ -864,9 +899,10 @@ export class GameScene extends Phaser.Scene {
     this.drawnTheme = undefined;
     const region = this.dungeon.region;
     const theme = room.type === 'rift_past' ? RIFT_THEMES.past : room.type === 'rift_future' ? RIFT_THEMES.future : region.theme;
-    // 目前只有溫室有專屬積木；其他區域先把溫室積木染成該區色調
+    // 有該區的手工場景就用原色；只有時空裂縫（或該區還沒有場景時）才染色
+    const own = !!l.scene && (SCENES.find((s) => s.key === l.scene!.key)?.region ?? 'greenhouse') === region.id;
     const tint = room.type === 'rift_past' ? 0xd8b070 : room.type === 'rift_future' ? 0x9a80ff
-      : region.id === 'lava' ? 0xffa080 : region.id === 'storm' ? 0x9aa0ff : undefined;
+      : own ? undefined : region.id === 'lava' ? 0xffa080 : region.id === 'storm' ? 0x9aa0ff : undefined;
     this.roomRenderer.build(l, theme, 'gh', tint);
     const p = this.player;
     const i = l.interior;
@@ -886,6 +922,8 @@ export class GameScene extends Phaser.Scene {
       const d = DIRS[dir];
       const n = this.dungeon.roomAt(room.gx + d.dx, room.gy + d.dy);
       if (!n) return { visited: false };
+      // 還沒打過的戰鬥／精英房：顯示獎勵（黑帝斯式選路）；其他房顯示房型
+      if (n.reward && !n.cleared) return { ...rewardIcon(n.reward), visited: n.visited, skull: n.type === 'elite' };
       const t = n.type === 'rift_past' || n.type === 'rift_future' ? 'rift' : n.type;
       const frame = n.type === 'treasure' && n.used ? undefined : `room_${t}`;
       return { frame, visited: n.visited };
@@ -916,6 +954,32 @@ export class GameScene extends Phaser.Scene {
     if (room.shelf) Object.assign(room.shelf, map(room.shelf.x, room.shelf.y, 90));
   }
 
+  /** 清空房間：發放門上承諾的獎勵 */
+  private grantReward(r: RewardKind, cx: number, cy: number): void {
+    const lv = this.dungeon.regionIndex;
+    if (r.startsWith('mat_')) {
+      const el = r.slice(4) as ElementId;
+      // 兩份指定元素的素材，其中一份至少稀有
+      this.dropMaterial(cx - 50, cy + 40, { el, r: Math.min(3, 1 + (Math.random() < 0.25 + lv * 0.1 ? 1 : 0)) as RarityIndex });
+      this.dropMaterial(cx + 50, cy + 40, { el, r: Math.min(3, lv + (Math.random() < 0.4 ? 1 : 0)) as RarityIndex });
+    } else if (r === 'coins') {
+      this.dropCoins(cx, cy, 14 + lv * 6);
+    } else if (r === 'card') {
+      this.time.delayedCall(700, () => this.openCardSelect('房間獎勵', this.dungeon.current.type === 'elite' ? 1 : 0));
+    } else if (r === 'heal') {
+      const p = this.player;
+      const n = Math.min(2, p.maxHp - p.hp);
+      p.hp += n;
+      this.fx.anim('vfx_aura', p.x, p.y - 20, 190);
+      this.fx.floatText(p.x, p.y - 110, n > 0 ? `回復 ${n} 點血` : '血量已滿：改給金幣', '#ff8a9a', 22);
+      if (n === 0) this.dropCoins(cx, cy, 10);
+    } else if (r === 'sand') {
+      this.addSand(4 + lv * 2, cx, cy);
+    } else if (r === 'relic') {
+      this.dropRelic(cx, cy - 40, undefined, 1);
+    }
+  }
+
   onRoomCleared(room: Room): void {
     this.allies.forEach((a) => a.destroy());
     this.allies = [];
@@ -925,13 +989,12 @@ export class GameScene extends Phaser.Scene {
     if (room.type === 'elite') this.addSand(3);
     if (room.type === 'rift_past') this.addSand(5);
     if (room.type === 'rift_future') this.addSand(8);
-    if (room.type === 'elite' && Math.random() < 0.5) this.dropRelic(ARENA.x + ARENA.w / 2 + 140, ARENA.y + ARENA.h / 2);
     this.buffs.commitRoom();
     this.projectiles.clearEnemyBullets();
     const cx = (ARENA.x + ARENA_RIGHT) / 2;
     const cy = (ARENA.y + ARENA_BOTTOM) / 2;
-    this.dropCoins(cx, cy, 3 + this.dungeon.floor + this.dungeon.regionIndex * 2);
-    if (Math.random() < 0.5) this.dropMaterial(cx, cy + 40);
+    this.dropCoins(cx, cy, 2 + this.dungeon.floor + this.dungeon.regionIndex);
+    if (room.reward) this.grantReward(room.reward, cx, cy);
     if (room.type === 'elite' ? Math.random() < 0.4 : Math.random() < 0.08) this.dropWeapon(cx, cy - 80);
     Sound.play('card');
     this.showBanner(room.type === 'elite' ? '挑戰成功！' : '房間清空');
@@ -967,7 +1030,6 @@ export class GameScene extends Phaser.Scene {
     if (room.type === 'elite') {
       this.dropMaterial(cx - 60, cy, undefined, true);
       this.dropMaterial(cx + 60, cy, undefined, true);
-      this.time.delayedCall(900, () => this.openCardSelect('精英挑戰獎勵', 1));
     }
   }
 
@@ -1236,6 +1298,12 @@ export class GameScene extends Phaser.Scene {
     e.spawn('shelf', RIGHT - 340, 230);
     e.spawn('bookshelf', RIGHT - 180, 230);
     e.spawn('start', GAME_W / 2, 600);
+    e.spawn('pact', RIGHT - 190, 545);
+    e.spawn('talk', RIGHT - 380, 560);
+    // 回到工房：有新的劇情就播（黑帝斯式）
+    const sc = StoryStore.next({ bestFloor: ProgressStore.data.bestFloor, bossKills: ProgressStore.data.bossKills, heat: CurseStore.heat });
+    // 等畫面穩定 0.8 秒再播（在 update 裡倒數，比 delayedCall 可靠）
+    this.pendingStory = sc ? { sc, t: 0.8 } : undefined;
     this.addEnemy(new Dummy(this, SAFE_X + 330, 500));
     this.hud.showBanner('貓咪煉金工房');
     this.hud.showToast(`${this.character.title}・${this.character.name}`,
@@ -1257,6 +1325,16 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** 在大廳打開大坩堝 / 展示架 / 圖鑑 */
+  /** 跟漏漏說話：有新劇情就播劇情，沒有就閒聊一句 */
+  talkToMerchant(): void {
+    const sc = StoryStore.next({ bestFloor: ProgressStore.data.bestFloor, bossKills: ProgressStore.data.bossKills, heat: CurseStore.heat });
+    if (sc) {
+      this.openOverlay('Dialogue', { lines: sc.lines, onDone: () => StoryStore.markSeen(sc.id) });
+      return;
+    }
+    this.openOverlay('Dialogue', { lines: [['merchant', pick(MERCHANT_IDLE)]] });
+  }
+
   openOverlay(key: string, data?: object): void {
     this.scene.launch(key, data ?? {});
     this.scene.pause();
@@ -1425,6 +1503,14 @@ export class GameScene extends Phaser.Scene {
       passives.push({ name: l.name, stacks: n, color: l.color, mythic: l.mythic });
     }
     passives.sort((a, b) => Number(b.mythic) - Number(a.mythic) || b.stacks - a.stacks);
+    // 已解鎖的元素組合排最前面，接近解鎖的也列出來（看得到目標）
+    for (const id of this.duos.owned) {
+      const d = DUOS.find((x) => x.id === id)!;
+      passives.unshift({ name: `【組合】${d.name}`, stacks: 1, color: '#ffd166', mythic: true });
+    }
+    for (const pr of this.duos.progress().slice(0, 2)) {
+      passives.push({ name: `（差一點）${pr.def.name} ${ELEMENT_MAP[pr.def.a].name}${pr.a.toFixed(0)}/${DUO_NEED}＋${ELEMENT_MAP[pr.def.b].name}${pr.b.toFixed(0)}/${DUO_NEED}`, stacks: 0, color: '#8a8098', mythic: false });
+    }
     const st = this.buffs.stats;
     const pct = (v: number) => `${Math.round(v * 100)}%`;
     return {
@@ -1475,6 +1561,9 @@ export class GameScene extends Phaser.Scene {
     // 時之砂：本局掉落 + 依樓層結算，倒下也保留
     const bonus = this.dungeon.globalFloor * 3 + (victory ? 30 : 0) + 20 * this.causality.bury;
     this.sand += bonus;
+    // 詛咒契約：詛咒值越高，時之砂越多
+    if (CurseStore.heat > 0) this.sand = Math.round(this.sand * CurseStore.sandMul);
+    StoryStore.recordRun(victory, this.duos.owned.size);
     MetaStore.addSand(this.sand);
     const data: ResultData = {
       victory,

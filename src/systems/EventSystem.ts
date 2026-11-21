@@ -11,7 +11,7 @@ import { WORLD, nearestFree } from './WorldSystem';
 import { Sound } from './SoundSystem';
 
 export type EventKind = 'chest' | 'fountain' | 'merchant' | 'shop' | 'altar' | 'stairs' | 'npc' | 'portal'
-  | 'statue' | 'cauldron' | 'shelf' | 'bookshelf' | 'start' | 'history' | 'knock';
+  | 'statue' | 'cauldron' | 'shelf' | 'bookshelf' | 'start' | 'history' | 'knock' | 'pact' | 'talk';
 
 const INFO: Record<EventKind, { name: string; color: number; texture: string }> = {
   chest: { name: '寶箱', color: 0xffd166, texture: 'obj_chest' },
@@ -29,10 +29,13 @@ const INFO: Record<EventKind, { name: string; color: number; texture: string }> 
   start: { name: '出發冒險！', color: 0x7eff8a, texture: 'ring' },
   history: { name: '時之石・改寫歷史', color: 0xe0c08a, texture: 'obj_history' },
   knock: { name: '雜物架（衝刺撞翻）', color: 0xc8a070, texture: 'obj_shelf' },
+  pact: { name: '詛咒契約', color: 0xff4a5a, texture: 'obj_pact' },
+  talk: { name: '時間旅商貓', color: 0xffd166, texture: 'cat_merchant' },
 };
 
 /** 地圖物件美術（配合場景比例，數字是顯示高度，寬度依圖片比例） */
 const ART_H: Partial<Record<EventKind, number>> = {
+  pact: 150, talk: 140,
   chest: 115, shop: 250, merchant: 220, fountain: 190, altar: 210, stairs: 170, history: 175, knock: 175, npc: 140,
 };
 
@@ -224,6 +227,12 @@ export class EventSystem {
         break;
       case 'cauldron':
         g.openOverlay('Meta');
+        break;
+      case 'pact':
+        g.openOverlay('Curse');
+        break;
+      case 'talk':
+        g.talkToMerchant();
         break;
       case 'shelf':
         g.openOverlay('RelicShelf');

@@ -1,5 +1,6 @@
 import { ARENA, ARENA_BOTTOM, ARENA_RIGHT, DIFFICULTY, RARITY } from '../config';
 import { WORLD, isFree, nearestFree, type RoomLayout } from './WorldSystem';
+import { CurseStore } from './CurseStore';
 import { ENEMIES, FLOORS_PER_REGION, FUN, REGIONS } from '../data';
 import type { Enemy } from '../entities/Enemy';
 import { FlowerBoss } from '../entities/bosses/FlowerBoss';
@@ -65,6 +66,10 @@ export interface Room {
   terrain?: TerrainPatch[];
   /** 紙箱位置（貓咪天性） */
   box?: { x: number; y: number };
+  /** 清空房間的獎勵（顯示在門上，讓玩家選路） */
+  reward?: RewardKind;
+  /** 發現點：罐子、花叢、幸運幽光（第一次進房時擺放） */
+  finds?: { kind: 'urn' | 'bush' | 'wisp'; x: number; y: number; done: boolean }[];
   /** 大地圖：房間形狀與擺設（第一次進房時產生，之後固定） */
   layout?: RoomLayout;
   /** 可撞翻的雜物架 */
@@ -87,6 +92,28 @@ const GRID = 7;
  * 爬塔地下城：3 區 × 3 層，每層隨機生成 9～11 間房的格狀地圖。
  * 戰鬥房進入後關門，兩波清完開門；第 3 層盡頭是 Boss 房，其餘層盡頭是樓梯。
  */
+/** 房間獎勵（黑帝斯的門上獎勵）：元素素材讓玩家決定 build 方向 */
+export type RewardKind = 'mat_F' | 'mat_I' | 'mat_S' | 'mat_T' | 'mat_J' | 'coins' | 'card' | 'heal' | 'sand' | 'relic';
+
+export function rollReward(regionIndex: number): RewardKind {
+  const table: [RewardKind, number][] = [
+    ['mat_F', 9], ['mat_I', 9], ['mat_S', 9], ['mat_T', 9], ['mat_J', 9],
+    ['coins', 14], ['card', 13], ['heal', 9], ['sand', 7 + regionIndex * 2], ['relic', 3 + regionIndex],
+  ];
+  let t = Math.random() * table.reduce((a, [, w]) => a + w, 0);
+  for (const [k, w] of table) if ((t -= w) < 0) return k;
+  return 'coins';
+}
+
+/** 門上顯示用：圖集 frame 或一般貼圖 */
+export function rewardIcon(r: RewardKind): { frame?: string; key?: string } {
+  if (r.startsWith('mat_')) return { key: `ing_${r.slice(4)}` };
+  if (r === 'coins') return { key: 'coin' };
+  if (r === 'heal') return { key: 'heart' };
+  if (r === 'relic') return { key: 'relic' };
+  return { frame: r };
+}
+
 export class DungeonSystem {
   phase: DungeonPhase = 'explore';
   regionIndex = 0;
@@ -134,21 +161,22 @@ export class DungeonSystem {
 
   /** 敵人血量倍率＝指數曲線 × 火力追趕 */
   get hpMul(): number {
-    return this.curveMul * this.catchUpMul * (this.game.relics?.enemyHpMul ?? 1);
+    return this.curveMul * this.catchUpMul * (this.game.relics?.enemyHpMul ?? 1) * (1 + 0.2 * CurseStore.rank('hp'));
   }
 
   /** 敵人每次攻擊造成的傷害（愛心數） */
   get enemyDamage(): number {
-    return 1 + Math.floor((this.difficultyFloor - 1) / DIFFICULTY.damageEveryFloors) + (this.game.relics?.enemyDamageAdd ?? 0);
+    return 1 + Math.floor((this.difficultyFloor - 1) / DIFFICULTY.damageEveryFloors) + (this.game.relics?.enemyDamageAdd ?? 0)
+      + CurseStore.rank('fang');
   }
 
   get enemySpeedMul(): number {
-    return 1 + DIFFICULTY.speedPerFloor * (this.difficultyFloor - 1);
+    return (1 + DIFFICULTY.speedPerFloor * (this.difficultyFloor - 1)) * (1 + 0.15 * CurseStore.rank('swift'));
   }
 
   /** 敵人攻擊間隔倍率（越小越頻繁） */
   get attackMul(): number {
-    return Math.pow(DIFFICULTY.attackRatePerFloor, this.difficultyFloor - 1);
+    return Math.pow(DIFFICULTY.attackRatePerFloor, this.difficultyFloor - 1) * Math.pow(0.9, CurseStore.rank('rage'));
   }
 
   get globalFloor(): number {
@@ -280,6 +308,11 @@ export class DungeonSystem {
     if (combatRooms.length && Math.random() < FUN.npcChance) {
       pick(combatRooms).npc = pick(Object.keys(FUN.npcs) as NpcKind[]);
     }
+    // 門上獎勵：戰鬥房依權重抽；精英房固定給聖物或稀有卡
+    for (const r of this.rooms) {
+      if (r.type === 'combat') r.reward = rollReward(this.regionIndex);
+      if (r.type === 'elite') r.reward = Math.random() < 0.5 ? 'relic' : 'card';
+    }
     // 元素地形、紙箱、雜物架、陽光
     for (const r of this.rooms) this.decorate(r);
     // 至少留 3 間戰鬥房，不足就把事件房改回戰鬥
@@ -321,7 +354,7 @@ export class DungeonSystem {
   }
 
   private rollShop(): ShopItem[] {
-    const m = 1 + 0.35 * this.regionIndex;
+    const m = (1 + 0.35 * this.regionIndex) * (1 + 0.25 * CurseStore.rank('poor'));
     const all: ShopItem[] = [
       { id: 'heal', label: '療傷藥', desc: '回復 2 點血', price: Math.round(12 * m), sold: false },
       { id: 'epic', label: '史詩素材', desc: '隨機元素的史詩素材 ×1', price: Math.round(16 * m), sold: false },
@@ -418,7 +451,7 @@ export class DungeonSystem {
     this.phaseTime = 0;
     this.game.setDoorsLocked(true);
     let budget = this.region.roomBudget[this.floor - 1] * (elite ? 1.2 : 1) * (1 + 0.04 * this.current.depth)
-      * (1 + DIFFICULTY.budgetPerFloor * (this.globalFloor - 1));
+      * (1 + DIFFICULTY.budgetPerFloor * (this.globalFloor - 1)) * (1 + 0.25 * CurseStore.rank('horde'));
     let pool: RegionEnemy[] = this.region.enemies.filter((e) => e.minFloor <= this.floor);
     if (this.current.type === 'rift_past') {
       budget = 12;
@@ -444,7 +477,8 @@ export class DungeonSystem {
       shuffle(list).forEach((s, i) => (s.at = i * (2.6 / Math.max(1, list.length)) + rand(0, 0.2)));
       return list.sort((a, b) => a.at - b.at);
     };
-    this.wavesLeft = [makeWave(budget * 0.45, elite ? 1 : 0), makeWave(budget * 0.55, elite ? 2 : 0)];
+    const ce = this.inRift ? 0 : CurseStore.rank('elite');
+    this.wavesLeft = [makeWave(budget * 0.45, (elite ? 1 : 0) + ce), makeWave(budget * 0.55, (elite ? 2 : 0) + ce)];
     this.queue = this.wavesLeft.shift()!;
     if (elite && !this.inRift) this.game.showBanner('精英挑戰！');
   }

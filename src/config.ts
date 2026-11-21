@@ -199,12 +199,12 @@ export const FONT = "'PingFang TC','Noto Sans TC','Microsoft JhengHei','Heiti TC
  * 每層血量 ×hpPerFloor；玩家火力超過預期時，超出部分的 catchUp 比例會加到敵人身上。
  */
 export const DIFFICULTY = {
-  hpPerFloor: 1.32,
+  hpPerFloor: 1.27,
   hpPerRoomDepth: 0.05,
   /** 預期玩家火力每層成長 */
   expectedPowerPerFloor: 1.3,
   /** 超出預期火力時，敵人追上差距的比例 */
-  catchUp: 0.45,
+  catchUp: 0,
   /** 敵人傷害：每幾層 +1 */
   damageEveryFloors: 3,
   speedPerFloor: 0.03,
