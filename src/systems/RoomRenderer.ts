@@ -186,7 +186,7 @@ export class RoomRenderer {
     const s = this.scene;
     s.cameras.main.setBackgroundColor('#08060c');
     const sc = l.scene!;
-    const img = this.add(s.add.image(l.world.x, l.world.y, sc.key).setOrigin(0, 0)
+    const img = this.add(s.add.image(l.world.x, l.world.y, sc.key, '__BASE').setOrigin(0, 0)
       .setDisplaySize(l.world.w, l.world.h).setFlipX(sc.flip).setDepth(DEPTH.floor - 2));
     if (tint !== undefined) img.setTint(tint);
 
@@ -194,7 +194,9 @@ export class RoomRenderer {
     for (const p of l.plugs ?? []) {
       const v = p.vis;
       if (!this.has('gh_crates')) continue;
-      const box = s.add.image(0, 0, 'gh_crates').setOrigin(0.5, 1).setDepth(DEPTH.floor - 1.5);
+      // 北門的木箱在拱門裡（最底層）；左右側門與南階梯的木箱要蓋在旁邊的牆／擺設切片上面
+      const box = s.add.image(0, 0, 'gh_crates').setOrigin(0.5, 1)
+        .setDepth(p.dir === 'n' ? DEPTH.floor - 1.5 : DEPTH.projectile - 4);
       if (p.dir === 'n') box.setPosition(v.x + v.w / 2, v.y + v.h * 0.93).setScale((v.w * 0.95) / box.width);
       else if (p.dir === 's') box.setPosition(v.x + v.w / 2, v.y + v.h * 0.75).setScale((v.w * 0.9) / box.width);
       else box.setPosition(v.x + v.w / 2, v.y + v.h * 1.02).setScale((v.w * 1.1) / box.width).setFlipX(p.dir === 'e');
@@ -214,11 +216,20 @@ export class RoomRenderer {
       const pad = 6;
       const x0 = Math.max(0, b.x - pad);
       const x1 = Math.min(l.world.w, b.x + b.w + pad);
-      const ov = s.add.image(l.world.x, l.world.y, sc.key).setOrigin(0, 0).setDisplaySize(l.world.w, l.world.h)
-        .setFlipX(sc.flip).setDepth(ySortDepth(b.y + b.h * 0.6));
-      // setCrop 用的是原圖座標；翻轉時要從右邊鏡像回來
-      const cx = sc.flip ? (l.world.w - x1) * kx : x0 * kx;
-      ov.setCrop(cx, top * ky, (x1 - x0) * kx, (b.y + b.h - top) * ky);
+      // 從原圖切出這一塊當成獨立的 frame，再放到正確位置（翻轉的房間從鏡像的位置切）
+      const y0 = top;
+      const y1 = b.y + b.h;
+      // 切片用整數像素，再用同一組整數換算回世界座標，貼回去才會完全對齊背景
+      const sx = Math.round((sc.flip ? l.world.w - x1 : x0) * kx);
+      const sy = Math.round(y0 * ky);
+      const sw = Math.round((x1 - x0) * kx);
+      const sh = Math.round((y1 - y0) * ky);
+      const fname = `occ_${sx}_${sy}_${sw}_${sh}`;
+      const texObj = s.textures.get(sc.key);
+      if (!texObj.has(fname)) texObj.add(fname, 0, sx, sy, sw, sh);
+      const wx = sc.flip ? l.world.w - (sx + sw) / kx : sx / kx;
+      const ov = s.add.image(l.world.x + wx, l.world.y + sy / ky, sc.key, fname).setOrigin(0, 0)
+        .setDisplaySize(sw / kx, sh / ky).setFlipX(sc.flip).setDepth(ySortDepth(b.y + b.h * 0.6));
       if (tint !== undefined) ov.setTint(tint);
       this.add(ov);
       this.occluders.push({ img: ov, x0, x1, y0: top, y1: b.y + b.h, foot: b.y + b.h * 0.6 });
