@@ -232,6 +232,7 @@ export class RoomRenderer {
         .setDisplaySize(sw / kx, sh / ky).setFlipX(sc.flip).setDepth(ySortDepth(b.y + b.h * 0.6));
       if (tint !== undefined) ov.setTint(tint);
       this.add(ov);
+      ov.setAlpha(0).setVisible(false);
       this.occluders.push({ img: ov, x0, x1, y0: top, y1: b.y + b.h, foot: b.y + b.h * 0.6 });
     }
   }
@@ -239,11 +240,19 @@ export class RoomRenderer {
   /** 前景遮擋物：角色躲在後面時變半透明（看得到自己在哪，又保留前後感） */
   private occluders: { img: Phaser.GameObjects.Image; x0: number; x1: number; y0: number; y1: number; foot: number }[] = [];
 
-  updateOcclusion(actors: { x: number; y: number; h: number }[]): void {
+  /**
+   * 擺設切片平常完全隱形（背景本來就畫著它），只有角色躲在它後面時才出現：
+   * 敵人在後面＝完全擋住；玩家在後面＝半透明。這樣地上的特效、掉落物、地形不會被切片切掉。
+   */
+  updateOcclusion(actors: { x: number; y: number; h: number; player: boolean }[]): void {
     for (const o of this.occluders) {
-      const behind = actors.some((a) => a.y < o.foot && a.x + 40 > o.x0 && a.x - 40 < o.x1 && a.y > o.y0 - 20 && a.y - a.h < o.y1);
-      const target = behind ? 0.45 : 1;
-      o.img.setAlpha(o.img.alpha + (target - o.img.alpha) * 0.25);
+      let target = 0;
+      for (const a of actors) {
+        const behind = a.y < o.foot && a.x + 40 > o.x0 && a.x - 40 < o.x1 && a.y > o.y0 - 20 && a.y - a.h < o.y1;
+        if (behind) target = Math.max(target, a.player ? 0.5 : 1);
+      }
+      const v = o.img.alpha + (target - o.img.alpha) * 0.3;
+      o.img.setAlpha(v < 0.02 ? 0 : v).setVisible(v >= 0.02);
     }
   }
 

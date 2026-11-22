@@ -434,7 +434,12 @@ export class GameScene extends Phaser.Scene {
     this.updateGrass();
     this.finds.update(dt);
     this.camTarget.setPosition(this.player.x, this.player.y - 40);
-    if (WORLD.active) this.roomRenderer.updateOcclusion([{ x: this.player.x, y: this.player.y + 16, h: 140 }]);
+    if (WORLD.active) {
+      this.roomRenderer.updateOcclusion([
+        { x: this.player.x, y: this.player.y + 16, h: 140, player: true },
+        ...this.enemies.filter((e) => e.alive).map((e) => ({ x: e.x, y: e.y + e.radius * 0.7, h: e.radius * 5.6, player: false })),
+      ]);
+    }
     this.updateTeaser(dt);
     this.dungeon.update(dt);
 
@@ -816,6 +821,7 @@ export class GameScene extends Phaser.Scene {
     this.projectiles.clearAll();
     this.telegraphs.clear();
     this.effects.clearRoomZones();
+    this.fx.clearRoom();
     this.hazards.clear();
     for (const st of room.stash) {
       const pk = new Pickup(this, st.mat, st.x, st.y);

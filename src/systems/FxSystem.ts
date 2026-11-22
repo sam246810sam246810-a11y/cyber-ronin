@@ -133,8 +133,24 @@ export class FxSystem {
     if (opts.tint !== undefined) s.setTint(opts.tint);
     // 循環類特效（毒霧、熔岩）被拿來當一次性爆炸時，強制只播一輪，避免殘留在場上
     s.play(opts.loop ? key : { key, repeat: 0 });
-    if (!opts.loop) s.once('animationcomplete', () => s.destroy());
+    this.live.add(s);
+    s.once('destroy', () => this.live.delete(s));
+    if (!opts.loop) {
+      s.once('animationcomplete', () => s.destroy());
+      // 保險：就算動畫事件沒觸發（暫停、換場景），時間到也一定清掉
+      const a = this.scene.anims.get(key);
+      const ms = a ? (a.frames.length * 1000) / (a.frameRate || 10) + 400 : 1500;
+      this.scene.time.delayedCall(ms, () => s.active && s.destroy());
+    }
     return s;
+  }
+
+  /** 場上所有美術特效（換房時全部清掉，不會殘留） */
+  private live = new Set<Phaser.GameObjects.Sprite>();
+
+  clearRoom(): void {
+    [...this.live].forEach((s) => s.destroy());
+    this.live.clear();
   }
 
   /** 依顏色挑對應的爆炸特效：火／冰／果凍／毒／其他 */
