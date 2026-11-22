@@ -434,6 +434,7 @@ export class GameScene extends Phaser.Scene {
     this.updateGrass();
     this.finds.update(dt);
     this.camTarget.setPosition(this.player.x, this.player.y - 40);
+    if (WORLD.active) this.roomRenderer.updateOcclusion([{ x: this.player.x, y: this.player.y + 16, h: 140 }]);
     this.updateTeaser(dt);
     this.dungeon.update(dt);
 

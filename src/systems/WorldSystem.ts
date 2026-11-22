@@ -51,7 +51,7 @@ export interface RoomLayout {
   /** 手工場景房間：整張圖就是這間房 */
   scene?: { key: string; flip: boolean };
   /** 沒用到的出口：畫木箱堵住 */
-  plugs?: (Rect & { dir: Dir })[];
+  plugs?: (Rect & { dir: Dir; vis: Rect })[];
 }
 
 /** 牆、走廊尺寸 */
@@ -359,7 +359,7 @@ export function buildSceneLayout(room: Room, def: SceneDef, flip: boolean): Room
   const interior = toRect(def.floor);
   const walls: Block[] = def.blocks.map((b) => ({ ...toRect(b.r), shots: b.shots, kind: b.shots ? 'wall' : 'pond' }));
   const corridors: Corridor[] = [];
-  const plugs: (Rect & { dir: Dir })[] = [];
+  const plugs: (Rect & { dir: Dir; vis: Rect })[] = [];
   // 翻轉時，圖上的西門變成東門
   const src: Record<Dir, NRect> = flip ? { ...def.exits, w: def.exits.e, e: def.exits.w } : def.exits;
   for (const dir of ['n', 's', 'w', 'e'] as Dir[]) {
@@ -374,7 +374,7 @@ export function buildSceneLayout(room: Room, def: SceneDef, flip: boolean): Room
         : dir === 's' ? { x: r.x - 10, y: interior.y + interior.h - 30, w: r.w + 20, h: 60 }
           : dir === 'w' ? { x: interior.x - 30, y: r.y, w: 70, h: r.h }
             : { x: interior.x + interior.w - 40, y: r.y, w: 70, h: r.h };
-      plugs.push({ ...plug, dir });
+      plugs.push({ ...plug, dir, vis: r });
       walls.push({ ...plug, shots: true, kind: 'crates' });
     }
   }

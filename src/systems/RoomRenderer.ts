@@ -16,6 +16,7 @@ export class RoomRenderer {
   constructor(private scene: Phaser.Scene) {}
 
   clear(): void {
+    this.occluders = [];
     this.objs.forEach((o) => o.destroy());
     this.objs = [];
     this.clearBarriers();
@@ -188,22 +189,50 @@ export class RoomRenderer {
     const img = this.add(s.add.image(l.world.x, l.world.y, sc.key).setOrigin(0, 0)
       .setDisplaySize(l.world.w, l.world.h).setFlipX(sc.flip).setDepth(DEPTH.floor - 2));
     if (tint !== undefined) img.setTint(tint);
+
+    // 沒用到的出口：木箱堆在拱門／階梯「裡面」（牆的位置），不會擋到房間裡畫好的東西
     for (const p of l.plugs ?? []) {
-      if (!this.has('gh_crates')) {
-        this.add(s.add.rectangle(p.x, p.y, p.w, p.h, 0x5a3a22).setOrigin(0, 0).setDepth(ySortDepth(p.y + p.h)));
-        continue;
-      }
-      // 門口堆兩三組木箱，看起來像被雜物擋住
-      const n = p.dir === 'n' || p.dir === 's' ? 2 : 1;
-      for (let k = 0; k < n; k++) {
-        const cx = p.dir === 'n' || p.dir === 's' ? p.x + (p.w * (k + 0.5)) / n : p.x + p.w / 2;
-        const box = s.add.image(cx, p.y + p.h + 6, 'gh_crates').setOrigin(0.5, 1);
-        box.setScale((p.dir === 'n' || p.dir === 's' ? p.w / n : p.w * 2.1) * 1.05 / box.width);
-        if (k % 2 === 1 || (p.dir === 'e')) box.setFlipX(true);
-        box.setDepth(ySortDepth(p.y + p.h));
-        if (tint !== undefined) box.setTint(tint);
-        this.add(box);
-      }
+      const v = p.vis;
+      if (!this.has('gh_crates')) continue;
+      const box = s.add.image(0, 0, 'gh_crates').setOrigin(0.5, 1).setDepth(DEPTH.floor - 1.5);
+      if (p.dir === 'n') box.setPosition(v.x + v.w / 2, v.y + v.h * 0.93).setScale((v.w * 0.95) / box.width);
+      else if (p.dir === 's') box.setPosition(v.x + v.w / 2, v.y + v.h * 0.75).setScale((v.w * 0.9) / box.width);
+      else box.setPosition(v.x + v.w / 2, v.y + v.h * 1.02).setScale((v.w * 1.1) / box.width).setFlipX(p.dir === 'e');
+      if (tint !== undefined) box.setTint(tint);
+      this.add(box);
+    }
+
+    // 前景遮擋：把圖上「站著的」擺設（柱子、雕像、櫃子…）切一份蓋在上面，跟角色一起前後排序。
+    // 角色走到擺設後面時會被擋住，不會畫在擺設上面。水池、溪流這種平的不用。
+    const tex = s.textures.get(sc.key).getSourceImage() as HTMLImageElement;
+    const kx = tex.width / l.world.w;
+    const ky = tex.height / l.world.h;
+    for (const b of l.walls) {
+      if (!b.shots || b.kind === 'crates') continue;
+      const visH = Math.min(240, b.h * 1.5 + 40);
+      const top = Math.max(0, b.y - visH);
+      const pad = 6;
+      const x0 = Math.max(0, b.x - pad);
+      const x1 = Math.min(l.world.w, b.x + b.w + pad);
+      const ov = s.add.image(l.world.x, l.world.y, sc.key).setOrigin(0, 0).setDisplaySize(l.world.w, l.world.h)
+        .setFlipX(sc.flip).setDepth(ySortDepth(b.y + b.h * 0.6));
+      // setCrop 用的是原圖座標；翻轉時要從右邊鏡像回來
+      const cx = sc.flip ? (l.world.w - x1) * kx : x0 * kx;
+      ov.setCrop(cx, top * ky, (x1 - x0) * kx, (b.y + b.h - top) * ky);
+      if (tint !== undefined) ov.setTint(tint);
+      this.add(ov);
+      this.occluders.push({ img: ov, x0, x1, y0: top, y1: b.y + b.h, foot: b.y + b.h * 0.6 });
+    }
+  }
+
+  /** 前景遮擋物：角色躲在後面時變半透明（看得到自己在哪，又保留前後感） */
+  private occluders: { img: Phaser.GameObjects.Image; x0: number; x1: number; y0: number; y1: number; foot: number }[] = [];
+
+  updateOcclusion(actors: { x: number; y: number; h: number }[]): void {
+    for (const o of this.occluders) {
+      const behind = actors.some((a) => a.y < o.foot && a.x + 40 > o.x0 && a.x - 40 < o.x1 && a.y > o.y0 - 20 && a.y - a.h < o.y1);
+      const target = behind ? 0.45 : 1;
+      o.img.setAlpha(o.img.alpha + (target - o.img.alpha) * 0.25);
     }
   }
 
@@ -272,7 +301,7 @@ export class RoomRenderer {
       const info = iconFor(c.dir);
       const glow = s.add.image(mx, my, 'proj_orb').setBlendMode(Phaser.BlendModes.ADD).setTint(0xffd98a)
         .setDisplaySize(c.dir === 'n' || c.dir === 's' ? c.w * 1.3 : 150, 110).setAlpha(info.visited ? 0.25 : 0.55)
-        .setDepth(DEPTH.floor + 1);
+        .setDepth(DEPTH.projectile - 3);
       s.tweens.add({ targets: glow, alpha: info.visited ? 0.15 : 0.85, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
       this.barriers.push(glow);
       // 圖示可以是 icons 圖集的 frame，或一般貼圖（元素素材、金幣、愛心）
