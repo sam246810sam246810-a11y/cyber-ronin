@@ -27,13 +27,14 @@ import { RelicSystem } from '../systems/RelicSystem';
 import { MetaStore } from '../systems/MetaStore';
 import { Dummy } from '../entities/enemies/Dummy';
 import { RoomRenderer } from '../systems/RoomRenderer';
+import { goldify, paletteFor } from '../ui/textStyle';
 import { FindSystem } from '../systems/FindSystem';
 import { CurseStore } from '../systems/CurseStore';
 import { StoryStore } from '../systems/StoryStore';
 import { MERCHANT_IDLE, type Speaker } from '../data/story';
 import { DUOS, DUO_NEED, DuoSystem } from '../systems/DuoSystem';
 import { SCENES } from '../data/scenes';
-import { WORLD, navUpdate, activateLayout, buildSceneLayout, corridorExit, entryPoint, generateLayout, pickScene, inGrass, nearestFree, type RoomLayout } from '../systems/WorldSystem';
+import { WORLD, circleBlocked, navUpdate, activateLayout, buildSceneLayout, corridorExit, entryPoint, generateLayout, pickScene, inGrass, nearestFree, type RoomLayout } from '../systems/WorldSystem';
 import { TerrainSystem } from '../systems/TerrainSystem';
 import { GuardianFlower } from '../entities/Ally';
 import { HazardSystem } from '../systems/HazardSystem';
@@ -118,6 +119,7 @@ export class GameScene extends Phaser.Scene {
   private layoutSeed = 0;
   private grassHidden = false;
   private dashBuffer = 0;
+  private boxRing?: Phaser.GameObjects.Graphics;
   private pendingStory?: { sc: { id: string; lines: [Speaker, string][] }; t: number };
   finds!: FindSystem;
   duos!: DuoSystem;
@@ -250,8 +252,8 @@ export class GameScene extends Phaser.Scene {
     this.weaponText = this.add.text(RIGHT - 202, 480, '', {
       fontFamily: FONT, fontSize: '16px', color: '#ffffff', align: 'center', stroke: '#000', strokeThickness: 3,
     }).setOrigin(0.5).setDepth(DEPTH.ui);
-    this.modText = this.add.text(SAFE_X + 18, 136, '', {
-      fontFamily: FONT, fontSize: '18px', color: '#ffffff', stroke: '#000', strokeThickness: 4,
+    this.modText = this.add.text(SAFE_X + 22, 138, '', {
+      fontFamily: FONT, fontSize: '17px', color: '#ffffff',
     }).setDepth(DEPTH.ui);
     this.weapons.on('changed', () => this.refreshWeaponUI());
     this.refreshWeaponUI();
@@ -1088,14 +1090,11 @@ export class GameScene extends Phaser.Scene {
     const room = this.dungeon.current;
     const mod = room?.mod ? FUN.mods.find((m) => m.id === room.mod) : undefined;
     const parts: string[] = [];
-    if (mod) parts.push(`${mod.icon} ${mod.name}：${mod.desc}${room.cleared ? '（已結束）' : ''}`);
-    if (this.quest) parts.push(`📜 委託：再清 ${this.quest.left} 間戰鬥房`);
-    const c = this.causality;
-    const hist = [c.flowers ? `守護花×${c.flowers}` : '', c.notes ? `Boss 血量 −${Math.round((1 - Math.pow(0.85, c.notes)) * 100)}%` : '',
-      c.kitten ? '商店 75 折' : '', c.bury ? `埋砂×${c.bury}` : ''].filter(Boolean);
-    if (hist.length) parts.push(`⌛ 改寫的歷史：${hist.join('、')}`);
-    if (this.dungeon.forceRift) parts.push('⌛ 時空正在扭曲……');
-    this.modText.setText(parts.join('\n')).setColor(mod?.curse && !room.cleared ? '#ff9aa8' : '#ffe9a8');
+    // 黑帝斯式：畫面上不放說明文字。詞條只在戰鬥中顯示名稱（說明在進房時的橫幅、暫停畫面看得到）
+    if (mod && !room.cleared) parts.push(mod.name);
+    if (this.quest) parts.push(`委託 ${this.quest.left}`);
+    this.modText.setText(parts.join('　'));
+    goldify(this.modText, mod?.curse && !room.cleared ? 'red' : 'gold', 4);
   }
 
   onRoomModStart(id: RoomModId): void {
@@ -1142,8 +1141,12 @@ export class GameScene extends Phaser.Scene {
     const [a, b] = this.weapons.slots;
     const cur = this.weapons.weapon;
     const other = this.weapons.slots[1 - this.weapons.active];
-    this.weaponText.setText(other ? `${cur.name}\n⇄ ${other.name}` : cur.name);
-    this.weaponText.setColor(RARITY[cur.rarity].color);
+    this.weaponText.setText(cur.name);
+    goldify(this.weaponText, paletteFor(RARITY[cur.rarity].color), 4);
+    void other;
+    this.tweens.killTweensOf(this.weaponText);
+    this.weaponText.setAlpha(1);
+    this.tweens.add({ targets: this.weaponText, alpha: 0, delay: 1400, duration: 500 });
     this.swapBtn.setEnabled(!!(a && b));
   }
 
@@ -1165,6 +1168,7 @@ export class GameScene extends Phaser.Scene {
     for (const wp of this.weaponPickups) {
       if (!wp.alive) continue;
       wp.update(dt);
+      wp.showLabel((p.x - wp.x) ** 2 + (p.y - wp.y) ** 2 < 220 ** 2, dt);
       const inside = (p.x - wp.x) ** 2 + (p.y - wp.y) ** 2 < (p.radius + 30) ** 2;
       if (!inside) {
         wp.armed = true;
@@ -1219,9 +1223,8 @@ export class GameScene extends Phaser.Scene {
     const art = this.textures.exists('obj_box');
     const sprite = this.add.image(x, y, art ? 'obj_box' : 'box').setDisplaySize(art ? 120 : 84, art ? 106 : 70)
       .setDepth(art ? ySortDepth(y + 30) : DEPTH.pickup);
-    const label = this.add.text(x, y - 52, '紙箱（鑽進去躲 4 秒）', {
-      fontFamily: FONT, fontSize: '15px', color: '#e8d0a8', stroke: '#000', strokeThickness: 3,
-    }).setOrigin(0.5).setDepth(DEPTH.pickup + 1);
+    const label = this.add.text(x, y - 52, '', { fontFamily: FONT, fontSize: '1px' }).setVisible(false);
+    this.boxRing = this.add.graphics().setDepth(DEPTH.projectile - 1);
     this.box = { x, y, time: 4, sprite, label };
   }
 
@@ -1245,19 +1248,26 @@ export class GameScene extends Phaser.Scene {
     const p = this.player;
     const inside = b.time > 0 && Math.abs(p.x - b.x) < 40 && Math.abs(p.y - b.y) < 34;
     if (inside && !this.playerHidden) {
-      this.fx.floatText(b.x, b.y - 60, '躲進紙箱！', '#ffd166', 20);
       Sound.play('card');
     }
     this.playerHidden = inside;
     p.sprite.setAlpha(inside ? 0.25 : p.sprite.alpha);
-    if (!inside && b.time > 0) b.label.setText(`紙箱（還能躲 ${b.time.toFixed(1)} 秒）`);
+    // 紙箱上方的倒數圓環（剩餘可躲時間）
+    if (this.boxRing) {
+      const g = this.boxRing;
+      g.clear();
+      const near = (p.x - b.x) ** 2 + (p.y - b.y) ** 2 < 200 ** 2;
+      if (b.time > 0 && near) {
+        g.fillStyle(0x1a1008, 0.7).fillCircle(b.x, b.y - 78, 15);
+        g.lineStyle(5, inside ? 0x9bff8a : 0xffd166, 1).beginPath()
+          .arc(b.x, b.y - 78, 12, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (b.time / 4), false).strokePath();
+      }
+    }
     if (inside) {
       b.time -= dt;
-      b.label.setText(`躲藏中… ${b.time.toFixed(1)}s`);
       b.sprite.setRotation(Math.sin(this.time.now / 60) * 0.05);
       if (b.time <= 0) {
         this.playerHidden = false;
-        b.label.setText('紙箱壞掉了');
         b.sprite.setAlpha(0.4).setRotation(0.3);
         this.fx.shatter(b.x, b.y, 0xc8a070, 30, 8);
       }
@@ -1379,6 +1389,7 @@ export class GameScene extends Phaser.Scene {
     for (const rp of this.relicPickups) {
       if (!rp.alive) continue;
       rp.update(dt);
+      rp.showLabel((p.x - rp.x) ** 2 + (p.y - rp.y) ** 2 < 220 ** 2, dt);
       const inside = (p.x - rp.x) ** 2 + (p.y - rp.y) ** 2 < (p.radius + 30) ** 2;
       if (!inside) {
         rp.armed = true;
@@ -1425,6 +1436,7 @@ export class GameScene extends Phaser.Scene {
   // ---- 金幣 ----
 
   dropCoins(x: number, y: number, n: number): void {
+    if (WORLD.active) ({ x, y } = nearestFree(x, y, 30));
     n = Math.round(n * (1 + this.mutations.value('greed') / 100) * (this.roomMod === 'golden' ? 3 : 1) * this.relics.coinMul);
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2;
@@ -1442,7 +1454,8 @@ export class GameScene extends Phaser.Scene {
       const dx = p.x - c.x;
       const dy = p.y - c.y;
       const d = Math.hypot(dx, dy);
-      if (c.t > 0.35 && d < 170) {
+      const pulled = c.t > 0.35 && d < 170;
+      if (pulled) {
         const sp = 650;
         c.vx = (dx / d) * sp;
         c.vy = (dy / d) * sp;
@@ -1450,8 +1463,17 @@ export class GameScene extends Phaser.Scene {
         c.vx *= Math.pow(0.02, dt);
         c.vy *= Math.pow(0.02, dt);
       }
-      c.x = Math.max(ARENA.x + 8, Math.min(ARENA_RIGHT - 8, c.x + c.vx * dt));
-      c.y = Math.max(ARENA.y + 8, Math.min(ARENA_BOTTOM - 8, c.y + c.vy * dt));
+      const nx = Math.max(ARENA.x + 8, Math.min(ARENA_RIGHT - 8, c.x + c.vx * dt));
+      const ny = Math.max(ARENA.y + 8, Math.min(ARENA_BOTTOM - 8, c.y + c.vy * dt));
+      if (WORLD.active && !pulled && circleBlocked(nx, ny, 10)) {
+        // 撞到水池、桌子：彈回來，不會滑進去；已經在裡面的推回地板
+        c.vx *= -0.4;
+        c.vy *= -0.4;
+        if (circleBlocked(c.x, c.y, 10)) ({ x: c.x, y: c.y } = nearestFree(c.x, c.y, 14));
+      } else {
+        c.x = nx;
+        c.y = ny;
+      }
       // 金幣左右翻轉（依貼圖實際大小算比例，不會被拉長）
       const base = 22 / c.sprite.width;
       c.sprite.setPosition(c.x, c.y).setScale(base * (0.15 + 0.85 * Math.abs(Math.cos(c.t * 8))), base);

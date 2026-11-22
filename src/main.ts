@@ -95,4 +95,9 @@ window.visualViewport?.addEventListener('resize', onViewportChange);
   const want = computeLayout().gameW;
   if (layoutStale || Math.abs(want - GAME_W) >= 24) rebuild();
 };
-onViewportChange();
+// 先等思源宋體載好（最多 2.5 秒），避免畫面先用系統字再換字
+const fontReady = Promise.race([
+  Promise.all(['700 24px "Noto Serif TC"', '500 20px "Noto Serif TC"'].map((f) => document.fonts.load(f, '坩堝花園金幣'))),
+  new Promise((r) => setTimeout(r, 2500)),
+]).catch(() => undefined);
+void fontReady.then(onViewportChange);

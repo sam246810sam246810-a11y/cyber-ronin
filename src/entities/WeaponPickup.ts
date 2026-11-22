@@ -1,3 +1,4 @@
+import { goldify, paletteFor } from '../ui/textStyle';
 import Phaser from 'phaser';
 import { isArtTexture } from '../utils';
 import { DEPTH, FONT, RARITY } from '../config';
@@ -21,11 +22,21 @@ export class WeaponPickup {
     const label = scene.add.text(x, y - 46, weapon.name, {
       fontFamily: FONT, fontSize: '17px', color: RARITY[weapon.rarity].color, fontStyle: 'bold', stroke: '#000', strokeThickness: 4,
     }).setOrigin(0.5).setDepth(DEPTH.pickup + 2);
+    goldify(label, paletteFor(RARITY[weapon.rarity].color), 4);
+    label.setAlpha(0);
+    this.label = label;
     this.objs = [glow, ring, this.icon, label];
     if (weapon.rarity >= 2) {
       const beam = scene.add.rectangle(x, y - 70, 12, 140, c, 0.6).setDepth(DEPTH.pickup);
       scene.tweens.add({ targets: beam, alpha: 0, scaleX: 3, duration: 800, onComplete: () => beam.destroy() });
     }
+  }
+
+  private label!: Phaser.GameObjects.Text;
+
+  /** 玩家靠近才顯示名字 */
+  showLabel(near: boolean, dt: number): void {
+    this.label.setAlpha(Math.max(0, Math.min(1, this.label.alpha + (near ? 6 : -6) * dt)));
   }
 
   update(dt: number): void {

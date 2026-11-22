@@ -192,7 +192,7 @@ export const STORAGE_KEYS = {
   progress: 'crucible-garden.progress.v1',
 } as const;
 
-export const FONT = "'PingFang TC','Noto Sans TC','Microsoft JhengHei','Heiti TC',system-ui,sans-serif";
+export const FONT = "'Noto Serif TC','Songti TC','PMingLiU','PingFang TC','Noto Sans TC','Microsoft JhengHei','Heiti TC',system-ui,sans-serif";
 
 /**
  * 難度曲線：敵人隨「全程第幾層」指數成長，並依玩家火力自動追趕。

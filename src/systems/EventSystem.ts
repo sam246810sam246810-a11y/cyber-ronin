@@ -55,6 +55,8 @@ interface RoomObject {
   reach?: number;
   still?: boolean;
   objs: Phaser.GameObjects.GameObject[];
+  /** 名牌（靠近才顯示） */
+  tag?: (Phaser.GameObjects.Text | Phaser.GameObjects.NineSlice)[];
   sprite: Phaser.GameObjects.Image;
   npc?: NpcKind;
   /** 大廳雕像對應的角色 id */
@@ -137,7 +139,12 @@ export class EventSystem {
     if (!big) this.game.tweens.add({ targets: glow, scale: glow.scale * 1.25, alpha: 0.1, duration: 700, yoyo: true, repeat: -1 });
     const p = this.game.player;
     const near = (p.x - x) ** 2 + (p.y - y) ** 2 < 70 ** 2;
+    if (kind !== 'statue') {
+      labelObj.setAlpha(0);
+      plate?.setAlpha(0);
+    }
     const o: RoomObject = { kind, x, y, t: 0, armed: !near, objs: plate ? [glow, sprite, plate, labelObj] : [glow, sprite, labelObj], sprite, npc, extra,
+      tag: plate ? [plate, labelObj] : [labelObj],
       reach: big ? Math.max(48, Math.min(sw, sh) * 0.42) : undefined, still: big && kind !== 'npc' };
     this.list.push(o);
     if (kind === 'cauldron') {
@@ -163,6 +170,11 @@ export class EventSystem {
     const p = this.game.player;
     for (const o of [...this.list]) {
       o.t += dt;
+      // 名牌：走到附近才淡入（大廳的雕像名字一直顯示，方便選角）
+      if (o.tag && o.kind !== 'statue') {
+        const near = (p.x - o.x) ** 2 + (p.y - o.y) ** 2 < 230 ** 2;
+        for (const t of o.tag) t.setAlpha(Math.max(0, Math.min(1, t.alpha + (near ? 6 : -6) * dt)));
+      }
       if (o.kind === 'portal' || o.kind === 'start') { /* 旋轉由 tween 處理 */ }
       else if (o.kind === 'stairs') o.sprite.setRotation(Math.sin(o.t) * 0.05);
       else if (!o.still && o.kind !== 'cauldron' && o.kind !== 'shelf' && o.kind !== 'bookshelf') o.sprite.setY(o.y + Math.sin(o.t * 3) * (o.reach ? 2 : 4));
