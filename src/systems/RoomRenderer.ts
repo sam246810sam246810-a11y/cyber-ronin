@@ -191,6 +191,8 @@ export class RoomRenderer {
     if (tint !== undefined) img.setTint(tint);
 
     // 沒用到的出口：木箱堆在拱門／階梯「裡面」（牆的位置），不會擋到房間裡畫好的東西
+    // 封住出口的木箱範圍：跟擺設切片重疊的話，切片要一直顯示（擺設在木箱前面）
+    const crateBounds: Phaser.Geom.Rectangle[] = [];
     for (const p of l.plugs ?? []) {
       const v = p.vis;
       if (!this.has('gh_crates')) continue;
@@ -202,6 +204,7 @@ export class RoomRenderer {
       else box.setPosition(v.x + v.w / 2, v.y + v.h * 1.02).setScale((v.w * 1.1) / box.width).setFlipX(p.dir === 'e');
       if (tint !== undefined) box.setTint(tint);
       this.add(box);
+      crateBounds.push(box.getBounds());
     }
 
     // 前景遮擋：把圖上「站著的」擺設（柱子、雕像、櫃子…）切一份蓋在上面，跟角色一起前後排序。
@@ -234,8 +237,9 @@ export class RoomRenderer {
         .setDisplaySize(sw / kx, sh / ky).setFlipX(sc.flip).setDepth(ySortDepth(b.y + b.h * 0.6));
       if (tint !== undefined) ov.setTint(tint);
       this.add(ov);
-      ov.setAlpha(0).setVisible(false);
-      this.occluders.push({ img: ov, x0, x1, y0: top, y1: b.y + b.h, foot: b.y + b.h * 0.6 });
+      const always = crateBounds.some((r) => Phaser.Geom.Intersects.RectangleToRectangle(r, ov.getBounds()));
+      ov.setAlpha(always ? 1 : 0).setVisible(always);
+      this.occluders.push({ img: ov, x0, x1, y0: top, y1: b.y + b.h, foot: b.y + b.h * 0.6, always });
     }
   }
 
@@ -261,7 +265,7 @@ export class RoomRenderer {
   }
 
   /** 前景遮擋物：角色躲在後面時變半透明（看得到自己在哪，又保留前後感） */
-  private occluders: { img: Phaser.GameObjects.Image; x0: number; x1: number; y0: number; y1: number; foot: number }[] = [];
+  private occluders: { img: Phaser.GameObjects.Image; x0: number; x1: number; y0: number; y1: number; foot: number; always: boolean }[] = [];
 
   /**
    * 擺設切片平常完全隱形（背景本來就畫著它），只有角色躲在它後面時才出現：
@@ -269,10 +273,10 @@ export class RoomRenderer {
    */
   updateOcclusion(actors: { x: number; y: number; h: number; player: boolean }[]): void {
     for (const o of this.occluders) {
-      let target = 0;
+      let target = o.always ? 1 : 0;
       for (const a of actors) {
         const behind = a.y < o.foot && a.x + 40 > o.x0 && a.x - 40 < o.x1 && a.y > o.y0 - 20 && a.y - a.h < o.y1;
-        if (behind) target = Math.max(target, a.player ? 0.5 : 1);
+        if (behind) target = a.player ? 0.5 : Math.max(target, 1);
       }
       const v = o.img.alpha + (target - o.img.alpha) * 0.3;
       o.img.setAlpha(v < 0.02 ? 0 : v).setVisible(v >= 0.02);
