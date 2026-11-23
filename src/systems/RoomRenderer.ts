@@ -207,6 +207,8 @@ export class RoomRenderer {
     // 前景遮擋：把圖上「站著的」擺設（柱子、雕像、櫃子…）切一份蓋在上面，跟角色一起前後排序。
     // 角色走到擺設後面時會被擋住，不會畫在擺設上面。水池、溪流這種平的不用。
     const tex = s.textures.get(sc.key).getSourceImage() as HTMLImageElement;
+    // 前景圖只有擺設的像素（地板是透明的），角色在擺設後面時才不會被一整塊地板蓋住
+    const fgKey = this.foreground(sc.key, tex);
     const kx = tex.width / l.world.w;
     const ky = tex.height / l.world.h;
     for (const b of l.walls) {
@@ -225,16 +227,37 @@ export class RoomRenderer {
       const sw = Math.round((x1 - x0) * kx);
       const sh = Math.round((y1 - y0) * ky);
       const fname = `occ_${sx}_${sy}_${sw}_${sh}`;
-      const texObj = s.textures.get(sc.key);
+      const texObj = s.textures.get(fgKey);
       if (!texObj.has(fname)) texObj.add(fname, 0, sx, sy, sw, sh);
       const wx = sc.flip ? l.world.w - (sx + sw) / kx : sx / kx;
-      const ov = s.add.image(l.world.x + wx, l.world.y + sy / ky, sc.key, fname).setOrigin(0, 0)
+      const ov = s.add.image(l.world.x + wx, l.world.y + sy / ky, fgKey, fname).setOrigin(0, 0)
         .setDisplaySize(sw / kx, sh / ky).setFlipX(sc.flip).setDepth(ySortDepth(b.y + b.h * 0.6));
       if (tint !== undefined) ov.setTint(tint);
       this.add(ov);
       ov.setAlpha(0).setVisible(false);
       this.occluders.push({ img: ov, x0, x1, y0: top, y1: b.y + b.h, foot: b.y + b.h * 0.6 });
     }
+  }
+
+  /**
+   * 原圖＋遮罩 → 只有擺設的前景圖（canvas）。只保留目前這一張，換場景時把舊的刪掉省記憶體。
+   * 沒有遮罩檔就退回用原圖切（舊行為）。
+   */
+  private foreground(key: string, img: HTMLImageElement): string {
+    const s = this.scene;
+    const fgKey = `${key}_fg`;
+    if (s.textures.exists(fgKey)) return fgKey;
+    if (!s.textures.exists(`${key}_mask`)) return key;
+    for (const k of s.textures.getTextureKeys()) if (k.endsWith('_fg') && k.startsWith('scene_')) s.textures.remove(k);
+    const ct = s.textures.createCanvas(fgKey, img.width, img.height);
+    if (!ct) return key;
+    const ctx = ct.getContext();
+    ctx.drawImage(img, 0, 0);
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.drawImage(s.textures.get(`${key}_mask`).getSourceImage() as HTMLImageElement, 0, 0, img.width, img.height);
+    ctx.globalCompositeOperation = 'source-over';
+    ct.refresh();
+    return fgKey;
   }
 
   /** 前景遮擋物：角色躲在後面時變半透明（看得到自己在哪，又保留前後感） */

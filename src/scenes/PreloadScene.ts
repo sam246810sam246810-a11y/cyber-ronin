@@ -19,6 +19,7 @@ export const ART_SPRITES = [
 const ART_UI = [
   'door_open', 'door_locked', 'ui_joy_base', 'ui_joy_knob', 'ui_btn', 'ui_ic_dash', 'ui_ic_skill', 'ui_ic_brew', 'ui_ic_swap',
   'ui_pause', 'ui_slot', 'ui_panel', 'ui_card', 'ui_dialog',
+  'ui_dialog_plain', 'ui_dialog_ornT', 'ui_dialog_ornB', 'ui_notice_plain', 'ui_notice_ornT', 'ui_notice_ornB', 'ui_hud_plaque_plain', 'ui_hud_plaque_ornB',
   'ui_hud_plaque', 'ui_nameplate', 'ui_title_banner', 'ui_minimap', 'ui_boss_frame', 'ui_notice', 'ui_gold_btn', 'ui_tile', 'logo',
   'ter_grass', 'ter_burning', 'ter_toxic', 'ter_water', 'ter_frozen', 'ter_electric', 'ter_oil', 'ter_sun',
   'proj_dart', 'proj_bomb', 'proj_spore',
@@ -56,7 +57,11 @@ export class PreloadScene extends Phaser.Scene {
     // 大地圖積木（溫室區 gh_*）：可平鋪的牆是 jpg，其餘透明 png
     for (const k of KIT_JPG) this.load.image(k, `art/${k}.jpg`);
     // 手工房間場景（src/data/scenes.ts）
-    for (const k of SCENES.map((s) => s.key)) this.load.image(k, `art/${k}.jpg`);
+    for (const k of SCENES.map((s) => s.key)) {
+      this.load.image(k, `art/${k}.jpg`);
+      // 擺設遮罩（白＝擺設）：進房時和原圖合成前景遮擋圖
+      this.load.image(`${k}_mask`, `art/${k}_mask.png`);
+    }
     for (const k of KIT_PNG) this.load.image(k, `art/${k}.png`);
     // 圖示圖集：聖物、突變卡、坩堝升級、神話藥水、小地圖房間（frame 名稱見 icons.json）
     this.load.atlas('icons', 'art/icons.png', 'art/icons.json');

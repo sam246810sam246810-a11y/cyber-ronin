@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { Frame } from '../ui/frame';
 import { COLORS, FONT, GAME_H, GAME_W, MYTHIC, RIGHT, SAFE_X } from '../config';
 import { ELEMENTS, hexToInt } from '../data';
 import type { RunSummary } from './GameScene';
@@ -17,16 +18,16 @@ export class PauseScene extends Phaser.Scene {
   create(d: RunSummary): void {
     // 遊戲畫面壓暗留在後面，內容放在黃銅木框裡
     this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x05030a, 0.72).setInteractive();
-    if (isArtTexture(this, 'ui_hud_plaque')) {
-      this.add.nineslice(SAFE_X + 20 + (RIGHT - SAFE_X - 480) / 2, 392, 'ui_hud_plaque', undefined, RIGHT - SAFE_X - 460, 644, 70, 70, 44, 50)
+    if (isArtTexture(this, 'ui_dialog')) {
+      new Frame(this, 'ui_dialog', SAFE_X + 20 + (RIGHT - SAFE_X - 480) / 2, 56 + 325, RIGHT - SAFE_X - 460, 650, 0.4)
         .setAlpha(0.96);
     }
     goldify(this.add.text(SAFE_X + 60, 26, '暫停', { fontFamily: FONT, fontSize: '40px' }));
     this.add.text(SAFE_X + 190, 44, `${d.character}・${d.region}　已喝 ${d.drinks} 瓶`, { fontFamily: FONT, fontSize: '20px', color: COLORS.textDim });
     ELEMENTS.forEach((e, i) => {
       const x = SAFE_X + 80 + i * 110;
-      this.add.image(x - 16, 110, `ing_${e.id}`).setDisplaySize(26, 26);
-      this.add.text(x + 2, 110, String(Math.round(d.elements[e.id] * 10) / 10), {
+      this.add.image(x - 16, 124, `ing_${e.id}`).setDisplaySize(26, 26);
+      this.add.text(x + 2, 124, String(Math.round(d.elements[e.id] * 10) / 10), {
         fontFamily: FONT, fontSize: '19px', color: e.color, fontStyle: 'bold',
       }).setOrigin(0, 0.5);
     });

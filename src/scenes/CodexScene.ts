@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { Frame } from '../ui/frame';
 import { goldify } from '../ui/textStyle';
 import { isArtTexture } from '../utils';
 import { COLORS, FONT, GAME_H, GAME_W, MYTHIC, SAFE_X, cx } from '../config';
@@ -22,7 +23,7 @@ export class CodexScene extends Phaser.Scene {
       const bgi = this.add.image(GAME_W / 2, GAME_H / 2, 'bg_codex').setInteractive();
       bgi.setScale(Math.max(GAME_W / bgi.width, GAME_H / bgi.height));
       this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x05030a, 0.5);
-      this.add.nineslice(GAME_W / 2, 34, 'ui_nameplate', undefined, 270, 60, 34, 34, 22, 22);
+      new Frame(this, 'ui_nameplate', GAME_W / 2, 34, 270, 60);
       goldify(this.add.text(GAME_W / 2, 34, '配方圖鑑', { fontFamily: FONT, fontSize: '28px' })).setOrigin(0.5);
     } else {
       this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, COLORS.bg, 1).setInteractive();

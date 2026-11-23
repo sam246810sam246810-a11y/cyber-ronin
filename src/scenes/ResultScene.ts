@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { Frame } from '../ui/frame';
 import { goldify } from '../ui/textStyle';
 import { isArtTexture } from '../utils';
 import { COLORS, FONT, GAME_H, GAME_W, cx } from '../config';
@@ -34,7 +35,7 @@ export class ResultScene extends Phaser.Scene {
       const bgi = this.add.image(GAME_W / 2, GAME_H / 2, bgKey);
       bgi.setScale(Math.max(GAME_W / bgi.width, GAME_H / bgi.height));
       this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x05030a, 0.45);
-      if (isArtTexture(this, 'ui_dialog')) this.add.nineslice(GAME_W / 2, 410, 'ui_dialog', undefined, Math.min(1180, GAME_W - 60), 560, 70, 70, 80, 50).setAlpha(0.94);
+      if (isArtTexture(this, 'ui_dialog')) new Frame(this, 'ui_dialog', GAME_W / 2, 410, Math.min(1180, GAME_W - 60), 560).setAlpha(0.94);
     }
     goldify(this.add.text(GAME_W / 2, 64, d.victory ? '勝利！' : '倒下了…', {
       fontFamily: FONT, fontSize: '62px',

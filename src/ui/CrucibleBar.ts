@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { Frame, fitText } from './frame';
 import { isArtTexture } from '../utils';
 import { COLORS, DEPTH, FONT, RARITY, RIGHT } from '../config';
 import { RECIPES, hexToInt, potionQuality, recipeKey } from '../data';
@@ -13,7 +14,9 @@ export class CrucibleBar {
   private readonly art: boolean;
   private slotIcons: Phaser.GameObjects.Image[] = [];
   private hint: Phaser.GameObjects.Text;
-  private panel: Phaser.GameObjects.Rectangle;
+  private hintY = 0;
+  private hintW = 160;
+  private panel: Phaser.GameObjects.Rectangle | Frame;
   /** 煉成按鈕會用到的位置（爆光特效） */
   readonly cx: number;
   readonly cy: number;
@@ -24,8 +27,22 @@ export class CrucibleBar {
     this.cy = 386;
     this.cx = RIGHT - 150;
     this.art = isArtTexture(scene, 'ui_slot');
-    this.panel = scene.add.rectangle(this.cx, this.cy, 3 * size + 4 * gap, size + 2 * gap, 0x120d18, 0.55)
-      .setStrokeStyle(2, COLORS.accent, 0.35).setDepth(DEPTH.ui - 1);
+    // 黃銅框：上排提示字、下排三格，全部在木頭區裡
+    const innerW = 3 * size + 2 * gap + 16;
+    const innerH = size + 26;
+    if (isArtTexture(scene, 'ui_hud_plaque')) {
+      const { w, h } = Frame.sizeFor(scene, 'ui_hud_plaque', innerW, innerH, 0.42);
+      const f = new Frame(scene, 'ui_hud_plaque', this.cx, 0, w, h, 0.42).setDepth(DEPTH.ui - 1).setAlpha(0.92);
+      // 讓三格的中心落在 cy：inner 底部 = 格子底部 + 4
+      f.setY(this.cy + size / 2 + 4 - f.inner.bottom);
+      this.panel = f;
+      this.hintY = f.y + f.inner.y + 12;
+      this.hintW = f.inner.width - 6;
+    } else {
+      this.panel = scene.add.rectangle(this.cx, this.cy - 12, 3 * size + 4 * gap, size + 2 * gap + 24, 0x120d18, 0.55).setDepth(DEPTH.ui - 1);
+      this.hintY = this.cy - size / 2 - 12;
+      this.hintW = 3 * size + 4 * gap;
+    }
     [-1, 0, 1].forEach((k, i) => {
       const x = this.cx + k * (size + gap);
       const bg = scene.add.image(x, this.cy, this.art ? 'ui_slot' : 'slot').setDepth(DEPTH.ui).setDisplaySize(size, size).setAlpha(0.8)
@@ -37,7 +54,7 @@ export class CrucibleBar {
       this.slotBgs.push(bg);
       this.slotIcons.push(scene.add.image(x, this.cy, 'ing_J').setDepth(DEPTH.ui + 1).setDisplaySize(32, 32).setVisible(false));
     });
-    this.hint = scene.add.text(this.cx, this.cy - size / 2 - 16, '', {
+    this.hint = scene.add.text(this.cx, this.hintY, '', {
       fontFamily: FONT, fontSize: '14px', color: COLORS.textDim, stroke: '#000', strokeThickness: 3,
     }).setOrigin(0.5).setDepth(DEPTH.ui);
 
@@ -70,10 +87,12 @@ export class CrucibleBar {
       const key = recipeKey(mats.map((m) => m.el));
       const q = RARITY[potionQuality(mats)];
       this.hint.setText(`${q.name}・${CodexStore.has(key) ? RECIPES[key].name : '未知配方'}　${fission}`).setColor(q.color);
-      this.panel.setStrokeStyle(3, hexToInt(q.color), 0.9);
+      fitText(this.hint.setFontSize(14), this.hintW, 20, 10);
+      if (this.panel instanceof Phaser.GameObjects.Rectangle) this.panel.setStrokeStyle(3, hexToInt(q.color), 0.9);
     } else {
       this.hint.setText(c.filled ? fission : '').setColor('#ff9ab0');
-      this.panel.setStrokeStyle(2, COLORS.accent, 0.35);
+      fitText(this.hint.setFontSize(14), this.hintW, 20, 10);
+      if (this.panel instanceof Phaser.GameObjects.Rectangle) this.panel.setStrokeStyle(2, COLORS.accent, 0.35);
     }
   }
 }

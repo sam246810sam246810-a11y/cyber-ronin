@@ -885,7 +885,11 @@ export class GameScene extends Phaser.Scene {
     if (!room.layout) {
       const seed = this.layoutSeed + this.dungeon.floor * 31 + this.dungeon.regionIndex * 977;
       // 黑帝斯式：優先用手工場景（整張畫好的房間），沒載入才退回積木房間
-      const pick = pickScene(room, seed, this.dungeon.region.id);
+      let pick = pickScene(room, seed, this.dungeon.region.id);
+      // 測試用：window.__forceScene = { key, flip } 指定下一間房的場景
+      const force = (window as unknown as { __forceScene?: { key: string; flip: boolean } }).__forceScene;
+      const fdef = force && SCENES.find((d) => d.key === force.key);
+      if (fdef) pick = { def: fdef, flip: force.flip };
       room.layout = this.textures.exists(pick.def.key)
         ? buildSceneLayout(room, pick.def, pick.flip)
         : generateLayout(room, seed, GAME_W);
@@ -1257,7 +1261,7 @@ export class GameScene extends Phaser.Scene {
       const g = this.boxRing;
       g.clear();
       const near = (p.x - b.x) ** 2 + (p.y - b.y) ** 2 < 200 ** 2;
-      if (b.time > 0 && near) {
+      if (b.time > 0 && near && (inside || b.time < 3.95)) {
         g.fillStyle(0x1a1008, 0.7).fillCircle(b.x, b.y - 78, 15);
         g.lineStyle(5, inside ? 0x9bff8a : 0xffd166, 1).beginPath()
           .arc(b.x, b.y - 78, 12, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (b.time / 4), false).strokePath();

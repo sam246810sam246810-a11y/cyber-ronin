@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { ARENA_BOTTOM, COLORS, DEPTH, FONT, GAME_W, RIGHT } from '../config';
+import { Frame, fitText } from '../ui/frame';
+import { ARENA_BOTTOM, DEPTH, FONT, GAME_W, RIGHT } from '../config';
 import type { GameScene } from '../scenes/GameScene';
 import { ProgressStore } from './ProgressStore';
 
@@ -28,16 +29,18 @@ export class TutorialSystem {
   private current?: { step: Step; t: number };
   private box: Phaser.GameObjects.Container;
   private text: Phaser.GameObjects.Text;
+  private frame: Frame;
   private arrow: Phaser.GameObjects.Text;
   readonly enabled: boolean;
 
   constructor(private game: GameScene, active = true) {
     this.enabled = active && !ProgressStore.data.tutorialDone;
-    const bg = game.add.rectangle(0, 0, 680, 60, 0x1e1428, 0.94).setStrokeStyle(3, COLORS.gold, 1);
+    // 黃銅提示框：框的大小跟著文字，字放在木頭區正中間
+    this.frame = new Frame(game, 'ui_notice', 0, 0, 700, 80, 0.34);
     this.text = game.add.text(0, 0, '', {
-      fontFamily: FONT, fontSize: '21px', color: '#ffffff', align: 'center', wordWrap: { width: 650, useAdvancedWrap: true },
+      fontFamily: FONT, fontSize: '20px', color: '#fff4dc', align: 'center', wordWrap: { width: 640, useAdvancedWrap: true },
     }).setOrigin(0.5);
-    this.box = game.add.container(GAME_W / 2 - 60, ARENA_BOTTOM - 46, [bg, this.text]).setDepth(DEPTH.overlay - 5).setAlpha(0);
+    this.box = game.add.container(GAME_W / 2 - 60, ARENA_BOTTOM - 50, [this.frame, this.text]).setDepth(DEPTH.overlay - 5).setAlpha(0);
     this.arrow = game.add.text(0, 0, '▼', { fontFamily: FONT, fontSize: '34px', color: '#ffd166', stroke: '#000', strokeThickness: 4 })
       .setOrigin(0.5).setDepth(DEPTH.overlay - 4).setVisible(false);
     if (this.enabled) {
@@ -60,7 +63,11 @@ export class TutorialSystem {
 
     if (!this.current && this.queue.length) {
       this.current = { step: this.queue.shift()!, t: 0 };
-      this.text.setText(TEXT[this.current.step]);
+      this.text.setFontSize(20).setText(TEXT[this.current.step]);
+      fitText(this.text, 640, 56, 14);
+      const { w, h } = Frame.sizeFor(g, 'ui_notice', this.text.width + 40, this.text.height + 8, 0.34);
+      this.frame.resize(Math.max(w, 360), h);
+      this.text.setPosition(this.frame.inner.centerX, this.frame.inner.centerY);
       g.tweens.killTweensOf(this.box);
       this.box.setAlpha(0);
       g.tweens.add({ targets: this.box, alpha: 1, duration: 200 });

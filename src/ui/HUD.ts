@@ -2,9 +2,12 @@ import Phaser from 'phaser';
 import { iconOrText } from './icons';
 import { hasIcon, isArtTexture } from '../utils';
 import { goldify, paletteFor } from './textStyle';
+import { Frame, fitText } from './frame';
 import { ARENA, COLORS, DEPTH, FONT, GAME_W, RARITY, RIGHT, SAFE_X } from '../config';
 
 const RARITY_COLORS = RARITY.map((r) => r.color);
+/** 左上框的框線縮放 */
+const HUD_K = 0.5;
 import type { Player } from '../entities/Player';
 import { formatTime } from '../utils';
 
@@ -18,11 +21,14 @@ export class HUD {
   private coinIcon!: Phaser.GameObjects.Image;
   private sandText!: Phaser.GameObjects.Text;
   private hpPill!: Phaser.GameObjects.Graphics;
-  private hpPanel?: Phaser.GameObjects.NineSlice;
+  private hpPanel?: Frame;
+  /** 左上框內容的左上角 */
+  private ix = 0;
+  private iy = 0;
   private sandIcon?: Phaser.GameObjects.Image;
-  private infoPlate?: Phaser.GameObjects.NineSlice;
+  private infoPlate?: Frame;
   private bossFrame?: Phaser.GameObjects.Image;
-  private toastFrame?: Phaser.GameObjects.NineSlice;
+  private toastFrame?: Frame;
   private dangerText: Phaser.GameObjects.Text;
   private bossName: Phaser.GameObjects.Text;
   private banner: Phaser.GameObjects.Text;
@@ -37,8 +43,7 @@ export class HUD {
     const plaque = isArtTexture(scene, 'ui_hud_plaque') ? 'ui_hud_plaque' : isArtTexture(scene, 'ui_panel') ? 'ui_panel' : undefined;
     if (plaque) {
       // 黃銅木頭面板（九宮格拉伸，角落花紋不變形）
-      this.hpPanel = scene.add.nineslice(0, 0, plaque, undefined, 200, 90, 70, 70, 44, 50)
-        .setOrigin(0, 0).setDepth(DEPTH.ui - 1).setAlpha(0.95);
+      this.hpPanel = new Frame(scene, plaque, 0, 0, 220, 100, HUD_K).setDepth(DEPTH.ui - 1).setAlpha(0.95);
     }
     // 右上：暫停
     const pause = scene.add.container(RIGHT - 44, 44, isArtTexture(scene, 'ui_pause')
@@ -89,8 +94,8 @@ export class HUD {
     }).setOrigin(0.5);
     const items: Phaser.GameObjects.GameObject[] = [toastBg, this.toastText, this.toastSub];
     if (isArtTexture(scene, 'ui_notice')) {
-      this.toastFrame = scene.add.nineslice(0, -6, 'ui_notice', undefined, 780, 138, 80, 80, 60, 40);
-      toastBg.setFillStyle(0, 0).setSize(700, 82);
+      this.toastFrame = new Frame(scene, 'ui_notice', 0, 0, 760, 150, 0.42);
+      toastBg.setVisible(false);
       items.unshift(this.toastFrame);
     }
     this.toast = scene.add.container(GAME_W / 2, 120, items)
@@ -102,14 +107,18 @@ export class HUD {
     if (isArtTexture(this.scene, 'ui_nameplate')) {
       // 樓層＋危險度放在黃銅小名牌上，置中對齊小地圖
       if (!this.infoPlate) {
-        this.infoPlate = this.scene.add.nineslice(0, 0, 'ui_nameplate', undefined, 150, 56, 30, 30, 22, 22).setDepth(DEPTH.ui - 1);
+        this.infoPlate = new Frame(this.scene, 'ui_nameplate', 0, 0, 160, 60, 0.6).setDepth(DEPTH.ui - 1);
         this.waveText.setOrigin(0.5, 0);
         this.dangerText.setOrigin(0.5, 0);
       }
       const cxp = RIGHT - 18 - 84;
-      this.infoPlate.setPosition(cxp, y + 28);
-      this.waveText.setPosition(cxp, y + 6);
-      this.dangerText.setPosition(cxp, y + 26);
+      this.infoPlate.setPosition(cxp, y + 30);
+      const inner = this.infoPlate.inner;
+      fitText(this.waveText, inner.width, 22, 11);
+      fitText(this.dangerText, inner.width, 20, 11);
+      const top = y + 30 + inner.centerY - (this.waveText.height + this.dangerText.height) / 2;
+      this.waveText.setPosition(cxp, top);
+      this.dangerText.setPosition(cxp, top + this.waveText.height);
       return;
     }
     this.waveText.setY(y + 4);
@@ -126,9 +135,9 @@ export class HUD {
     this.relicCount = relics.length;
     this.layoutTopLeft(this.lastMaxHp);
     const rows = Math.ceil(this.lastMaxHp / 7);
-    const y = 28 + rows * 32 + 26;
+    const y = this.iy + rows * 30 + 28 + 16;
     relics.forEach((r, i) => {
-      const x = SAFE_X + 30 + i * 30;
+      const x = this.ix + 14 + i * 30;
       const c = parseInt(RARITY_COLORS[r.rarity].replace('#', ''), 16);
       this.relicIcons.push(
         this.scene.add.circle(x, y, 13, c, 0.35).setStrokeStyle(2, c, 1).setDepth(DEPTH.ui),
@@ -150,33 +159,46 @@ export class HUD {
     }
     this.waveText.setText('');
     this.dangerText.setText('');
+    this.layoutTopLeft(this.lastMaxHp);
   }
 
   /** 時之砂（本局） */
   setSand(n: number): void {
     this.sandText.setText(n ? (this.sandIcon ? String(n) : `⌛${n}`) : '');
     this.sandIcon?.setVisible(n > 0);
+    this.layoutTopLeft(this.lastMaxHp);
   }
 
   private layoutTopLeft(maxHp: number): void {
     this.lastMaxHp = maxHp;
     const perRow = 7;
     const rows = Math.ceil(maxHp / perRow);
-    const w = Math.min(maxHp, perRow) * 29 + 16;
-    const x0 = SAFE_X + 18;
-    const coinY = 28 + rows * 32;
-    const relicRow = this.relicCount ? 30 : 0;
     this.hpPill.clear();
-    const pw = Math.max(w, 30 * this.relicCount + 16, 150);
-    const ph = coinY + 14 + relicRow;
-    if (this.hpPanel) this.hpPanel.setPosition(x0 - 34, -10).setSize(Math.max(pw + 76, 220), Math.max(ph + 46, 116));
-    else this.hpPill.fillStyle(0x120d18, 0.5).fillRoundedRect(x0 - 8, 8, pw, ph, 14);
-    this.coinIcon.setPosition(x0 + 12, coinY - 6);
-    this.coinText.setPosition(x0 + 28, coinY - 6);
+    // 框裡的內容：愛心（每排 7 顆）→ 金幣／時之砂 → 聖物
+    const heartsW = Math.min(maxHp, perRow) * 29;
+    const coinW = 28 + this.coinText.width + (this.sandText?.text ? 16 + 24 + this.sandText.width : 0);
+    const cw = Math.max(heartsW, coinW, 30 * this.relicCount, 150);
+    const ch = rows * 30 + 28 + (this.relicCount ? 32 : 0);
+    const fx = SAFE_X + 6, fy = 4;
+    if (this.hpPanel) {
+      const { w, h } = Frame.sizeFor(this.scene, 'ui_hud_plaque', cw + 8, ch + 8, HUD_K);
+      this.hpPanel.resize(w, h).setPosition(fx + w / 2, fy + h / 2);
+      this.ix = this.hpPanel.x + this.hpPanel.inner.x + 4;
+      this.iy = this.hpPanel.y + this.hpPanel.inner.y + 4;
+    } else {
+      this.ix = SAFE_X + 18;
+      this.iy = 14;
+      this.hpPill.fillStyle(0x120d18, 0.5).fillRoundedRect(this.ix - 8, this.iy - 6, cw + 16, ch + 12, 14);
+    }
+    this.hearts.forEach((h, i) => h.setPosition(this.ix + 13 + (i % perRow) * 29, this.iy + 12 + Math.floor(i / perRow) * 30));
+    const coinY = this.iy + rows * 30 + 14;
+    this.coinIcon.setPosition(this.ix + 11, coinY);
+    this.coinText.setPosition(this.ix + 26, coinY);
+    const sx = this.ix + 26 + this.coinText.width + 16;
     if (this.sandIcon) {
-      this.sandIcon.setPosition(x0 + 96, coinY - 6);
-      this.sandText?.setPosition(x0 + 110, coinY - 6);
-    } else this.sandText?.setPosition(x0 + 86, coinY - 6);
+      this.sandIcon.setPosition(sx + 12, coinY);
+      this.sandText?.setPosition(sx + 26, coinY);
+    } else this.sandText?.setPosition(sx, coinY);
   }
 
   /** 最大血量會成長，最多 14 顆，每排 7 顆 */
@@ -194,6 +216,7 @@ export class HUD {
     this.ensureHearts(player.maxHp);
     this.hearts.forEach((h, i) => h.setVisible(i < player.maxHp).setAlpha(i < player.hp ? 1 : 0.2));
     this.waveText.setText(label);
+    this.infoPlate?.setVisible(!!label);
     this.timeText.setText(formatTime(time));
 
     this.bossBar.clear();
@@ -229,7 +252,9 @@ export class HUD {
   }
 
   setCoins(n: number): void {
+    if (this.coinText.text === String(n)) return;
     this.coinText.setText(String(n));
+    this.layoutTopLeft(this.lastMaxHp);
   }
 
   showBanner(text: string): void {
@@ -241,20 +266,41 @@ export class HUD {
     });
   }
 
+  /** 提示框：依文字決定框寬，標題、說明都放在木頭區裡面 */
+  private layoutToast(title: string, sub: string, color?: string): void {
+    const f = this.toastFrame!;
+    const maxInner = Math.min(900, GAME_W - 160);
+    this.toastText.setFontSize(26).setText(title);
+    goldify(this.toastText, paletteFor(color ?? '#ffd166'), 5);
+    this.toastSub.setFontSize(17).setWordWrapWidth(maxInner, true).setText(sub);
+    fitText(this.toastText, maxInner);
+    const innerW = Math.max(420, Math.min(maxInner, Math.max(this.toastText.width, this.toastSub.width) + 30));
+    this.toastSub.setWordWrapWidth(innerW, true);
+    fitText(this.toastSub, innerW, 48, 13);
+    const gap = sub ? 6 : 0;
+    const innerH = this.toastText.height + (sub ? gap + this.toastSub.height : 0);
+    const { w, h } = Frame.sizeFor(this.scene, 'ui_notice', innerW, innerH + 10, 0.42);
+    f.resize(w, h);
+    const top = f.inner.y + (f.inner.height - innerH) / 2;
+    this.toastText.setOrigin(0.5, 0).setPosition(f.inner.centerX, top);
+    this.toastSub.setOrigin(0.5, 0).setPosition(f.inner.centerX, top + this.toastText.height + gap).setVisible(!!sub);
+  }
+
   /** color：稀有度顏色（有傳入時加粗外框並延長顯示） */
   showToast(title: string, sub: string, color?: string): void {
     const legendary = !!color;
     const c = color ? parseInt(color.replace('#', ''), 16) : COLORS.gold;
     if (this.toastFrame) {
-      this.toastBg.setStrokeStyle(legendary ? 3 : 0, c, legendary ? 0.8 : 0);
-      goldify(this.toastText, paletteFor(color ?? '#ffd166'), 5);
+      this.layoutToast(title, sub, color);
     } else {
       this.toastBg.setStrokeStyle(legendary ? 5 : 3, c, 1);
       this.toastBg.setFillStyle(0x1e1428, 0.96);
       this.toastText.setColor(color ?? '#ffd166');
     }
-    this.toastText.setText(title);
-    this.toastSub.setText(sub);
+    if (!this.toastFrame) {
+      this.toastText.setText(title);
+      this.toastSub.setText(sub);
+    }
     this.scene.tweens.killTweensOf(this.toast);
     this.toast.setAlpha(0).setY(100);
     this.scene.tweens.add({

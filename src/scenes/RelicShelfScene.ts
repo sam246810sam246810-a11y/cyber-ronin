@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { Frame, fitText } from '../ui/frame';
 import { COLORS, FONT, GAME_H, GAME_W, RARITY, cx } from '../config';
 import { RELICS, RELIC_UNLOCK_COST, hexToInt } from '../data';
 import { MetaStore } from '../systems/MetaStore';
@@ -16,13 +17,14 @@ export class RelicShelfScene extends Phaser.Scene {
 
   create(): void {
     const art = isArtTexture(this, 'bg_relic') && hasIcon(this, `relic_${RELICS[0].id}`) && isArtTexture(this, 'ui_slot');
+    let detailFrame: Frame | undefined;
     if (art) {
       const bgi = this.add.image(GAME_W / 2, GAME_H / 2, 'bg_relic').setInteractive();
       bgi.setScale(Math.max(GAME_W / bgi.width, GAME_H / bgi.height));
       this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x05030a, 0.45);
-      this.add.nineslice(GAME_W / 2, 38, 'ui_nameplate', undefined, 300, 64, 34, 34, 22, 22);
+      new Frame(this, 'ui_nameplate', GAME_W / 2, 38, 300, 64);
       goldify(this.add.text(GAME_W / 2, 38, '聖物展示架', { fontFamily: FONT, fontSize: '28px' })).setOrigin(0.5);
-      this.add.nineslice(GAME_W / 2, 600, 'ui_notice', undefined, Math.min(920, GAME_W - 80), 96, 80, 80, 46, 36);
+      detailFrame = new Frame(this, 'ui_notice', GAME_W / 2, 606, Math.min(920, GAME_W - 80), 120, 0.42);
     } else {
       this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x05030a, 0.92).setInteractive();
       this.add.text(GAME_W / 2, 40, '聖物展示架', { fontFamily: FONT, fontSize: '34px', color: '#ffd166', fontStyle: 'bold' }).setOrigin(0.5);
@@ -32,10 +34,17 @@ export class RelicShelfScene extends Phaser.Scene {
       fontFamily: FONT, fontSize: '18px', color: '#9fe3ff',
     }).setOrigin(0.5);
 
-    const detailTitle = this.add.text(GAME_W / 2, 586, '點聖物查看效果', {
+    // 說明文字放在提示框的木頭區正中間（上下兩行）
+    const dcy = detailFrame ? detailFrame.innerCenterY : 600;
+    const dw = detailFrame ? detailFrame.inner.width - 20 : 880;
+    const detailTitle = this.add.text(GAME_W / 2, dcy - 14, '點聖物查看效果', {
       fontFamily: FONT, fontSize: '22px', color: '#ffffff', fontStyle: 'bold',
     }).setOrigin(0.5);
-    const detailBody = this.add.text(GAME_W / 2, 616, '', { fontFamily: FONT, fontSize: '18px', color: '#d8d0e6' }).setOrigin(0.5);
+    const detailBody = this.add.text(GAME_W / 2, dcy + 16, '', { fontFamily: FONT, fontSize: '18px', color: '#d8d0e6' }).setOrigin(0.5);
+    const fitDetail = () => {
+      fitText(detailTitle.setFontSize(22), dw, 30, 14);
+      fitText(detailBody.setFontSize(18), dw, 26, 12);
+    };
 
     guardInput(this);
     let selBg: Phaser.GameObjects.Rectangle | undefined;
@@ -48,7 +57,8 @@ export class RelicShelfScene extends Phaser.Scene {
       const on = MetaStore.relicUnlocked(r.id);
       const rc = hexToInt(RARITY[r.rarity].color);
       const cost = RELIC_UNLOCK_COST[r.rarity];
-      const bg = this.add.rectangle(x, y, 148, 96, on ? COLORS.panel : 0x15101c, art ? 0 : 1).setStrokeStyle(3, rc, on ? (art ? 0.7 : 1) : 0.35)
+      // 有美術時格子本身就有黃銅框，不再畫細線框；選到時才描一圈金色
+      const bg = this.add.rectangle(x, y, 148, 96, on ? COLORS.panel : 0x15101c, art ? 0 : 1).setStrokeStyle(art ? 0 : 3, rc, art ? 0 : on ? 1 : 0.35)
         .setInteractive({ useHandCursor: true });
       if (art) {
         // 黃銅格子＋聖物圖示；還沒解鎖的壓暗並加鎖頭
@@ -69,20 +79,23 @@ export class RelicShelfScene extends Phaser.Scene {
       }
       bg.on('pointerup', () => {
         detailTitle.setText(`【${RARITY[r.rarity].name}】${r.name}`).setColor(RARITY[r.rarity].color);
-        selBg?.setStrokeStyle(3, selBg.getData('rc') as number, 1);
+        selBg?.setStrokeStyle(art ? 0 : 3, selBg.getData('rc') as number, art ? 0 : 1);
         bg.setData('rc', rc);
-        bg.setStrokeStyle(6, 0xffffff, 1);
+        bg.setStrokeStyle(art ? 3 : 6, art ? 0xffe7a0 : 0xffffff, 1);
         selBg = bg;
         if (on) {
           detailBody.setText(r.desc).setColor('#d8d0e6');
+          fitDetail();
           return;
         }
         if (MetaStore.sand < cost) {
           detailBody.setText(`${r.desc}　—　解鎖需要 ⌛${cost}（時之砂不足）`).setColor('#d8d0e6');
+          fitDetail();
           return;
         }
         // 第一次點：顯示說明與價格；再點一次才解鎖
         detailBody.setText(`${r.desc}　—　再點一次花 ⌛${cost} 解鎖`).setColor('#ffd166');
+        fitDetail();
         picker.tap(i, () => {
           if (MetaStore.unlockRelic(r.id)) {
             Sound.play('fission');

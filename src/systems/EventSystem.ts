@@ -5,6 +5,7 @@ import type { GameScene } from '../scenes/GameScene';
 import type { EventOption } from '../scenes/EventScene';
 import type { Material, NpcKind, RarityIndex } from '../types';
 import { isArtTexture, pick } from '../utils';
+import { Frame } from '../ui/frame';
 import { goldify } from '../ui/textStyle';
 import type { Room } from './DungeonSystem';
 import { WORLD, nearestFree } from './WorldSystem';
@@ -56,7 +57,7 @@ interface RoomObject {
   still?: boolean;
   objs: Phaser.GameObjects.GameObject[];
   /** 名牌（靠近才顯示） */
-  tag?: (Phaser.GameObjects.Text | Phaser.GameObjects.NineSlice)[];
+  tag?: (Phaser.GameObjects.Text | Frame)[];
   sprite: Phaser.GameObjects.Image;
   npc?: NpcKind;
   /** 大廳雕像對應的角色 id */
@@ -131,11 +132,16 @@ export class EventSystem {
       fontFamily: FONT, fontSize: '22px', color: '#ffffff', fontStyle: 'bold', stroke: '#000', strokeThickness: 4,
     }).setOrigin(0.5).setDepth(big ? DEPTH.projectile - 1 : DEPTH.pickup + 3);
     // 文字風格 A：物件名稱放在黃銅名牌上（雕像名稱已經很短，名牌一樣適用）
-    const plate = isArtTexture(this.game, 'ui_nameplate') && info.name
-      ? this.game.add.nineslice(x, y - sh / 2 - 22, 'ui_nameplate', undefined, labelObj.width + 46, 44, 30, 30, 20, 20)
-        .setDepth(big ? DEPTH.projectile - 2 : DEPTH.pickup + 2)
-      : undefined;
-    if (plate) goldify(labelObj, 'gold', 4).setFontSize(20);
+    let plate: Frame | undefined;
+    if (isArtTexture(this.game, 'ui_nameplate') && info.name) {
+      labelObj.setFontSize(19);
+      goldify(labelObj, 'gold', 4);
+      // 名牌大小跟著文字：字一定在木頭區正中間
+      const { w, h } = Frame.sizeFor(this.game, 'ui_nameplate', labelObj.width + 10, labelObj.height - 2, 0.5);
+      plate = new Frame(this.game, 'ui_nameplate', x, y - sh / 2 - 22, w, Math.max(40, h), 0.5)
+        .setDepth(big ? DEPTH.projectile - 2 : DEPTH.pickup + 2);
+      labelObj.setPosition(plate.innerCenterX, plate.innerCenterY);
+    }
     if (!big) this.game.tweens.add({ targets: glow, scale: glow.scale * 1.25, alpha: 0.1, duration: 700, yoyo: true, repeat: -1 });
     const p = this.game.player;
     const near = (p.x - x) ** 2 + (p.y - y) ** 2 < 70 ** 2;

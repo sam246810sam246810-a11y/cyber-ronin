@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { Frame } from '../ui/frame';
 import { goldify, paletteFor } from '../ui/textStyle';
 import { isArtTexture } from '../utils';
 import { COLORS, FONT, GAME_H, GAME_W } from '../config';
@@ -67,7 +68,7 @@ export class EventScene extends Phaser.Scene {
       const y = 400;
       const c = hexToInt(d.color);
       const art = isArtTexture(this, 'ui_dialog');
-      const frame = art ? this.add.nineslice(0, -28, 'ui_dialog', undefined, cw + 24, 360, 60, 60, 90, 40) : this.add.rectangle(0, 0, 1, 1, 0, 0);
+      const frame = art ? new Frame(this, 'ui_dialog', 0, -28, cw + 24, 360) : this.add.rectangle(0, 0, 1, 1, 0, 0);
       const bg = this.add.rectangle(0, 8, art ? cw - 40 : cw, art ? 230 : 260, COLORS.panel, art ? 0 : 1)
         .setStrokeStyle(art ? 3 : 4, c, o.enabled ? (art ? 0.8 : 1) : 0.25);
       const label = this.add.text(0, -70, o.label, {

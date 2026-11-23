@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { Frame } from '../ui/frame';
 import { COLORS, FONT, GAME_H, GAME_W, RIGHT, SAFE_X, cx } from '../config';
 import { goldify } from '../ui/textStyle';
 import { hasIcon, isArtTexture } from '../utils';
@@ -81,7 +82,7 @@ export class MetaScene extends Phaser.Scene {
     const bg = this.add.image(GAME_W / 2, GAME_H / 2, 'bg_meta').setInteractive();
     bg.setScale(Math.max(GAME_W / bg.width, GAME_H / bg.height));
     this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x05030a, 0.25);
-    const title = this.add.nineslice(GAME_W / 2, 46, 'ui_nameplate', undefined, 400, 72, 34, 34, 22, 22);
+    const title = new Frame(this, 'ui_nameplate', GAME_W / 2, 46, 400, 72);
     goldify(this.add.text(GAME_W / 2, 46, '大坩堝・永久升級', { fontFamily: FONT, fontSize: '30px' })).setOrigin(0.5);
     void title;
     this.add.image(SAFE_X + 40, 44, 'icons', 'sand').setDisplaySize(34, 34);
@@ -89,7 +90,7 @@ export class MetaScene extends Phaser.Scene {
 
     guardInput(this);
     const TW = 380, TH = 106;
-    const detail = this.add.nineslice(GAME_W / 2, 652, 'ui_notice', undefined, Math.min(900, GAME_W - 80), 112, 80, 80, 50, 40);
+    const detail = new Frame(this, 'ui_notice', GAME_W / 2, 652, Math.min(900, GAME_W - 80), 112);
     void detail;
     const dIcon = this.add.image(GAME_W / 2 - 380, 656, 'icons', 'meta_vitality').setDisplaySize(64, 64).setVisible(false);
     const dName = goldify(this.add.text(GAME_W / 2 - 330, 636, '', { fontFamily: FONT, fontSize: '24px' })).setOrigin(0, 0.5);
