@@ -83,6 +83,8 @@ body {
 .hex.flippable { fill: var(--tile-hi); stroke: var(--muted); cursor: pointer; }
 .hex.open { fill: var(--tile-open); stroke: var(--line); }
 .hex.peeking { stroke: var(--amber); stroke-width: .14; }
+.hex.boss { fill: color-mix(in srgb, var(--danger) 30%, var(--tile)); stroke: var(--danger); stroke-width: .12; }
+.power { font-size: .42px; font-family: var(--font-display); font-weight: 700; fill: var(--fg); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .glyph { font-size: .9px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .glyph.known { opacity: .45; }
 .player { fill: none; stroke: var(--amber); stroke-width: .1; pointer-events: none; }
@@ -183,9 +185,9 @@ const TILES = [            // 3.1 / 4.5：出現比例、量表增加
   { type: 'event',    p: .15, gain: 4 },
   { type: 'clue',     p: .15, gain: 2 },
 ];
-const GAIN = { treasure: 5, enemy: 6, trap: 15, event: 4, clue: 2, stairs: 3, key: 3 };
-const ICON = { treasure: '💰', enemy: '👹', trap: '⚠️', event: '❓', clue: '🔍', stairs: '🕳️', key: '🗝️', exit: '🚪', start: '' };
-const NAME = { treasure: '寶物', enemy: '敵人', trap: '陷阱', event: '事件', clue: '線索', stairs: '下樓口', key: '鑰匙' };
+const GAIN = { treasure: 5, enemy: 6, trap: 15, event: 4, clue: 2, stairs: 3, key: 3, pillar: 7, boss: 8 };
+const ICON = { treasure: '💰', enemy: '👹', trap: '⚠️', event: '❓', clue: '🔍', stairs: '🕳️', key: '🗝️', exit: '🚪', start: '', pillar: '🗿', boss: '👑' };
+const NAME = { treasure: '寶物', enemy: '敵人', trap: '陷阱', event: '事件', clue: '線索', stairs: '下樓口', key: '鑰匙', pillar: '封印柱', boss: '王' };
 const GREED = 70, SAFE_ZONE = 20, STEP_COST = 2, FLOOR_MULT = .10;
 const KEEP_FLOOR = .2, KEEP_CARRIED = .5;          // 4.3
 const RARITY_VALUE = { common: 10, rare: 20, epic: 40 };
@@ -240,7 +242,13 @@ function rollRarity(m, f) {
   if (f >= 7) { table.rare += table.common; table.common = 0; }   // 6.4
   return pickW(table);
 }
-const floorNeedsKey = f => f >= 4;                                // 第 5 節（原型做到鑰匙條件）
+const isBossFloor = f => f % 5 === 0;                              // 5.1 每 5 層一個王層
+const floorNeedsKey = f => f >= 4 && !isBossFloor(f);             // 第 5 節（原型做到鑰匙條件）
+// 5.1 王層
+const BOSS_BASE = 30, BOSS_STEP = 8;     // 第 5 層王戰力 30，之後每個王層 +8
+const PILLAR_CUT = 4, TILE_CUT = 1;      // 翻開封印柱 −4，其他格 −1
+const bossPower = f => BOSS_BASE + BOSS_STEP * (f / 5 - 1);
+const bossDamage = () => Math.ceil(F.boss.strength / 3);         // 擊敗王時受的傷
 
 // ============ 狀態 ============
 let R, F, busy = false, peekMode = false;
@@ -255,12 +263,21 @@ function newFloor() {
   for (let q = -RADIUS; q <= RADIUS; q++)
     for (let r = Math.max(-RADIUS, -q - RADIUS); r <= Math.min(RADIUS, -q + RADIUS); r++)
       tiles[key(q, r)] = { q, r, type: null, open: false, known: false };
-  const start = tiles[key(0, 0)], exit = tiles[key(0, 1)];
+  const boss = isBossFloor(f);
+  const startK = boss ? key(0, 3) : key(0, 0), exitK = boss ? key(-1, 3) : key(0, 1);
+  const start = tiles[startK], exit = tiles[exitK];
   start.type = 'start'; start.open = true;
   exit.type = 'exit'; exit.open = true;
+  if (boss) {
+    // 王在正中央，周圍一圈是封印柱（一開始就看得到），外圍是一般格子
+    tiles[key(0, 0)].type = 'boss';
+    for (const [dq, dr] of DIRS) { const p = tiles[key(dq, dr)]; p.type = 'pillar'; p.known = true; }
+  }
   const rest = Object.values(tiles).filter(t => !t.type);
-  const far = rest.filter(t => hexDist(t, start) >= 2);
-  const stairs = far[Math.floor(rnd() * far.length)]; stairs.type = 'stairs';
+  if (!boss) {
+    const far = rest.filter(t => hexDist(t, start) >= 2);
+    const stairs = far[Math.floor(rnd() * far.length)]; stairs.type = 'stairs';
+  }
   if (floorNeedsKey(f)) { const c = rest.filter(t => !t.type); c[Math.floor(rnd() * c.length)].type = 'key'; }
   for (const t of rest) {
     if (t.type) continue;
@@ -269,7 +286,8 @@ function newFloor() {
     t.type = t.type || 'clue';
     // 6.5：蓋著的格子不顯示稀有度，稀有度在翻開的瞬間才決定
   }
-  F = { tiles, meter: startMeter(f), loot: 0, player: key(0, 0), exit: key(0, 1), keyFound: false, stairsFound: false, flips: 0 };
+  F = { tiles, meter: startMeter(f), loot: 0, player: startK, exit: exitK, keyFound: false, stairsFound: false, flips: 0,
+        boss: boss ? { strength: bossPower(f), max: bossPower(f), dead: false } : null };
   save();
 }
 function save() { store.set('fd.run', { R, F }); store.set('fd.meta', meta); }
@@ -294,7 +312,7 @@ function pathSteps(fromK, toK) {                                  // 只走已�
 }
 const returnCost = () => pathSteps(F.player, F.exit) * STEP_COST;
 function stairsKey() { return Object.keys(F.tiles).find(k => F.tiles[k].type === 'stairs'); }
-const canDescend = () => F.stairsFound && (!floorNeedsKey(R.floor) || F.keyFound);
+const canDescend = () => F.boss ? F.boss.dead : F.stairsFound && (!floorNeedsKey(R.floor) || F.keyFound);
 
 // ============ 音效與震動 ============
 let actx;
@@ -332,10 +350,12 @@ function render() {
     const [x, y] = pos(t), k = key(t.q, t.r), can = !busy && flippable(t);
     let cls = t.open ? 'open' : can ? 'flippable' : 'covered';
     if (!t.open && peekMode && can) cls += ' peeking';
-    const glyph = t.open ? ICON[t.type] : t.known ? ICON[t.type] : '';
+    if (t.type === 'boss') cls += ' boss';
+    const glyph = t.open || t.known || t.type === 'boss' ? ICON[t.type] : '';
     html += `<g class="cell ${can ? 'can' : ''}" data-k="${k}" transform="translate(${x},${y})">` +
       `<polygon class="hex ${cls}" points="${pts}"/>` +
-      (glyph ? `<text class="glyph ${t.open ? '' : 'known'}">${glyph}</text>` : '') +
+      (glyph ? `<text class="glyph ${t.open || t.type === 'boss' ? '' : 'known'}"${t.type === 'boss' ? ' y="-.12"' : ''}>${glyph}</text>` : '') +
+      (t.type === 'boss' ? `<text class="power" y=".52">${F.boss.strength}</text>` : '') +
       (k === F.player ? `<polygon class="player" points="${pts}" transform="scale(.78)"/>` : '') + '</g>';
   }
   svg.innerHTML = html;
@@ -359,7 +379,10 @@ function render() {
   $('returnCost').textContent = '+' + rc;
 
   const need = floorNeedsKey(f);
-  $('goal').innerHTML = need
+  $('goal').innerHTML = F.boss
+    ? (F.boss.dead ? '目標：<b>✅ 王已擊敗</b>，可以下樓了'
+      : `目標：擊敗 <b>👑 王</b>（戰力 <b class="num">${F.boss.strength}</b>，打它會受傷 <b class="num">${bossDamage()}</b>）<br>翻開 🗿 封印柱 −${PILLAR_CUT}，其他格 −${TILE_CUT}`)
+    : need
     ? `目標：<b>${F.keyFound ? '✅' : ''}🗝️ 鑰匙</b> 和 <b>${F.stairsFound ? '✅' : ''}🕳️ 下樓口</b>`
     : `目標：<b>${F.stairsFound ? '✅ ' : ''}找到 🕳️ 下樓口</b>`;
 
@@ -367,7 +390,7 @@ function render() {
   down.disabled = busy || !ok;
   down.classList.toggle('ready', ok);
   const toStairs = F.stairsFound ? pathSteps(F.player, stairsKey()) * STEP_COST : 0;
-  $('downSub').textContent = ok ? `走過去 +${toStairs}%` : need && F.stairsFound ? '還缺鑰匙' : '找到下樓口';
+  $('downSub').textContent = ok ? `走過去 +${toStairs}%` : F.boss ? '先擊敗王' : need && F.stairsFound ? '還缺鑰匙' : '找到下樓口';
   const exitBtn = $('btnExit'), over = F.meter + rc >= 100;
   exitBtn.disabled = busy;
   exitBtn.classList.toggle('warn', over);
@@ -470,7 +493,9 @@ async function runEvent() {
 async function flip(k) {
   const t = F.tiles[k];
   if (busy || !t || !flippable(t)) return;
+  if (t.type === 'boss') return fightBoss(t, k);
   if (peekMode) {
+    if (t.known) { toast('這格已經看得到了'); return; }
     peekMode = false;
     R.bag.splice(R.bag.indexOf('peek'), 1);
     t.known = true; save(); render();
@@ -522,14 +547,59 @@ async function flip(k) {
   } else if (t.type === 'stairs') {
     F.stairsFound = true; sfx.rare(); buzz(30);
     await showReveal('🕳️', '找到下樓口', floorNeedsKey(R.floor) && !F.keyFound ? '還需要鑰匙' : '可以往下走了', 'rare', 800);
+  } else if (t.type === 'pillar') {
+    F.boss.strength = Math.max(0, F.boss.strength - PILLAR_CUT);
+    sfx.rare(); buzz([20, 20, 40]);
+    await showReveal('🗿', '封印柱碎裂', `王的戰力 −${PILLAR_CUT}`, 'rare', 700);
   } else if (t.type === 'key') {
     F.keyFound = true; sfx.rare(); buzz(30);
     await showReveal('🗝️', '找到鑰匙', '', 'rare', 700);
   }
 
+  if (F.boss && t.type !== 'pillar') F.boss.strength = Math.max(0, F.boss.strength - TILE_CUT);
   F.meter += GAIN[t.type];
   if (F.meter >= 100) {
     if (useDecoy()) { F.meter = 90; sfx.rare(); await showReveal('🎭', '替身擋下了爆表', '量表回到 90%', 'epic', 1100); }
+    else return collapse('量表爆了');
+  }
+  busy = false; save(); render();
+}
+
+// ============ 王 ============
+async function fightBoss(t, k) {
+  if (busy || F.boss.dead) return;
+  if (!flippable(t)) { toast('先翻開王旁邊的格子，才能挑戰王'); return; }
+  if (peekMode) { toast('透視看不穿王'); return; }
+  const dmg = bossDamage();
+  const v = await modal(`<h2>👑 挑戰王</h2><p>王的戰力 ${F.boss.strength}。打贏它你會受傷 <b>${dmg}</b> 血（你有 ${R.hp} 血），量表 +${GAIN.boss}%。</p>
+    ${dmg >= R.hp ? '<p style="color:var(--danger)">你的血不夠，挑戰就會倒下。</p>' : ''}
+    <p>翻開更多格子可以削弱王，但量表也會更高。</p>
+    <button class="choice primary" data-v="y">挑戰</button><button class="choice" data-v="n">再想想</button>`);
+  if (v !== 'y') return;
+  busy = true; render();
+  const before = F.meter;
+  if (rnd() < collapseChance(before, R.floor)) {
+    if (useDecoy()) { sfx.rare(); await showReveal('🎭', '替身擋下了崩塌', '', 'epic', 1000); }
+    else return collapse('決戰前地城崩塌了');
+  }
+  sfx.bad(); buzz([60, 40, 60, 40, 120]); shakeBoard();
+  await showReveal('👑', '與王決戰', `受傷 −${dmg} 血`, 'bad', 900);
+  R.hp -= dmg;
+  if (R.hp <= 0) { R.hp = 0; return collapse('你倒在王的面前'); }
+  F.boss.dead = true; F.boss.strength = 0;
+  t.type = 'stairs'; t.open = true; F.player = k; F.stairsFound = true;
+  // 王的寶藏：必掉史詩寶物（×2）＋ 1 個道具（8.2）
+  const mult = 1 + FLOOR_MULT * (R.floor - 1);
+  let val = RARITY_VALUE.epic * 2 * mult; if (before >= GREED) val *= 2;
+  val = Math.round(val); F.loot += val;
+  await sleep(250); buzz([40, 60, 160]); sfx.epic();
+  await showReveal('💰', `王的寶藏 +${val}`, before >= GREED ? '史詩｜貪婪加成 ×2' : '史詩', 'epic', 1400);
+  const it = pickW(ITEMS, 'w');
+  await showReveal(ITEMS[it].icon, ITEMS[it].name, '王的遺留物', ITEMS[it].rarity, 800);
+  await gainItem(it);
+  F.meter += GAIN.boss;
+  if (F.meter >= 100) {
+    if (useDecoy()) F.meter = 90;
     else return collapse('量表爆了');
   }
   busy = false; save(); render();
@@ -588,7 +658,7 @@ async function descend() {
   buzz(40); tone(220, .3, 'sine', .08); tone(165, .4, 'sine', .08, .2);
   newFloor();
   busy = false; render();
-  const note = R.floor === 4 ? '從這層起，要先找到 🗝️ 鑰匙才能下樓。' : '';
+  const note = isBossFloor(R.floor) ? '👑 王層！翻開封印柱削弱王，擊敗它才能下樓。' : R.floor === 4 ? '從這層起，要先找到 🗝️ 鑰匙才能下樓。' : '';
   toast(`第 ${R.floor} 層｜起始量表 ${startMeter(R.floor)}%　${note}`, 2600);
 }
 
