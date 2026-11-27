@@ -21,6 +21,7 @@
   --r-common: #c9c3d3;
   --r-rare: #4fa3ff;
   --r-epic: #b46cff;
+  --r-legend: #ffd166;
   --font-display: "Chakra Petch", "Noto Sans TC", system-ui, sans-serif;
   --font-body: "Noto Sans TC", system-ui, -apple-system, sans-serif;
 }
@@ -107,10 +108,24 @@ body {
 .card.rare { border-color: var(--r-rare); box-shadow: 0 0 24px color-mix(in srgb, var(--r-rare) 45%, transparent); }
 .card.epic { border-color: var(--r-epic); box-shadow: 0 0 36px color-mix(in srgb, var(--r-epic) 60%, transparent); }
 .card.bad { border-color: var(--danger); }
+.card.legend { border-color: var(--r-legend); box-shadow: 0 0 48px color-mix(in srgb, var(--r-legend) 65%, transparent); }
+.reveal .card { max-width: 86%; }
 
 /* ---- bottom ---- */
 .bag { display: flex; gap: 8px; align-items: center; }
-.bag .lbl { font-size: 12px; color: var(--muted); }
+.bag .lbl, .relics .lbl { font-size: 12px; color: var(--muted); flex: none; }
+.relics { display: flex; gap: 6px; align-items: center; min-height: 30px; background: none; border: 0; padding: 0; color: var(--fg); font: inherit; cursor: pointer; text-align: left; overflow-x: auto; }
+.relics:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; border-radius: 8px; }
+.relic { font-size: 18px; width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: var(--panel); border: 1px solid var(--line); flex: none; position: relative; }
+.relic sub { position: absolute; right: 1px; bottom: -2px; font-size: 10px; font-family: var(--font-display); }
+.relic.rare { border-color: var(--r-rare); }
+.relic.epic { border-color: var(--r-epic); }
+.relic.legend { border-color: var(--r-legend); box-shadow: 0 0 8px color-mix(in srgb, var(--r-legend) 50%, transparent); }
+.relics .none { font-size: 12px; color: var(--muted); }
+.relic-choice.epic { border-color: var(--r-epic); }
+.relic-choice.legend { border-color: var(--r-legend); }
+.relic-choice small { color: var(--muted); }
+.cost, .relic-choice small.cost { color: var(--danger); }
 .slot {
   flex: 1; height: 46px; border-radius: 10px; border: 1px dashed var(--line); background: transparent;
   color: var(--fg); font: inherit; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 4px;
@@ -167,7 +182,8 @@ body {
     <svg id="svg" aria-label="地圖"></svg>
     <div class="reveal" id="reveal"><div class="card"><div class="icon"></div><div class="label"></div><div class="sub"></div></div></div>
   </div>
-  <div class="bag"><span class="lbl">背包</span><button class="slot" id="slot0"></button><button class="slot" id="slot1"></button><button class="slot" id="slot2"></button></div>
+  <button class="relics" id="relics" aria-label="查看遺物"></button>
+  <div class="bag" id="bag"></div>
   <div class="actions">
     <button class="btn down" id="btnDown" disabled>下樓<small id="downSub">找到下樓口</small></button>
     <button class="btn exit" id="btnExit">撤離<small id="exitSub">帶走全部</small></button>
@@ -190,13 +206,13 @@ const ICON = { treasure: '💰', enemy: '👹', trap: '⚠️', event: '❓', cl
 const NAME = { treasure: '寶物', enemy: '敵人', trap: '陷阱', event: '事件', clue: '線索', stairs: '下樓口', key: '鑰匙', pillar: '封印柱', boss: '王' };
 const GREED = 70, SAFE_ZONE = 20, STEP_COST = 2, FLOOR_MULT = .10;
 const KEEP_FLOOR = .2, KEEP_CARRIED = .5;          // 4.3
-const RARITY_VALUE = { common: 10, rare: 20, epic: 40 };
-const RARITY_NAME = { common: '普通', rare: '稀有', epic: '史詩' };
-// 6.3（原型只做到史詩：傳說併入史詩、神話併入普通）
+const RARITY_VALUE = { common: 10, rare: 20, epic: 40, legend: 80 };
+const RARITY_NAME = { common: '普通', rare: '稀有', epic: '史詩', legend: '傳說' };
+// 6.3（原型沒有神話：神話的 2% 併入普通）
 const RARITY_TABLE = [
-  [40,  { common: .72, rare: .20, epic: .08 }],
-  [80,  { common: .55, rare: .28, epic: .17 }],
-  [101, { common: .42, rare: .30, epic: .28 }],
+  [40,  { common: .72, rare: .20, epic: .07, legend: .01 }],
+  [80,  { common: .55, rare: .28, epic: .13, legend: .04 }],
+  [101, { common: .42, rare: .30, epic: .18, legend: .10 }],
 ];
 const ITEMS = {            // 8.1（原型先做 4 種）
   peek:       { name: '透視',   icon: '👁️', rarity: 'rare', w: 30, desc: '點一格蓋著的格子，先看裡面是什麼' },
@@ -206,12 +222,43 @@ const ITEMS = {            // 8.1（原型先做 4 種）
 };
 const ITEM_SELL = { rare: 10, epic: 25 };          // 8.4
 const ITEM_FROM_RARE = .30;                        // 8.2
+const RELIC_FROM_RARE = .15, RELIC_FROM_EPIC = .50; // 8.8
 const BAG_SIZE = 3, MAX_HP = 10, RADIUS = 3;
+
+// 8.10 遺物
+const RELICS = {
+  // 🔵 稀有：可疊 3 個
+  coin:        { r: 'rare', icon: '🪙', name: '幸運硬幣',   desc: '寶物價值 +10%（每個）' },
+  boots:       { r: 'rare', icon: '👢', name: '輕便靴',     desc: '回程的前 2 步不漲量表（每個）' },
+  amulet:      { r: 'rare', icon: '🧿', name: '鎮定護符',   desc: '每層的起始量表 −3%（每個）' },
+  oldMap:      { r: 'rare', icon: '🗺️', name: '舊地圖',     desc: '每層開局時，隨機看穿 1 格（每個）' },
+  armor:       { r: 'rare', icon: '🛡️', name: '厚皮護甲',   desc: '每場戰鬥少扣 1 血（每個）' },
+  knife:       { r: 'rare', icon: '🔪', name: '磨亮的刀',   desc: '敵人的獎勵 +15%（每個）' },
+  // 🟣 史詩：不能重複
+  calmHeart:   { r: 'epic', icon: '💠', name: '冷靜之心',   school: '情報', desc: '量表在 70% 以下時，崩塌機率 −30%', cost: '量表 70% 以上時，寶物不再翻倍' },
+  prophet:     { r: 'epic', icon: '🔮', name: '預言家之眼', school: '情報', desc: '線索格的看穿範圍擴大到周圍 2 圈' },
+  trapHunter:  { r: 'epic', icon: '🪤', name: '陷阱獵人',   school: '情報', desc: '翻到陷阱時，額外給一個寶物', cost: '陷阱的量表增加不變' },
+  bloodPact:   { r: 'epic', icon: '🩸', name: '血之契約',   school: '戰鬥', desc: '敵人的獎勵 ×2', cost: '每場戰鬥量表多 +3%' },
+  casinoBox:   { r: 'epic', icon: '🎰', name: '賭場籌碼盒', school: '事件', desc: '賭桌輸了可以重骰，每層一次' },
+  echo:        { r: 'epic', icon: '🔔', name: '回聲',       school: '貪婪', desc: '每層第一個寶物拿兩次' },
+  pouch:       { r: 'epic', icon: '👝', name: '腰包',       school: '通用', desc: '背包 +1 格', cost: '每層的起始量表 +5%' },
+  deepDiver:   { r: 'epic', icon: '🤿', name: '深潛者',     school: '深潛', desc: '下樓時，背在身上的戰利品 20% 直接入袋', cost: '回程多走 2 步' },
+  // 🟡 傳說：每局 1 件
+  greedHeart:  { r: 'legend', icon: '❤️‍🔥', name: '貪婪之心', school: '貪婪', desc: '寶物價值再乘上「量表 ÷ 50」', cost: '穩定劑對你無效' },
+  chainFuse:   { r: 'legend', icon: '🧨', name: '連鎖引信', school: '情報', desc: '翻到陷阱時，一次翻開周圍最多 3 格，這 3 格不判定崩塌', cost: '翻開的格子照常推高量表' },
+  allSeeing:   { r: 'legend', icon: '📖', name: '全知之書', school: '情報', desc: '每翻 3 格，自動看穿一格可以翻的格子', cost: '線索格不再出現（變成寶物）' },
+  warGod:      { r: 'legend', icon: '🚩', name: '戰神旗',   school: '戰鬥', desc: '打敵人讓量表 −3%，不再推高量表', cost: '敵人出現比例翻倍，受傷也翻倍' },
+  gamblerKing: { r: 'legend', icon: '🃏', name: '賭徒之王', school: '事件', desc: '事件格翻倍；每完成一個事件，這局寶物價值 +10%（一直疊加）', cost: '事件格的量表增加 +4% → +8%' },
+  blade:       { r: 'legend', icon: '🗡️', name: '無歸之刃', school: '深潛', desc: '寶物價值 ×2；每下一層，背在身上的戰利品 30% 自動入袋', cost: '撤離口消失：只能往下爬' },
+};
+const RARE_STACK = 3;
 
 // ============ 工具 ============
 const $ = id => document.getElementById(id);
 const rnd = () => Math.random();
 const pickW = (obj, wkey) => { const ks = Object.keys(obj); let t = ks.reduce((s, k) => s + (wkey ? obj[k][wkey] : obj[k]), 0), r = rnd() * t; for (const k of ks) { r -= wkey ? obj[k][wkey] : obj[k]; if (r < 0) return k; } return ks[ks.length - 1]; };
+const pickOne = arr => arr[Math.floor(rnd() * arr.length)];
+const shuffle = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const key = (q, r) => q + ',' + r;
 const DIRS = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
 const hexDist = (a, b) => (Math.abs(a.q - b.q) + Math.abs(a.r - b.r) + Math.abs(a.q + a.r - b.q - b.r)) / 2;
@@ -223,24 +270,48 @@ const store = {
 };
 
 // ============ 規則 ============
+const has = id => (R && R.relics && R.relics[id]) || 0;
 const startMeter = f => Math.min(35, (f - 1) * 3);               // 4.2
-const safeLimit = f => startMeter(f) + SAFE_ZONE;                 // 4.4
+const safeLimit = f => startMeter(f) + SAFE_ZONE;                 // 4.4（安全區不受遺物影響）
+const floorStart = f => Math.max(0, startMeter(f) - 3 * has('amulet')) + 5 * has('pouch');
+const bagSize = () => BAG_SIZE + has('pouch');
 function collapseChance(m, f) {
   const s = safeLimit(f);
   if (m >= 100) return 1;
   if (m <= s) return 0;
   return ((m - s) / (100 - s)) ** 3;
 }
+function riskAt(m) {
+  let c = collapseChance(m, R.floor);
+  if (has('calmHeart') && m < GREED) c *= .7;
+  return c;
+}
 function shownChance() {                                          // 4.4 誠實的機率：含爆表風險
-  const m = F.meter, c = collapseChance(m, R.floor);
-  const pOver = TILES.reduce((s, t) => s + (m + t.gain >= 100 ? t.p : 0), 0);
+  const m = F.meter, c = riskAt(m);
+  const pOver = TILES.reduce((s, t) => s + (m + gainFor(t.type) >= 100 ? t.p : 0), 0);
   return c + (1 - c) * pOver;
 }
-function rollRarity(m, f) {
-  let table = RARITY_TABLE.find(([u]) => m < u)[1];
-  table = { ...table };
+function rollRarity(m, noLegend) {
+  const f = R.floor;
+  const table = { ...RARITY_TABLE.find(([u]) => m < u)[1] };
   if (f >= 7) { table.rare += table.common; table.common = 0; }   // 6.4
-  return pickW(table);
+  if (f >= 10) { table.rare -= table.legend; table.legend *= 2; }
+  let rar = pickW(table);
+  if (rar === 'legend' && (noLegend || R.legend)) rar = 'epic';   // 6.3 傳說每局最多一次
+  return rar;
+}
+function gainFor(type) {
+  if (type === 'enemy') return has('warGod') ? -3 : GAIN.enemy + (has('bloodPact') ? 3 : 0);
+  if (type === 'event') return has('gamblerKing') ? 8 : GAIN.event;
+  return GAIN[type];
+}
+const floorMult = () => 1 + FLOOR_MULT * (R.floor - 1);
+function treasureValue(rar, before) {
+  let v = RARITY_VALUE[rar] * floorMult() * (1 + .1 * has('coin')) * (1 + R.eventBonus);
+  if (has('blade')) v *= 2;
+  if (has('greedHeart')) v *= Math.max(.2, before / 50);
+  if (before >= GREED && !has('calmHeart')) v *= 2;
+  return Math.round(v);
 }
 const isBossFloor = f => f % 5 === 0;                              // 5.1 每 5 層一個王層
 const floorNeedsKey = f => f >= 4 && !isBossFloor(f);             // 第 5 節（原型做到鑰匙條件）
@@ -255,7 +326,7 @@ let R, F, busy = false, peekMode = false;
 let meta = store.get('fd.meta') || { vault: 0, best: 0, runs: 0 };
 
 function newRun() {
-  R = { floor: 1, hp: MAX_HP, carried: 0, bag: [] };
+  R = { floor: 1, hp: MAX_HP, carried: 0, bag: [], relics: {}, legend: null, eventBonus: 0, banked: 0 };
   newFloor();
 }
 function newFloor() {
@@ -276,18 +347,21 @@ function newFloor() {
   const rest = Object.values(tiles).filter(t => !t.type);
   if (!boss) {
     const far = rest.filter(t => hexDist(t, start) >= 2);
-    const stairs = far[Math.floor(rnd() * far.length)]; stairs.type = 'stairs';
+    pickOne(far).type = 'stairs';
   }
-  if (floorNeedsKey(f)) { const c = rest.filter(t => !t.type); c[Math.floor(rnd() * c.length)].type = 'key'; }
-  for (const t of rest) {
-    if (t.type) continue;
-    let r = rnd();
-    for (const d of TILES) { r -= d.p; if (r < 0) { t.type = d.type; break; } }
-    t.type = t.type || 'clue';
-    // 6.5：蓋著的格子不顯示稀有度，稀有度在翻開的瞬間才決定
+  if (floorNeedsKey(f)) pickOne(rest.filter(t => !t.type)).type = 'key';
+  // 遺物會改變格子比例
+  const mix = Object.fromEntries(TILES.map(t => [t.type, t.p]));
+  if (has('warGod')) mix.enemy *= 2;
+  if (has('gamblerKing')) mix.event *= 2;
+  if (has('allSeeing')) { mix.treasure += mix.clue; mix.clue = 0; }
+  for (const t of rest) if (!t.type) t.type = pickW(mix);
+  // 6.5：蓋著的格子不顯示稀有度，稀有度在翻開的瞬間才決定
+  for (let i = 0; i < has('oldMap'); i++) {
+    const c = rest.filter(t => !t.known); if (c.length) pickOne(c).known = true;
   }
-  F = { tiles, meter: startMeter(f), loot: 0, player: startK, exit: exitK, keyFound: false, stairsFound: false, flips: 0,
-        boss: boss ? { strength: bossPower(f), max: bossPower(f), dead: false } : null };
+  F = { tiles, meter: floorStart(f), loot: 0, player: startK, exit: exitK, keyFound: false, stairsFound: false, flips: 0,
+        boss: boss ? { strength: bossPower(f), max: bossPower(f), dead: false } : null, echoUsed: false, rerollUsed: false };
   save();
 }
 function save() { store.set('fd.run', { R, F }); store.set('fd.meta', meta); }
@@ -310,7 +384,10 @@ function pathSteps(fromK, toK) {                                  // 只走已�
   }
   return 99;
 }
-const returnCost = () => pathSteps(F.player, F.exit) * STEP_COST;
+function returnCost() {
+  const steps = pathSteps(F.player, F.exit) + (has('deepDiver') ? 2 : 0) - 2 * has('boots');
+  return Math.max(0, steps) * STEP_COST;
+}
 function stairsKey() { return Object.keys(F.tiles).find(k => F.tiles[k].type === 'stairs'); }
 const canDescend = () => F.boss ? F.boss.dead : F.stairsFound && (!floorNeedsKey(R.floor) || F.keyFound);
 
@@ -331,10 +408,17 @@ const sfx = {
   common() { tone(660, .1); },
   rare() { tone(660, .1); tone(880, .14, 'triangle', .08, .09); },
   epic() { [523, 659, 784, 1047].forEach((f, i) => tone(f, .18, 'triangle', .09, i * .09)); },
+  legend() { [392, 523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .26, 'triangle', .1, i * .11)); tone(131, 1.2, 'sine', .08, .1); },
   bad() { tone(140, .25, 'sawtooth', .07); },
   collapse() { tone(90, .6, 'sawtooth', .12); tone(60, .8, 'square', .08, .1); },
   bank() { [784, 988, 1175].forEach((f, i) => tone(f, .15, 'sine', .08, i * .07)); },
 };
+async function fanfare(rar) {                                     // 稀有度越高，停頓越久
+  if (rar === 'legend') { await sleep(500); buzz([60, 80, 60, 80, 220]); sfx.legend(); return 1800; }
+  if (rar === 'epic') { await sleep(250); buzz([40, 60, 120]); sfx.epic(); return 1200; }
+  if (rar === 'rare') { buzz(30); sfx.rare(); return 750; }
+  buzz(15); sfx.common(); return 500;
+}
 
 // ============ 畫面 ============
 const W = Math.sqrt(3);
@@ -371,10 +455,11 @@ function render() {
   $('risk').textContent = (risk * 100).toFixed(risk < .1 ? 1 : 0) + '%';
   $('risk').classList.toggle('hot', risk >= .2);
   $('meterNo').textContent = Math.round(F.meter);
-  $('fill').style.width = Math.min(100, F.meter) + '%';
+  $('fill').style.width = Math.max(0, Math.min(100, F.meter)) + '%';
   $('fill').classList.toggle('hot', F.meter >= GREED);
   $('safeBar').style.width = safeLimit(f) + '%';
-  $('greed').innerHTML = F.meter >= GREED ? '<span class="badge">貪婪中：寶物 ×2</span>' : `${GREED}% 起寶物 ×2`;
+  $('greed').innerHTML = has('calmHeart') ? '冷靜之心：不會貪婪翻倍'
+    : F.meter >= GREED ? '<span class="badge">貪婪中：寶物 ×2</span>' : `${GREED}% 起寶物 ×2`;
   const rc = returnCost();
   $('returnCost').textContent = '+' + rc;
 
@@ -392,17 +477,22 @@ function render() {
   const toStairs = F.stairsFound ? pathSteps(F.player, stairsKey()) * STEP_COST : 0;
   $('downSub').textContent = ok ? `走過去 +${toStairs}%` : F.boss ? '先擊敗王' : need && F.stairsFound ? '還缺鑰匙' : '找到下樓口';
   const exitBtn = $('btnExit'), over = F.meter + rc >= 100;
-  exitBtn.disabled = busy;
-  exitBtn.classList.toggle('warn', over);
-  $('exitSub').textContent = over ? '回程會爆表！' : `入袋 ${Math.round(F.loot + R.carried)}`;
+  exitBtn.disabled = busy || !!has('blade');
+  exitBtn.classList.toggle('warn', over && !has('blade'));
+  $('exitSub').textContent = has('blade') ? '無歸之刃：沒有退路' : over ? '回程會爆表！' : `入袋 ${Math.round(F.loot + R.carried)}`;
 
-  for (let i = 0; i < BAG_SIZE; i++) {
-    const s = $('slot' + i), it = R.bag[i];
-    s.className = 'slot' + (it ? ' full ' + ITEMS[it].rarity : '') + (it === 'peek' && peekMode ? ' active' : '');
-    s.innerHTML = it ? `${ITEMS[it].icon} ${ITEMS[it].name}` : '';
-    s.disabled = !it || busy;
-    s.setAttribute('aria-label', it ? `${ITEMS[it].name}：${ITEMS[it].desc}` : '空格');
+  // 遺物
+  const ids = Object.keys(R.relics);
+  $('relics').innerHTML = `<span class="lbl">遺物</span>` + (ids.length
+    ? ids.map(id => `<span class="relic ${RELICS[id].r}" title="${RELICS[id].name}">${RELICS[id].icon}${R.relics[id] > 1 ? `<sub>${R.relics[id]}</sub>` : ''}</span>`).join('')
+    : '<span class="none">還沒有，翻寶物或打王來取得</span>');
+  // 背包
+  let slots = '<span class="lbl">背包</span>';
+  for (let i = 0; i < bagSize(); i++) {
+    const it = R.bag[i];
+    slots += `<button class="slot${it ? ' full ' + ITEMS[it].rarity : ''}${it === 'peek' && peekMode ? ' active' : ''}" data-i="${i}" ${!it || busy ? 'disabled' : ''} aria-label="${it ? `${ITEMS[it].name}：${ITEMS[it].desc}` : '空格'}">${it ? `${ITEMS[it].icon} ${ITEMS[it].name}` : ''}</button>`;
   }
+  $('bag').innerHTML = slots;
 }
 
 let toastTimer;
@@ -423,7 +513,7 @@ async function showReveal(icon, label, sub, cls, ms) {
 function modal(html) {
   $('sheet').innerHTML = html; $('modal').hidden = false;
   return new Promise(res => {
-    $('sheet').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { $('modal').hidden = true; res(b.dataset.v); } };
+    $('sheet').onclick = e => { const b = e.target.closest('[data-v]'); if (b && !b.disabled) { $('modal').hidden = true; res(b.dataset.v); } };
     setTimeout(() => { const b = $('sheet').querySelector('[data-v]'); b && b.focus(); }, 30);
   });
 }
@@ -432,7 +522,7 @@ function shakeBoard() { const b = $('board'); b.classList.remove('shake'); void 
 // ============ 道具 ============
 async function gainItem(name) {
   R.bag.push(name);
-  if (R.bag.length <= BAG_SIZE) { toast(`獲得 ${ITEMS[name].icon} ${ITEMS[name].name}`); return; }
+  if (R.bag.length <= bagSize()) { toast(`獲得 ${ITEMS[name].icon} ${ITEMS[name].name}`); return; }
   const v = await modal(`<h2>背包滿了</h2><p>撿到 ${ITEMS[name].icon} ${ITEMS[name].name}。選一個丟掉：</p>` +
     R.bag.map((it, i) => `<button class="choice" data-v="${i}">${ITEMS[it].icon} ${ITEMS[it].name}<br><small style="color:var(--muted)">${ITEMS[it].desc}</small></button>`).join(''));
   R.bag.splice(+v, 1);
@@ -442,12 +532,14 @@ function useItem(i) {
   if (it === 'decoy') { toast('替身會在崩塌時自動觸發'); return; }
   if (it === 'peek') { peekMode = !peekMode; toast(peekMode ? '點一格要透視的格子' : '取消透視'); render(); return; }
   if (it === 'stabilizer') {
-    if (F.meter <= startMeter(R.floor)) { toast('量表已經是這層的最低值'); return; }
-    F.meter = Math.max(startMeter(R.floor), F.meter - 20);
+    if (has('greedHeart')) { toast('❤️‍🔥 貪婪之心：穩定劑對你無效'); return; }
+    if (F.meter <= floorStart(R.floor)) { toast('量表已經是這層的最低值'); return; }
+    F.meter = Math.max(floorStart(R.floor), F.meter - 20);
     toast('🧪 量表 −20%');
   }
   if (it === 'warp') {
-    if (F.player === F.exit || returnCost() === 0) { toast('你已經在撤離口旁邊'); return; }
+    if (has('blade')) { toast('🗡️ 無歸之刃：撤離口已經消失'); return; }
+    if (F.player === F.exit) { toast('你已經在撤離口了'); return; }
     F.player = F.exit; toast('📜 瞬間回到撤離口');
   }
   R.bag.splice(i, 1); save(); render();
@@ -457,17 +549,66 @@ function useDecoy() {
   R.bag.splice(i, 1); return true;
 }
 
+// ============ 遺物 ============
+function relicPool(rarity) {
+  return Object.keys(RELICS).filter(id => {
+    const d = RELICS[id]; if (d.r !== rarity) return false;
+    if (rarity === 'rare') return has(id) < RARE_STACK;
+    if (rarity === 'legend') return !R.legend;
+    return !has(id);
+  });
+}
+function relicText(id) {
+  const d = RELICS[id];
+  return d.desc + (d.cost ? `｜代價：${d.cost}` : '');
+}
+async function grantRelic(id) {
+  const d = RELICS[id];
+  R.relics[id] = has(id) + 1;
+  if (d.r === 'legend') R.legend = id;
+  const ms = await fanfare(d.r);
+  await showReveal(d.icon, `${RARITY_NAME[d.r]}遺物：${d.name}`, relicText(id), d.r, ms + 600);
+  if (id === 'pouch') toast('👝 背包 +1 格');
+  if (id === 'blade') toast('🗡️ 撤離口消失了。只能往下。', 2600);
+}
+async function chooseRelic(title) {                               // 8.8 王層：從 3 件史詩以上的遺物選 1 件
+  const pool = shuffle([...relicPool('epic'), ...relicPool('legend')]).slice(0, 3);
+  if (!pool.length) return;
+  const v = await modal(`<h2>${title}</h2><p>選一件遺物帶走：</p>` + pool.map(id => {
+    const d = RELICS[id];
+    return `<button class="choice relic-choice ${d.r}" data-v="${id}"><b>${d.icon} ${d.name}</b> <small>${RARITY_NAME[d.r]}｜${d.school}</small><br><small>${d.desc}</small>${d.cost ? `<br><small class="cost">代價：${d.cost}</small>` : ''}</button>`;
+  }).join(''));
+  await grantRelic(v);
+}
+function showRelicList() {
+  const ids = Object.keys(R.relics);
+  if (!ids.length) { toast('還沒有遺物'); return; }
+  modal(`<h2>這局的遺物</h2>` + ids.map(id => {
+    const d = RELICS[id];
+    return `<p><b style="color:var(--fg)">${d.icon} ${d.name}${R.relics[id] > 1 ? ` ×${R.relics[id]}` : ''}</b>　<small>${RARITY_NAME[d.r]}</small><br>${d.desc}${d.cost ? `<br><span class="cost">代價：${d.cost}</span>` : ''}</p>`;
+  }).join('') + `<button class="choice primary" data-v="ok">關閉</button>`);
+}
+
 // ============ 事件 ============
 async function runEvent() {
   const kind = pickW({ bet: 3, merchant: 2, altar: 2, spring: 1.5, relic: 2.5 });
-  const m = 1 + FLOOR_MULT * (R.floor - 1);
+  const m = floorMult();
   if (kind === 'bet') {
     const stake = Math.round(F.loot / 2);
-    if (stake < 5) { F.loot += 5 * m; return showReveal('❓', '空蕩的賭桌', `戰利品 +${Math.round(5 * m)}`, '', 700); }
-    const v = await modal(`<h2>🎲 地底賭桌</h2><p>莊家要你押上這層一半的戰利品（${stake}）。贏了翻倍，輸了全沒。勝率 50%。</p><button class="choice primary" data-v="y">押 ${stake}</button><button class="choice" data-v="n">不賭，離開</button>`);
-    if (v === 'y') {
-      if (rnd() < .5) { F.loot += stake; sfx.rare(); buzz(40); await showReveal('🎲', '贏了！', `+${stake}`, 'rare', 900); }
-      else { F.loot -= stake; sfx.bad(); buzz([60, 40, 60]); await showReveal('🎲', '輸了', `−${stake}`, 'bad', 900); }
+    if (stake < 5) { F.loot += 5 * m; await showReveal('❓', '空蕩的賭桌', `戰利品 +${Math.round(5 * m)}`, '', 700); }
+    else {
+      const reroll = has('casinoBox') && !F.rerollUsed;
+      const v = await modal(`<h2>🎲 地底賭桌</h2><p>莊家要你押上這層一半的戰利品（${stake}）。贏了翻倍，輸了全沒。勝率 50%。${reroll ? '<br>🎰 賭場籌碼盒：輸了可以重骰一次。' : ''}</p><button class="choice primary" data-v="y">押 ${stake}</button><button class="choice" data-v="n">不賭，離開</button>`);
+      if (v === 'y') {
+        let win = rnd() < .5;
+        if (!win && reroll) {
+          F.rerollUsed = true; sfx.bad();
+          await showReveal('🎰', '輸了……重骰！', '賭場籌碼盒', 'epic', 900);
+          win = rnd() < .5;
+        }
+        if (win) { F.loot += stake; sfx.rare(); buzz(40); await showReveal('🎲', '贏了！', `+${stake}`, 'rare', 900); }
+        else { F.loot -= stake; sfx.bad(); buzz([60, 40, 60]); await showReveal('🎲', '輸了', `−${stake}`, 'bad', 900); }
+      }
     }
   } else if (kind === 'merchant') {
     const it = pickW(ITEMS, 'w');
@@ -476,7 +617,7 @@ async function runEvent() {
   } else if (kind === 'altar') {
     const v = await modal(`<h2>🕯️ 古老祭壇</h2><p>祈禱的話，量表會 −15% 或 +15%，各一半機率。</p><button class="choice primary" data-v="y">祈禱</button><button class="choice" data-v="n">離開</button>`);
     if (v === 'y') {
-      if (rnd() < .5) { F.meter = Math.max(startMeter(R.floor), F.meter - 15); sfx.rare(); await showReveal('🕯️', '祭壇回應了', '量表 −15%', 'rare', 900); }
+      if (rnd() < .5) { F.meter = Math.max(floorStart(R.floor), F.meter - 15); sfx.rare(); await showReveal('🕯️', '祭壇回應了', '量表 −15%', 'rare', 900); }
       else { F.meter += 15; sfx.bad(); buzz(80); await showReveal('🕯️', '祭壇發怒', '量表 +15%', 'bad', 900); }
     }
   } else if (kind === 'spring') {
@@ -486,6 +627,10 @@ async function runEvent() {
     const it = pickW(ITEMS, 'w');
     sfx.rare(); await showReveal(ITEMS[it].icon, '旅人的遺物', ITEMS[it].name, ITEMS[it].rarity, 800);
     await gainItem(it);
+  }
+  if (has('gamblerKing')) {
+    R.eventBonus = Math.round((R.eventBonus + .1) * 10) / 10;
+    toast(`🃏 賭徒之王：寶物價值 +${Math.round(R.eventBonus * 100)}%`);
   }
 }
 
@@ -504,45 +649,51 @@ async function flip(k) {
   }
   busy = true; render();
   sfx.flip(); buzz(10);
-  const before = F.meter;
 
   // 4.4 翻牌前用目前量表判定崩塌
-  if (rnd() < collapseChance(before, R.floor)) {
+  if (rnd() < riskAt(F.meter)) {
     if (useDecoy()) { sfx.rare(); buzz([30, 30, 30]); await showReveal('🎭', '替身擋下了崩塌', '這一翻安全', 'epic', 1100); }
     else return collapse('地城崩塌了');
   }
+  F.player = k;
+  if (!await openTile(t, true)) return;
 
-  t.open = true; F.player = k; F.flips++;
-  const mult = 1 + FLOOR_MULT * (R.floor - 1);
+  if (has('allSeeing') && F.flips % 3 === 0) {
+    const c = Object.values(F.tiles).filter(x => flippable(x) && !x.known && x.type !== 'boss');
+    if (c.length) { const x = pickOne(c); x.known = true; toast(`📖 全知之書：看穿了一格 ${ICON[x.type]}`); }
+  }
+  busy = false; save(); render();
+}
+
+// 翻開一格並結算。回傳 false 表示這局已經結束（崩塌或倒下）。
+async function openTile(t, primary) {
+  const before = F.meter;
+  t.open = true; F.flips++;
+  if (!primary) render();
   if (t.type === 'treasure') {
-    const rar = rollRarity(before, R.floor);
-    if (rar === 'rare' && rnd() < ITEM_FROM_RARE) {
-      const it = pickW(ITEMS, 'w');
-      sfx.rare(); buzz(30);
-      await showReveal(ITEMS[it].icon, ITEMS[it].name, '稀有道具', 'rare', 700);
-      await gainItem(it);
-    } else {
-      let v = RARITY_VALUE[rar] * mult; const greedy = before >= GREED; if (greedy) v *= 2;
-      v = Math.round(v); F.loot += v;
-      const wait = { common: 500, rare: 750, epic: 1200 }[rar];
-      if (rar === 'epic') { await sleep(250); buzz([40, 60, 120]); } else buzz(rar === 'rare' ? 30 : 15);
-      sfx[rar]();
-      await showReveal('💰', `${RARITY_NAME[rar]}寶物 +${v}`, greedy ? '貪婪加成 ×2' : '', rar === 'common' ? '' : rar, wait);
-    }
+    await openTreasure(before);
   } else if (t.type === 'enemy') {
-    const dmg = 1 + Math.floor(rnd() * 3) + Math.floor((R.floor - 1) / 4);
-    const v = Math.round(8 * mult);
+    const base = 1 + Math.floor(rnd() * 3) + Math.floor((R.floor - 1) / 4);
+    const dmg = Math.max(0, base - has('armor')) * (has('warGod') ? 2 : 1);
+    const v = Math.round(8 * floorMult() * (1 + .15 * has('knife')) * (has('bloodPact') ? 2 : 1));
     R.hp -= dmg; F.loot += v; sfx.bad(); buzz(50); shakeBoard();
-    await showReveal('👹', `擊敗敵人 +${v}`, `受傷 −${dmg} 血`, 'bad', 700);
-    if (R.hp <= 0) { R.hp = 0; return collapse('你倒下了'); }
+    await showReveal('👹', `擊敗敵人 +${v}`, dmg ? `受傷 −${dmg} 血` : '毫髮無傷', 'bad', 700);
+    if (R.hp <= 0) { R.hp = 0; await collapse('你倒下了'); return false; }
   } else if (t.type === 'trap') {
     sfx.bad(); buzz([80, 40, 80]); shakeBoard();
     await showReveal('⚠️', '陷阱！', `量表 +${GAIN.trap}%`, 'bad', 800);
+    if (has('trapHunter')) {
+      const rar = rollRarity(before, true), v = treasureValue(rar, before);
+      F.loot += v; sfx[rar]();
+      await showReveal('🪤', `陷阱獵人 +${v}`, `${RARITY_NAME[rar]}寶物`, rar === 'common' ? '' : rar, 700);
+    }
   } else if (t.type === 'event') {
-    F.loot += Math.round(5 * mult);
+    F.loot += Math.round(5 * floorMult());
     await runEvent();
   } else if (t.type === 'clue') {
-    let n = 0; for (const x of neighbors(t)) if (!x.open && !x.known) { x.known = true; n++; }
+    const reach = has('prophet') ? 2 : 1;
+    let n = 0;
+    for (const x of Object.values(F.tiles)) if (!x.open && !x.known && hexDist(x, t) <= reach) { x.known = true; n++; }
     sfx.common(); await showReveal('🔍', '線索', n ? `看穿了周圍 ${n} 格` : '周圍沒有新發現', '', 600);
   } else if (t.type === 'stairs') {
     F.stairsFound = true; sfx.rare(); buzz(30);
@@ -557,12 +708,48 @@ async function flip(k) {
   }
 
   if (F.boss && t.type !== 'pillar') F.boss.strength = Math.max(0, F.boss.strength - TILE_CUT);
-  F.meter += GAIN[t.type];
-  if (F.meter >= 100) {
-    if (useDecoy()) { F.meter = 90; sfx.rare(); await showReveal('🎭', '替身擋下了爆表', '量表回到 90%', 'epic', 1100); }
-    else return collapse('量表爆了');
+  F.meter = Math.max(0, F.meter + gainFor(t.type));
+  if (!await checkOverflow()) return false;
+
+  // 連鎖引信：陷阱一次翻開周圍最多 3 格，不判定崩塌
+  if (primary && t.type === 'trap' && has('chainFuse')) {
+    const around = shuffle(neighbors(t).filter(x => !x.open && x.type !== 'boss')).slice(0, 3);
+    if (around.length) {
+      sfx.epic(); buzz([30, 30, 30, 30]);
+      await showReveal('🧨', '連鎖引信', `一次翻開 ${around.length} 格`, 'legend', 800);
+      for (const x of around) if (!await openTile(x, false)) return false;
+    }
   }
-  busy = false; save(); render();
+  return true;
+}
+async function openTreasure(before) {
+  const rar = rollRarity(before);
+  if (rar === 'legend') { const pool = relicPool('legend'); if (pool.length) return grantRelic(pickOne(pool)); }
+  if (rar === 'epic' && rnd() < RELIC_FROM_EPIC) { const pool = relicPool('epic'); if (pool.length) return grantRelic(pickOne(pool)); }
+  if (rar === 'rare') {
+    const x = rnd();
+    if (x < ITEM_FROM_RARE) {
+      const it = pickW(ITEMS, 'w');
+      sfx.rare(); buzz(30);
+      await showReveal(ITEMS[it].icon, ITEMS[it].name, '稀有道具', 'rare', 700);
+      return gainItem(it);
+    }
+    if (x < ITEM_FROM_RARE + RELIC_FROM_RARE) { const pool = relicPool('rare'); if (pool.length) return grantRelic(pickOne(pool)); }
+  }
+  let v = treasureValue(rar === 'legend' ? 'epic' : rar, before);
+  const tags = [];
+  if (before >= GREED && !has('calmHeart')) tags.push('貪婪 ×2');
+  if (has('echo') && !F.echoUsed) { F.echoUsed = true; v *= 2; tags.push('回聲 ×2'); }
+  F.loot += v;
+  const shown = rar === 'legend' ? 'epic' : rar;
+  const ms = await fanfare(shown);
+  await showReveal('💰', `${RARITY_NAME[shown]}寶物 +${v}`, tags.join('｜'), shown === 'common' ? '' : shown, ms);
+}
+async function checkOverflow() {
+  if (F.meter < 100) return true;
+  if (useDecoy()) { F.meter = 90; sfx.rare(); await showReveal('🎭', '替身擋下了爆表', '量表回到 90%', 'epic', 1100); return true; }
+  await collapse('量表爆了');
+  return false;
 }
 
 // ============ 王 ============
@@ -578,7 +765,7 @@ async function fightBoss(t, k) {
   if (v !== 'y') return;
   busy = true; render();
   const before = F.meter;
-  if (rnd() < collapseChance(before, R.floor)) {
+  if (rnd() < riskAt(before)) {
     if (useDecoy()) { sfx.rare(); await showReveal('🎭', '替身擋下了崩塌', '', 'epic', 1000); }
     else return collapse('決戰前地城崩塌了');
   }
@@ -588,24 +775,22 @@ async function fightBoss(t, k) {
   if (R.hp <= 0) { R.hp = 0; return collapse('你倒在王的面前'); }
   F.boss.dead = true; F.boss.strength = 0;
   t.type = 'stairs'; t.open = true; F.player = k; F.stairsFound = true;
-  // 王的寶藏：必掉史詩寶物（×2）＋ 1 個道具（8.2）
-  const mult = 1 + FLOOR_MULT * (R.floor - 1);
-  let val = RARITY_VALUE.epic * 2 * mult; if (before >= GREED) val *= 2;
-  val = Math.round(val); F.loot += val;
-  await sleep(250); buzz([40, 60, 160]); sfx.epic();
-  await showReveal('💰', `王的寶藏 +${val}`, before >= GREED ? '史詩｜貪婪加成 ×2' : '史詩', 'epic', 1400);
+  // 5.1 王的寶藏：史詩寶物（×2）＋ 1 個道具 ＋ 遺物三選一
+  const val = treasureValue('epic', before) * 2;
+  F.loot += val;
+  const ms = await fanfare('epic');
+  await showReveal('💰', `王的寶藏 +${val}`, '史詩', 'epic', ms + 200);
   const it = pickW(ITEMS, 'w');
   await showReveal(ITEMS[it].icon, ITEMS[it].name, '王的遺留物', ITEMS[it].rarity, 800);
   await gainItem(it);
+  await chooseRelic('👑 王的遺物');
   F.meter += GAIN.boss;
-  if (F.meter >= 100) {
-    if (useDecoy()) F.meter = 90;
-    else return collapse('量表爆了');
-  }
+  if (!await checkOverflow()) return;
   busy = false; save(); render();
 }
 
 // ============ 結算 ============
+const bankedRow = () => R.banked ? `<tr><td>途中自動入袋（已在金庫）</td><td>${Math.round(R.banked)}</td></tr>` : '';
 async function collapse(reason) {
   sfx.collapse(); buzz([200, 80, 300]); shakeBoard();
   const keptFloor = Math.round(F.loot * KEEP_FLOOR), keptCarried = Math.round(R.carried * KEEP_CARRIED);
@@ -615,13 +800,13 @@ async function collapse(reason) {
   await sleep(500);
   await modal(`<h2>💥 ${reason}</h2><p>第 ${R.floor} 層。沒入袋的戰利品掉了大半。</p>
     <table><tr><td>這一層（保留 20%）</td><td>${Math.round(F.loot)} → ${keptFloor}</td></tr>
-    <tr><td>背在身上的（保留 50%）</td><td>${Math.round(R.carried)} → ${keptCarried}</td></tr></table>
+    <tr><td>背在身上的（保留 50%）</td><td>${Math.round(R.carried)} → ${keptCarried}</td></tr>${bankedRow()}</table>
     <div class="big">+${total}</div><p>金庫 ${Math.round(meta.vault)}｜最深紀錄 第 ${meta.best} 層</p>
     <button class="choice primary" data-v="new">再來一局</button>`);
-  busy = false; newRun(); render();
+  busy = false; peekMode = false; newRun(); render();
 }
 async function evacuate() {
-  if (busy) return;
+  if (busy || has('blade')) return;
   const rc = returnCost();
   if (F.meter + rc >= 100 && !R.bag.includes('decoy')) {
     const v = await modal(`<h2>回程會爆表</h2><p>量表 ${Math.round(F.meter)}% + 回程 ${rc}% 會超過 100%，走回去就會崩塌。</p><button class="choice" data-v="y">還是要走</button><button class="choice primary" data-v="n">留下來想辦法</button>`);
@@ -639,10 +824,10 @@ async function evacuate() {
   store.del('fd.run'); store.set('fd.meta', meta);
   sfx.bank(); buzz([30, 30, 60]);
   await modal(`<h2>🚪 成功撤離</h2><p>從第 ${R.floor} 層帶著全部戰利品回家了。</p>
-    <table><tr><td>戰利品</td><td>${loot}</td></tr><tr><td>剩下的道具換成資源</td><td>${sell}</td></tr></table>
+    <table><tr><td>戰利品</td><td>${loot}</td></tr><tr><td>剩下的道具換成資源</td><td>${sell}</td></tr>${bankedRow()}</table>
     <div class="big">+${loot + sell}</div><p>金庫 ${Math.round(meta.vault)}｜最深紀錄 第 ${meta.best} 層</p>
     <button class="choice primary" data-v="new">再來一局</button>`);
-  busy = false; newRun(); render();
+  busy = false; peekMode = false; newRun(); render();
 }
 async function descend() {
   if (busy || !canDescend()) return;
@@ -654,23 +839,33 @@ async function descend() {
     else return collapse('走向下樓口時崩塌了');
   }
   R.carried += F.loot;
+  // 深潛者 20%、無歸之刃 30%：下樓時自動入袋
+  const frac = (has('deepDiver') ? .2 : 0) + (has('blade') ? .3 : 0);
+  let bankedNow = 0;
+  if (frac && R.carried > 0) {
+    bankedNow = Math.round(R.carried * frac);
+    R.carried -= bankedNow; R.banked += bankedNow; meta.vault += bankedNow;
+  }
   R.floor++;
   buzz(40); tone(220, .3, 'sine', .08); tone(165, .4, 'sine', .08, .2);
   newFloor();
   busy = false; render();
   const note = isBossFloor(R.floor) ? '👑 王層！翻開封印柱削弱王，擊敗它才能下樓。' : R.floor === 4 ? '從這層起，要先找到 🗝️ 鑰匙才能下樓。' : '';
-  toast(`第 ${R.floor} 層｜起始量表 ${startMeter(R.floor)}%　${note}`, 2600);
+  toast(`第 ${R.floor} 層｜起始量表 ${Math.round(F.meter)}%${bankedNow ? `｜自動入袋 ${bankedNow}` : ''}　${note}`, 2800);
 }
 
 // ============ 啟動 ============
 $('svg').addEventListener('click', e => { const g = e.target.closest('[data-k]'); if (g) flip(g.dataset.k); });
 $('btnExit').onclick = evacuate;
 $('btnDown').onclick = descend;
-for (let i = 0; i < BAG_SIZE; i++) $('slot' + i).onclick = () => useItem(i);
+$('bag').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) useItem(+b.dataset.i); });
+$('relics').addEventListener('click', showRelicList);
 
 const saved = store.get('fd.run');
-if (saved && saved.R && saved.F) { R = saved.R; F = saved.F; render(); }
-else {
+if (saved && saved.R && saved.F) {
+  R = Object.assign({ relics: {}, legend: null, eventBonus: 0, banked: 0 }, saved.R);
+  F = saved.F; render();
+} else {
   newRun(); render();
   modal(`<h2>翻牌地城</h2><p>點旁邊的格子翻牌。每翻一格量表會上升，量表越高，下一翻崩塌的機率越高。</p>
     <p>隨時可以按 <b style="color:var(--amber)">撤離</b> 把戰利品帶回金庫；找到 🕳️ 下樓口可以往下走，越深寶物越值錢。</p>
