@@ -149,7 +149,19 @@ body {
 
 /* ---- modal ---- */
 .modal { position: fixed; inset: 0; background: color-mix(in srgb, var(--bg) 82%, transparent); display: flex; align-items: center; justify-content: center; z-index: 20; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.sheet { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 10px; }
+.sheet { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 10px; max-height: 88%; overflow-y: auto; box-sizing: border-box; }
+.sheet h3 { margin: 6px 0 0; font-size: 13px; color: var(--muted); letter-spacing: .06em; font-weight: 500; }
+.camp-vault { display: flex; justify-content: space-between; align-items: baseline; }
+.camp-vault b { font-family: var(--font-display); font-size: 28px; color: var(--amber); font-variant-numeric: tabular-nums; }
+.row-choice { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.row-choice .choice { text-align: center; font-size: 13px; padding: 6px 4px; }
+.choice.on { border: 2px solid var(--amber); }
+.choice:disabled { opacity: .45; cursor: default; }
+.upg { display: flex; align-items: center; gap: 10px; }
+.upg .txt { flex: 1; min-width: 0; font-size: 14px; }
+.upg .txt small { display: block; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.upg .lv { color: var(--amber); font-family: var(--font-display); font-size: 12px; }
+.upg .choice { flex: none; min-width: 76px; text-align: center; font-family: var(--font-display); font-variant-numeric: tabular-nums; }
 .sheet h2 { margin: 0; font-family: var(--font-display); font-size: 22px; text-wrap: balance; }
 .sheet p { margin: 0; color: var(--muted); line-height: 1.55; font-size: 14px; }
 .sheet .big { font-family: var(--font-display); font-size: 40px; color: var(--amber); font-variant-numeric: tabular-nums; }
@@ -165,7 +177,7 @@ body {
 <div id="app">
   <div class="top">
     <div class="floor">第 <span id="floorNo" class="num">1</span> 層<small id="floorTag"></small></div>
-    <div class="hp">❤️ <b id="hp" class="num">10</b><span class="num" style="color:var(--muted)">/10</span></div>
+    <div class="hp">❤️ <b id="hp" class="num">10</b><span class="num" style="color:var(--muted)">/<span id="hpMax">10</span></span></div>
   </div>
   <div class="loot">
     <div><span>這一層</span><b id="lootFloor">0</b></div>
@@ -225,6 +237,26 @@ const ITEM_FROM_RARE = .30;                        // 8.2
 const RELIC_FROM_RARE = .15, RELIC_FROM_EPIC = .50; // 8.8
 const BAG_SIZE = 3, MAX_HP = 10, RADIUS = 3;
 
+// 5.4 永久升級（用金庫購買，跨局保留）
+const UPGRADES = {
+  hp:       { icon: '❤️', name: '強健體魄', costs: [150, 400, 900], desc: l => `最大血量 +2（目前 ${MAX_HP + 2 * l}）` },
+  supply:   { icon: '🎒', name: '起始補給', costs: [200, 600],      desc: l => `每局開始帶隨機道具（目前 ${l} 個）` },
+  safe:     { icon: '🧘', name: '冷靜訓練', costs: [300, 800],      desc: l => `安全區 +3%（目前 +${3 * l}%）` },
+  vaultBox: { icon: '🔐', name: '保險箱',   costs: [250, 700],      desc: l => `崩塌時這一層多保留 10%（目前保留 ${20 + 10 * l}%）` },
+  memory:   { icon: '🧠', name: '地圖記憶', costs: [300],           desc: () => '每層開局看穿 1 格' },
+  contacts: { icon: '🤝', name: '商人人脈', costs: [200],           desc: () => '流浪商人只要 1 血' },
+};
+const CHARS = {
+  ronin:   { icon: '⚔️', name: '浪人', cost: 0,   desc: '沒有特殊能力，最純粹的見好就收。' },
+  thief:   { icon: '🥷', name: '盜賊', cost: 800, desc: '每層開局看穿所有陷阱。' },
+  gambler: { icon: '🎲', name: '賭徒', cost: 800, desc: '每完成一個事件，這局寶物價值 +5%。' },
+};
+const SHORTCUTS = {                // 5.3 捷徑：打過王才能買，從王的下一層開始，起始戰利品 0
+  1:  { cost: 0 },
+  6:  { cost: 500,  boss: 5 },
+  11: { cost: 1500, boss: 10 },
+};
+
 // 8.10 遺物
 const RELICS = {
   // 🔵 稀有：可疊 3 個
@@ -272,7 +304,9 @@ const store = {
 // ============ 規則 ============
 const has = id => (R && R.relics && R.relics[id]) || 0;
 const startMeter = f => Math.min(35, (f - 1) * 3);               // 4.2
-const safeLimit = f => startMeter(f) + SAFE_ZONE;                 // 4.4（安全區不受遺物影響）
+const lvl = id => (meta.up && meta.up[id]) || 0;
+const safeLimit = f => startMeter(f) + SAFE_ZONE + 3 * lvl('safe'); // 4.4（遺物不影響安全區；永久升級會）
+const keepFloor = () => KEEP_FLOOR + .1 * lvl('vaultBox');
 const floorStart = f => Math.max(0, startMeter(f) - 3 * has('amulet')) + 5 * has('pouch');
 const bagSize = () => BAG_SIZE + has('pouch');
 function collapseChance(m, f) {
@@ -323,10 +357,12 @@ const bossDamage = () => Math.ceil(F.boss.strength / 3);         // 擊敗王時
 
 // ============ 狀態 ============
 let R, F, busy = false, peekMode = false;
-let meta = store.get('fd.meta') || { vault: 0, best: 0, runs: 0 };
+let meta = Object.assign({ vault: 0, best: 0, runs: 0, up: {}, chars: ['ronin'], char: 'ronin', bossBeat: 0, shortcuts: [1], startFloor: 1 }, store.get('fd.meta') || {});
 
 function newRun() {
-  R = { floor: 1, hp: MAX_HP, carried: 0, bag: [], relics: {}, legend: null, eventBonus: 0, banked: 0 };
+  const maxHp = MAX_HP + 2 * lvl('hp');
+  R = { floor: meta.startFloor || 1, hp: maxHp, maxHp, char: meta.char || 'ronin', carried: 0, bag: [], relics: {}, legend: null, eventBonus: 0, banked: 0 };
+  for (let i = 0; i < lvl('supply'); i++) R.bag.push(pickW(ITEMS, 'w'));
   newFloor();
 }
 function newFloor() {
@@ -357,7 +393,8 @@ function newFloor() {
   if (has('allSeeing')) { mix.treasure += mix.clue; mix.clue = 0; }
   for (const t of rest) if (!t.type) t.type = pickW(mix);
   // 6.5：蓋著的格子不顯示稀有度，稀有度在翻開的瞬間才決定
-  for (let i = 0; i < has('oldMap'); i++) {
+  if (R.char === 'thief') for (const t of rest) if (t.type === 'trap') t.known = true;
+  for (let i = 0; i < has('oldMap') + lvl('memory'); i++) {
     const c = rest.filter(t => !t.known); if (c.length) pickOne(c).known = true;
   }
   F = { tiles, meter: floorStart(f), loot: 0, player: startK, exit: exitK, keyFound: false, stairsFound: false, flips: 0,
@@ -448,6 +485,7 @@ function render() {
   $('floorNo').textContent = f;
   $('floorTag').textContent = f > 1 ? `寶物 +${Math.round(FLOOR_MULT * (f - 1) * 100)}%` : '';
   $('hp').textContent = R.hp;
+  $('hpMax').textContent = R.maxHp;
   $('lootFloor').textContent = Math.round(F.loot);
   $('lootCarried').textContent = Math.round(R.carried);
   $('vault').textContent = Math.round(meta.vault);
@@ -612,8 +650,9 @@ async function runEvent() {
     }
   } else if (kind === 'merchant') {
     const it = pickW(ITEMS, 'w');
-    const v = await modal(`<h2>🧳 流浪商人</h2><p>「2 點血換一個 ${ITEMS[it].icon} ${ITEMS[it].name}，要不要？」<br>${ITEMS[it].desc}。</p><button class="choice primary" data-v="y" ${R.hp <= 2 ? 'disabled' : ''}>付 2 血交換</button><button class="choice" data-v="n">不要</button>`);
-    if (v === 'y' && R.hp > 2) { R.hp -= 2; await gainItem(it); }
+    const price = lvl('contacts') ? 1 : 2;
+    const v = await modal(`<h2>🧳 流浪商人</h2><p>「${price} 點血換一個 ${ITEMS[it].icon} ${ITEMS[it].name}，要不要？」<br>${ITEMS[it].desc}。</p><button class="choice primary" data-v="y" ${R.hp <= price ? 'disabled' : ''}>付 ${price} 血交換</button><button class="choice" data-v="n">不要</button>`);
+    if (v === 'y' && R.hp > price) { R.hp -= price; await gainItem(it); }
   } else if (kind === 'altar') {
     const v = await modal(`<h2>🕯️ 古老祭壇</h2><p>祈禱的話，量表會 −15% 或 +15%，各一半機率。</p><button class="choice primary" data-v="y">祈禱</button><button class="choice" data-v="n">離開</button>`);
     if (v === 'y') {
@@ -621,13 +660,14 @@ async function runEvent() {
       else { F.meter += 15; sfx.bad(); buzz(80); await showReveal('🕯️', '祭壇發怒', '量表 +15%', 'bad', 900); }
     }
   } else if (kind === 'spring') {
-    const heal = Math.min(3, MAX_HP - R.hp); R.hp += heal;
+    const heal = Math.min(3, R.maxHp - R.hp); R.hp += heal;
     sfx.common(); await showReveal('⛲', '湧泉', heal ? `回復 ${heal} 血` : '血量已滿', '', 800);
   } else {
     const it = pickW(ITEMS, 'w');
     sfx.rare(); await showReveal(ITEMS[it].icon, '旅人的遺物', ITEMS[it].name, ITEMS[it].rarity, 800);
     await gainItem(it);
   }
+  if (R.char === 'gambler') R.eventBonus = Math.round((R.eventBonus + .05) * 100) / 100;
   if (has('gamblerKing')) {
     R.eventBonus = Math.round((R.eventBonus + .1) * 10) / 10;
     toast(`🃏 賭徒之王：寶物價值 +${Math.round(R.eventBonus * 100)}%`);
@@ -774,6 +814,7 @@ async function fightBoss(t, k) {
   R.hp -= dmg;
   if (R.hp <= 0) { R.hp = 0; return collapse('你倒在王的面前'); }
   F.boss.dead = true; F.boss.strength = 0;
+  meta.bossBeat = Math.max(meta.bossBeat, R.floor);
   t.type = 'stairs'; t.open = true; F.player = k; F.stairsFound = true;
   // 5.1 王的寶藏：史詩寶物（×2）＋ 1 個道具 ＋ 遺物三選一
   const val = treasureValue('epic', before) * 2;
@@ -793,17 +834,17 @@ async function fightBoss(t, k) {
 const bankedRow = () => R.banked ? `<tr><td>途中自動入袋（已在金庫）</td><td>${Math.round(R.banked)}</td></tr>` : '';
 async function collapse(reason) {
   sfx.collapse(); buzz([200, 80, 300]); shakeBoard();
-  const keptFloor = Math.round(F.loot * KEEP_FLOOR), keptCarried = Math.round(R.carried * KEEP_CARRIED);
+  const keptFloor = Math.round(F.loot * keepFloor()), keptCarried = Math.round(R.carried * KEEP_CARRIED);
   const total = keptFloor + keptCarried;
   meta.vault += total; meta.runs++; meta.best = Math.max(meta.best, R.floor);
   store.del('fd.run'); store.set('fd.meta', meta);
   await sleep(500);
   await modal(`<h2>💥 ${reason}</h2><p>第 ${R.floor} 層。沒入袋的戰利品掉了大半。</p>
-    <table><tr><td>這一層（保留 20%）</td><td>${Math.round(F.loot)} → ${keptFloor}</td></tr>
+    <table><tr><td>這一層（保留 ${Math.round(keepFloor() * 100)}%）</td><td>${Math.round(F.loot)} → ${keptFloor}</td></tr>
     <tr><td>背在身上的（保留 50%）</td><td>${Math.round(R.carried)} → ${keptCarried}</td></tr>${bankedRow()}</table>
     <div class="big">+${total}</div><p>金庫 ${Math.round(meta.vault)}｜最深紀錄 第 ${meta.best} 層</p>
-    <button class="choice primary" data-v="new">再來一局</button>`);
-  busy = false; peekMode = false; newRun(); render();
+    <button class="choice primary" data-v="new">回營地</button>`);
+  busy = false; peekMode = false; await camp();
 }
 async function evacuate() {
   if (busy || has('blade')) return;
@@ -826,8 +867,8 @@ async function evacuate() {
   await modal(`<h2>🚪 成功撤離</h2><p>從第 ${R.floor} 層帶著全部戰利品回家了。</p>
     <table><tr><td>戰利品</td><td>${loot}</td></tr><tr><td>剩下的道具換成資源</td><td>${sell}</td></tr>${bankedRow()}</table>
     <div class="big">+${loot + sell}</div><p>金庫 ${Math.round(meta.vault)}｜最深紀錄 第 ${meta.best} 層</p>
-    <button class="choice primary" data-v="new">再來一局</button>`);
-  busy = false; peekMode = false; newRun(); render();
+    <button class="choice primary" data-v="new">回營地</button>`);
+  busy = false; peekMode = false; await camp();
 }
 async function descend() {
   if (busy || !canDescend()) return;
@@ -854,6 +895,51 @@ async function descend() {
   toast(`第 ${R.floor} 層｜起始量表 ${Math.round(F.meter)}%${bankedNow ? `｜自動入袋 ${bankedNow}` : ''}　${note}`, 2800);
 }
 
+// ============ 營地（5.4） ============
+function campHtml() {
+  const v = Math.round(meta.vault);
+  let h = `<h2>🏕️ 營地</h2><div class="camp-vault"><span>金庫</span><b>${v}</b></div>`;
+  if (!meta.runs) h += `<p>點旁邊的格子翻牌。每翻一格量表會上升，量表越高，下一翻崩塌的機率越高。隨時可以按 <b style="color:var(--amber)">撤離</b> 把戰利品帶回金庫；找到 🕳️ 下樓口可以往下走，越深寶物越值錢。崩塌的話，沒入袋的戰利品會掉大半。</p><p>帶回來的資源可以在這裡買永久升級。</p>`;
+  h += `<h3>角色</h3><div class="row-choice">` + Object.entries(CHARS).map(([id, c]) => {
+    const own = meta.chars.includes(id);
+    return `<button class="choice ${meta.char === id ? 'on' : ''}" data-v="char:${id}" ${!own && v < c.cost ? 'disabled' : ''}>${c.icon} ${c.name}<br><small>${own ? (meta.char === id ? '使用中' : '選擇') : `解鎖 ${c.cost}`}</small></button>`;
+  }).join('') + `</div><p style="font-size:12px">${CHARS[meta.char].icon} ${CHARS[meta.char].desc}</p>`;
+  h += `<h3>出發樓層</h3><div class="row-choice">` + Object.entries(SHORTCUTS).map(([f, sc]) => {
+    f = +f; const own = meta.shortcuts.includes(f), locked = sc.boss && meta.bossBeat < sc.boss;
+    const label = own ? (meta.startFloor === f ? '出發點' : '選擇') : locked ? `先打倒第 ${sc.boss} 層王` : `解鎖 ${sc.cost}`;
+    return `<button class="choice ${meta.startFloor === f ? 'on' : ''}" data-v="floor:${f}" ${locked || (!own && v < sc.cost) ? 'disabled' : ''}>第 ${f} 層<br><small>${label}</small></button>`;
+  }).join('') + `</div>`;
+  h += `<h3>永久升級</h3>` + Object.entries(UPGRADES).map(([id, u]) => {
+    const l = lvl(id), max = l >= u.costs.length, cost = u.costs[l];
+    return `<div class="upg"><div class="txt">${u.icon} ${u.name} <span class="lv">Lv ${l}/${u.costs.length}</span><small>${u.desc(l)}</small></div>` +
+      `<button class="choice" data-v="up:${id}" ${max || v < cost ? 'disabled' : ''}>${max ? '已滿' : cost}</button></div>`;
+  }).join('');
+  h += `<button class="choice primary" data-v="go">出發（第 ${meta.startFloor} 層）</button>`;
+  return h;
+}
+async function camp() {
+  store.del('fd.run');
+  for (;;) {
+    const v = await modal(campHtml());
+    const [kind, id] = v.split(':');
+    if (kind === 'go') break;
+    if (kind === 'up') {
+      const cost = UPGRADES[id].costs[lvl(id)];
+      if (cost != null && meta.vault >= cost) { meta.vault -= cost; meta.up[id] = lvl(id) + 1; sfx.bank(); buzz(30); }
+    } else if (kind === 'char') {
+      if (!meta.chars.includes(id) && meta.vault >= CHARS[id].cost) { meta.vault -= CHARS[id].cost; meta.chars.push(id); sfx.epic(); }
+      if (meta.chars.includes(id)) meta.char = id;
+    } else if (kind === 'floor') {
+      const f = +id, sc = SHORTCUTS[f];
+      if (!meta.shortcuts.includes(f) && !(sc.boss && meta.bossBeat < sc.boss) && meta.vault >= sc.cost) { meta.vault -= sc.cost; meta.shortcuts.push(f); sfx.epic(); }
+      if (meta.shortcuts.includes(f)) meta.startFloor = f;
+    }
+    store.set('fd.meta', meta);
+  }
+  newRun(); render();
+  if (R.floor > 1) toast(`捷徑：從第 ${R.floor} 層出發，起始戰利品 0`, 2400);
+}
+
 // ============ 啟動 ============
 $('svg').addEventListener('click', e => { const g = e.target.closest('[data-k]'); if (g) flip(g.dataset.k); });
 $('btnExit').onclick = evacuate;
@@ -863,13 +949,10 @@ $('relics').addEventListener('click', showRelicList);
 
 const saved = store.get('fd.run');
 if (saved && saved.R && saved.F) {
-  R = Object.assign({ relics: {}, legend: null, eventBonus: 0, banked: 0 }, saved.R);
+  R = Object.assign({ relics: {}, legend: null, eventBonus: 0, banked: 0, maxHp: MAX_HP, char: 'ronin' }, saved.R);
   F = saved.F; render();
 } else {
   newRun(); render();
-  modal(`<h2>翻牌地城</h2><p>點旁邊的格子翻牌。每翻一格量表會上升，量表越高，下一翻崩塌的機率越高。</p>
-    <p>隨時可以按 <b style="color:var(--amber)">撤離</b> 把戰利品帶回金庫；找到 🕳️ 下樓口可以往下走，越深寶物越值錢。</p>
-    <p>崩塌的話，沒入袋的戰利品會掉大半。要再翻一張，還是現在就撤？</p>
-    <button class="choice primary" data-v="go">開始</button>`);
+  camp();
 }
 </script>
