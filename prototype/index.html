@@ -56,6 +56,8 @@ body {
 .floor small { font-size: 13px; color: var(--muted); font-weight: 500; margin-left: 6px; font-family: var(--font-body); }
 .hp { font-size: 15px; }
 .hp b { color: var(--danger); }
+.hp .valor { color: var(--muted); margin-right: 8px; }
+.hp .valor b { color: var(--amber); }
 .loot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .loot div { background: var(--panel); border-radius: 8px; padding: 6px 8px; }
 .loot span { display: block; font-size: 11px; color: var(--muted); letter-spacing: .04em; }
@@ -184,7 +186,7 @@ body {
 <div id="app">
   <div class="top">
     <div class="floor">第 <span id="floorNo" class="num">1</span> 層<small id="floorTag"></small></div>
-    <div class="hp">❤️ <b id="hp" class="num">10</b><span class="num" style="color:var(--muted)">/<span id="hpMax">10</span></span></div>
+    <div class="hp"><span id="valor" class="valor" hidden>⚔️ <b class="num" id="valorNo">0</b></span> ❤️ <b id="hp" class="num">10</b><span class="num" style="color:var(--muted)">/<span id="hpMax">10</span></span></div>
   </div>
   <div class="loot">
     <div><span>這一層</span><b id="lootFloor">0</b></div>
@@ -382,6 +384,9 @@ const BOSS_BASE = 30, BOSS_STEP = 8;     // 第 5 層王戰力 30，之後每個
 const PILLAR_CUT = 4, TILE_CUT = 1;      // 翻開封印柱 −4，其他格 −1
 const bossPower = f => BOSS_BASE + BOSS_STEP * (f / 5 - 1);
 const bossDamage = () => Math.ceil(F.boss.strength / 3);         // 擊敗王時受的傷
+// 3.2 打怪的回饋
+const ENEMY_ITEM = .15;                 // 擊敗敵人有 15% 掉道具
+const VALOR_CUT = 2, VALOR_MAX = 10;    // 每層戰意讓下一個王戰力 −2，最多累積 10 層
 
 // ============ 狀態 ============
 let R, F, busy = false, peekMode = false, tileMult = 1, hist = [];
@@ -389,12 +394,13 @@ let meta = Object.assign({ vault: 0, best: 0, runs: 0, up: {}, chars: ['ronin'],
 
 function newRun() {
   const maxHp = MAX_HP + 2 * lvl('hp');
-  R = { floor: meta.startFloor || 1, hp: maxHp, maxHp, char: meta.char || 'ronin', carried: 0, bag: [], relics: {}, legend: null, eventBonus: 0, banked: 0, mythics: [], events: 0, hourglassUsed: false, heartUsed: false };
+  R = { floor: meta.startFloor || 1, hp: maxHp, maxHp, char: meta.char || 'ronin', carried: 0, bag: [], relics: {}, legend: null, eventBonus: 0, banked: 0, mythics: [], events: 0, hourglassUsed: false, heartUsed: false, valor: 0 };
   for (let i = 0; i < lvl('supply'); i++) R.bag.push(pickW(ITEMS, 'w'));
   newFloor();
 }
 function newFloor() {
   const f = R.floor, tiles = {};
+  const valorUsed = isBossFloor(f);
   for (let q = -RADIUS; q <= RADIUS; q++)
     for (let r = Math.max(-RADIUS, -q - RADIUS); r <= Math.min(RADIUS, -q + RADIUS); r++)
       tiles[key(q, r)] = { q, r, type: null, open: false, known: false };
@@ -426,8 +432,9 @@ function newFloor() {
     const c = rest.filter(t => !t.known); if (c.length) pickOne(c).known = true;
   }
   F = { tiles, meter: floorStart(f), loot: 0, player: startK, exit: exitK, keyFound: false, stairsFound: false, flips: 0,
-        boss: boss ? { strength: bossPower(f), max: bossPower(f), dead: false } : null, echoUsed: false, rerollUsed: false,
+        boss: boss ? { strength: Math.max(0, bossPower(f) - VALOR_CUT * (R.valor || 0)), max: bossPower(f), valorCut: VALOR_CUT * (R.valor || 0), dead: false } : null, echoUsed: false, rerollUsed: false,
         clues: 0, greedStreak: 0, myth: null, cluesDead: false, flash: false };
+  if (valorUsed) R.valor = 0;                                     // 戰意在王層用掉
   hist = [];
   save();
 }
@@ -517,6 +524,9 @@ function render() {
   $('floorTag').textContent = f > 1 ? `寶物 +${Math.round(FLOOR_MULT * (f - 1) * 100)}%` : '';
   $('hp').textContent = R.hp;
   $('hpMax').textContent = R.maxHp;
+  $('valor').hidden = !R.valor;
+  $('valorNo').textContent = R.valor || 0;
+  $('valor').title = `戰意：下一個王戰力 −${VALOR_CUT * (R.valor || 0)}`;
   $('lootFloor').textContent = Math.round(F.loot);
   $('lootCarried').textContent = Math.round(R.carried);
   $('vault').textContent = Math.round(meta.vault);
@@ -535,7 +545,7 @@ function render() {
   const need = floorNeedsKey(f);
   $('goal').innerHTML = F.boss
     ? (F.boss.dead ? '目標：<b>✅ 王已擊敗</b>，可以下樓了'
-      : `目標：擊敗 <b>👑 王</b>（戰力 <b class="num">${F.boss.strength}</b>，打它會受傷 <b class="num">${bossDamage()}</b>）<br>翻開 🗿 封印柱 −${PILLAR_CUT}，其他格 −${TILE_CUT}`)
+      : `目標：擊敗 <b>👑 王</b>（戰力 <b class="num">${F.boss.strength}</b>，打它會受傷 <b class="num">${bossDamage()}</b>）<br>${F.boss.valorCut ? `⚔️ 戰意已削弱 −${F.boss.valorCut}｜` : ''}翻開 🗿 封印柱 −${PILLAR_CUT}，其他格 −${TILE_CUT}`)
     : need
     ? `目標：<b>${F.keyFound ? '✅' : ''}🗝️ 鑰匙</b> 和 <b>${F.stairsFound ? '✅' : ''}🕳️ 下樓口</b>`
     : `目標：<b>${F.stairsFound ? '✅ ' : ''}找到 🕳️ 下樓口</b>`;
@@ -770,10 +780,22 @@ async function openTile(t, primary) {
   } else if (t.type === 'enemy') {
     const base = 1 + Math.floor(rnd() * 3) + Math.floor((R.floor - 1) / 4);
     const dmg = Math.max(0, base - has('armor')) * (has('warGod') ? 2 : 1);
-    const v = Math.round(8 * floorMult() * (1 + .15 * has('knife')) * (has('bloodPact') ? 2 : 1) * tileMult);
+    // 3.2 敵人掉的戰利品和寶物一樣骰稀有度，另外累積戰意、有機會掉道具
+    const rar = rollRarity(before, true);
+    const v = Math.round(treasureValue(rar, before) * (1 + .15 * has('knife')) * (has('bloodPact') ? 2 : 1) * tileMult);
     R.hp -= dmg; F.loot += v; sfx.bad(); buzz(50); shakeBoard();
-    await showReveal('👹', `擊敗敵人 +${v}`, dmg ? `受傷 −${dmg} 血` : '毫髮無傷', 'bad', 700);
-    if (R.hp <= 0) { R.hp = 0; await collapse('你倒下了'); return false; }
+    if (R.hp <= 0) { R.hp = 0; await showReveal('👹', '被敵人擊倒', `受傷 −${dmg} 血`, 'bad', 700); await collapse('你倒下了'); return false; }
+    const valorUp = R.valor < VALOR_MAX;
+    if (valorUp) R.valor++;
+    const notes = [dmg ? `受傷 −${dmg} 血` : '毫髮無傷'];
+    if (valorUp) notes.push(`⚔️ 戰意 ${R.valor}（下一個王 −${VALOR_CUT * R.valor}）`);
+    if (rar !== 'common') { await sleep(150); sfx[rar](); }
+    await showReveal('👹', `擊敗敵人｜${RARITY_NAME[rar]}戰利品 +${v}`, notes.join('｜'), rar === 'common' ? 'bad' : rar, rar === 'epic' ? 1100 : 850);
+    if (rnd() < ENEMY_ITEM) {
+      const it = pickW(ITEMS, 'w');
+      sfx.rare(); await showReveal(ITEMS[it].icon, `敵人掉落：${ITEMS[it].name}`, '', ITEMS[it].rarity, 700);
+      await gainItem(it);
+    }
   } else if (t.type === 'trap') {
     sfx.bad(); buzz([80, 40, 80]); shakeBoard();
     await showReveal('⚠️', '陷阱！', `量表 +${GAIN.trap}%`, 'bad', 800);
@@ -1083,7 +1105,7 @@ $('relics').addEventListener('click', showRelicList);
 
 const saved = store.get('fd.run');
 if (saved && saved.R && saved.F) {
-  R = Object.assign({ relics: {}, legend: null, eventBonus: 0, banked: 0, maxHp: MAX_HP, char: 'ronin', mythics: [], events: 0, hourglassUsed: false, heartUsed: false }, saved.R);
+  R = Object.assign({ relics: {}, legend: null, eventBonus: 0, banked: 0, maxHp: MAX_HP, char: 'ronin', mythics: [], events: 0, hourglassUsed: false, heartUsed: false, valor: 0 }, saved.R);
   F = saved.F; render();
 } else {
   newRun(); render();
