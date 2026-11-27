@@ -82,10 +82,7 @@ body {
 .hex.covered { fill: var(--tile); stroke: var(--line); }
 .hex.flippable { fill: var(--tile-hi); stroke: var(--muted); cursor: pointer; }
 .hex.open { fill: var(--tile-open); stroke: var(--line); }
-.hex.omen-rare { stroke: var(--r-rare); stroke-width: .12; }
-.hex.omen-epic { stroke: var(--r-epic); stroke-width: .14; animation: pulse 1.6s ease-in-out infinite; }
 .hex.peeking { stroke: var(--amber); stroke-width: .14; }
-@keyframes pulse { 50% { stroke-opacity: .35; } }
 .glyph { font-size: .9px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .glyph.known { opacity: .45; }
 .player { fill: none; stroke: var(--amber); stroke-width: .1; pointer-events: none; }
@@ -243,7 +240,6 @@ function rollRarity(m, f) {
   if (f >= 7) { table.rare += table.common; table.common = 0; }   // 6.4
   return pickW(table);
 }
-const RANK = { common: 0, rare: 1, epic: 2 };
 const floorNeedsKey = f => f >= 4;                                // 第 5 節（原型做到鑰匙條件）
 
 // ============ 狀態 ============
@@ -258,7 +254,7 @@ function newFloor() {
   const f = R.floor, tiles = {};
   for (let q = -RADIUS; q <= RADIUS; q++)
     for (let r = Math.max(-RADIUS, -q - RADIUS); r <= Math.min(RADIUS, -q + RADIUS); r++)
-      tiles[key(q, r)] = { q, r, type: null, open: false, known: false, omen: null };
+      tiles[key(q, r)] = { q, r, type: null, open: false, known: false };
   const start = tiles[key(0, 0)], exit = tiles[key(0, 1)];
   start.type = 'start'; start.open = true;
   exit.type = 'exit'; exit.open = true;
@@ -271,9 +267,7 @@ function newFloor() {
     let r = rnd();
     for (const d of TILES) { r -= d.p; if (r < 0) { t.type = d.type; break; } }
     t.type = t.type || 'clue';
-    // 6.5 預兆光：寶物預先決定稀有度下限；部分陷阱偽裝
-    if (t.type === 'treasure') { const x = rnd(); t.omen = x < .08 ? 'epic' : x < .33 ? 'rare' : null; }
-    if (t.type === 'trap' && rnd() < .2) t.omen = rnd() < .3 ? 'epic' : 'rare';
+    // 6.5：蓋著的格子不顯示稀有度，稀有度在翻開的瞬間才決定
   }
   F = { tiles, meter: startMeter(f), loot: 0, player: key(0, 0), exit: key(0, 1), keyFound: false, stairsFound: false, flips: 0 };
   save();
@@ -337,7 +331,6 @@ function render() {
   for (const t of tiles) {
     const [x, y] = pos(t), k = key(t.q, t.r), can = !busy && flippable(t);
     let cls = t.open ? 'open' : can ? 'flippable' : 'covered';
-    if (!t.open && t.omen) cls += ' omen-' + t.omen;
     if (!t.open && peekMode && can) cls += ' peeking';
     const glyph = t.open ? ICON[t.type] : t.known ? ICON[t.type] : '';
     html += `<g class="cell ${can ? 'can' : ''}" data-k="${k}" transform="translate(${x},${y})">` +
@@ -497,8 +490,7 @@ async function flip(k) {
   t.open = true; F.player = k; F.flips++;
   const mult = 1 + FLOOR_MULT * (R.floor - 1);
   if (t.type === 'treasure') {
-    let rar = rollRarity(before, R.floor);
-    if (t.omen && RANK[t.omen] > RANK[rar]) rar = t.omen;
+    const rar = rollRarity(before, R.floor);
     if (rar === 'rare' && rnd() < ITEM_FROM_RARE) {
       const it = pickW(ITEMS, 'w');
       sfx.rare(); buzz(30);
