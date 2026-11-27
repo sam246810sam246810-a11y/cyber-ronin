@@ -84,6 +84,8 @@ body {
 .hex.flippable { fill: var(--tile-hi); stroke: var(--muted); cursor: pointer; }
 .hex.open { fill: var(--tile-open); stroke: var(--line); }
 .hex.peeking { stroke: var(--amber); stroke-width: .14; }
+.hex.myth { fill: #12060a; stroke: var(--danger); stroke-width: .16; animation: mythpulse .9s ease-in-out infinite; }
+@keyframes mythpulse { 50% { stroke: #000; stroke-opacity: .5; } }
 .hex.boss { fill: color-mix(in srgb, var(--danger) 30%, var(--tile)); stroke: var(--danger); stroke-width: .12; }
 .power { font-size: .42px; font-family: var(--font-display); font-weight: 700; fill: var(--fg); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .glyph { font-size: .9px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
@@ -108,6 +110,11 @@ body {
 .card.rare { border-color: var(--r-rare); box-shadow: 0 0 24px color-mix(in srgb, var(--r-rare) 45%, transparent); }
 .card.epic { border-color: var(--r-epic); box-shadow: 0 0 36px color-mix(in srgb, var(--r-epic) 60%, transparent); }
 .card.bad { border-color: var(--danger); }
+.card.mythic { background: #0b0306; border-color: var(--danger); box-shadow: 0 0 90px color-mix(in srgb, var(--danger) 75%, transparent); transform-origin: center; }
+.reveal.show .card.mythic { transform: scale(1.15); }
+.relic.myth { border-color: var(--danger); background: #1a070b; }
+.codex { display: grid; grid-template-columns: 1fr; gap: 4px; font-size: 13px; }
+.codex .unk { color: var(--muted); }
 .card.legend { border-color: var(--r-legend); box-shadow: 0 0 48px color-mix(in srgb, var(--r-legend) 65%, transparent); }
 .reveal .card { max-width: 86%; }
 
@@ -213,9 +220,9 @@ const TILES = [            // 3.1 / 4.5：出現比例、量表增加
   { type: 'event',    p: .15, gain: 4 },
   { type: 'clue',     p: .15, gain: 2 },
 ];
-const GAIN = { treasure: 5, enemy: 6, trap: 15, event: 4, clue: 2, stairs: 3, key: 3, pillar: 7, boss: 8 };
-const ICON = { treasure: '💰', enemy: '👹', trap: '⚠️', event: '❓', clue: '🔍', stairs: '🕳️', key: '🗝️', exit: '🚪', start: '', pillar: '🗿', boss: '👑' };
-const NAME = { treasure: '寶物', enemy: '敵人', trap: '陷阱', event: '事件', clue: '線索', stairs: '下樓口', key: '鑰匙', pillar: '封印柱', boss: '王' };
+const GAIN = { treasure: 5, enemy: 6, trap: 15, event: 4, clue: 2, stairs: 3, key: 3, pillar: 7, boss: 8, mythic: 5 };
+const ICON = { treasure: '💰', enemy: '👹', trap: '⚠️', event: '❓', clue: '🔍', stairs: '🕳️', key: '🗝️', exit: '🚪', start: '', pillar: '🗿', boss: '👑', mythic: '🔴', closed: '⛔' };
+const NAME = { treasure: '寶物', enemy: '敵人', trap: '陷阱', event: '事件', clue: '線索', stairs: '下樓口', key: '鑰匙', pillar: '封印柱', boss: '王', mythic: '神話', closed: '關閉的撤離口' };
 const GREED = 70, SAFE_ZONE = 20, STEP_COST = 2, FLOOR_MULT = .10;
 const KEEP_FLOOR = .2, KEEP_CARRIED = .5;          // 4.3
 const RARITY_VALUE = { common: 10, rare: 20, epic: 40, legend: 80 };
@@ -285,6 +292,17 @@ const RELICS = {
 };
 const RARE_STACK = 3;
 
+// 第 7 節 神話：條件達成才進候選池；量表 80% 以上時，每翻一格有 6% 機率讓一格蓋著的格子「甦醒」成神話格
+const MYTH_SPAWN = .06;
+const MYTHS = {
+  eye:       { icon: '👁️‍🗨️', name: '命運之眼', cond: '同一層翻開 3 個以上線索格', desc: '整層所有格子翻開 1 秒後再蓋回去', cost: '這一層剩下的線索格全部失效' },
+  hourglass: { icon: '⏳', name: '逆轉沙漏', cond: '曾經在量表 85% 以上撤離成功', desc: '崩塌時時間倒流，回到 3 步之前（每局 1 次）', cost: '之後量表最低只能降到 50%，穩定劑效果減半' },
+  dice:      { icon: '🎲', name: '賭神之骰', cond: '這一局翻開 5 個以上事件格', desc: '之後每翻一格都擲骰：6 點獎勵 ×6，1 點直接崩塌', cost: '丟不掉，每翻一格必定擲骰' },
+  rift:      { icon: '🌀', name: '裂隙之門', cond: '離撤離口 6 步以上，而且量表 80% 以上', desc: '在你站的位置開一個新的撤離口', cost: '原本的撤離口關閉；這局之後每翻一格量表多漲 50%' },
+  crown:     { icon: '♛', name: '貪婪王冠', cond: '在量表 70% 以上連續翻 4 格都沒崩塌', desc: '貪婪門檻從 70% 降到 30%', cost: '量表低於 60% 時不能撤離' },
+  heart:     { icon: '🫀', name: '崩塌之心', cond: '在第 5 層以後崩塌過 1 次', desc: '下一次崩塌時，這一層的戰利品全部保留，直接掉到下一層', cost: '再崩塌一次整局結束，沒入袋的全部帶不走' },
+};
+
 // ============ 工具 ============
 const $ = id => document.getElementById(id);
 const rnd = () => Math.random();
@@ -303,6 +321,8 @@ const store = {
 
 // ============ 規則 ============
 const has = id => (R && R.relics && R.relics[id]) || 0;
+const hasM = id => !!(R && R.mythics && R.mythics.includes(id));
+const greedLine = () => hasM('crown') ? 30 : GREED;
 const startMeter = f => Math.min(35, (f - 1) * 3);               // 4.2
 const lvl = id => (meta.up && meta.up[id]) || 0;
 const safeLimit = f => startMeter(f) + SAFE_ZONE + 3 * lvl('safe'); // 4.4（遺物不影響安全區；永久升級會）
@@ -317,7 +337,7 @@ function collapseChance(m, f) {
 }
 function riskAt(m) {
   let c = collapseChance(m, R.floor);
-  if (has('calmHeart') && m < GREED) c *= .7;
+  if (has('calmHeart') && m < greedLine()) c *= .7;
   return c;
 }
 function shownChance() {                                          // 4.4 誠實的機率：含爆表風險
@@ -334,17 +354,25 @@ function rollRarity(m, noLegend) {
   if (rar === 'legend' && (noLegend || R.legend)) rar = 'epic';   // 6.3 傳說每局最多一次
   return rar;
 }
-function gainFor(type) {
+function baseGain(type) {
   if (type === 'enemy') return has('warGod') ? -3 : GAIN.enemy + (has('bloodPact') ? 3 : 0);
   if (type === 'event') return has('gamblerKing') ? 8 : GAIN.event;
-  return GAIN[type];
+  return GAIN[type] || 0;
+}
+function gainFor(type) {
+  const g = baseGain(type);
+  return hasM('rift') && g > 0 ? Math.round(g * 1.5) : g;      // 裂隙之門：量表多漲 50%
+}
+function reduceMeter(amt, min) {                                  // 逆轉沙漏：量表最低只能降到 50%
+  const lim = Math.max(min, hasM('hourglass') ? 50 : 0);
+  F.meter = Math.max(Math.min(F.meter, lim), F.meter - amt);
 }
 const floorMult = () => 1 + FLOOR_MULT * (R.floor - 1);
 function treasureValue(rar, before) {
   let v = RARITY_VALUE[rar] * floorMult() * (1 + .1 * has('coin')) * (1 + R.eventBonus);
   if (has('blade')) v *= 2;
   if (has('greedHeart')) v *= Math.max(.2, before / 50);
-  if (before >= GREED && !has('calmHeart')) v *= 2;
+  if (before >= greedLine() && !has('calmHeart')) v *= 2;
   return Math.round(v);
 }
 const isBossFloor = f => f % 5 === 0;                              // 5.1 每 5 層一個王層
@@ -356,12 +384,12 @@ const bossPower = f => BOSS_BASE + BOSS_STEP * (f / 5 - 1);
 const bossDamage = () => Math.ceil(F.boss.strength / 3);         // 擊敗王時受的傷
 
 // ============ 狀態 ============
-let R, F, busy = false, peekMode = false;
-let meta = Object.assign({ vault: 0, best: 0, runs: 0, up: {}, chars: ['ronin'], char: 'ronin', bossBeat: 0, shortcuts: [1], startFloor: 1 }, store.get('fd.meta') || {});
+let R, F, busy = false, peekMode = false, tileMult = 1, hist = [];
+let meta = Object.assign({ vault: 0, best: 0, runs: 0, up: {}, chars: ['ronin'], char: 'ronin', bossBeat: 0, shortcuts: [1], startFloor: 1, flags: {}, codex: {} }, store.get('fd.meta') || {});
 
 function newRun() {
   const maxHp = MAX_HP + 2 * lvl('hp');
-  R = { floor: meta.startFloor || 1, hp: maxHp, maxHp, char: meta.char || 'ronin', carried: 0, bag: [], relics: {}, legend: null, eventBonus: 0, banked: 0 };
+  R = { floor: meta.startFloor || 1, hp: maxHp, maxHp, char: meta.char || 'ronin', carried: 0, bag: [], relics: {}, legend: null, eventBonus: 0, banked: 0, mythics: [], events: 0, hourglassUsed: false, heartUsed: false };
   for (let i = 0; i < lvl('supply'); i++) R.bag.push(pickW(ITEMS, 'w'));
   newFloor();
 }
@@ -398,7 +426,9 @@ function newFloor() {
     const c = rest.filter(t => !t.known); if (c.length) pickOne(c).known = true;
   }
   F = { tiles, meter: floorStart(f), loot: 0, player: startK, exit: exitK, keyFound: false, stairsFound: false, flips: 0,
-        boss: boss ? { strength: bossPower(f), max: bossPower(f), dead: false } : null, echoUsed: false, rerollUsed: false };
+        boss: boss ? { strength: bossPower(f), max: bossPower(f), dead: false } : null, echoUsed: false, rerollUsed: false,
+        clues: 0, greedStreak: 0, myth: null, cluesDead: false, flash: false };
+  hist = [];
   save();
 }
 function save() { store.set('fd.run', { R, F }); store.set('fd.meta', meta); }
@@ -472,7 +502,8 @@ function render() {
     let cls = t.open ? 'open' : can ? 'flippable' : 'covered';
     if (!t.open && peekMode && can) cls += ' peeking';
     if (t.type === 'boss') cls += ' boss';
-    const glyph = t.open || t.known || t.type === 'boss' ? ICON[t.type] : '';
+    if (t.type === 'mythic' && !t.open) cls += ' myth';
+    const glyph = t.open || t.known || t.type === 'boss' || (F.flash && t.type !== 'mythic') ? ICON[t.type] : '';
     html += `<g class="cell ${can ? 'can' : ''}" data-k="${k}" transform="translate(${x},${y})">` +
       `<polygon class="hex ${cls}" points="${pts}"/>` +
       (glyph ? `<text class="glyph ${t.open || t.type === 'boss' ? '' : 'known'}"${t.type === 'boss' ? ' y="-.12"' : ''}>${glyph}</text>` : '') +
@@ -494,10 +525,10 @@ function render() {
   $('risk').classList.toggle('hot', risk >= .2);
   $('meterNo').textContent = Math.round(F.meter);
   $('fill').style.width = Math.max(0, Math.min(100, F.meter)) + '%';
-  $('fill').classList.toggle('hot', F.meter >= GREED);
+  $('fill').classList.toggle('hot', F.meter >= greedLine());
   $('safeBar').style.width = safeLimit(f) + '%';
   $('greed').innerHTML = has('calmHeart') ? '冷靜之心：不會貪婪翻倍'
-    : F.meter >= GREED ? '<span class="badge">貪婪中：寶物 ×2</span>' : `${GREED}% 起寶物 ×2`;
+    : F.meter >= greedLine() ? '<span class="badge">貪婪中：寶物 ×2</span>' : `${greedLine()}% 起寶物 ×2`;
   const rc = returnCost();
   $('returnCost').textContent = '+' + rc;
 
@@ -515,13 +546,15 @@ function render() {
   const toStairs = F.stairsFound ? pathSteps(F.player, stairsKey()) * STEP_COST : 0;
   $('downSub').textContent = ok ? `走過去 +${toStairs}%` : F.boss ? '先擊敗王' : need && F.stairsFound ? '還缺鑰匙' : '找到下樓口';
   const exitBtn = $('btnExit'), over = F.meter + rc >= 100;
-  exitBtn.disabled = busy || !!has('blade');
+  const crownLock = hasM('crown') && F.meter < 60;
+  exitBtn.disabled = busy || !!has('blade') || crownLock;
   exitBtn.classList.toggle('warn', over && !has('blade'));
-  $('exitSub').textContent = has('blade') ? '無歸之刃：沒有退路' : over ? '回程會爆表！' : `入袋 ${Math.round(F.loot + R.carried)}`;
+  $('exitSub').textContent = has('blade') ? '無歸之刃：沒有退路' : crownLock ? '貪婪王冠：量表 60% 才能走' : over ? '回程會爆表！' : `入袋 ${Math.round(F.loot + R.carried)}`;
 
   // 遺物
   const ids = Object.keys(R.relics);
-  $('relics').innerHTML = `<span class="lbl">遺物</span>` + (ids.length
+  const myths = R.mythics.map(id => `<span class="relic myth" title="${MYTHS[id].name}">${MYTHS[id].icon}</span>`).join('');
+  $('relics').innerHTML = `<span class="lbl">遺物</span>` + myths + (ids.length || myths
     ? ids.map(id => `<span class="relic ${RELICS[id].r}" title="${RELICS[id].name}">${RELICS[id].icon}${R.relics[id] > 1 ? `<sub>${R.relics[id]}</sub>` : ''}</span>`).join('')
     : '<span class="none">還沒有，翻寶物或打王來取得</span>');
   // 背包
@@ -572,8 +605,9 @@ function useItem(i) {
   if (it === 'stabilizer') {
     if (has('greedHeart')) { toast('❤️‍🔥 貪婪之心：穩定劑對你無效'); return; }
     if (F.meter <= floorStart(R.floor)) { toast('量表已經是這層的最低值'); return; }
-    F.meter = Math.max(floorStart(R.floor), F.meter - 20);
-    toast('🧪 量表 −20%');
+    const amt = hasM('hourglass') ? 10 : 20;
+    reduceMeter(amt, floorStart(R.floor));
+    toast(`🧪 量表 −${amt}%`);
   }
   if (it === 'warp') {
     if (has('blade')) { toast('🗡️ 無歸之刃：撤離口已經消失'); return; }
@@ -620,8 +654,9 @@ async function chooseRelic(title) {                               // 8.8 王層�
 }
 function showRelicList() {
   const ids = Object.keys(R.relics);
-  if (!ids.length) { toast('還沒有遺物'); return; }
-  modal(`<h2>這局的遺物</h2>` + ids.map(id => {
+  if (!ids.length && !R.mythics.length) { toast('還沒有遺物'); return; }
+  modal(`<h2>這局的遺物</h2>` + R.mythics.map(id => { const d = MYTHS[id];
+    return `<p><b style="color:var(--danger)">${d.icon} ${d.name}</b>　<small>神話</small><br>${d.desc}<br><span class="cost">代價：${d.cost}</span></p>`; }).join('') + ids.map(id => {
     const d = RELICS[id];
     return `<p><b style="color:var(--fg)">${d.icon} ${d.name}${R.relics[id] > 1 ? ` ×${R.relics[id]}` : ''}</b>　<small>${RARITY_NAME[d.r]}</small><br>${d.desc}${d.cost ? `<br><span class="cost">代價：${d.cost}</span>` : ''}</p>`;
   }).join('') + `<button class="choice primary" data-v="ok">關閉</button>`);
@@ -656,7 +691,7 @@ async function runEvent() {
   } else if (kind === 'altar') {
     const v = await modal(`<h2>🕯️ 古老祭壇</h2><p>祈禱的話，量表會 −15% 或 +15%，各一半機率。</p><button class="choice primary" data-v="y">祈禱</button><button class="choice" data-v="n">離開</button>`);
     if (v === 'y') {
-      if (rnd() < .5) { F.meter = Math.max(floorStart(R.floor), F.meter - 15); sfx.rare(); await showReveal('🕯️', '祭壇回應了', '量表 −15%', 'rare', 900); }
+      if (rnd() < .5) { reduceMeter(15, floorStart(R.floor)); sfx.rare(); await showReveal('🕯️', '祭壇回應了', '量表 −15%', 'rare', 900); }
       else { F.meter += 15; sfx.bad(); buzz(80); await showReveal('🕯️', '祭壇發怒', '量表 +15%', 'bad', 900); }
     }
   } else if (kind === 'spring') {
@@ -689,33 +724,53 @@ async function flip(k) {
   }
   busy = true; render();
   sfx.flip(); buzz(10);
+  const before = F.meter;
+  if (hasM('hourglass') && !R.hourglassUsed) { hist.push(JSON.stringify({ R, F })); if (hist.length > 4) hist.shift(); }
 
   // 4.4 翻牌前用目前量表判定崩塌
   if (rnd() < riskAt(F.meter)) {
     if (useDecoy()) { sfx.rare(); buzz([30, 30, 30]); await showReveal('🎭', '替身擋下了崩塌', '這一翻安全', 'epic', 1100); }
     else return collapse('地城崩塌了');
   }
+  // 賭神之骰
+  tileMult = 1;
+  if (hasM('dice')) {
+    const d = 1 + Math.floor(rnd() * 6);
+    tone(500 + d * 60, .12, 'square', .06); buzz(d === 6 ? [40, 40, 120] : 20);
+    await showReveal('🎲', `擲出 ${d} 點`, d === 6 ? '這一格獎勵 ×6' : d === 1 ? '……' : '照常', d === 6 ? 'legend' : d === 1 ? 'bad' : '', 800);
+    if (d === 1) {
+      if (useDecoy()) await showReveal('🎭', '替身擋下了骰子', '', 'epic', 1000);
+      else return collapse('賭神之骰擲出了 1 點');
+    }
+    if (d === 6) tileMult = 6;
+  }
   F.player = k;
-  if (!await openTile(t, true)) return;
+  const ok = await openTile(t, true);
+  tileMult = 1;
+  if (!ok) return;
+  F.greedStreak = before >= GREED ? F.greedStreak + 1 : 0;
 
   if (has('allSeeing') && F.flips % 3 === 0) {
     const c = Object.values(F.tiles).filter(x => flippable(x) && !x.known && x.type !== 'boss');
     if (c.length) { const x = pickOne(c); x.known = true; toast(`📖 全知之書：看穿了一格 ${ICON[x.type]}`); }
   }
+  await maybeSpawnMyth();
   busy = false; save(); render();
 }
 
 // 翻開一格並結算。回傳 false 表示這局已經結束（崩塌或倒下）。
 async function openTile(t, primary) {
-  const before = F.meter;
+  const before = F.meter, type0 = t.type;
   t.open = true; F.flips++;
   if (!primary) render();
-  if (t.type === 'treasure') {
+  if (t.type === 'mythic') {
+    await gainMyth(t);
+  } else if (t.type === 'treasure') {
     await openTreasure(before);
   } else if (t.type === 'enemy') {
     const base = 1 + Math.floor(rnd() * 3) + Math.floor((R.floor - 1) / 4);
     const dmg = Math.max(0, base - has('armor')) * (has('warGod') ? 2 : 1);
-    const v = Math.round(8 * floorMult() * (1 + .15 * has('knife')) * (has('bloodPact') ? 2 : 1));
+    const v = Math.round(8 * floorMult() * (1 + .15 * has('knife')) * (has('bloodPact') ? 2 : 1) * tileMult);
     R.hp -= dmg; F.loot += v; sfx.bad(); buzz(50); shakeBoard();
     await showReveal('👹', `擊敗敵人 +${v}`, dmg ? `受傷 −${dmg} 血` : '毫髮無傷', 'bad', 700);
     if (R.hp <= 0) { R.hp = 0; await collapse('你倒下了'); return false; }
@@ -728,13 +783,18 @@ async function openTile(t, primary) {
       await showReveal('🪤', `陷阱獵人 +${v}`, `${RARITY_NAME[rar]}寶物`, rar === 'common' ? '' : rar, 700);
     }
   } else if (t.type === 'event') {
-    F.loot += Math.round(5 * floorMult());
+    F.loot += Math.round(5 * floorMult() * tileMult);
+    R.events++;
     await runEvent();
   } else if (t.type === 'clue') {
-    const reach = has('prophet') ? 2 : 1;
-    let n = 0;
-    for (const x of Object.values(F.tiles)) if (!x.open && !x.known && hexDist(x, t) <= reach) { x.known = true; n++; }
-    sfx.common(); await showReveal('🔍', '線索', n ? `看穿了周圍 ${n} 格` : '周圍沒有新發現', '', 600);
+    F.clues++;
+    if (F.cluesDead) { sfx.bad(); await showReveal('🔍', '線索失效', '命運之眼的代價', 'bad', 600); }
+    else {
+      const reach = has('prophet') ? 2 : 1;
+      let n = 0;
+      for (const x of Object.values(F.tiles)) if (!x.open && !x.known && x.type !== 'mythic' && hexDist(x, t) <= reach) { x.known = true; n++; }
+      sfx.common(); await showReveal('🔍', '線索', n ? `看穿了周圍 ${n} 格` : '周圍沒有新發現', '', 600);
+    }
   } else if (t.type === 'stairs') {
     F.stairsFound = true; sfx.rare(); buzz(30);
     await showReveal('🕳️', '找到下樓口', floorNeedsKey(R.floor) && !F.keyFound ? '還需要鑰匙' : '可以往下走了', 'rare', 800);
@@ -747,8 +807,9 @@ async function openTile(t, primary) {
     await showReveal('🗝️', '找到鑰匙', '', 'rare', 700);
   }
 
-  if (F.boss && t.type !== 'pillar') F.boss.strength = Math.max(0, F.boss.strength - TILE_CUT);
-  F.meter = Math.max(0, F.meter + gainFor(t.type));
+  if (F.boss && type0 !== 'pillar') F.boss.strength = Math.max(0, F.boss.strength - TILE_CUT);
+  const g = gainFor(type0);
+  if (g >= 0) F.meter += g; else reduceMeter(-g, 0);
   if (!await checkOverflow()) return false;
 
   // 連鎖引信：陷阱一次翻開周圍最多 3 格，不判定崩塌
@@ -776,9 +837,10 @@ async function openTreasure(before) {
     }
     if (x < ITEM_FROM_RARE + RELIC_FROM_RARE) { const pool = relicPool('rare'); if (pool.length) return grantRelic(pickOne(pool)); }
   }
-  let v = treasureValue(rar === 'legend' ? 'epic' : rar, before);
+  let v = treasureValue(rar === 'legend' ? 'epic' : rar, before) * tileMult;
   const tags = [];
-  if (before >= GREED && !has('calmHeart')) tags.push('貪婪 ×2');
+  if (before >= greedLine() && !has('calmHeart')) tags.push('貪婪 ×2');
+  if (tileMult > 1) tags.push(`賭神 ×${tileMult}`);
   if (has('echo') && !F.echoUsed) { F.echoUsed = true; v *= 2; tags.push('回聲 ×2'); }
   F.loot += v;
   const shown = rar === 'legend' ? 'epic' : rar;
@@ -790,6 +852,55 @@ async function checkOverflow() {
   if (useDecoy()) { F.meter = 90; sfx.rare(); await showReveal('🎭', '替身擋下了爆表', '量表回到 90%', 'epic', 1100); return true; }
   await collapse('量表爆了');
   return false;
+}
+
+// ============ 神話（第 7 節） ============
+function mythCond(id) {
+  if (id === 'eye') return F.clues >= 3;
+  if (id === 'hourglass') return !!meta.flags.evac85;
+  if (id === 'dice') return R.events >= 5;
+  if (id === 'rift') return pathSteps(F.player, F.exit) >= 6 && F.meter >= 80;
+  if (id === 'crown') return F.greedStreak >= 4;
+  if (id === 'heart') return !!meta.flags.collapse5;
+  return false;
+}
+const mythPool = () => Object.keys(MYTHS).filter(id => !hasM(id) && mythCond(id));
+async function maybeSpawnMyth() {
+  if (F.myth || F.meter < 80 || rnd() >= MYTH_SPAWN) return;
+  const pool = mythPool(); if (!pool.length) return;
+  const normal = t => !t.open && ['treasure', 'enemy', 'trap', 'event', 'clue'].includes(t.type);
+  const all = Object.values(F.tiles).filter(normal);
+  const near = all.filter(flippable);
+  const t = pickOne(near.length ? near : all); if (!t) return;
+  t.type = 'mythic'; t.mythic = pickOne(pool); t.known = false;
+  F.myth = key(t.q, t.r);
+  render();
+  // 預兆：心跳聲、震動、畫面輕微晃動（6.5 唯一看得到的例外）
+  for (let i = 0; i < 3; i++) { tone(55, .18, 'sine', .14, i * .55); tone(48, .22, 'sine', .12, i * .55 + .18); }
+  buzz([80, 120, 80, 400, 80, 120, 80]); shakeBoard();
+  toast('黑暗中，有一格在跳動……', 2600);
+  await sleep(600);
+}
+async function gainMyth(t) {
+  const id = t.mythic, d = MYTHS[id];
+  await sleep(700);
+  buzz([100, 60, 100, 60, 400]); shakeBoard();
+  [65, 98, 131, 196, 262].forEach((f, i) => tone(f, 1.4, 'sawtooth', .07, i * .15));
+  await showReveal(d.icon, `神話：${d.name}`, d.desc, 'mythic', 2600);
+  R.mythics.push(id);
+  const first = !meta.codex[id];
+  meta.codex[id] = true; store.set('fd.meta', meta);
+  await modal(`<h2 style="color:var(--danger)">${d.icon} ${d.name}</h2><p>${d.desc}</p><p class="cost">代價：${d.cost}</p>${first ? '<p>📕 已記入神話圖鑑。</p>' : ''}<button class="choice primary" data-v="ok">收下</button>`);
+  if (id === 'eye') {
+    F.flash = true; render(); sfx.epic();
+    await sleep(1200);
+    F.flash = false; F.cluesDead = true; render();
+  }
+  if (id === 'rift') {
+    F.tiles[F.exit].type = 'closed';
+    t.type = 'exit'; F.exit = key(t.q, t.r);
+    toast('🌀 新的撤離口開在你腳下，原本的撤離口關閉了', 2600);
+  }
 }
 
 // ============ 王 ============
@@ -834,12 +945,29 @@ async function fightBoss(t, k) {
 const bankedRow = () => R.banked ? `<tr><td>途中自動入袋（已在金庫）</td><td>${Math.round(R.banked)}</td></tr>` : '';
 async function collapse(reason) {
   sfx.collapse(); buzz([200, 80, 300]); shakeBoard();
-  const keptFloor = Math.round(F.loot * keepFloor()), keptCarried = Math.round(R.carried * KEEP_CARRIED);
+  if (R.floor >= 5) meta.flags.collapse5 = true;
+  // 逆轉沙漏：回到 3 步之前
+  if (hasM('hourglass') && !R.hourglassUsed && hist.length) {
+    const st = JSON.parse(hist[Math.max(0, hist.length - 3)]);
+    R = st.R; F = st.F; R.hourglassUsed = true; hist = [];
+    tileMult = 1; busy = false; render();
+    [523, 392, 262, 196].forEach((f, i) => tone(f, .3, 'sine', .09, i * .12));
+    await showReveal('⏳', '時間倒流', `${reason}……回到 3 步之前`, 'mythic', 2000);
+    save(); render(); return;
+  }
+  // 崩塌之心：第一次崩塌保留這一層，直接掉到下一層
+  if (hasM('heart') && !R.heartUsed) {
+    R.heartUsed = true; R.carried += F.loot; R.hp = Math.max(1, R.hp); R.floor++;
+    await showReveal('🫀', '崩塌之心', `${reason}……你帶著全部戰利品掉到了第 ${R.floor} 層`, 'mythic', 2200);
+    newFloor(); tileMult = 1; busy = false; render(); return;
+  }
+  const heartEnd = hasM('heart') && R.heartUsed;
+  const keptFloor = heartEnd ? 0 : Math.round(F.loot * keepFloor()), keptCarried = heartEnd ? 0 : Math.round(R.carried * KEEP_CARRIED);
   const total = keptFloor + keptCarried;
   meta.vault += total; meta.runs++; meta.best = Math.max(meta.best, R.floor);
   store.del('fd.run'); store.set('fd.meta', meta);
   await sleep(500);
-  await modal(`<h2>💥 ${reason}</h2><p>第 ${R.floor} 層。沒入袋的戰利品掉了大半。</p>
+  await modal(`<h2>💥 ${reason}</h2><p>第 ${R.floor} 層。${heartEnd ? '🫀 崩塌之心的代價：沒入袋的戰利品全部消失。' : '沒入袋的戰利品掉了大半。'}</p>
     <table><tr><td>這一層（保留 ${Math.round(keepFloor() * 100)}%）</td><td>${Math.round(F.loot)} → ${keptFloor}</td></tr>
     <tr><td>背在身上的（保留 50%）</td><td>${Math.round(R.carried)} → ${keptCarried}</td></tr>${bankedRow()}</table>
     <div class="big">+${total}</div><p>金庫 ${Math.round(meta.vault)}｜最深紀錄 第 ${meta.best} 層</p>
@@ -848,7 +976,8 @@ async function collapse(reason) {
 }
 async function evacuate() {
   if (busy || has('blade')) return;
-  const rc = returnCost();
+  if (hasM('crown') && F.meter < 60) { toast('♛ 貪婪王冠：量表 60% 以上才能撤離'); return; }
+  const rc = returnCost(), m0 = F.meter;
   if (F.meter + rc >= 100 && !R.bag.includes('decoy')) {
     const v = await modal(`<h2>回程會爆表</h2><p>量表 ${Math.round(F.meter)}% + 回程 ${rc}% 會超過 100%，走回去就會崩塌。</p><button class="choice" data-v="y">還是要走</button><button class="choice primary" data-v="n">留下來想辦法</button>`);
     if (v !== 'y') return;
@@ -859,6 +988,7 @@ async function evacuate() {
     if (useDecoy()) { F.meter = 90; await showReveal('🎭', '替身擋下了爆表', '', 'epic', 900); }
     else return collapse('回程途中崩塌了');
   }
+  if (m0 >= 85) meta.flags.evac85 = true;
   const loot = Math.round(F.loot + R.carried);
   const sell = R.bag.reduce((s, it) => s + ITEM_SELL[ITEMS[it].rarity], 0);
   meta.vault += loot + sell; meta.runs++; meta.best = Math.max(meta.best, R.floor);
@@ -909,6 +1039,10 @@ function campHtml() {
     const label = own ? (meta.startFloor === f ? '出發點' : '選擇') : locked ? `先打倒第 ${sc.boss} 層王` : `解鎖 ${sc.cost}`;
     return `<button class="choice ${meta.startFloor === f ? 'on' : ''}" data-v="floor:${f}" ${locked || (!own && v < sc.cost) ? 'disabled' : ''}>第 ${f} 層<br><small>${label}</small></button>`;
   }).join('') + `</div>`;
+  const got = Object.keys(MYTHS).filter(id => meta.codex[id]).length;
+  h += `<h3>神話圖鑑 ${got}/${Object.keys(MYTHS).length}</h3><div class="codex">` + Object.entries(MYTHS).map(([id, d]) => meta.codex[id]
+    ? `<div>${d.icon} <b>${d.name}</b>｜${d.desc}</div>`
+    : `<div class="unk">❔ ？？？｜出現條件：${d.cond}</div>`).join('') + `</div>`;
   h += `<h3>永久升級</h3>` + Object.entries(UPGRADES).map(([id, u]) => {
     const l = lvl(id), max = l >= u.costs.length, cost = u.costs[l];
     return `<div class="upg"><div class="txt">${u.icon} ${u.name} <span class="lv">Lv ${l}/${u.costs.length}</span><small>${u.desc(l)}</small></div>` +
@@ -949,7 +1083,7 @@ $('relics').addEventListener('click', showRelicList);
 
 const saved = store.get('fd.run');
 if (saved && saved.R && saved.F) {
-  R = Object.assign({ relics: {}, legend: null, eventBonus: 0, banked: 0, maxHp: MAX_HP, char: 'ronin' }, saved.R);
+  R = Object.assign({ relics: {}, legend: null, eventBonus: 0, banked: 0, maxHp: MAX_HP, char: 'ronin', mythics: [], events: 0, hourglassUsed: false, heartUsed: false }, saved.R);
   F = saved.F; render();
 } else {
   newRun(); render();
