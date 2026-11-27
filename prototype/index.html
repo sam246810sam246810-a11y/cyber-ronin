@@ -1,0 +1,618 @@
+<title>翻牌地城</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* Layout: one-screen phone app — status on top, hex board fills the middle, bag and the two exits pinned to the bottom. */
+/* Single committed look: a night-time dungeon lit by lantern amber; rarity colours carry the only other hues. */
+:root {
+  color-scheme: dark;
+  --bg: #15131c;
+  --panel: #201d2a;
+  --tile: #2d2938;
+  --tile-hi: #3b3549;
+  --tile-open: #1b1924;
+  --line: #4a4359;
+  --fg: #ece6f2;
+  --muted: #9a91a8;
+  --amber: #f2b24a;
+  --danger: #f0566b;
+  --safe: #5fc79a;
+  --r-common: #c9c3d3;
+  --r-rare: #4fa3ff;
+  --r-epic: #b46cff;
+  --font-display: "Chakra Petch", "Noto Sans TC", system-ui, sans-serif;
+  --font-body: "Noto Sans TC", system-ui, -apple-system, sans-serif;
+}
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+#app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 520px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 10px;
+  box-sizing: border-box;
+}
+.num { font-family: var(--font-display); font-variant-numeric: tabular-nums; }
+
+/* ---- status ---- */
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.floor { font-family: var(--font-display); font-size: 22px; font-weight: 700; letter-spacing: .02em; }
+.floor small { font-size: 13px; color: var(--muted); font-weight: 500; margin-left: 6px; font-family: var(--font-body); }
+.hp { font-size: 15px; }
+.hp b { color: var(--danger); }
+.loot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.loot div { background: var(--panel); border-radius: 8px; padding: 6px 8px; }
+.loot span { display: block; font-size: 11px; color: var(--muted); letter-spacing: .04em; }
+.loot b { font-family: var(--font-display); font-size: 18px; font-variant-numeric: tabular-nums; }
+.loot .bank b { color: var(--amber); }
+
+.meter-wrap { background: var(--panel); border-radius: 10px; padding: 8px 10px 10px; }
+.meter-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--muted); }
+.risk { font-family: var(--font-display); font-size: 26px; font-weight: 700; color: var(--fg); font-variant-numeric: tabular-nums; }
+.risk.hot { color: var(--danger); }
+.meter { position: relative; height: 14px; border-radius: 7px; background: var(--tile-open); margin-top: 6px; overflow: hidden; }
+.meter .safe { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--safe) 22%, transparent); }
+.meter .fill { position: absolute; inset: 0 auto 0 0; background: var(--amber); transition: width .35s ease, background .35s; }
+.meter .fill.hot { background: var(--danger); }
+.meter .greed { position: absolute; top: 0; bottom: 0; left: 70%; width: 2px; background: var(--fg); opacity: .7; }
+.meter-foot { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 5px; gap: 8px; }
+.badge { color: var(--amber); font-weight: 700; }
+.goal { font-size: 13px; color: var(--muted); text-align: center; min-height: 18px; }
+.goal b { color: var(--fg); }
+
+/* ---- board ---- */
+.board { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; position: relative; }
+.board svg { width: 100%; height: 100%; max-height: 100%; overflow: visible; }
+.hex { stroke-width: .06; transition: fill .2s; }
+.hex.covered { fill: var(--tile); stroke: var(--line); }
+.hex.flippable { fill: var(--tile-hi); stroke: var(--muted); cursor: pointer; }
+.hex.open { fill: var(--tile-open); stroke: var(--line); }
+.hex.omen-rare { stroke: var(--r-rare); stroke-width: .12; }
+.hex.omen-epic { stroke: var(--r-epic); stroke-width: .14; animation: pulse 1.6s ease-in-out infinite; }
+.hex.peeking { stroke: var(--amber); stroke-width: .14; }
+@keyframes pulse { 50% { stroke-opacity: .35; } }
+.glyph { font-size: .9px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.glyph.known { opacity: .45; }
+.player { fill: none; stroke: var(--amber); stroke-width: .1; pointer-events: none; }
+.cell { cursor: default; }
+.cell.can { cursor: pointer; }
+.shake { animation: shake .5s; }
+@keyframes shake { 20% { transform: translate(-6px, 2px); } 40% { transform: translate(6px, -3px); } 60% { transform: translate(-4px, 3px); } 80% { transform: translate(3px, -1px); } }
+
+/* ---- reveal popup ---- */
+.reveal { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.reveal .card {
+  background: var(--panel); border: 2px solid var(--line); border-radius: 14px;
+  padding: 14px 22px; text-align: center; min-width: 150px;
+  transform: scale(.6); opacity: 0; transition: transform .18s ease-out, opacity .18s;
+}
+.reveal.show .card { transform: scale(1); opacity: 1; }
+.reveal .icon { font-size: 40px; line-height: 1.1; }
+.reveal .label { font-family: var(--font-display); font-weight: 700; font-size: 18px; margin-top: 4px; }
+.reveal .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.card.rare { border-color: var(--r-rare); box-shadow: 0 0 24px color-mix(in srgb, var(--r-rare) 45%, transparent); }
+.card.epic { border-color: var(--r-epic); box-shadow: 0 0 36px color-mix(in srgb, var(--r-epic) 60%, transparent); }
+.card.bad { border-color: var(--danger); }
+
+/* ---- bottom ---- */
+.bag { display: flex; gap: 8px; align-items: center; }
+.bag .lbl { font-size: 12px; color: var(--muted); }
+.slot {
+  flex: 1; height: 46px; border-radius: 10px; border: 1px dashed var(--line); background: transparent;
+  color: var(--fg); font: inherit; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 4px;
+}
+.slot.full { border-style: solid; background: var(--panel); cursor: pointer; }
+.slot.full.epic { border-color: var(--r-epic); }
+.slot.full.rare { border-color: var(--r-rare); }
+.slot.active { outline: 2px solid var(--amber); }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.btn {
+  height: 60px; border-radius: 14px; border: 0; font: inherit; font-weight: 700; font-size: 17px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer;
+}
+.btn small { font-size: 12px; font-weight: 500; opacity: .85; }
+.btn:focus-visible, .slot:focus-visible, .choice:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+.btn.exit { background: var(--amber); color: #1d1405; }
+.btn.exit.warn { background: var(--danger); color: #fff; }
+.btn.down { background: var(--panel); color: var(--fg); border: 2px solid var(--line); }
+.btn.down.ready { border-color: var(--safe); color: var(--safe); }
+.btn:disabled { opacity: .45; cursor: default; }
+
+/* ---- modal ---- */
+.modal { position: fixed; inset: 0; background: color-mix(in srgb, var(--bg) 82%, transparent); display: flex; align-items: center; justify-content: center; z-index: 20; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.sheet { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 10px; }
+.sheet h2 { margin: 0; font-family: var(--font-display); font-size: 22px; text-wrap: balance; }
+.sheet p { margin: 0; color: var(--muted); line-height: 1.55; font-size: 14px; }
+.sheet .big { font-family: var(--font-display); font-size: 40px; color: var(--amber); font-variant-numeric: tabular-nums; }
+.sheet table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.sheet td { padding: 4px 0; }
+.sheet td:last-child { text-align: right; font-family: var(--font-display); font-variant-numeric: tabular-nums; }
+.choice { min-height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--tile); color: var(--fg); font: inherit; font-size: 15px; padding: 8px 12px; text-align: left; cursor: pointer; }
+.choice.primary { background: var(--amber); color: #1d1405; border: 0; font-weight: 700; text-align: center; }
+.toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 12px); transform: translateX(-50%); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; font-size: 14px; z-index: 30; max-width: 90%; text-align: center; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+
+<div id="app">
+  <div class="top">
+    <div class="floor">第 <span id="floorNo" class="num">1</span> 層<small id="floorTag"></small></div>
+    <div class="hp">❤️ <b id="hp" class="num">10</b><span class="num" style="color:var(--muted)">/10</span></div>
+  </div>
+  <div class="loot">
+    <div><span>這一層</span><b id="lootFloor">0</b></div>
+    <div><span>背在身上</span><b id="lootCarried">0</b></div>
+    <div class="bank"><span>金庫</span><b id="vault">0</b></div>
+  </div>
+  <div class="meter-wrap">
+    <div class="meter-head"><span>下一翻崩塌</span><span id="risk" class="risk">0%</span></div>
+    <div class="meter"><div class="safe" id="safeBar"></div><div class="fill" id="fill"></div><div class="greed"></div></div>
+    <div class="meter-foot"><span>量表 <b id="meterNo" class="num">0</b>%</span><span id="greed"></span><span>回程 <b id="returnCost" class="num">+0</b>%</span></div>
+  </div>
+  <div class="goal" id="goal"></div>
+  <div class="board" id="board">
+    <svg id="svg" aria-label="地圖"></svg>
+    <div class="reveal" id="reveal"><div class="card"><div class="icon"></div><div class="label"></div><div class="sub"></div></div></div>
+  </div>
+  <div class="bag"><span class="lbl">背包</span><button class="slot" id="slot0"></button><button class="slot" id="slot1"></button><button class="slot" id="slot2"></button></div>
+  <div class="actions">
+    <button class="btn down" id="btnDown" disabled>下樓<small id="downSub">找到下樓口</small></button>
+    <button class="btn exit" id="btnExit">撤離<small id="exitSub">帶走全部</small></button>
+  </div>
+</div>
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+// ============ 數值（對應 docs/design.md） ============
+const TILES = [            // 3.1 / 4.5：出現比例、量表增加
+  { type: 'treasure', p: .40, gain: 5 },
+  { type: 'enemy',    p: .20, gain: 6 },
+  { type: 'trap',     p: .10, gain: 15 },
+  { type: 'event',    p: .15, gain: 4 },
+  { type: 'clue',     p: .15, gain: 2 },
+];
+const GAIN = { treasure: 5, enemy: 6, trap: 15, event: 4, clue: 2, stairs: 3, key: 3 };
+const ICON = { treasure: '💰', enemy: '👹', trap: '⚠️', event: '❓', clue: '🔍', stairs: '🕳️', key: '🗝️', exit: '🚪', start: '' };
+const NAME = { treasure: '寶物', enemy: '敵人', trap: '陷阱', event: '事件', clue: '線索', stairs: '下樓口', key: '鑰匙' };
+const GREED = 70, SAFE_ZONE = 20, STEP_COST = 2, FLOOR_MULT = .10;
+const KEEP_FLOOR = .2, KEEP_CARRIED = .5;          // 4.3
+const RARITY_VALUE = { common: 10, rare: 20, epic: 40 };
+const RARITY_NAME = { common: '普通', rare: '稀有', epic: '史詩' };
+// 6.3（原型只做到史詩：傳說併入史詩、神話併入普通）
+const RARITY_TABLE = [
+  [40,  { common: .72, rare: .20, epic: .08 }],
+  [80,  { common: .55, rare: .28, epic: .17 }],
+  [101, { common: .42, rare: .30, epic: .28 }],
+];
+const ITEMS = {            // 8.1（原型先做 4 種）
+  peek:       { name: '透視',   icon: '👁️', rarity: 'rare', w: 30, desc: '點一格蓋著的格子，先看裡面是什麼' },
+  stabilizer: { name: '穩定劑', icon: '🧪', rarity: 'rare', w: 35, desc: '量表 −20%' },
+  warp:       { name: '撤離符', icon: '📜', rarity: 'rare', w: 20, desc: '瞬間回到撤離口，回程歸零' },
+  decoy:      { name: '替身',   icon: '🎭', rarity: 'epic', w: 15, desc: '自動擋掉一次崩塌' },
+};
+const ITEM_SELL = { rare: 10, epic: 25 };          // 8.4
+const ITEM_FROM_RARE = .30;                        // 8.2
+const BAG_SIZE = 3, MAX_HP = 10, RADIUS = 3;
+
+// ============ 工具 ============
+const $ = id => document.getElementById(id);
+const rnd = () => Math.random();
+const pickW = (obj, wkey) => { const ks = Object.keys(obj); let t = ks.reduce((s, k) => s + (wkey ? obj[k][wkey] : obj[k]), 0), r = rnd() * t; for (const k of ks) { r -= wkey ? obj[k][wkey] : obj[k]; if (r < 0) return k; } return ks[ks.length - 1]; };
+const key = (q, r) => q + ',' + r;
+const DIRS = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
+const hexDist = (a, b) => (Math.abs(a.q - b.q) + Math.abs(a.r - b.r) + Math.abs(a.q + a.r - b.q - b.r)) / 2;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
+};
+
+// ============ 規則 ============
+const startMeter = f => Math.min(35, (f - 1) * 3);               // 4.2
+const safeLimit = f => startMeter(f) + SAFE_ZONE;                 // 4.4
+function collapseChance(m, f) {
+  const s = safeLimit(f);
+  if (m >= 100) return 1;
+  if (m <= s) return 0;
+  return ((m - s) / (100 - s)) ** 3;
+}
+function shownChance() {                                          // 4.4 誠實的機率：含爆表風險
+  const m = F.meter, c = collapseChance(m, R.floor);
+  const pOver = TILES.reduce((s, t) => s + (m + t.gain >= 100 ? t.p : 0), 0);
+  return c + (1 - c) * pOver;
+}
+function rollRarity(m, f) {
+  let table = RARITY_TABLE.find(([u]) => m < u)[1];
+  table = { ...table };
+  if (f >= 7) { table.rare += table.common; table.common = 0; }   // 6.4
+  return pickW(table);
+}
+const RANK = { common: 0, rare: 1, epic: 2 };
+const floorNeedsKey = f => f >= 4;                                // 第 5 節（原型做到鑰匙條件）
+
+// ============ 狀態 ============
+let R, F, busy = false, peekMode = false;
+let meta = store.get('fd.meta') || { vault: 0, best: 0, runs: 0 };
+
+function newRun() {
+  R = { floor: 1, hp: MAX_HP, carried: 0, bag: [] };
+  newFloor();
+}
+function newFloor() {
+  const f = R.floor, tiles = {};
+  for (let q = -RADIUS; q <= RADIUS; q++)
+    for (let r = Math.max(-RADIUS, -q - RADIUS); r <= Math.min(RADIUS, -q + RADIUS); r++)
+      tiles[key(q, r)] = { q, r, type: null, open: false, known: false, omen: null };
+  const start = tiles[key(0, 0)], exit = tiles[key(0, 1)];
+  start.type = 'start'; start.open = true;
+  exit.type = 'exit'; exit.open = true;
+  const rest = Object.values(tiles).filter(t => !t.type);
+  const far = rest.filter(t => hexDist(t, start) >= 2);
+  const stairs = far[Math.floor(rnd() * far.length)]; stairs.type = 'stairs';
+  if (floorNeedsKey(f)) { const c = rest.filter(t => !t.type); c[Math.floor(rnd() * c.length)].type = 'key'; }
+  for (const t of rest) {
+    if (t.type) continue;
+    let r = rnd();
+    for (const d of TILES) { r -= d.p; if (r < 0) { t.type = d.type; break; } }
+    t.type = t.type || 'clue';
+    // 6.5 預兆光：寶物預先決定稀有度下限；部分陷阱偽裝
+    if (t.type === 'treasure') { const x = rnd(); t.omen = x < .08 ? 'epic' : x < .33 ? 'rare' : null; }
+    if (t.type === 'trap' && rnd() < .2) t.omen = rnd() < .3 ? 'epic' : 'rare';
+  }
+  F = { tiles, meter: startMeter(f), loot: 0, player: key(0, 0), exit: key(0, 1), keyFound: false, stairsFound: false, flips: 0 };
+  save();
+}
+function save() { store.set('fd.run', { R, F }); store.set('fd.meta', meta); }
+
+// ============ 地圖 ============
+const neighbors = t => DIRS.map(([dq, dr]) => F.tiles[key(t.q + dq, t.r + dr)]).filter(Boolean);
+const flippable = t => !t.open && neighbors(t).some(n => n.open);
+function pathSteps(fromK, toK) {                                  // 只走已翻開的格子
+  if (fromK === toK) return 0;
+  const seen = new Set([fromK]); let frontier = [fromK], d = 0;
+  while (frontier.length) {
+    d++; const next = [];
+    for (const k of frontier) for (const n of neighbors(F.tiles[k])) {
+      const nk = key(n.q, n.r);
+      if (!n.open || seen.has(nk)) continue;
+      if (nk === toK) return d;
+      seen.add(nk); next.push(nk);
+    }
+    frontier = next;
+  }
+  return 99;
+}
+const returnCost = () => pathSteps(F.player, F.exit) * STEP_COST;
+function stairsKey() { return Object.keys(F.tiles).find(k => F.tiles[k].type === 'stairs'); }
+const canDescend = () => F.stairsFound && (!floorNeedsKey(R.floor) || F.keyFound);
+
+// ============ 音效與震動 ============
+let actx;
+function tone(freq, dur = .08, type = 'triangle', vol = .08, delay = 0) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + delay;
+    o.type = type; o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + dur + .02);
+  } catch {}
+}
+const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
+const sfx = {
+  flip() { tone(320, .05, 'square', .04); },
+  common() { tone(660, .1); },
+  rare() { tone(660, .1); tone(880, .14, 'triangle', .08, .09); },
+  epic() { [523, 659, 784, 1047].forEach((f, i) => tone(f, .18, 'triangle', .09, i * .09)); },
+  bad() { tone(140, .25, 'sawtooth', .07); },
+  collapse() { tone(90, .6, 'sawtooth', .12); tone(60, .8, 'square', .08, .1); },
+  bank() { [784, 988, 1175].forEach((f, i) => tone(f, .15, 'sine', .08, i * .07)); },
+};
+
+// ============ 畫面 ============
+const W = Math.sqrt(3);
+function render() {
+  const svg = $('svg'); const tiles = Object.values(F.tiles);
+  const pos = t => [W * (t.q + t.r / 2), 1.5 * t.r];
+  const xs = tiles.map(t => pos(t)[0]), ys = tiles.map(t => pos(t)[1]);
+  const pad = 1.1, minX = Math.min(...xs) - pad, minY = Math.min(...ys) - pad;
+  svg.setAttribute('viewBox', `${minX} ${minY} ${Math.max(...xs) - minX + pad} ${Math.max(...ys) - minY + pad}`);
+  const pts = [...Array(6)].map((_, i) => { const a = Math.PI / 180 * (60 * i - 30); return `${(.94 * Math.cos(a)).toFixed(3)},${(.94 * Math.sin(a)).toFixed(3)}`; }).join(' ');
+  let html = '';
+  for (const t of tiles) {
+    const [x, y] = pos(t), k = key(t.q, t.r), can = !busy && flippable(t);
+    let cls = t.open ? 'open' : can ? 'flippable' : 'covered';
+    if (!t.open && t.omen) cls += ' omen-' + t.omen;
+    if (!t.open && peekMode && can) cls += ' peeking';
+    const glyph = t.open ? ICON[t.type] : t.known ? ICON[t.type] : '';
+    html += `<g class="cell ${can ? 'can' : ''}" data-k="${k}" transform="translate(${x},${y})">` +
+      `<polygon class="hex ${cls}" points="${pts}"/>` +
+      (glyph ? `<text class="glyph ${t.open ? '' : 'known'}">${glyph}</text>` : '') +
+      (k === F.player ? `<polygon class="player" points="${pts}" transform="scale(.78)"/>` : '') + '</g>';
+  }
+  svg.innerHTML = html;
+
+  const f = R.floor;
+  $('floorNo').textContent = f;
+  $('floorTag').textContent = f > 1 ? `寶物 +${Math.round(FLOOR_MULT * (f - 1) * 100)}%` : '';
+  $('hp').textContent = R.hp;
+  $('lootFloor').textContent = Math.round(F.loot);
+  $('lootCarried').textContent = Math.round(R.carried);
+  $('vault').textContent = Math.round(meta.vault);
+  const risk = shownChance();
+  $('risk').textContent = (risk * 100).toFixed(risk < .1 ? 1 : 0) + '%';
+  $('risk').classList.toggle('hot', risk >= .2);
+  $('meterNo').textContent = Math.round(F.meter);
+  $('fill').style.width = Math.min(100, F.meter) + '%';
+  $('fill').classList.toggle('hot', F.meter >= GREED);
+  $('safeBar').style.width = safeLimit(f) + '%';
+  $('greed').innerHTML = F.meter >= GREED ? '<span class="badge">貪婪中：寶物 ×2</span>' : `${GREED}% 起寶物 ×2`;
+  const rc = returnCost();
+  $('returnCost').textContent = '+' + rc;
+
+  const need = floorNeedsKey(f);
+  $('goal').innerHTML = need
+    ? `目標：<b>${F.keyFound ? '✅' : ''}🗝️ 鑰匙</b> 和 <b>${F.stairsFound ? '✅' : ''}🕳️ 下樓口</b>`
+    : `目標：<b>${F.stairsFound ? '✅ ' : ''}找到 🕳️ 下樓口</b>`;
+
+  const down = $('btnDown'), ok = canDescend();
+  down.disabled = busy || !ok;
+  down.classList.toggle('ready', ok);
+  const toStairs = F.stairsFound ? pathSteps(F.player, stairsKey()) * STEP_COST : 0;
+  $('downSub').textContent = ok ? `走過去 +${toStairs}%` : need && F.stairsFound ? '還缺鑰匙' : '找到下樓口';
+  const exitBtn = $('btnExit'), over = F.meter + rc >= 100;
+  exitBtn.disabled = busy;
+  exitBtn.classList.toggle('warn', over);
+  $('exitSub').textContent = over ? '回程會爆表！' : `入袋 ${Math.round(F.loot + R.carried)}`;
+
+  for (let i = 0; i < BAG_SIZE; i++) {
+    const s = $('slot' + i), it = R.bag[i];
+    s.className = 'slot' + (it ? ' full ' + ITEMS[it].rarity : '') + (it === 'peek' && peekMode ? ' active' : '');
+    s.innerHTML = it ? `${ITEMS[it].icon} ${ITEMS[it].name}` : '';
+    s.disabled = !it || busy;
+    s.setAttribute('aria-label', it ? `${ITEMS[it].name}：${ITEMS[it].desc}` : '空格');
+  }
+}
+
+let toastTimer;
+function toast(msg, ms = 1800) {
+  const t = $('toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, ms);
+}
+async function showReveal(icon, label, sub, cls, ms) {
+  const el = $('reveal'), card = el.querySelector('.card');
+  card.className = 'card ' + (cls || '');
+  card.querySelector('.icon').textContent = icon;
+  card.querySelector('.label').textContent = label;
+  card.querySelector('.sub').textContent = sub || '';
+  el.classList.add('show');
+  await sleep(ms);
+  el.classList.remove('show');
+}
+function modal(html) {
+  $('sheet').innerHTML = html; $('modal').hidden = false;
+  return new Promise(res => {
+    $('sheet').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { $('modal').hidden = true; res(b.dataset.v); } };
+    setTimeout(() => { const b = $('sheet').querySelector('[data-v]'); b && b.focus(); }, 30);
+  });
+}
+function shakeBoard() { const b = $('board'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
+
+// ============ 道具 ============
+async function gainItem(name) {
+  R.bag.push(name);
+  if (R.bag.length <= BAG_SIZE) { toast(`獲得 ${ITEMS[name].icon} ${ITEMS[name].name}`); return; }
+  const v = await modal(`<h2>背包滿了</h2><p>撿到 ${ITEMS[name].icon} ${ITEMS[name].name}。選一個丟掉：</p>` +
+    R.bag.map((it, i) => `<button class="choice" data-v="${i}">${ITEMS[it].icon} ${ITEMS[it].name}<br><small style="color:var(--muted)">${ITEMS[it].desc}</small></button>`).join(''));
+  R.bag.splice(+v, 1);
+}
+function useItem(i) {
+  const it = R.bag[i]; if (!it || busy) return;
+  if (it === 'decoy') { toast('替身會在崩塌時自動觸發'); return; }
+  if (it === 'peek') { peekMode = !peekMode; toast(peekMode ? '點一格要透視的格子' : '取消透視'); render(); return; }
+  if (it === 'stabilizer') {
+    if (F.meter <= startMeter(R.floor)) { toast('量表已經是這層的最低值'); return; }
+    F.meter = Math.max(startMeter(R.floor), F.meter - 20);
+    toast('🧪 量表 −20%');
+  }
+  if (it === 'warp') {
+    if (F.player === F.exit || returnCost() === 0) { toast('你已經在撤離口旁邊'); return; }
+    F.player = F.exit; toast('📜 瞬間回到撤離口');
+  }
+  R.bag.splice(i, 1); save(); render();
+}
+function useDecoy() {
+  const i = R.bag.indexOf('decoy'); if (i < 0) return false;
+  R.bag.splice(i, 1); return true;
+}
+
+// ============ 事件 ============
+async function runEvent() {
+  const kind = pickW({ bet: 3, merchant: 2, altar: 2, spring: 1.5, relic: 2.5 });
+  const m = 1 + FLOOR_MULT * (R.floor - 1);
+  if (kind === 'bet') {
+    const stake = Math.round(F.loot / 2);
+    if (stake < 5) { F.loot += 5 * m; return showReveal('❓', '空蕩的賭桌', `戰利品 +${Math.round(5 * m)}`, '', 700); }
+    const v = await modal(`<h2>🎲 地底賭桌</h2><p>莊家要你押上這層一半的戰利品（${stake}）。贏了翻倍，輸了全沒。勝率 50%。</p><button class="choice primary" data-v="y">押 ${stake}</button><button class="choice" data-v="n">不賭，離開</button>`);
+    if (v === 'y') {
+      if (rnd() < .5) { F.loot += stake; sfx.rare(); buzz(40); await showReveal('🎲', '贏了！', `+${stake}`, 'rare', 900); }
+      else { F.loot -= stake; sfx.bad(); buzz([60, 40, 60]); await showReveal('🎲', '輸了', `−${stake}`, 'bad', 900); }
+    }
+  } else if (kind === 'merchant') {
+    const it = pickW(ITEMS, 'w');
+    const v = await modal(`<h2>🧳 流浪商人</h2><p>「2 點血換一個 ${ITEMS[it].icon} ${ITEMS[it].name}，要不要？」<br>${ITEMS[it].desc}。</p><button class="choice primary" data-v="y" ${R.hp <= 2 ? 'disabled' : ''}>付 2 血交換</button><button class="choice" data-v="n">不要</button>`);
+    if (v === 'y' && R.hp > 2) { R.hp -= 2; await gainItem(it); }
+  } else if (kind === 'altar') {
+    const v = await modal(`<h2>🕯️ 古老祭壇</h2><p>祈禱的話，量表會 −15% 或 +15%，各一半機率。</p><button class="choice primary" data-v="y">祈禱</button><button class="choice" data-v="n">離開</button>`);
+    if (v === 'y') {
+      if (rnd() < .5) { F.meter = Math.max(startMeter(R.floor), F.meter - 15); sfx.rare(); await showReveal('🕯️', '祭壇回應了', '量表 −15%', 'rare', 900); }
+      else { F.meter += 15; sfx.bad(); buzz(80); await showReveal('🕯️', '祭壇發怒', '量表 +15%', 'bad', 900); }
+    }
+  } else if (kind === 'spring') {
+    const heal = Math.min(3, MAX_HP - R.hp); R.hp += heal;
+    sfx.common(); await showReveal('⛲', '湧泉', heal ? `回復 ${heal} 血` : '血量已滿', '', 800);
+  } else {
+    const it = pickW(ITEMS, 'w');
+    sfx.rare(); await showReveal(ITEMS[it].icon, '旅人的遺物', ITEMS[it].name, ITEMS[it].rarity, 800);
+    await gainItem(it);
+  }
+}
+
+// ============ 翻牌 ============
+async function flip(k) {
+  const t = F.tiles[k];
+  if (busy || !t || !flippable(t)) return;
+  if (peekMode) {
+    peekMode = false;
+    R.bag.splice(R.bag.indexOf('peek'), 1);
+    t.known = true; save(); render();
+    toast(`👁️ 這格是 ${ICON[t.type]} ${NAME[t.type]}`);
+    return;
+  }
+  busy = true; render();
+  sfx.flip(); buzz(10);
+  const before = F.meter;
+
+  // 4.4 翻牌前用目前量表判定崩塌
+  if (rnd() < collapseChance(before, R.floor)) {
+    if (useDecoy()) { sfx.rare(); buzz([30, 30, 30]); await showReveal('🎭', '替身擋下了崩塌', '這一翻安全', 'epic', 1100); }
+    else return collapse('地城崩塌了');
+  }
+
+  t.open = true; F.player = k; F.flips++;
+  const mult = 1 + FLOOR_MULT * (R.floor - 1);
+  if (t.type === 'treasure') {
+    let rar = rollRarity(before, R.floor);
+    if (t.omen && RANK[t.omen] > RANK[rar]) rar = t.omen;
+    if (rar === 'rare' && rnd() < ITEM_FROM_RARE) {
+      const it = pickW(ITEMS, 'w');
+      sfx.rare(); buzz(30);
+      await showReveal(ITEMS[it].icon, ITEMS[it].name, '稀有道具', 'rare', 700);
+      await gainItem(it);
+    } else {
+      let v = RARITY_VALUE[rar] * mult; const greedy = before >= GREED; if (greedy) v *= 2;
+      v = Math.round(v); F.loot += v;
+      const wait = { common: 500, rare: 750, epic: 1200 }[rar];
+      if (rar === 'epic') { await sleep(250); buzz([40, 60, 120]); } else buzz(rar === 'rare' ? 30 : 15);
+      sfx[rar]();
+      await showReveal('💰', `${RARITY_NAME[rar]}寶物 +${v}`, greedy ? '貪婪加成 ×2' : '', rar === 'common' ? '' : rar, wait);
+    }
+  } else if (t.type === 'enemy') {
+    const dmg = 1 + Math.floor(rnd() * 3) + Math.floor((R.floor - 1) / 4);
+    const v = Math.round(8 * mult);
+    R.hp -= dmg; F.loot += v; sfx.bad(); buzz(50); shakeBoard();
+    await showReveal('👹', `擊敗敵人 +${v}`, `受傷 −${dmg} 血`, 'bad', 700);
+    if (R.hp <= 0) { R.hp = 0; return collapse('你倒下了'); }
+  } else if (t.type === 'trap') {
+    sfx.bad(); buzz([80, 40, 80]); shakeBoard();
+    await showReveal('⚠️', '陷阱！', `量表 +${GAIN.trap}%`, 'bad', 800);
+  } else if (t.type === 'event') {
+    F.loot += Math.round(5 * mult);
+    await runEvent();
+  } else if (t.type === 'clue') {
+    let n = 0; for (const x of neighbors(t)) if (!x.open && !x.known) { x.known = true; n++; }
+    sfx.common(); await showReveal('🔍', '線索', n ? `看穿了周圍 ${n} 格` : '周圍沒有新發現', '', 600);
+  } else if (t.type === 'stairs') {
+    F.stairsFound = true; sfx.rare(); buzz(30);
+    await showReveal('🕳️', '找到下樓口', floorNeedsKey(R.floor) && !F.keyFound ? '還需要鑰匙' : '可以往下走了', 'rare', 800);
+  } else if (t.type === 'key') {
+    F.keyFound = true; sfx.rare(); buzz(30);
+    await showReveal('🗝️', '找到鑰匙', '', 'rare', 700);
+  }
+
+  F.meter += GAIN[t.type];
+  if (F.meter >= 100) {
+    if (useDecoy()) { F.meter = 90; sfx.rare(); await showReveal('🎭', '替身擋下了爆表', '量表回到 90%', 'epic', 1100); }
+    else return collapse('量表爆了');
+  }
+  busy = false; save(); render();
+}
+
+// ============ 結算 ============
+async function collapse(reason) {
+  sfx.collapse(); buzz([200, 80, 300]); shakeBoard();
+  const keptFloor = Math.round(F.loot * KEEP_FLOOR), keptCarried = Math.round(R.carried * KEEP_CARRIED);
+  const total = keptFloor + keptCarried;
+  meta.vault += total; meta.runs++; meta.best = Math.max(meta.best, R.floor);
+  store.del('fd.run'); store.set('fd.meta', meta);
+  await sleep(500);
+  await modal(`<h2>💥 ${reason}</h2><p>第 ${R.floor} 層。沒入袋的戰利品掉了大半。</p>
+    <table><tr><td>這一層（保留 20%）</td><td>${Math.round(F.loot)} → ${keptFloor}</td></tr>
+    <tr><td>背在身上的（保留 50%）</td><td>${Math.round(R.carried)} → ${keptCarried}</td></tr></table>
+    <div class="big">+${total}</div><p>金庫 ${Math.round(meta.vault)}｜最深紀錄 第 ${meta.best} 層</p>
+    <button class="choice primary" data-v="new">再來一局</button>`);
+  busy = false; newRun(); render();
+}
+async function evacuate() {
+  if (busy) return;
+  const rc = returnCost();
+  if (F.meter + rc >= 100 && !R.bag.includes('decoy')) {
+    const v = await modal(`<h2>回程會爆表</h2><p>量表 ${Math.round(F.meter)}% + 回程 ${rc}% 會超過 100%，走回去就會崩塌。</p><button class="choice" data-v="y">還是要走</button><button class="choice primary" data-v="n">留下來想辦法</button>`);
+    if (v !== 'y') return;
+  }
+  busy = true;
+  F.meter += rc;
+  if (F.meter >= 100) {
+    if (useDecoy()) { F.meter = 90; await showReveal('🎭', '替身擋下了爆表', '', 'epic', 900); }
+    else return collapse('回程途中崩塌了');
+  }
+  const loot = Math.round(F.loot + R.carried);
+  const sell = R.bag.reduce((s, it) => s + ITEM_SELL[ITEMS[it].rarity], 0);
+  meta.vault += loot + sell; meta.runs++; meta.best = Math.max(meta.best, R.floor);
+  store.del('fd.run'); store.set('fd.meta', meta);
+  sfx.bank(); buzz([30, 30, 60]);
+  await modal(`<h2>🚪 成功撤離</h2><p>從第 ${R.floor} 層帶著全部戰利品回家了。</p>
+    <table><tr><td>戰利品</td><td>${loot}</td></tr><tr><td>剩下的道具換成資源</td><td>${sell}</td></tr></table>
+    <div class="big">+${loot + sell}</div><p>金庫 ${Math.round(meta.vault)}｜最深紀錄 第 ${meta.best} 層</p>
+    <button class="choice primary" data-v="new">再來一局</button>`);
+  busy = false; newRun(); render();
+}
+async function descend() {
+  if (busy || !canDescend()) return;
+  busy = true;
+  const cost = pathSteps(F.player, stairsKey()) * STEP_COST;
+  F.meter += cost;
+  if (F.meter >= 100) {
+    if (useDecoy()) F.meter = 90;
+    else return collapse('走向下樓口時崩塌了');
+  }
+  R.carried += F.loot;
+  R.floor++;
+  buzz(40); tone(220, .3, 'sine', .08); tone(165, .4, 'sine', .08, .2);
+  newFloor();
+  busy = false; render();
+  const note = R.floor === 4 ? '從這層起，要先找到 🗝️ 鑰匙才能下樓。' : '';
+  toast(`第 ${R.floor} 層｜起始量表 ${startMeter(R.floor)}%　${note}`, 2600);
+}
+
+// ============ 啟動 ============
+$('svg').addEventListener('click', e => { const g = e.target.closest('[data-k]'); if (g) flip(g.dataset.k); });
+$('btnExit').onclick = evacuate;
+$('btnDown').onclick = descend;
+for (let i = 0; i < BAG_SIZE; i++) $('slot' + i).onclick = () => useItem(i);
+
+const saved = store.get('fd.run');
+if (saved && saved.R && saved.F) { R = saved.R; F = saved.F; render(); }
+else {
+  newRun(); render();
+  modal(`<h2>翻牌地城</h2><p>點旁邊的格子翻牌。每翻一格量表會上升，量表越高，下一翻崩塌的機率越高。</p>
+    <p>隨時可以按 <b style="color:var(--amber)">撤離</b> 把戰利品帶回金庫；找到 🕳️ 下樓口可以往下走，越深寶物越值錢。</p>
+    <p>崩塌的話，沒入袋的戰利品會掉大半。要再翻一張，還是現在就撤？</p>
+    <button class="choice primary" data-v="go">開始</button>`);
+}
+</script>
