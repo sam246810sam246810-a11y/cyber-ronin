@@ -1,260 +1,237 @@
 <title>翻牌地城</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
-/* Layout: one-screen phone app — status on top, hex board fills the middle, bag and the two exits pinned to the bottom. */
-/* Single committed look: a night-time dungeon lit by lantern amber; rarity colours carry the only other hues. */
+/* 8.13 全像素介面：像素字型、像素外框、磚牆背景；盤面在中間，量表在上，兩顆大按鈕在下 */
+@font-face { font-family: "Cubic11"; src: url("fonts/Cubic_11.woff2") format("woff2"); font-display: swap; }
 :root {
   color-scheme: dark;
-  --bg: #15131c;
-  --panel: #201d2a;
-  --tile: #2d2938;
-  --tile-hi: #3b3549;
-  --tile-open: #1b1924;
-  --line: #4a4359;
-  --fg: #ece6f2;
-  --muted: #9a91a8;
-  --amber: #f2b24a;
-  --danger: #f0566b;
-  --safe: #5fc79a;
-  --r-common: #c9c3d3;
+  --bg: #1d1230;
+  --ink: #120a1c;
+  --panel: #2a1840;
+  --gold: #f4b63c;
+  --gold-dk: #9a5a12;
+  --fg: #f3e9d2;
+  --muted: #b7a3c9;
+  --amber: #f4b63c;
+  --danger: #ff4a4a;
+  --safe: #47d36a;
   --r-rare: #4fa3ff;
-  --r-epic: #b46cff;
+  --r-epic: #c070ff;
   --r-legend: #ffd166;
-  --font-display: "Chakra Petch", "Noto Sans TC", system-ui, sans-serif;
-  --font-body: "Noto Sans TC", system-ui, -apple-system, sans-serif;
+  --font: "Cubic11", "Noto Sans TC", monospace;
+  --bg-img: url("ui/bg-crypt.webp");
 }
-/* 5.5 地城分區：每一區換一組底色，強調色不變 */
-:root[data-zone="neon"] { --bg: #0c121e; --panel: #152033; --tile: #1f2d47; --tile-hi: #2b4166; --tile-open: #101a2b; --line: #35527a; --muted: #8fa3c0; }
-:root[data-zone="abyss"] { --bg: #110912; --panel: #1d111f; --tile: #2b182e; --tile-hi: #3e2342; --tile-open: #140b16; --line: #573259; --muted: #a790a8; }
-.zone-banner { text-align: center; }
-.zone-banner .zicon { font-size: 52px; line-height: 1.1; }
+:root[data-zone="neon"] { --bg: #0c1424; --panel: #16223a; --muted: #9fb4d2; --bg-img: url("ui/bg-neon.webp"); }
+:root[data-zone="abyss"] { --bg: #160810; --panel: #2a1020; --muted: #c09aac; --bg-img: url("ui/bg-abyss.webp"); }
 [hidden] { display: none !important; }
 html, body { height: 100%; }
-body { margin: 0; }
 body {
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--font-body);
-  overflow: hidden;
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
+  margin: 0; overflow: hidden; color: var(--fg); font-family: var(--font); font-size: 16px;
+  background: var(--bg) var(--bg-img) center / cover; image-rendering: pixelated;
+  -webkit-font-smoothing: none; -webkit-tap-highlight-color: transparent; user-select: none;
 }
+img { image-rendering: pixelated; }
+button { font-family: var(--font); }
+.px-text { text-shadow: 2px 0 var(--ink), -2px 0 var(--ink), 0 2px var(--ink), 0 -2px var(--ink), 2px 2px var(--ink); }
+
 #app {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-width: 520px;
-  margin: 0 auto;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 10px;
-  box-sizing: border-box;
+  height: 100%; display: flex; flex-direction: column; gap: 6px; max-width: 520px; margin: 0 auto; box-sizing: border-box;
+  padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); padding-block: 8px;
 }
-.num { font-family: var(--font-display); font-variant-numeric: tabular-nums; }
 
-/* ---- status ---- */
-.top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.floor { font-family: var(--font-display); font-size: 22px; font-weight: 700; letter-spacing: .02em; }
-.floor small { font-size: 13px; color: var(--muted); font-weight: 500; margin-left: 6px; font-family: var(--font-body); }
-.hp { font-size: 15px; }
-.hp b { color: var(--danger); }
-.hp .valor { color: var(--muted); margin-right: 8px; }
-.hp .valor b { color: var(--amber); }
-.loot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.loot div { background: var(--panel); border-radius: 8px; padding: 6px 8px; }
-.loot span { display: block; font-size: 11px; color: var(--muted); letter-spacing: .04em; }
-.loot b { font-family: var(--font-display); font-size: 18px; font-variant-numeric: tabular-nums; }
-.loot .bank b { color: var(--amber); }
+/* ---- 量表 ---- */
+.meterbox { position: relative; width: 100%; aspect-ratio: 1 / .1681; flex: none; }
+.meterbox .mframe { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+.meterbox .mtrack { position: absolute; left: 4.6%; right: 4.6%; top: 56%; bottom: 16%; overflow: hidden; z-index: 3; }   /* 外框內部本身是暗色，填色畫在框上面 */
+.meterbox .fill {
+  position: absolute; inset: 0 auto 0 0; width: 0;
+  background: linear-gradient(90deg, #33c04a 0%, #9be03a 30%, #f2d23a 50%, #f59a2a 68%, #ee3b2e 85%, #c4121e 100%);
+  background-size: var(--full, 100%) 100%;
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(6.25% - 3px), transparent 0 6.25%);
+          mask: repeating-linear-gradient(90deg, #000 0 calc(6.25% - 3px), transparent 0 6.25%);
+  transition: width .35s steps(8);
+}
+.meterbox .safe { position: absolute; inset: 0 auto 0 0; width: 0; background: rgba(71, 211, 106, .16); }
+.meterbox .greed { position: absolute; top: 0; bottom: 0; left: 70%; width: 3px; background: var(--fg); opacity: .8; }
+.meterbox .risk { position: absolute; right: 1%; top: -4%; z-index: 4; font-size: 20px; color: var(--fg); }
+.meterbox .risk.hot { color: var(--danger); }
+.meterbox .mnum { position: absolute; left: 1%; top: -4%; z-index: 4; font-size: 14px; color: var(--muted); }
+.meterbox .burst { position: absolute; right: -3%; top: 25%; width: 16%; aspect-ratio: 1; z-index: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, rgba(255, 60, 40, .9) 0 18%, rgba(255, 40, 30, .35) 40%, transparent 70%); }
+.meterbox.danger .burst { animation: burst .9s steps(3) infinite; }
+@keyframes burst { 0%, 100% { opacity: .5; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.15); } }
 
-.meter-wrap { background: var(--panel); border-radius: 10px; padding: 8px 10px 10px; border: 2px solid transparent; }
-.meter-wrap.danger { border-color: var(--danger); animation: danger 1.2s ease-in-out infinite; }
-@keyframes danger { 50% { border-color: transparent; } }
-.btn.exit.glow { box-shadow: 0 0 0 3px var(--bg), 0 0 18px var(--amber); animation: glow 1.2s ease-in-out infinite; }
-@keyframes glow { 50% { box-shadow: 0 0 0 3px var(--bg), 0 0 4px var(--amber); } }
-.meter-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--muted); }
-.risk { font-family: var(--font-display); font-size: 26px; font-weight: 700; color: var(--fg); font-variant-numeric: tabular-nums; }
-.risk.hot { color: var(--danger); }
-.meter { position: relative; height: 14px; border-radius: 7px; background: var(--tile-open); margin-top: 6px; overflow: hidden; }
-.meter .safe { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--safe) 22%, transparent); }
-.meter .fill { position: absolute; inset: 0 auto 0 0; background: var(--amber); transition: width .35s ease, background .35s; }
-.meter .fill.hot { background: var(--danger); }
-.meter .greed { position: absolute; top: 0; bottom: 0; left: 70%; width: 2px; background: var(--fg); opacity: .7; }
-.meter-foot { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 5px; gap: 8px; }
-.badge { color: var(--amber); font-weight: 700; }
-.goal { font-size: 13px; color: var(--muted); text-align: center; min-height: 18px; }
-.goal b { color: var(--fg); }
+/* ---- 狀態列（只用圖示和數字） ---- */
+.stats { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 28px; font-size: 16px; }
+.st { display: inline-flex; align-items: center; gap: 3px; }
+.st img { width: 24px; height: 24px; }
+.st b { font-weight: normal; }
+.st .max { color: var(--muted); font-size: 12px; }
+.goal { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; }
+.goal img { width: 26px; height: 26px; }
+.goal .todo { opacity: .4; filter: grayscale(1); }
+.goal .tag { font-size: 12px; color: var(--muted); }
+.goal .tag.ok { color: var(--safe); }
+.goal .ok-mark { color: var(--safe); font-size: 12px; margin-left: -6px; margin-top: 14px; }
+.hidden-stats { display: none; }
 
-/* ---- board ---- */
+/* ---- 盤面 ---- */
 .board { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; position: relative; }
 .board svg { width: 100%; height: 100%; max-height: 100%; overflow: visible; }
-.hex { stroke-width: .06; transition: fill .2s; }
-.hex.covered { fill: var(--tile); stroke: var(--line); }
-.hex.flippable { fill: var(--tile-hi); stroke: var(--muted); cursor: pointer; }
-.hex.open { fill: var(--tile-open); stroke: var(--line); }
-.hex.peeking { stroke: var(--amber); stroke-width: .14; }
-.hex.myth { fill: #12060a; stroke: var(--danger); stroke-width: .16; animation: mythpulse .9s ease-in-out infinite; }
-@keyframes mythpulse { 50% { stroke: #000; stroke-opacity: .5; } }
-.hex.fogged, .hex.open.fogged { fill: var(--tile); stroke: var(--muted); stroke-dasharray: .15 .1; }
-.hex.boss { fill: color-mix(in srgb, var(--danger) 30%, var(--tile)); stroke: var(--danger); stroke-width: .12; }
-.power { font-size: .42px; font-family: var(--font-display); font-weight: 700; fill: var(--fg); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
-.glyph { font-size: .9px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
-/* 8.13 像素美術 */
-.spr, .floor { image-rendering: pixelated; pointer-events: none; }
+.floor, .spr { image-rendering: pixelated; pointer-events: none; }
+.hex { stroke-width: .05; }
+.hex.skin { fill: transparent; stroke: none; }
+.hex.skin.covered { fill: rgba(10, 4, 20, .32); }
+.hex.skin.flippable { fill: rgba(255, 255, 255, .05); }
+.hex.skin.peeking { stroke: var(--gold); stroke-width: .1; }
+.hex.skin.myth { fill: rgba(30, 0, 8, .4); stroke: var(--danger); stroke-width: .1; animation: mythpulse .9s steps(2) infinite; }
+@keyframes mythpulse { 50% { stroke: #000; } }
+.hex.skin.fogged { fill: rgba(200, 200, 230, .12); }
 .spr.known { opacity: .5; }
 .spr.bones { opacity: .55; }
-.hex.skin { fill: transparent; }
-.hex.skin.covered { fill: rgba(0, 0, 0, .28); }
-.hex.skin.flippable { fill: rgba(255, 255, 255, .06); stroke: rgba(255, 255, 255, .55); stroke-width: .045; }
-.hex.skin.open { fill: rgba(0, 0, 0, .12); stroke: none; }
-.hex.skin.boss { fill: rgba(240, 86, 107, .18); }
-.hex.skin.myth { fill: rgba(30, 0, 8, .45); }
-.reveal .icon img, .pix { image-rendering: pixelated; }
-.reveal .icon img { width: 76px; height: 76px; display: block; margin: 0 auto; }
-.choice .pix { width: 40px; height: 40px; display: block; margin: 0 auto 2px; }
+.glyph { font-size: .8px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .glyph.known { opacity: .45; }
-.player { fill: none; stroke: var(--amber); stroke-width: .1; pointer-events: none; }
-.cell { cursor: default; }
+.power { font-size: .44px; font-family: var(--font); fill: var(--fg); text-anchor: middle; dominant-baseline: central; pointer-events: none; paint-order: stroke; stroke: var(--ink); stroke-width: .12px; }
+.player { fill: none; stroke: var(--gold); stroke-width: .08; pointer-events: none; }
 .cell.can { cursor: pointer; }
-.shake { animation: shake .5s; }
-/* 8.14 動畫 */
+.shake { animation: shake .4s steps(4); }
+@keyframes shake { 25% { transform: translate(-6px, 2px); } 50% { transform: translate(6px, -3px); } 75% { transform: translate(-4px, 3px); } }
+
+/* ---- 動畫（8.14） ---- */
 .cin, .spr.boss-spr, .spr.myth-spr, .spr.hero-spr { transform-box: fill-box; transform-origin: center; }
-.cin.flipin { animation: flipin .45s cubic-bezier(.3, 1.4, .5, 1) both; }
+.cin.flipin { animation: flipin .42s steps(6) both; }
 @keyframes flipin { 0% { transform: scaleX(0) scaleY(1.1); filter: brightness(2.2); } 55% { transform: scaleX(1.08); filter: brightness(1.4); } 100% { transform: scaleX(1); filter: none; } }
-.cin.hit { animation: hit .5s ease-out both; }
-@keyframes hit { 0%, 100% { transform: translateX(0); filter: none; } 15% { transform: translateX(-.08px); filter: brightness(2.5) sepia(1) hue-rotate(-40deg) saturate(6); } 35% { transform: translateX(.08px); } 55% { transform: translateX(-.05px); filter: brightness(1.6) sepia(1) hue-rotate(-40deg) saturate(4); } 75% { transform: translateX(.03px); } }
-.cin.pop { animation: pop .4s ease-out both; }
-@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.18); filter: brightness(1.6); } 100% { transform: scale(1); } }
-.spr.boss-spr { animation: bob 2.6s ease-in-out infinite; }
-@keyframes bob { 50% { transform: translateY(-.08px) scale(1.02); } }
-.spr.myth-spr { animation: mythbeat 1.1s ease-in-out infinite; }
-@keyframes mythbeat { 0%, 100% { transform: scale(.92); } 15% { transform: scale(1.12); } 30% { transform: scale(.98); } 45% { transform: scale(1.08); } }
-.spr.hero-spr { animation: idle 1.8s ease-in-out infinite; }
-@keyframes idle { 50% { transform: translateY(-.035px); } }
-.spr.hero-spr.hop { animation: hop .22s ease-out; }
-@keyframes hop { 40% { transform: translateY(-.18px) scaleY(1.05); } }
-.board.crumble .cin { animation: fall .7s ease-in both; animation-delay: calc(var(--i) * 18ms); }
+.cin.hit { animation: hit .5s steps(5) both; }
+@keyframes hit { 0%, 100% { transform: translateX(0); filter: none; } 20% { transform: translateX(-.08px); filter: brightness(2.5) sepia(1) hue-rotate(-40deg) saturate(6); } 40% { transform: translateX(.08px); } 60% { transform: translateX(-.05px); filter: brightness(1.6) sepia(1) hue-rotate(-40deg) saturate(4); } 80% { transform: translateX(.03px); } }
+.spr.boss-spr { animation: bob 2.4s steps(4) infinite; }
+@keyframes bob { 50% { transform: translateY(-.08px); } }
+.spr.myth-spr { animation: mythbeat 1.1s steps(4) infinite; }
+@keyframes mythbeat { 0%, 100% { transform: scale(.92); } 25% { transform: scale(1.12); } 50% { transform: scale(.98); } 75% { transform: scale(1.06); } }
+.spr.hero-spr { animation: idle 1.6s steps(2) infinite; }
+@keyframes idle { 50% { transform: translateY(-.04px); } }
+.spr.hero-spr.hop { animation: hop .22s steps(3); }
+@keyframes hop { 50% { transform: translateY(-.18px); } }
+.board.crumble .cin { animation: fall .7s steps(7) both; animation-delay: calc(var(--i) * 18ms); }
 @keyframes fall { 0% { transform: none; opacity: 1; } 20% { transform: translateY(-.06px) rotate(-4deg); } 100% { transform: translateY(1.6px) rotate(14deg) scale(.6); opacity: 0; } }
-.board.enter .cin { animation: enter .5s cubic-bezier(.2, 1.2, .4, 1) both; animation-delay: calc(var(--i) * 14ms); }
+.board.enter .cin { animation: enter .5s steps(6) both; animation-delay: calc(var(--i) * 14ms); }
 @keyframes enter { 0% { transform: translateY(-1.2px) scale(.7); opacity: 0; } 100% { transform: none; opacity: 1; } }
-.reveal.show .card .icon { animation: iconpop .45s cubic-bezier(.3, 1.6, .5, 1) both; }
-@keyframes iconpop { 0% { transform: scale(.2) rotate(-12deg); } 100% { transform: none; } }
-.reveal.show .card.epic .icon, .reveal.show .card.legend .icon { animation: iconpop .45s cubic-bezier(.3, 1.6, .5, 1) both, shine 1.2s ease-in-out .45s infinite; }
-@keyframes shine { 50% { filter: brightness(1.35) drop-shadow(0 0 8px var(--r-legend)); } }
-@keyframes shake { 20% { transform: translate(-6px, 2px); } 40% { transform: translate(6px, -3px); } 60% { transform: translate(-4px, 3px); } 80% { transform: translate(3px, -1px); } }
 
-/* ---- reveal popup ---- */
-.reveal { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
-.reveal .card {
-  background: var(--panel); border: 2px solid var(--line); border-radius: 14px;
-  padding: 14px 22px; text-align: center; min-width: 150px;
-  transform: scale(.6); opacity: 0; transition: transform .18s ease-out, opacity .18s;
-}
+/* ---- 像素外框 ---- */
+.pxpanel { border: 22px solid transparent; border-image: url("ui/panel.png") 30 fill / 22px stretch; background: none; }
+
+/* ---- 開獎卡 ---- */
+.reveal { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 5; }
+.reveal .card { text-align: center; min-width: 170px; max-width: 86%; padding: 2px 6px; transform: scale(.4); opacity: 0; transition: transform .16s steps(3), opacity .16s steps(3); }
 .reveal.show .card { transform: scale(1); opacity: 1; }
-.reveal .icon { font-size: 40px; line-height: 1.1; min-height: 44px; }
-.reveal .label { font-family: var(--font-display); font-weight: 700; font-size: 18px; margin-top: 4px; }
-.reveal .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
-.card.rare { border-color: var(--r-rare); box-shadow: 0 0 24px color-mix(in srgb, var(--r-rare) 45%, transparent); }
-.card.epic { border-color: var(--r-epic); box-shadow: 0 0 36px color-mix(in srgb, var(--r-epic) 60%, transparent); }
-.card.bad { border-color: var(--danger); }
-.card.mythic { background: #0b0306; border-color: var(--danger); box-shadow: 0 0 90px color-mix(in srgb, var(--danger) 75%, transparent); transform-origin: center; }
-.reveal.show .card.mythic { transform: scale(1.15); }
-.relic.myth { border-color: var(--danger); background: #1a070b; }
-.codex { display: grid; grid-template-columns: 1fr; gap: 4px; font-size: 13px; }
-.codex .unk { color: var(--muted); }
-.card.legend { border-color: var(--r-legend); box-shadow: 0 0 48px color-mix(in srgb, var(--r-legend) 65%, transparent); }
-.reveal .card { max-width: 86%; }
+.reveal .icon { min-height: 64px; }
+.reveal .icon img { width: 72px; height: 72px; display: block; margin: 0 auto; }
+.reveal .icon:not(:has(img)) { font-size: 44px; line-height: 1.4; }
+.reveal .label { font-size: 18px; margin-top: 4px; }
+.reveal .sub { font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+.reveal.show .card .icon { animation: iconpop .4s steps(5) both; }
+@keyframes iconpop { 0% { transform: scale(.2) rotate(-12deg); } 100% { transform: none; } }
+.card.rare .label { color: var(--r-rare); }
+.card.epic .label { color: var(--r-epic); }
+.card.legend .label { color: var(--r-legend); }
+.card.bad .label { color: var(--danger); }
+.card.mythic .label { color: var(--danger); }
+.card.epic .icon img, .card.legend .icon img, .card.mythic .icon img { filter: drop-shadow(0 0 6px currentColor); }
 
-/* ---- bottom ---- */
-.bag { display: flex; gap: 8px; align-items: center; }
-.bag .lbl, .relics .lbl { font-size: 12px; color: var(--muted); flex: none; }
-.relics { display: flex; gap: 6px; align-items: center; min-height: 30px; background: none; border: 0; padding: 0; color: var(--fg); font: inherit; cursor: pointer; text-align: left; overflow-x: auto; }
-.relics:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; border-radius: 8px; }
-.relic { font-size: 18px; width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: var(--panel); border: 1px solid var(--line); flex: none; position: relative; }
-.relic sub { position: absolute; right: 1px; bottom: -2px; font-size: 10px; font-family: var(--font-display); }
-.relic.rare { border-color: var(--r-rare); }
-.relic.epic { border-color: var(--r-epic); }
-.relic.legend { border-color: var(--r-legend); box-shadow: 0 0 8px color-mix(in srgb, var(--r-legend) 50%, transparent); }
-.relics .none { font-size: 12px; color: var(--muted); }
-.relic-choice.epic { border-color: var(--r-epic); }
-.relic-choice.legend { border-color: var(--r-legend); }
-.relic-choice small { color: var(--muted); }
-.cost, .relic-choice small.cost { color: var(--danger); }
-.slot {
-  flex: 1; height: 46px; border-radius: 10px; border: 1px dashed var(--line); background: transparent;
-  color: var(--fg); font: inherit; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 4px;
-}
-.slot.full { border-style: solid; background: var(--panel); cursor: pointer; }
-.slot.full.epic { border-color: var(--r-epic); }
-.slot.full.rare { border-color: var(--r-rare); }
-.slot.active { outline: 2px solid var(--amber); }
-.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: env(safe-area-inset-bottom, 0px); }
-.btn {
-  height: 60px; border-radius: 14px; border: 0; font: inherit; font-weight: 700; font-size: 17px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer;
-}
-.btn small { font-size: 12px; font-weight: 500; opacity: .85; }
-.btn:focus-visible, .slot:focus-visible, .choice:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
-.btn.exit { background: var(--amber); color: #1d1405; }
-.btn.exit.warn { background: var(--danger); color: #fff; }
-.btn.down { background: var(--panel); color: var(--fg); border: 2px solid var(--line); }
-.btn.down.ready { border-color: var(--safe); color: var(--safe); }
-.btn:disabled { opacity: .45; cursor: default; }
+/* ---- 遺物與背包 ---- */
+.tray { display: flex; align-items: center; gap: 6px; flex: none; }
+.relics { display: flex; gap: 2px; align-items: center; background: none; border: 0; padding: 0; cursor: pointer; overflow-x: auto; flex: 1; min-width: 0; min-height: 34px; }
+.relics img { width: 30px; height: 30px; flex: none; }
+.relics .myth { filter: drop-shadow(0 0 3px var(--danger)); }
+.relics .stk { font-size: 11px; margin-left: -8px; align-self: flex-end; }
+.relics .none { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.bag { display: flex; gap: 4px; flex: none; }
+.slot { width: 46px; height: 46px; padding: 0; border: 0; background: url("ui/slot.png") center / 100% 100% no-repeat; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.slot img { width: 32px; height: 32px; }
+.slot:disabled { cursor: default; }
+.slot.active { filter: drop-shadow(0 0 4px var(--gold)) brightness(1.3); }
 
-/* ---- modal ---- */
-.modal { position: fixed; inset: 0; background: color-mix(in srgb, var(--bg) 82%, transparent); display: flex; align-items: center; justify-content: center; z-index: 20; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.sheet { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 10px; max-height: 88%; overflow-y: auto; box-sizing: border-box; }
-.sheet h3 { margin: 6px 0 0; font-size: 13px; color: var(--muted); letter-spacing: .06em; font-weight: 500; }
-.camp-vault { display: flex; justify-content: space-between; align-items: baseline; }
-.camp-vault b { font-family: var(--font-display); font-size: 28px; color: var(--amber); font-variant-numeric: tabular-nums; }
+/* ---- 兩顆大按鈕 ---- */
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: none; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.btn { height: 64px; border: 0; padding: 0 0 4px; background: url("ui/btn-red.png") center / 100% 100% no-repeat; color: var(--fg);
+  display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; font-size: 14px; }
+.btn img { width: 40px; height: 40px; }
+.btn small { font-size: 13px; }
+.btn.down { background-image: url("ui/btn-green.png"); }
+.btn:disabled { background-image: url("ui/btn-grey.png"); cursor: default; }
+.btn:disabled img { opacity: .55; filter: grayscale(1); }
+.btn:active:not(:disabled) { transform: translateY(2px); }
+.btn.exit.warn small { color: #ffe0a0; }
+.btn.exit.glow { animation: glow 1s steps(2) infinite; }
+@keyframes glow { 50% { filter: brightness(1.35) drop-shadow(0 0 6px var(--danger)); } }
+.btn:focus-visible, .slot:focus-visible, .choice:focus-visible, .relics:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* ---- 對話框 ---- */
+.modal { position: fixed; inset: 0; background: rgba(8, 4, 14, .72); display: flex; align-items: center; justify-content: center; z-index: 20; padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
+.sheet { width: 100%; max-width: 400px; max-height: 88%; overflow-y: auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px;
+  border: 22px solid transparent; border-image: url("ui/panel.png") 30 fill / 22px stretch; }
+.sheet h2 { margin: 0; font-size: 22px; font-weight: normal; color: var(--gold); text-wrap: balance; }
+.sheet h3 { margin: 4px 0 0; font-size: 13px; font-weight: normal; color: var(--muted); }
+.sheet p { margin: 0; color: var(--fg); line-height: 1.6; font-size: 14px; }
+.sheet p small, .sheet small { color: var(--muted); }
+.sheet .big { font-size: 40px; color: var(--gold); }
+.sheet table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.sheet td { padding: 3px 0; }
+.sheet td:last-child { text-align: right; }
+.choice { min-height: 46px; border: 0; padding: 8px 12px; background: #3a2550; color: var(--fg); font-size: 15px; text-align: left; cursor: pointer;
+  box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--gold-dk), inset 0 -6px 0 rgba(0, 0, 0, .25); }
+.choice.primary { background: url("ui/btn-green.png") center / 100% 100% no-repeat; box-shadow: none; text-align: center; min-height: 54px; padding-bottom: 12px; }
+.choice:disabled { opacity: .45; cursor: default; }
+.choice.on { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--gold); background: #4a3064; }
+.cost, .sheet .cost { color: var(--danger); }
+.toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 10px); transform: translateX(-50%); z-index: 30; max-width: 88%; text-align: center; font-size: 14px;
+  border: 16px solid transparent; border-image: url("ui/panel.png") 30 fill / 16px stretch; }
+.zone-banner { text-align: center; }
+.zone-banner .zicon { font-size: 48px; line-height: 1.2; }
+.camp-vault { display: flex; justify-content: space-between; align-items: center; }
+.camp-vault b { font-size: 28px; color: var(--gold); font-weight: normal; display: inline-flex; align-items: center; gap: 6px; }
+.camp-vault img { width: 32px; height: 32px; }
 .row-choice { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .row-choice .choice { text-align: center; font-size: 13px; padding: 6px 4px; }
-.choice.on { border: 2px solid var(--amber); }
-.choice:disabled { opacity: .45; cursor: default; }
+.choice .pix { width: 40px; height: 40px; display: block; margin: 0 auto 2px; }
 .upg { display: flex; align-items: center; gap: 10px; }
 .upg .txt { flex: 1; min-width: 0; font-size: 14px; }
-.upg .txt small { display: block; color: var(--muted); font-size: 12px; line-height: 1.4; }
-.upg .lv { color: var(--amber); font-family: var(--font-display); font-size: 12px; }
-.upg .choice { flex: none; min-width: 76px; text-align: center; font-family: var(--font-display); font-variant-numeric: tabular-nums; }
-.sheet h2 { margin: 0; font-family: var(--font-display); font-size: 22px; text-wrap: balance; }
-.sheet p { margin: 0; color: var(--muted); line-height: 1.55; font-size: 14px; }
-.sheet .big { font-family: var(--font-display); font-size: 40px; color: var(--amber); font-variant-numeric: tabular-nums; }
-.sheet table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.sheet td { padding: 4px 0; }
-.sheet td:last-child { text-align: right; font-family: var(--font-display); font-variant-numeric: tabular-nums; }
-.choice { min-height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--tile); color: var(--fg); font: inherit; font-size: 15px; padding: 8px 12px; text-align: left; cursor: pointer; }
-.choice.primary { background: var(--amber); color: #1d1405; border: 0; font-weight: 700; text-align: center; }
-.toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 12px); transform: translateX(-50%); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; font-size: 14px; z-index: 30; max-width: 90%; text-align: center; }
+.upg .txt small { display: block; font-size: 12px; line-height: 1.4; }
+.upg .lv { color: var(--gold); font-size: 12px; }
+.upg .choice { flex: none; min-width: 76px; text-align: center; }
+.codex { display: grid; gap: 4px; font-size: 13px; }
+.codex .unk { color: var(--muted); }
+.ic { width: 22px; height: 22px; vertical-align: -5px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 
 <div id="app">
-  <div class="top">
-    <div class="floor">第 <span id="floorNo" class="num">1</span> 層<small id="floorTag"></small></div>
-    <div class="hp"><span id="valor" class="valor" hidden>⚔️ <b class="num" id="valorNo">0</b></span> ❤️ <b id="hp" class="num">10</b><span class="num" style="color:var(--muted)">/<span id="hpMax">10</span></span></div>
+  <div class="meterbox" id="meterbox">
+    <div class="burst"></div>
+    <div class="mtrack"><div class="safe" id="safeBar"></div><div class="fill" id="fill"></div><div class="greed" id="greedMark"></div></div>
+    <img class="mframe" src="ui/meter.png" alt="">
+    <span class="mnum px-text"><b id="meterNo">0</b>%</span>
+    <span id="risk" class="risk px-text">0%</span>
   </div>
-  <div class="loot">
-    <div><span>這一層</span><b id="lootFloor">0</b></div>
-    <div><span>背在身上</span><b id="lootCarried">0</b></div>
-    <div class="bank"><span>金庫</span><b id="vault">0</b></div>
+  <div class="stats px-text">
+    <span class="st" title="樓層"><img src="sprites/ui-stairs.png" alt="樓層">B<b id="floorNo">1</b></span>
+    <span class="st" title="血量"><img src="sprites/ui-heart.png" alt="血量"><b id="hp">12</b><span class="max">/<span id="hpMax">12</span></span></span>
+    <span class="st" title="這一層的戰利品"><img src="sprites/ui-coin.png" alt="這一層"><b id="lootFloor">0</b></span>
+    <span class="st" title="背在身上的戰利品"><img src="sprites/ui-bag.png" alt="背在身上"><b id="lootCarried">0</b></span>
+    <span class="st" id="valor" title="戰意" hidden><img src="sprites/ui-swords.png" alt="戰意"><b id="valorNo">0</b></span>
+    <span class="goal" id="goal"></span>
   </div>
-  <div class="meter-wrap">
-    <div class="meter-head"><span>下一翻崩塌</span><span id="risk" class="risk">0%</span></div>
-    <div class="meter"><div class="safe" id="safeBar"></div><div class="fill" id="fill"></div><div class="greed"></div></div>
-    <div class="meter-foot"><span>量表 <b id="meterNo" class="num">0</b>%</span><span id="greed"></span><span>回程 <b id="returnCost" class="num">+0</b>%</span></div>
-  </div>
-  <div class="goal" id="goal"></div>
+  <div class="hidden-stats"><span id="floorTag"></span><span id="vault"></span><span id="greed"></span><span id="returnCost"></span></div>
   <div class="board" id="board">
     <svg id="svg" aria-label="地圖"></svg>
-    <div class="reveal" id="reveal"><div class="card"><div class="icon"></div><div class="label"></div><div class="sub"></div></div></div>
+    <div class="reveal" id="reveal"><div class="card pxpanel"><div class="icon"></div><div class="label px-text"></div><div class="sub"></div></div></div>
   </div>
-  <button class="relics" id="relics" aria-label="查看遺物"></button>
-  <div class="bag" id="bag"></div>
+  <div class="tray">
+    <button class="relics" id="relics" aria-label="查看遺物"></button>
+    <div class="bag" id="bag"></div>
+  </div>
   <div class="actions">
-    <button class="btn down" id="btnDown" disabled>下樓<small id="downSub">找到下樓口</small></button>
-    <button class="btn exit" id="btnExit">撤離<small id="exitSub">帶走全部</small></button>
+    <button class="btn down px-text" id="btnDown" disabled aria-label="下樓"><img src="sprites/ui-stairs.png" alt=""><small id="downSub"></small></button>
+    <button class="btn exit px-text" id="btnExit" aria-label="撤離"><img src="sprites/ui-run.png" alt=""><small id="exitSub"></small></button>
   </div>
 </div>
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
@@ -367,7 +344,20 @@ const SPRITE = {
   '👹': 'grunt', '🦹': 'thief', '💣': 'bomber', '🦴': 'skeleton', '📦': 'mimic', '🤖': 'drone', '🦑': 'tentacle', '👺': 'gate',
   '☠️': 'boss-boneKing', '🖥️': 'boss-mainframe', '🐙': 'boss-abyssLord',
 };
+Object.assign(SPRITE, {
+  '👁️': 'item-peek', '🧪': 'item-stabilizer', '🎭': 'item-decoy', '♠️': 'item-raise', '🔑': 'item-sealKey',
+  '👁️‍🗨️': 'item-myth-eye', '⏳': 'item-myth-hourglass', '🌀': 'item-myth-rift', '♛': 'item-myth-crown', '🫀': 'item-myth-heart',
+  '🎲': 'ev-bet', '🧳': 'ev-merchant', '🕯️': 'ev-altar', '⛲': 'ev-spring', '🎒': 'ev-relic', '🧰': 'ev-cursedChest', '🙏': 'ev-trapped',
+  '🪞': 'ev-mirror', '🎡': 'ev-wheel', '🏪': 'ev-market', '🔥': 'ev-campfire', '🧙': 'ev-seer', '🎴': 'ev-highLow', '💎': 'ev-greedShrine',
+  '🪙': 'ev-wishWell', '🏕️': 'ev-camp', '❤️': 'ui-heart', '⚔️': 'ui-swords', '💥': 'chain', '👑': 'boss-boneKing',
+});
 const sprUrl = name => `sprites/${name}.png`;
+// 把文字裡的 emoji 換成像素圖示（對話框、提示用）
+let EMOJI_RE = null;
+function pixify(html) {
+  if (!EMOJI_RE) EMOJI_RE = new RegExp(Object.keys(SPRITE).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+  return html.replace(EMOJI_RE, m => `<img class="ic" src="${sprUrl(SPRITE[m])}" alt="">`);
+}
 const HERO_SPRITE = { ronin: 'hero-ronin', thief: 'hero-thief', gambler: 'hero-gambler' };
 const iconHtml = icon => SPRITE[icon] ? `<img src="${sprUrl(SPRITE[icon])}" alt="">` : icon;
 
@@ -692,7 +682,7 @@ async function fanfare(rar) {                                     // 稀有度�
 // ============ 畫面 ============
 const W = Math.sqrt(3);
 function render() {
-  const svg = $('svg'); const tiles = Object.values(F.tiles);
+  const svg = $('svg'); const tiles = Object.values(F.tiles).sort((a, b) => a.r - b.r || a.q - b.q);   // 由上往下畫，下排的格子蓋住上排的厚度
   const pos = t => [W * (t.q + t.r / 2), 1.5 * t.r];
   const xs = tiles.map(t => pos(t)[0]), ys = tiles.map(t => pos(t)[1]);
   const pad = 1.1, minX = Math.min(...xs) - pad, minY = Math.min(...ys) - pad;
@@ -706,12 +696,14 @@ function render() {
     if (t.type === 'boss') cls += ' boss';
     if (t.type === 'mythic' && !t.open) cls += ' myth';
     if (t.fogged || t.again) cls += ' fogged';
+    if (t.type === 'mythic' && !t.open) cls += ' myth';
     let glyph = t.open ? (t.foe ? FOES[t.foe].icon : seenIcon(t)) : t.known || t.type === 'boss' || (F.flash && t.type !== 'mythic') ? seenIcon(t) : '';
     if (glyph && t.type === 'trap' && t.chain && (t.open || F.flash)) glyph = '💀';
     if (t.fogged) glyph = '🌫️';
     if (t.again) glyph = '🦴';
     const zone = zoneOf(R.floor), here = k === F.player;
-    const floorImg = `<image class="floor" href="${sprUrl((t.open && !t.fogged ? 'open-' : 'floor-') + zone)}" x="-.814" y="-.94" width="1.628" height="1.88" preserveAspectRatio="none"/>`;
+    const opened = t.open && !t.fogged;
+    const floorImg = `<image class="floor" href="${sprUrl((opened ? 'open-' : 'floor-') + zone)}" x="-.85" y="-.98" width="1.7" height="${opened ? 1.877 : 1.853}" preserveAspectRatio="none"/>`;
     let art = '';
     if (t.type === 'boss' && !t.open) art = `<image class="spr boss-spr" href="${sprUrl(SPRITE[glyph])}" x="-1" y="-1.45" width="2" height="2"/>`;
     else if (t.type === 'mythic' && !t.open && !F.flash) art = `<image class="spr myth-spr" href="${sprUrl('myth')}" x="-.5" y="-.5" width="1" height="1"/>`;
@@ -746,9 +738,12 @@ function render() {
   const risk = shownChance();
   $('risk').textContent = (risk * 100).toFixed(risk < .1 ? 1 : 0) + '%';
   $('risk').classList.toggle('hot', risk >= .2);
-  document.querySelector('.meter-wrap').classList.toggle('danger', risk >= .2);
+  $('meterbox').classList.toggle('danger', risk >= .2);
   $('meterNo').textContent = Math.round(F.meter);
-  $('fill').style.width = Math.max(0, Math.min(100, F.meter)) + '%';
+  const fillW = Math.max(0, Math.min(100, F.meter));
+  $('fill').style.width = fillW + '%';
+  $('fill').style.backgroundSize = (fillW ? 10000 / fillW : 100) + '% 100%';      // 顏色固定在整條量表上的位置
+  $('greedMark').style.left = greedLine() + '%';
   $('fill').classList.toggle('hot', F.meter >= greedLine());
   $('safeBar').style.width = safeLimit(f) + '%';
   $('greed').innerHTML = has('calmHeart') ? '冷靜之心：不會貪婪翻倍'
@@ -757,10 +752,11 @@ function render() {
   $('returnCost').textContent = '+' + rc;
 
   const need = F.need || [];
+  const gi = (img, done, tip) => `<img class="${done ? '' : 'todo'}" src="${sprUrl(img)}" alt="${tip}" title="${tip}">${done ? '<span class="ok-mark">✓</span>' : ''}`;
+  const NEED_IMG = { key: 'key', gate: 'gate' };
   $('goal').innerHTML = F.boss
-    ? (F.boss.dead ? '目標：<b>✅ 王已擊敗</b>，可以下樓了'
-      : `目標：擊敗 <b>${BOSSES[F.boss.kind || 'boneKing'].icon} ${BOSSES[F.boss.kind || 'boneKing'].name}</b>（戰力 <b class="num">${F.boss.strength}</b>，打它會受傷 <b class="num">${bossDamage()}</b>）<br>${F.boss.valorCut ? `⚔️ 戰意已削弱 −${F.boss.valorCut}｜` : ''}${BOSSES[F.boss.kind || 'boneKing'].rule(F.boss)}`)
-    : '目標：' + [...need.map(n => `<b>${needDone(n) ? '✅' : ''}${NEED_LABEL[n]}</b>`), `<b>${F.stairsFound ? '✅' : ''}🕳️ 下樓口</b>`].join(' ＋ ');
+    ? `<img src="${sprUrl(SPRITE[BOSSES[F.boss.kind || 'boneKing'].icon])}" alt="王" title="王的戰力">${F.boss.dead ? '<span class="ok-mark">✓</span>' : `<b>${F.boss.strength}</b><span class="tag">⚔${bossDamage()}</span>`}`
+    : need.map(n => n === 'door' ? `<span class="tag ${needDone(n) ? 'ok' : ''}" title="量表要到 ${DOOR_METER}%">≥${DOOR_METER}%</span>` : gi(NEED_IMG[n], needDone(n), NEED_LABEL[n])).join('') + gi('stairs', F.stairsFound, '下樓口');
 
   const down = $('btnDown'), ok = canDescend();
   down.disabled = busy || !ok;
@@ -768,37 +764,37 @@ function render() {
   const stairsPlan = F.stairsFound ? walkPlan(stairsKey()) : null;
   const toStairs = stairsPlan ? walkCost(stairsPlan) : 0;
   const missing = need.find(n => !needDone(n));
-  $('downSub').textContent = ok ? `走過去 +${toStairs}%｜崩塌 ${pct(1 - walkOdds(stairsPlan))}` : F.boss ? '先擊敗王' : !F.stairsFound ? '找到下樓口' : `還缺 ${NEED_LABEL[missing]}`;
+  $('downSub').textContent = ok ? pct(1 - walkOdds(stairsPlan)) : '';
   const exitBtn = $('btnExit'), over = F.meter + rc >= 100;
   const crownLock = hasM('crown') && F.meter < 60;
   exitBtn.disabled = busy || !!has('blade') || crownLock;
   exitBtn.classList.toggle('warn', over && !has('blade'));
   exitBtn.classList.toggle('glow', risk >= .2 && !over && !exitBtn.disabled);
-  $('exitSub').textContent = has('blade') ? '無歸之刃：沒有退路' : crownLock ? '貪婪王冠：量表 60% 才能走' : over ? '回程會爆表！' : `入袋 ${Math.round(F.loot + R.carried)}｜回程崩塌 ${pct(1 - exitOdds)}`;
+  $('exitSub').textContent = has('blade') || crownLock ? '' : over ? '爆!' : pct(1 - exitOdds);
+  $('btnExit').title = has('blade') ? '無歸之刃：沒有退路' : crownLock ? '貪婪王冠：量表 60% 才能撤離' : `撤離：帶走 ${Math.round(F.loot + R.carried)}，回程崩塌 ${pct(1 - exitOdds)}`;
 
   // 遺物
   const ids = Object.keys(R.relics);
-  const myths = R.mythics.map(id => `<span class="relic myth" title="${MYTHS[id].name}">${MYTHS[id].icon}</span>`).join('');
-  $('relics').innerHTML = `<span class="lbl">遺物</span>` + myths + (ids.length || myths
-    ? ids.map(id => `<span class="relic ${RELICS[id].r}" title="${RELICS[id].name}">${RELICS[id].icon}${R.relics[id] > 1 ? `<sub>${R.relics[id]}</sub>` : ''}</span>`).join('')
-    : '<span class="none">還沒有，翻寶物或打王來取得</span>');
+  const myths = R.mythics.map(id => `<img class="myth" src="${sprUrl('item-myth-' + id)}" alt="${MYTHS[id].name}" title="${MYTHS[id].name}">`).join('');
+  $('relics').innerHTML = myths + ids.map(id => `<img src="${sprUrl('relic-' + id)}" alt="${RELICS[id].name}" title="${RELICS[id].name}">${R.relics[id] > 1 ? `<span class="stk px-text">${R.relics[id]}</span>` : ''}`).join('')
+    || '<span class="none px-text">遺物：還沒有</span>';
   // 背包
-  let slots = '<span class="lbl">背包</span>';
+  let slots = '';
   for (let i = 0; i < bagSize(); i++) {
     const it = R.bag[i];
-    slots += `<button class="slot${it ? ' full ' + ITEMS[it].rarity : ''}${(it === 'peek' && peekMode) || (it === 'raise' && R.raiseArmed && R.bag.indexOf('raise') === i) ? ' active' : ''}" data-i="${i}" ${!it || busy ? 'disabled' : ''} aria-label="${it ? `${ITEMS[it].name}：${ITEMS[it].desc}` : '空格'}">${it ? `${ITEMS[it].icon} ${ITEMS[it].name}` : ''}</button>`;
+    slots += `<button class="slot${it ? ' full ' + ITEMS[it].rarity : ''}${(it === 'peek' && peekMode) || (it === 'raise' && R.raiseArmed && R.bag.indexOf('raise') === i) ? ' active' : ''}" data-i="${i}" ${!it || busy ? 'disabled' : ''} aria-label="${it ? `${ITEMS[it].name}：${ITEMS[it].desc}` : '空格'}" title="${it ? `${ITEMS[it].name}：${ITEMS[it].desc}` : ''}">${it ? `<img src="${sprUrl('item-' + it)}" alt="">` : ''}</button>`;
   }
   $('bag').innerHTML = slots;
 }
 
 let toastTimer;
 function toast(msg, ms = 1800) {
-  const t = $('toast'); t.textContent = msg; t.hidden = false;
+  const t = $('toast'); t.innerHTML = pixify(String(msg)); t.hidden = false;
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, ms);
 }
 async function showReveal(icon, label, sub, cls, ms) {
   const el = $('reveal'), card = el.querySelector('.card');
-  card.className = 'card ' + (cls || '');
+  card.className = 'card pxpanel ' + (cls || '');
   card.querySelector('.icon').innerHTML = iconHtml(icon);
   card.querySelector('.label').textContent = label;
   card.querySelector('.sub').textContent = sub || '';
@@ -807,7 +803,7 @@ async function showReveal(icon, label, sub, cls, ms) {
   el.classList.remove('show');
 }
 function modal(html) {
-  $('sheet').innerHTML = html; $('modal').hidden = false;
+  $('sheet').innerHTML = pixify(html); $('modal').hidden = false;
   return new Promise(res => {
     $('sheet').onclick = e => { const b = e.target.closest('[data-v]'); if (b && !b.disabled) { $('modal').hidden = true; res(b.dataset.v); } };
     setTimeout(() => { const b = $('sheet').querySelector('[data-v]'); b && b.focus(); }, 30);
@@ -1493,7 +1489,7 @@ async function announceZone() {
 // ============ 營地（5.4） ============
 function campHtml() {
   const v = Math.round(meta.vault);
-  let h = `<h2>🏕️ 營地</h2><div class="camp-vault"><span>金庫</span><b>${v}</b></div>`;
+  let h = `<h2>🏕️ 營地</h2><div class="camp-vault"><span>金庫</span><b><img src="${sprUrl('ui-vault')}" alt="">${v}</b></div>`;
   if (!meta.runs) h += `<p>點旁邊的格子翻牌。每翻一格量表會上升，量表越高，下一翻崩塌的機率越高。隨時可以按 <b style="color:var(--amber)">撤離</b> 把戰利品帶回金庫；找到 🕳️ 下樓口可以往下走，越深寶物越值錢。崩塌的話，沒入袋的戰利品會掉大半。</p><p>帶回來的資源可以在這裡買永久升級。</p>`;
   h += `<h3>角色</h3><div class="row-choice">` + Object.entries(CHARS).map(([id, c]) => {
     const own = meta.chars.includes(id);
@@ -1541,6 +1537,7 @@ async function camp() {
 }
 
 // ============ 啟動 ============
+for (const [id, d] of Object.entries(RELICS)) if (!SPRITE[d.icon]) SPRITE[d.icon] = 'relic-' + id;
 $('svg').addEventListener('click', e => { const g = e.target.closest('[data-k]'); if (g) flip(g.dataset.k); });
 $('btnExit').onclick = evacuate;
 $('btnDown').onclick = descend;
