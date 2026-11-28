@@ -238,6 +238,31 @@ button { font-family: var(--font); }
 .choice.back { text-align: center; min-height: 40px; }
 .choice.buy { text-align: center; display: flex; align-items: center; justify-content: center; gap: 4px; }
 .choice.go { font-size: 20px; }
+.mats-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; }
+.mats-bar span { display: inline-flex; align-items: center; gap: 2px; }
+.mats-bar img { width: 26px; height: 26px; }
+.mats-bar .chip { margin-left: auto; font-size: 16px; }
+.mats-bar .chip img { width: 24px; height: 24px; }
+.equip-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.eq-slot { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border: 0; background: url("ui/slot.png") center / 100% 100% no-repeat; color: var(--muted); cursor: pointer; font-size: 12px; min-height: 84px; justify-content: center; }
+.eq-slot img { width: 44px; height: 44px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.grid4 .tile img { width: 40px; height: 40px; }
+.tile.worn { background: #4a3064; }
+.tile.r-rare { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--r-rare); }
+.tile.r-epic { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--r-epic); }
+.tile.r-legend { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--r-legend); }
+.tile.can { animation: glow 1.2s steps(2) infinite; }
+h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) !important; } h2.r-legend { color: var(--r-legend) !important; }
+.stars { font-size: 12px; color: var(--gold); letter-spacing: 1px; }
+.stars i { font-style: normal; color: #4a3a5a; }
+.recipe { text-align: center; font-size: 16px !important; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.recipe .short { color: var(--danger); }
+.worn-gear { display: flex; gap: 2px; min-height: 24px; }
+.worn-gear img { width: 24px !important; height: 24px !important; }
+.mats-row { font-size: 14px; }
+.mats-row.lost { color: var(--danger) !important; }
+.mats-row.lost img { filter: grayscale(1) brightness(.6); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 
@@ -254,6 +279,7 @@ button { font-family: var(--font); }
     <span class="st" title="血量"><img src="sprites/ui-heart.png" alt="血量"><b id="hp">12</b><span class="max">/<span id="hpMax">12</span></span></span>
     <span class="st" title="這一層的戰利品"><img src="sprites/ui-coin.png" alt="這一層"><b id="lootFloor">0</b></span>
     <span class="st" title="背在身上的戰利品"><img src="sprites/ui-bag.png" alt="背在身上"><b id="lootCarried">0</b></span>
+    <span class="st" title="這局撿到的素材（撤離才算數）"><img id="matImg" src="sprites/mat-bone.png" alt="素材"><b id="matNo">0</b></span>
     <span class="st" id="valor" title="戰意" hidden><img src="sprites/ui-swords.png" alt="戰意"><b id="valorNo">0</b></span>
     <span class="goal" id="goal"></span>
   </div>
@@ -422,7 +448,7 @@ const startMeter = f => Math.min(35, (f - 1) * 3);               // 4.2
 const lvl = id => (meta.up && meta.up[id]) || 0;
 const safeLimit = f => startMeter(f) + SAFE_ZONE + 3 * lvl('safe'); // 4.4（遺物不影響安全區；永久升級會）
 const keepFloor = () => KEEP_FLOOR + .1 * lvl('vaultBox');
-const floorStart = f => Math.max(0, startMeter(f) - 3 * has('amulet')) + 5 * has('pouch');
+const floorStart = f => Math.max(0, startMeter(f) - 3 * has('amulet') + gfx('startMeter')) + 5 * has('pouch');
 const bagSize = () => BAG_SIZE + has('pouch');
 function collapseChance(m, f) {
   const s = safeLimit(f);
@@ -452,6 +478,7 @@ function rollRarity(m, noLegend) {
 function baseGain(type, t) {
   if (type === 'enemy' || type === 'gate') return has('warGod') ? -3 : (t && t.foe ? FOES[t.foe].gain + (t.elite ? 2 : 0) : GAIN[type]) + (has('bloodPact') ? 3 : 0);
   if (type === 'event') return has('gamblerKing') ? 8 : GAIN.event;
+  if (type === 'trap') return Math.max(0, GAIN.trap - gfx('trapCut'));
   return GAIN[type] || 0;
 }
 function gainFor(type, t) {
@@ -467,7 +494,7 @@ function reduceMeter(amt, min) {                                  // 逆轉沙�
 }
 const floorMult = () => 1 + FLOOR_MULT * (R.floor - 1);
 function treasureValue(rar, before) {
-  let v = RARITY_VALUE[rar] * floorMult() * (1 + .1 * has('coin')) * (1 + R.eventBonus) * (zoneOf(R.floor) === 'abyss' ? 1.2 : 1);
+  let v = RARITY_VALUE[rar] * floorMult() * (1 + .1 * has('coin')) * (1 + R.eventBonus) * (zoneOf(R.floor) === 'abyss' ? 1.2 : 1) * (1 + gfx('treasure'));
   if (has('blade')) v *= 2;
   if (has('greedHeart')) v *= Math.max(.2, before / 50);
   if (before >= greedLine() && !has('calmHeart')) v *= 2;
@@ -536,6 +563,51 @@ const seenIcon = t => t.type === 'enemy' && t.foe ? (t.foe === 'mimic' ? ICON.tr
 const seenName = t => t.type === 'enemy' && t.foe ? (t.foe === 'mimic' ? NAME.treasure : FOES[t.foe].name) : NAME[t.type];
 const VALOR_CUT = 2, VALOR_MAX = 10;    // 每層戰意讓下一個王戰力 −2，最多累積 10 層
 
+// ============ 5.6 素材與裝備 ============
+const MATS = {
+  bone:    { name: '骨片',     desc: '地下墓穴的素材' },
+  circuit: { name: '電路板',   desc: '霓虹廢城的素材' },
+  shard:   { name: '深淵碎晶', desc: '深淵的素材' },
+  essence: { name: '魂晶',     desc: '稀有素材：精英、守門者、王、封印格' },
+};
+const ZONE_MAT = { crypt: 'bone', neon: 'circuit', abyss: 'shard' };
+const SLOTS = { weapon: '武器', armor: '護甲', charm: '飾品' };
+const STAR_MAX = 3;
+const st = (arr, s) => arr[Math.min(s, arr.length) - 1];
+const EQUIP = {
+  boneBlade:    { slot: 'weapon', r: 'common', name: '骨刃',     cost: { bone: 5, coin: 50 },                            fx: s => ({ bossCut: st([2, 3, 4], s) }),         text: s => `王的戰力 −${st([2, 3, 4], s)}` },
+  plasma:       { slot: 'weapon', r: 'rare',   name: '電漿刀',   cost: { circuit: 6, bone: 4, coin: 150 },               fx: s => ({ dmgCut: st([1, 1, 2], s) }),          text: s => `敵人傷害 −${st([1, 1, 2], s)}` },
+  abyssBlade:   { slot: 'weapon', r: 'epic',   name: '深淵太刀', cost: { shard: 6, essence: 2, coin: 400 },              fx: s => ({ enemyLoot: st([.2, .3, .4], s) }),    text: s => `敵人戰利品 +${st([20, 30, 40], s)}%` },
+  zanshin:      { slot: 'weapon', r: 'legend', name: '斬念',     cost: { essence: 5, shard: 5, circuit: 5, coin: 1000 }, fx: s => ({ valorBonus: 1, bossCut: st([0, 3, 6], s), maxHp: -2 }), text: s => `每次擊敗敵人戰意多 +1${s > 1 ? `，王的戰力 −${st([0, 3, 6], s)}` : ''}`, minus: '最大血量 −2' },
+  boneMail:     { slot: 'armor',  r: 'common', name: '骨甲',     cost: { bone: 6, coin: 50 },                            fx: s => ({ maxHp: s }),                          text: s => `最大血量 +${s}` },
+  cloak:        { slot: 'armor',  r: 'rare',   name: '絕緣披風', cost: { circuit: 6, coin: 150 },                        fx: s => ({ trapCut: st([3, 4, 5], s) }),         text: s => `陷阱的量表 −${st([3, 4, 5], s)}%` },
+  voidMail:     { slot: 'armor',  r: 'epic',   name: '虛空鎧',   cost: { shard: 8, essence: 2, coin: 400 },              fx: s => ({ heal: s }),                           text: s => `下樓時多回 ${s} 血` },
+  shell:        { slot: 'armor',  r: 'legend', name: '不朽之殼', cost: { essence: 6, shard: 6, bone: 6, coin: 1000 },    fx: s => ({ decoy: 1, startMeter: st([5, 4, 3], s) }), text: () => '每局開始帶 1 個替身', minus: s => `每層起始量表 +${st([5, 4, 3], s)}%` },
+  whistle:      { slot: 'charm',  r: 'common', name: '骨哨',     cost: { bone: 4, coin: 40 },                            fx: s => ({ startMeter: -st([2, 3, 4], s) }),     text: s => `每層起始量表 −${st([2, 3, 4], s)}%` },
+  circuitCharm: { slot: 'charm',  r: 'rare',   name: '電路護符', cost: { circuit: 5, bone: 3, coin: 150 },               fx: s => ({ matRate: st([.1, .2, .3], s) }),      text: s => `素材掉率 +${st([10, 20, 30], s)}%` },
+  abyssEye:     { slot: 'charm',  r: 'epic',   name: '深淵之眼', cost: { shard: 6, essence: 1, coin: 400 },              fx: s => ({ reveal: s }),                         text: s => `每層開局看穿 ${s} 格` },
+  greedSigil:   { slot: 'charm',  r: 'legend', name: '貪婪印記', cost: { essence: 5, shard: 6, coin: 1000 },             fx: s => ({ treasure: st([.15, .2, .25], s), startMeter: 5 }), text: s => `寶物價值 +${st([15, 20, 25], s)}%`, minus: '每層起始量表 +5%' },
+};
+const minusText = (e, s) => typeof e.minus === 'function' ? e.minus(s) : e.minus || '';
+function gfx(key) {                                               // 身上裝備的效果加總
+  let sum = 0;
+  for (const slot of Object.keys(SLOTS)) {
+    const id = meta.equip && meta.equip[slot], s = id && meta.gear && meta.gear[id];
+    if (s) sum += EQUIP[id].fx(s)[key] || 0;
+  }
+  return sum;
+}
+const starCost = (id, s) => Object.fromEntries(Object.entries(EQUIP[id].cost).map(([k, v]) => [k, v * (s <= 0 ? 1 : s)]));   // 鍛造 ×1、升 2 星 ×1、升 3 星 ×2
+const haveFor = cost => Object.entries(cost).every(([k, v]) => (k === 'coin' ? meta.vault : (meta.mats[k] || 0)) >= v);
+function payFor(cost) { for (const [k, v] of Object.entries(cost)) { if (k === 'coin') meta.vault -= v; else meta.mats[k] -= v; } }
+function dropMat(id, n = 1) {
+  R.mats[id] = (R.mats[id] || 0) + n;
+  toast(`+${n} <img class="ic" src="${sprUrl('mat-' + id)}" alt="">${MATS[id].name}`, 1200);
+}
+function rollMat(chance, id) {                                    // 機率掉落；電路護符提高機率
+  if (rnd() < chance * (1 + gfx('matRate'))) dropMat(id);
+}
+
 // ============ 狀態 ============
 let R, F, busy = false, peekMode = false, tileMult = 1, gainMult = 1, hist = [];
 // 8.14 動畫：記住哪一格正在播哪個動畫，畫面重繪時接著播
@@ -546,13 +618,14 @@ function fxAttr(k) {
   return { cls: ' ' + f.name, delay: `animation-delay:${-Math.round(performance.now() - f.start)}ms;` };
 }
 async function boardFx(name, ms) { const b = $('board'); b.classList.add(name); await sleep(ms); }
-let meta = Object.assign({ vault: 0, best: 0, runs: 0, up: {}, chars: ['ronin'], char: 'ronin', bossBeat: 0, shortcuts: [1], startFloor: 1, flags: {}, codex: {} }, store.get('fd.meta') || {});
+let meta = Object.assign({ vault: 0, best: 0, runs: 0, up: {}, chars: ['ronin'], char: 'ronin', bossBeat: 0, shortcuts: [1], startFloor: 1, flags: {}, codex: {}, mats: {}, gear: {}, equip: {} }, store.get('fd.meta') || {});
 
 function newRun() {
   $('board').classList.remove('crumble', 'enter');
-  const maxHp = MAX_HP + 2 * lvl('hp');
-  R = { floor: meta.startFloor || 1, hp: maxHp, maxHp, char: meta.char || 'ronin', carried: 0, bag: [], relics: {}, legend: null, eventBonus: 0, banked: 0, mythics: [], events: 0, hourglassUsed: false, heartUsed: false, valor: 0 };
+  const maxHp = Math.max(4, MAX_HP + 2 * lvl('hp') + gfx('maxHp'));
+  R = { floor: meta.startFloor || 1, hp: maxHp, maxHp, char: meta.char || 'ronin', carried: 0, bag: [], relics: {}, legend: null, eventBonus: 0, banked: 0, mythics: [], events: 0, hourglassUsed: false, heartUsed: false, valor: 0, mats: {} };
   for (let i = 0; i < lvl('supply'); i++) R.bag.push(randomItem());
+  for (let i = 0; i < gfx('decoy'); i++) R.bag.push('decoy');                // 不朽之殼
   newFloor();
 }
 function newFloor() {
@@ -603,11 +676,11 @@ function newFloor() {
   }
   // 6.5：蓋著的格子不顯示稀有度，稀有度在翻開的瞬間才決定
   if (R.char === 'thief') for (const t of rest) if (t.type === 'trap') t.known = true;
-  for (let i = 0; i < has('oldMap') + lvl('memory'); i++) {
+  for (let i = 0; i < has('oldMap') + lvl('memory') + gfx('reveal'); i++) {
     const c = rest.filter(t => !t.known); if (c.length) pickOne(c).known = true;
   }
   F = { tiles, meter: floorStart(f), loot: 0, player: startK, exit: exitK, keyFound: false, stairsFound: false, flips: 0, need, gateDone: false,
-        boss: boss ? { kind: ZONES[zoneOf(f)].boss, broken: 0, strength: Math.max(0, bossPower(f) - VALOR_CUT * (R.valor || 0)), max: bossPower(f), valorCut: VALOR_CUT * (R.valor || 0), dead: false } : null, echoUsed: false, rerollUsed: false,
+        boss: boss ? { kind: ZONES[zoneOf(f)].boss, broken: 0, strength: Math.max(0, bossPower(f) - VALOR_CUT * (R.valor || 0) - gfx('bossCut')), max: bossPower(f), valorCut: VALOR_CUT * (R.valor || 0), dead: false } : null, echoUsed: false, rerollUsed: false,
         clues: 0, greedStreak: 0, myth: null, cluesDead: false, flash: false };
   if (valorUsed) R.valor = 0;                                     // 戰意在王層用掉
   hist = [];
@@ -766,6 +839,8 @@ function render() {
   $('floorTag').textContent = `${Z.icon} ${Z.name}` + (f > 1 ? `｜寶物 +${Math.round(FLOOR_MULT * (f - 1) * 100)}%` : '');
   $('hp').textContent = R.hp;
   $('hpMax').textContent = R.maxHp;
+  $('matImg').src = sprUrl('mat-' + ZONE_MAT[zoneOf(R.floor)]);
+  $('matNo').textContent = Object.values(R.mats || {}).reduce((a, b) => a + b, 0);
   $('valor').hidden = !R.valor;
   $('valorNo').textContent = R.valor || 0;
   $('valor').title = `戰意：下一個王戰力 −${VALOR_CUT * (R.valor || 0)}`;
@@ -1147,7 +1222,7 @@ async function openTile(t, primary) {
     await openSealed(before);
   } else if (t.type === 'gate') {
     const base = 2 + Math.floor(rnd() * 2) + dmgStep();      // 守門者 2–3 血
-    const dmg = Math.max(0, base - has('armor')) * (has('warGod') ? 2 : 1);
+    const dmg = Math.max(0, base - has('armor') - gfx('dmgCut')) * (has('warGod') ? 2 : 1);
     const v = Math.round(treasureValue('epic', before) * (1 + .15 * has('knife')) * (has('bloodPact') ? 2 : 1) * tileMult);
     R.hp -= dmg; F.loot += v; sfx.bad(); buzz([60, 40, 120]); shakeBoard();
     if (R.hp <= 0) { R.hp = 0; await showReveal('👺', '被守門者擊倒', `受傷 −${dmg} 血`, 'bad', 800); await collapse('你倒在守門者面前'); return false; }
@@ -1204,6 +1279,15 @@ async function openTile(t, primary) {
     await showReveal('🗝️', '找到鑰匙', '', 'rare', 700);
   }
 
+  // 5.6 素材掉落
+  const zm = ZONE_MAT[zoneOf(R.floor)];
+  if (type0 === 'treasure') rollMat(.2, zm);
+  else if (type0 === 'enemy' && !t.again) { rollMat(.35, zm); if (t.elite) rollMat(.3, 'essence'); }
+  else if (type0 === 'gate') { dropMat(zm); dropMat('essence'); }
+  else if (type0 === 'coffin') dropMat('bone');
+  else if (type0 === 'camera') dropMat('circuit');
+  else if (type0 === 'crystal') dropMat('shard', 2);
+  else if (type0 === 'sealed') dropMat('essence');
   if (F.boss && type0 !== 'pillar') F.boss.strength = Math.max(0, F.boss.strength - BOSSES[F.boss.kind || 'boneKing'].tileCut);
   // 5.5 霓虹廢城：翻到監視器旁邊的格子會觸發警報
   if (type0 !== 'camera' && neighbors(t).some(x => x.type === 'camera' && !x.open)) { F.meter += 4; toast('📹 警報！量表 +4%'); }
@@ -1253,7 +1337,7 @@ async function fightFoe(t, before) {
   t.foe = t.foe || 'grunt';
   const d = FOES[t.foe], elite = !!t.elite, name = (elite ? '精英' : '') + d.name;
   const base = d.dmg[0] + Math.floor(rnd() * (d.dmg[1] - d.dmg[0] + 1)) + (d.dmg[1] ? dmgStep() : 0) + (elite ? 1 : 0);
-  const dmg = Math.max(0, base - has('armor')) * (has('warGod') ? 2 : 1);
+  const dmg = Math.max(0, base - has('armor') - gfx('dmgCut')) * (has('warGod') ? 2 : 1);
   const notes = [];
   if (t.foe === 'mimic' && !t.revealedMimic) { t.revealedMimic = true; sfx.bad(); buzz([30, 30, 90]); await showReveal('📦', '寶箱……張開了嘴！', '是寶箱怪', 'bad', 900); }
   if (t.foe === 'thief') {
@@ -1276,12 +1360,12 @@ async function fightFoe(t, before) {
   let rar = rollRarity(before, true);
   if (t.foe === 'mimic') rar = 'epic';
   if (elite) rar = RAR_UP[rar];
-  let mult = (1 + .15 * has('knife')) * (has('bloodPact') ? 2 : 1) * tileMult;
+  let mult = (1 + .15 * has('knife') + gfx('enemyLoot')) * (has('bloodPact') ? 2 : 1) * tileMult;
   if (t.foe === 'mimic') mult *= 1.5;
   if (t.revived) mult *= 2;
   const v = Math.round(treasureValue(rar, before) * mult);
   F.loot += v;
-  const valorGain = (elite ? 2 : 1) + (t.revived ? 1 : 0);
+  const valorGain = (elite ? 2 : 1) + (t.revived ? 1 : 0) + gfx('valorBonus');
   const before0 = R.valor;
   R.valor = Math.min(VALOR_MAX, R.valor + valorGain);
   if (R.valor > before0) notes.push(`⚔️ 戰意 ${R.valor}（下一個王 −${VALOR_CUT * R.valor}）`);
@@ -1418,6 +1502,7 @@ async function fightBoss(t, k) {
   const it = randomItem();
   await showReveal(ITEMS[it].icon, ITEMS[it].name, '王的遺留物', ITEMS[it].rarity, 800);
   await gainItem(it);
+  dropMat(ZONE_MAT[zoneOf(R.floor)], 3); dropMat('essence');
   await chooseRelic('👑 王的遺物');
   F.meter += GAIN.boss;
   if (!await checkOverflow()) return;
@@ -1425,6 +1510,11 @@ async function fightBoss(t, k) {
 }
 
 // ============ 結算 ============
+const matsRow = kept => {
+  const list = Object.entries(R.mats || {}).filter(([, n]) => n);
+  if (!list.length) return '';
+  return `<p class="mats-row ${kept ? '' : 'lost'}">${list.map(([k, n]) => `<img class="ic" src="${sprUrl('mat-' + k)}" alt="${MATS[k].name}">×${n}`).join(' ')}${kept ? '' : '　素材全部掉落'}</p>`;
+};
 const bankedRow = () => R.banked ? `<tr><td>途中自動入袋（已在金庫）</td><td>${Math.round(R.banked)}</td></tr>` : '';
 async function collapse(reason) {
   sfx.collapse(); buzz([200, 80, 300]); shakeBoard();
@@ -1453,7 +1543,7 @@ async function collapse(reason) {
   await sleep(500);
   await modal(`<h2>💥 ${reason}</h2><p>第 ${R.floor} 層。${heartEnd ? '🫀 崩塌之心的代價：沒入袋的戰利品全部消失。' : '沒入袋的戰利品掉了大半。'}</p>
     <table><tr><td>這一層（保留 ${Math.round(keepFloor() * 100)}%）</td><td>${Math.round(F.loot)} → ${keptFloor}</td></tr>
-    <tr><td>背在身上的（保留 50%）</td><td>${Math.round(R.carried)} → ${keptCarried}</td></tr>${bankedRow()}</table>
+    <tr><td>背在身上的（保留 50%）</td><td>${Math.round(R.carried)} → ${keptCarried}</td></tr>${bankedRow()}</table>${matsRow(false)}
     <div class="big">+${total}</div><p>金庫 ${Math.round(meta.vault)}｜最深紀錄 第 ${meta.best} 層</p>
     <button class="choice primary" data-v="new">回營地</button>`);
   busy = false; peekMode = false; await camp();
@@ -1473,12 +1563,13 @@ async function evacuate() {
   if (!await walk(F.exit, '回程途中崩塌了')) return;
   if (m0 >= 85) meta.flags.evac85 = true;
   const loot = Math.round(F.loot + R.carried);
+  for (const [k, n] of Object.entries(R.mats || {})) meta.mats[k] = (meta.mats[k] || 0) + n;   // 5.6 素材撤離才入袋
   const sell = R.bag.reduce((s, it) => s + ITEM_SELL[ITEMS[it].rarity], 0);
   meta.vault += loot + sell; meta.runs++; meta.best = Math.max(meta.best, R.floor);
   store.del('fd.run'); store.set('fd.meta', meta);
   sfx.bank(); buzz([30, 30, 60]);
   await modal(`<h2>🚪 成功撤離</h2><p>從第 ${R.floor} 層帶著全部戰利品回家了。</p>
-    <table><tr><td>戰利品</td><td>${loot}</td></tr><tr><td>剩下的道具換成資源</td><td>${sell}</td></tr>${bankedRow()}</table>
+    <table><tr><td>戰利品</td><td>${loot}</td></tr><tr><td>剩下的道具換成資源</td><td>${sell}</td></tr>${bankedRow()}</table>${matsRow(true)}
     <div class="big">+${loot + sell}</div><p>金庫 ${Math.round(meta.vault)}｜最深紀錄 第 ${meta.best} 層</p>
     <button class="choice primary" data-v="new">回營地</button>`);
   busy = false; peekMode = false; await camp();
@@ -1496,7 +1587,7 @@ async function descend() {
     R.carried -= bankedNow; R.banked += bankedNow; meta.vault += bankedNow;
   }
   R.floor++;
-  const healed = Math.min(DESCEND_HEAL, R.maxHp - R.hp); R.hp += healed;
+  const healed = Math.min(DESCEND_HEAL + gfx('heal'), R.maxHp - R.hp); R.hp += healed;
   buzz(40); tone(220, .3, 'sine', .08); tone(165, .4, 'sine', .08, .2);
   newFloor();
   busy = false; $('board').classList.add('enter'); render();
@@ -1529,6 +1620,36 @@ const CHAR_IDS = Object.keys(CHARS);
 const vaultChip = () => `<span class="chip"><img src="${sprUrl('ui-vault')}" alt="金庫">${Math.round(meta.vault)}</span>`;
 const pips = (l, max) => '<span class="pips">' + '■'.repeat(l) + '<i>' + '■'.repeat(max - l) + '</i></span>';
 
+const RAR_CLASS = { common: '', rare: 'r-rare', epic: 'r-epic', legend: 'r-legend' };
+const stars = s => `<span class="stars">${'★'.repeat(s)}<i>${'★'.repeat(STAR_MAX - s)}</i></span>`;
+const matsBar = () => `<div class="mats-bar">${Object.keys(MATS).map(k => `<span><img src="${sprUrl('mat-' + k)}" alt="${MATS[k].name}" title="${MATS[k].name}">${meta.mats[k] || 0}</span>`).join('')}${vaultChip()}</div>`;
+function forgeHtml() {
+  let h = `<div class="hub-top"><h2>鍛造</h2></div>${matsBar()}`;
+  h += `<div class="equip-row">` + Object.entries(SLOTS).map(([slot, nm]) => {
+    const id = meta.equip[slot];
+    return `<button class="eq-slot" data-v="${id ? 'info:gear:' + id : 'none'}" aria-label="${nm}"><img src="${sprUrl(id ? 'gear-' + id : 'slot-' + slot)}" alt="">${id ? stars(meta.gear[id]) : `<small>${nm}</small>`}</button>`;
+  }).join('') + `</div><div class="grid4">` + Object.entries(EQUIP).map(([id, e]) => {
+    const s = meta.gear[id] || 0, craftable = !s && haveFor(starCost(id, 0)), upg = s && s < STAR_MAX && haveFor(starCost(id, s));
+    const worn = Object.values(meta.equip).includes(id);
+    return `<button class="tile ${RAR_CLASS[e.r]} ${s ? '' : 'unknown'} ${craftable || upg ? 'can' : ''} ${worn ? 'worn' : ''}" data-v="info:gear:${id}"><img src="${sprUrl('gear-' + id)}" alt="">${s ? stars(s) : '<small>未鍛造</small>'}</button>`;
+  }).join('') + `</div><button class="choice back" data-v="view:hub">◀ 返回</button>`;
+  return h;
+}
+function gearInfoHtml(id) {
+  const e = EQUIP[id], s = meta.gear[id] || 0, worn = meta.equip[e.slot] === id;
+  const next = s ? Math.min(s + 1, STAR_MAX) : 1, cost = starCost(id, s);
+  const costHtml = Object.entries(cost).map(([k, v]) => {
+    const have = k === 'coin' ? meta.vault : (meta.mats[k] || 0);
+    return `<span class="${have >= v ? '' : 'short'}"><img class="ic" src="${sprUrl(k === 'coin' ? 'ui-coin' : 'mat-' + k)}" alt="">${v}</span>`;
+  }).join(' ');
+  let h = `<div class="info"><img class="big-ic ${s ? '' : 'sil'}" src="${sprUrl('gear-' + id)}" alt=""><h2 class="${RAR_CLASS[e.r]}">${e.name}</h2>
+    <small>${RARITY_NAME[e.r] || '普通'}｜${SLOTS[e.slot]}</small>${s ? stars(s) : ''}
+    <p>${e.text(Math.max(s, 1))}</p>${minusText(e, Math.max(s, 1)) ? `<p class="cost">代價：${minusText(e, Math.max(s, 1))}</p>` : ''}
+    ${s && s < STAR_MAX ? `<p class="hint">升到 ${next} 星：${e.text(next)}</p>` : ''}</div>`;
+  if (!s || s < STAR_MAX) h += `<p class="recipe">${costHtml}</p><button class="choice primary" data-v="craft:${id}" ${haveFor(cost) ? '' : 'disabled'}>${s ? '升星' : '鍛造'}</button>`;
+  if (s) h += `<button class="choice" data-v="${worn ? 'unequip:' + e.slot : 'equip:' + id}">${worn ? '卸下' : '裝備'}</button>`;
+  return h + `<button class="choice back" data-v="view:forge">◀ 返回</button>`;
+}
 function hubHtml() {
   const id = meta.char, c = CHARS[id], own = meta.chars.includes(id);
   const got = Object.keys(MYTHS).filter(k => meta.codex[k]).length;
@@ -1538,7 +1659,7 @@ function hubHtml() {
   // 角色：大圖 + 左右切換
   h += `<div class="hero-pick">
     <button class="arrow" data-v="char:${CHAR_IDS[(CHAR_IDS.indexOf(id) + CHAR_IDS.length - 1) % CHAR_IDS.length]}" aria-label="上一個角色">◀</button>
-    <button class="hero-card ${own ? '' : 'locked'}" data-v="info:char" aria-label="${c.name}"><img src="${sprUrl(HERO_SPRITE[id])}" alt=""><span>${c.name}</span></button>
+    <button class="hero-card ${own ? '' : 'locked'}" data-v="info:char" aria-label="${c.name}"><img src="${sprUrl(HERO_SPRITE[id])}" alt=""><span>${c.name}</span><span class="worn-gear">${Object.keys(SLOTS).map(sl => meta.equip[sl] ? `<img src="${sprUrl('gear-' + meta.equip[sl])}" alt="">` : '').join('')}</span></button>
     <button class="arrow" data-v="char:${CHAR_IDS[(CHAR_IDS.indexOf(id) + 1) % CHAR_IDS.length]}" aria-label="下一個角色">▶</button>
   </div>`;
   if (!own) h += `<button class="choice buy" data-v="buychar:${id}" ${meta.vault < c.cost ? 'disabled' : ''}>解鎖 <img class="ic" src="${sprUrl('ui-coin')}" alt="">${c.cost}</button>`;
@@ -1551,6 +1672,7 @@ function hubHtml() {
   // 功能圖示
   h += `<div class="hub-icons">
     <button class="hub-btn" data-v="view:upg"><img src="${sprUrl('ev-market')}" alt=""><span>升級</span>${canUp ? '<i class="dot"></i>' : ''}</button>
+    <button class="hub-btn" data-v="view:forge"><img src="${sprUrl('forge')}" alt=""><span>鍛造</span>${Object.keys(EQUIP).some(k => (!meta.gear[k] && haveFor(starCost(k, 0))) || (meta.gear[k] && meta.gear[k] < STAR_MAX && haveFor(starCost(k, meta.gear[k])))) ? '<i class="dot"></i>' : ''}</button>
     <button class="hub-btn" data-v="view:codex"><img src="${sprUrl('relic-allSeeing')}" alt=""><span>圖鑑 ${got}/${Object.keys(MYTHS).length}</span></button>
   </div>`;
   h += `<button class="choice primary go" data-v="go" ${own ? '' : 'disabled'}>出發</button>`;
@@ -1589,12 +1711,23 @@ async function camp() {
   store.del('fd.run');
   let view = 'hub', arg = [];
   for (;;) {
-    const html = view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml() : view === 'info' ? infoHtml(...arg) : hubHtml();
+    const html = view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml() : view === 'forge' ? forgeHtml()
+      : view === 'info' ? (arg[0] === 'gear' ? gearInfoHtml(arg[1]) : infoHtml(...arg)) : hubHtml();
     const v = await modal(`<div class="camp camp-${view}">${html}</div>`);
     const [kind, a, b] = v.split(':');
     if (kind === 'go') break;
     if (kind === 'view') view = a;
     else if (kind === 'info') { view = 'info'; arg = [a, b]; }
+    else if (kind === 'craft') {
+      const s0 = meta.gear[a] || 0, cost = starCost(a, s0);
+      if (s0 < STAR_MAX && haveFor(cost)) {
+        payFor(cost); meta.gear[a] = s0 + 1;
+        if (!s0 && !meta.equip[EQUIP[a].slot]) meta.equip[EQUIP[a].slot] = a;           // 第一次做出來，欄位空著就直接裝上
+        sfx.epic(); buzz([40, 60, 120]);
+      }
+    } else if (kind === 'equip') { if (meta.gear[a]) meta.equip[EQUIP[a].slot] = a; sfx.rare(); }
+    else if (kind === 'unequip') { delete meta.equip[a]; }
+    else if (kind === 'none') { view = 'forge'; }
     else if (kind === 'up') {
       const cost = UPGRADES[a].costs[lvl(a)];
       if (cost != null && meta.vault >= cost) { meta.vault -= cost; meta.up[a] = lvl(a) + 1; sfx.bank(); buzz(30); }
@@ -1624,7 +1757,7 @@ $('relics').addEventListener('click', showRelicList);
 
 const saved = store.get('fd.run');
 if (saved && saved.R && saved.F) {
-  R = Object.assign({ relics: {}, legend: null, eventBonus: 0, banked: 0, maxHp: MAX_HP, char: 'ronin', mythics: [], events: 0, hourglassUsed: false, heartUsed: false, valor: 0 }, saved.R);
+  R = Object.assign({ relics: {}, legend: null, eventBonus: 0, banked: 0, maxHp: MAX_HP, char: 'ronin', mythics: [], events: 0, hourglassUsed: false, heartUsed: false, valor: 0, mats: {} }, saved.R);
   F = saved.F;
   R.bag = R.bag.filter(it => ITEMS[it]);                         // 舊存檔裡已移除的道具
   if (!F.need) { F.need = floorNeeds(R.floor); F.gateDone = false; }

@@ -14,6 +14,7 @@
   i-items.png   4x3：透視、穩定劑、替身、加注籌碼、封印鑰、6 件神話
   i-relics.png  5x4：20 件遺物
   i-events.png  4x4：15 種事件 + 營地
+  i-gear.png    5x4：4 種素材、鍛造、12 件裝備、3 個裝備欄位
 """
 import json
 import sys
@@ -33,6 +34,10 @@ GRIDS = {
                                        "knife", "calmHeart", "prophet", "trapHunter", "bloodPact",
                                        "casinoBox", "echo", "pouch", "deepDiver", "greedHeart",
                                        "chainFuse", "allSeeing", "warGod", "gamblerKing", "blade"]),
+    "i-gear": (5, 4, 96, "", ["mat-bone", "mat-circuit", "mat-shard", "mat-essence", "forge",
+                              "gear-boneBlade", "gear-plasma", "gear-abyssBlade", "gear-zanshin", "slot-weapon",
+                              "gear-boneMail", "gear-cloak", "gear-voidMail", "gear-shell", "slot-armor",
+                              "gear-whistle", "gear-circuitCharm", "gear-abyssEye", "gear-greedSigil", "slot-charm"]),
     "i-events": (4, 4, 96, "ev-", ["bet", "merchant", "altar", "spring", "relic", "cursedChest", "trapped", "mirror",
                                     "wheel", "market", "campfire", "seer", "highLow", "greedShrine", "wishWell", "camp"]),
 }
