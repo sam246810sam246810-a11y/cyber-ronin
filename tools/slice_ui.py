@@ -15,6 +15,7 @@
   i-relics.png  5x4：20 件遺物
   i-events.png  4x4：15 種事件 + 營地
   i-login.png   3x1：日曆、禮物、大獎寶箱
+  i-gacha.png   3x2：扭蛋機、扭蛋券、灰藍紫金膠囊
   i-gear.png    5x4：4 種素材、鍛造、12 件裝備、3 個裝備欄位
 """
 import json
@@ -40,6 +41,7 @@ GRIDS = {
                               "gear-boneMail", "gear-cloak", "gear-voidMail", "gear-shell", "slot-armor",
                               "gear-whistle", "gear-circuitCharm", "gear-abyssEye", "gear-greedSigil", "slot-charm"]),
     "i-login": (3, 1, 96, "login-", ["calendar", "gift", "grand"]),
+    "i-gacha": (3, 2, 160, "", ["gacha-machine", "gacha-ticket", "cap-grey", "cap-blue", "cap-purple", "cap-gold"]),
     "i-events": (4, 4, 96, "ev-", ["bet", "merchant", "altar", "spring", "relic", "cursedChest", "trapped", "mirror",
                                     "wheel", "market", "campfire", "seer", "highLow", "greedShrine", "wishWell", "camp"]),
 }
@@ -64,7 +66,20 @@ def widest_run(img):
             if x - cur > best_len:
                 best, best_len = (cur, x - 1), x - cur
             cur = None
-    return crop_alpha(img.crop((best[0], 0, best[1] + 1, h)))
+    img = crop_alpha(img.crop((best[0], 0, best[1] + 1, h)))
+    # 同樣的方法再做一次橫列，去掉上下格子跑進來的碎片
+    a = img.getchannel("A").point(lambda v: 255 if v > 24 else 0)
+    w, h = a.size
+    rows = [any(a.getpixel((x, y)) for x in range(0, w, 2)) for y in range(h)]
+    best, cur, best_len = (0, h - 1), None, -1
+    for y, v in enumerate(rows + [False]):
+        if v and cur is None:
+            cur = y
+        elif not v and cur is not None:
+            if y - cur > best_len:
+                best, best_len = (cur, y - 1), y - cur
+            cur = None
+    return crop_alpha(img.crop((0, best[0], w, best[1] + 1)))
 
 
 def fit_square(img, size):
@@ -107,7 +122,7 @@ def main(src):
             if cell is None:
                 print("empty", sheet, name)
                 continue
-            if sheet == "i-login":
+            if sheet in ("i-login", "i-gacha"):
                 cell = widest_run(cell)
             save(fit_square(cell, size), SPR / f"{prefix}{name}.png")
 

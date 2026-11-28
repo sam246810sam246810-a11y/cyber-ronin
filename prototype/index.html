@@ -277,6 +277,26 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 .rw-big { display: flex; gap: 12px; justify-content: center; }
 .rw-big .rw { font-size: 20px; }
 .rw-big .rw img { width: 36px; height: 36px; }
+.gacha-stage { position: relative; display: flex; justify-content: center; min-height: 170px; }
+.machine { width: 160px; height: 160px; }
+.machine.crank { animation: crank .16s steps(2) infinite; }
+@keyframes crank { 50% { transform: translateX(-4px) rotate(-3deg); } }
+.capsule { position: absolute; bottom: -6px; width: 56px; height: 56px; animation: drop .45s steps(5) both; }
+.capsule.epic, .capsule.legend { filter: drop-shadow(0 0 10px currentColor); }
+.capsule.legend { color: var(--r-legend); } .capsule.epic { color: var(--r-epic); }
+@keyframes drop { 0% { transform: translateY(-80px) scale(.5); } 70% { transform: translateY(6px); } 100% { transform: none; } }
+.gacha-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gacha-btns .choice small { font-size: 12px; display: inline-flex; align-items: center; }
+.gacha-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gacha-foot .choice { text-align: center; min-height: 40px; }
+.grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.prize { display: flex; flex-direction: column; align-items: center; padding: 6px 0 2px; background: #2e1c42; box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px var(--gold-dk); }
+.prize img { width: 40px; height: 40px; }
+.prize small { font-size: 11px; }
+.prize.r-rare { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px var(--r-rare); }
+.prize.r-epic { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px var(--r-epic); background: #3a2050; }
+.prize.r-legend { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px var(--r-legend); background: #4a3418; }
+.rates td { padding: 6px 0; font-size: 16px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 
@@ -836,7 +856,7 @@ function render() {
       art = `<image class="spr${faded}" href="${sprUrl(SPRITE[glyph])}" x="-.6" y="-.6" width="1.2" height="1.2"/>`;
     } else if (glyph && !SPRITE[glyph]) art = `<text class="glyph ${t.open ? '' : 'known'}">${glyph}</text>`;
     const hf = fxAttr('hero');
-    const hero = here ? `<image class="spr hero-spr${hf.cls}" style="${hf.delay}" href="${sprUrl(HERO_SPRITE[R.char] || 'hero-ronin')}" x="-.62" y="-.78" width="1.24" height="1.24"/>` : '';
+    const hero = here ? `<image class="spr hero-spr${hf.cls}" style="${hf.delay}filter:${skinFilter()};" href="${sprUrl(HERO_SPRITE[R.char] || 'hero-ronin')}" x="-.62" y="-.78" width="1.24" height="1.24"/>` : '';
     const tf = fxAttr(k), order = ((t.q * 7 + t.r * 13) % 23 + 23) % 23;
     html += `<g class="cell ${can || ((t.fogged || t.again) && !busy) ? 'can' : ''}" data-k="${k}" transform="translate(${x},${y})"><g class="cin${tf.cls}" style="--i:${order};${tf.delay}">` +
       floorImg + `<polygon class="hex skin ${cls}" points="${pts}"/>` + art + hero +
@@ -1517,6 +1537,7 @@ async function fightBoss(t, k) {
   await showReveal(ITEMS[it].icon, ITEMS[it].name, '王的遺留物', ITEMS[it].rarity, 800);
   await gainItem(it);
   dropMat(ZONE_MAT[zoneOf(R.floor)], 3); dropMat('essence');
+  gachaState().tickets++; store.set('fd.meta', meta); toast(`+1 <img class="ic" src="${sprUrl('gacha-ticket')}" alt="">扭蛋券`, 1400);   // 5.8 打倒王送扭蛋券
   await chooseRelic('👑 王的遺物');
   F.meter += GAIN.boss;
   if (!await checkOverflow()) return;
@@ -1667,18 +1688,18 @@ function gearInfoHtml(id) {
 // ============ 5.7 每日登入（7 天一輪，錯過不會歸零） ============
 const LOGIN_REWARDS = [
   { coin: 100 },
-  { bone: 5 },
+  { bone: 5, ticket: 1 },
   { circuit: 5, coin: 100 },
-  { shard: 4 },
+  { shard: 4, ticket: 1 },
   { essence: 2 },
   { coin: 300 },
-  { essence: 3, coin: 500, grand: true },
+  { essence: 3, ticket: 3, coin: 500, grand: true },
 ];
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const loginState = () => (meta.login = meta.login || { next: 0, last: '' });
 const canClaim = () => loginState().last !== today();
 const rewardIcons = r => Object.entries(r).filter(([k]) => k !== 'grand').map(([k, v]) =>
-  `<span class="rw"><img src="${sprUrl(k === 'coin' ? 'ui-coin' : 'mat-' + k)}" alt="${k === 'coin' ? '金幣' : MATS[k].name}">${v}</span>`).join('');
+  `<span class="rw"><img src="${sprUrl(k === 'coin' ? 'ui-coin' : k === 'ticket' ? 'gacha-ticket' : 'mat-' + k)}" alt="${k === 'coin' ? '金幣' : k === 'ticket' ? '扭蛋券' : MATS[k].name}">${v}</span>`).join('');
 function loginHtml() {
   const L = loginState(), claim = canClaim();
   return `<div class="hub-top"><h2>每日登入</h2></div><div class="login-grid">` + LOGIN_REWARDS.map((r, i) => {
@@ -1694,12 +1715,116 @@ async function claimLogin() {
   const r = LOGIN_REWARDS[L.next];
   for (const [k, v] of Object.entries(r)) {
     if (k === 'grand') continue;
-    if (k === 'coin') meta.vault += v; else meta.mats[k] = (meta.mats[k] || 0) + v;
+    if (k === 'coin') meta.vault += v; else if (k === 'ticket') gachaState().tickets += v; else meta.mats[k] = (meta.mats[k] || 0) + v;
   }
   L.last = today(); L.next = (L.next + 1) % LOGIN_REWARDS.length;
   store.set('fd.meta', meta);
   r.grand ? sfx.legend() : sfx.epic(); buzz([40, 60, 120]);
   await modal(`<div class="info"><img class="big-ic" src="${sprUrl(r.grand ? 'login-grand' : 'login-gift')}" alt=""><h2>獲得</h2><div class="rw-big">${rewardIcons(r)}</div></div><button class="choice primary" data-v="ok">好</button>`);
+}
+
+// ============ 5.8 扭蛋（只用遊戲內的扭蛋券，不賣真錢） ============
+const TICKET_PRICE = 300;                       // 金幣買 1 張券
+const GACHA_RATES = { common: .60, rare: .28, epic: .10, legend: .02 };
+const PITY_EPIC = 10, PITY_LEGEND = 50;         // 10 抽內必出史詩以上、50 抽內必出傳說
+const SKINS = {
+  none:     { name: '原色',   r: 'common', filter: '' },
+  shadow:   { name: '暗影',   r: 'epic',   filter: 'brightness(.62) contrast(1.35) saturate(.7)' },
+  neon:     { name: '霓虹',   r: 'epic',   filter: 'hue-rotate(170deg) saturate(1.6)' },
+  gold:     { name: '黃金',   r: 'legend', filter: 'sepia(1) saturate(3.2) hue-rotate(-12deg) brightness(1.12)' },
+  bloodmoon:{ name: '血月',   r: 'legend', filter: 'hue-rotate(-40deg) saturate(2.2) brightness(.92)' },
+};
+const skinFilter = () => (SKINS[meta.skin] || SKINS.none).filter;
+const gachaState = () => (meta.gacha = meta.gacha || { tickets: 0, pulls: 0, sinceEpic: 0, sinceLegend: 0 });
+const CAPSULE = { common: 'cap-grey', rare: 'cap-blue', epic: 'cap-purple', legend: 'cap-gold' };
+
+function gachaRoll() {
+  const G = gachaState();
+  let rar = pickW(GACHA_RATES);
+  if (G.sinceLegend + 1 >= PITY_LEGEND) rar = 'legend';                       // 保底
+  else if (G.sinceEpic + 1 >= PITY_EPIC && (rar === 'common' || rar === 'rare')) rar = 'epic';
+  G.pulls++;
+  G.sinceEpic = rar === 'epic' || rar === 'legend' ? 0 : G.sinceEpic + 1;
+  G.sinceLegend = rar === 'legend' ? 0 : G.sinceLegend + 1;
+  // 決定獎品
+  if (rar === 'common') {
+    if (rnd() < .5) { const m = pickOne(['bone', 'circuit', 'shard']); return { rar, kind: 'mat', id: m, n: 4 }; }
+    return { rar, kind: 'coin', n: 150 };
+  }
+  if (rar === 'rare') {
+    if (rnd() < .3) return { rar, kind: 'mat', id: 'essence', n: 1 };
+    return { rar, kind: 'gear', id: pickOne(Object.keys(EQUIP).filter(k => EQUIP[k].r === 'common' || EQUIP[k].r === 'rare')) };
+  }
+  const skins = Object.keys(SKINS).filter(k => SKINS[k].r === rar);
+  if (rnd() < .3) return { rar, kind: 'skin', id: pickOne(skins) };
+  return { rar, kind: 'gear', id: pickOne(Object.keys(EQUIP).filter(k => EQUIP[k].r === rar)) };
+}
+function applyPrize(p) {                       // 回傳說明文字；重複的會換成魂晶
+  const essenceFor = { common: 1, rare: 1, epic: 2, legend: 4 };
+  if (p.kind === 'coin') { meta.vault += p.n; return `金幣 ×${p.n}`; }
+  if (p.kind === 'mat') { meta.mats[p.id] = (meta.mats[p.id] || 0) + p.n; return `${MATS[p.id].name} ×${p.n}`; }
+  if (p.kind === 'skin') {
+    meta.skins = meta.skins || ['none'];
+    if (meta.skins.includes(p.id)) { meta.mats.essence = (meta.mats.essence || 0) + 2; p.dup = true; return `外觀「${SKINS[p.id].name}」重複 → 魂晶 ×2`; }
+    meta.skins.push(p.id); return `新外觀「${SKINS[p.id].name}」`;
+  }
+  const s = meta.gear[p.id] || 0, e = EQUIP[p.id];
+  if (s >= STAR_MAX) { const n = essenceFor[e.r]; meta.mats.essence = (meta.mats.essence || 0) + n; p.dup = true; return `${e.name}已滿星 → 魂晶 ×${n}`; }
+  meta.gear[p.id] = s + 1;
+  if (!s && !meta.equip[e.slot]) meta.equip[e.slot] = p.id;
+  return s ? `${e.name} 升到 ${s + 1} 星` : `新裝備「${e.name}」`;
+}
+const prizeImg = p => sprUrl(p.kind === 'coin' ? 'ui-coin' : p.kind === 'mat' ? 'mat-' + p.id : p.kind === 'skin' ? HERO_SPRITE.ronin : 'gear-' + p.id);
+function gachaHtml() {
+  const G = gachaState();
+  return `<div class="hub-top"><h2>扭蛋</h2><span class="chip"><img src="${sprUrl('gacha-ticket')}" alt="扭蛋券">${G.tickets}</span></div>
+    <div class="gacha-stage"><img class="machine" id="machine" src="${sprUrl('gacha-machine')}" alt=""></div>
+    <p class="hint">保底：再 ${PITY_EPIC - G.sinceEpic} 抽必出史詩，再 ${PITY_LEGEND - G.sinceLegend} 抽必出傳說</p>
+    <div class="gacha-btns">
+      <button class="choice primary" data-v="pull:1" ${G.tickets < 1 ? 'disabled' : ''}>抽 1 次<br><small><img class="ic" src="${sprUrl('gacha-ticket')}" alt="">×1</small></button>
+      <button class="choice primary" data-v="pull:10" ${G.tickets < 10 ? 'disabled' : ''}>抽 10 次<br><small><img class="ic" src="${sprUrl('gacha-ticket')}" alt="">×10</small></button>
+    </div>
+    <button class="choice buy" data-v="buyticket" ${meta.vault < TICKET_PRICE ? 'disabled' : ''}>買 1 張券 <img class="ic" src="${sprUrl('ui-coin')}" alt="">${TICKET_PRICE}</button>
+    <div class="gacha-foot"><button class="choice" data-v="view:rates">機率</button><button class="choice" data-v="view:skins">外觀</button></div>
+    <button class="choice back" data-v="view:hub">◀ 返回</button>`;
+}
+function ratesHtml() {
+  return `<div class="hub-top"><h2>機率</h2></div><table class="rates">` +
+    Object.entries(GACHA_RATES).map(([r, p]) => `<tr><td><img class="ic" src="${sprUrl(CAPSULE[r])}" alt="">${RARITY_NAME[r]}</td><td>${Math.round(p * 100)}%</td></tr>`).join('') +
+    `</table><p class="hint">普通：素材或金幣｜稀有：普通／稀有裝備或魂晶｜史詩、傳說：同稀有度的裝備或外觀。抽到已有的裝備會升星，滿星和重複外觀換成魂晶。</p>
+    <button class="choice back" data-v="view:gacha">◀ 返回</button>`;
+}
+function skinsHtml() {
+  const own = meta.skins || ['none'];
+  return `<div class="hub-top"><h2>外觀</h2></div><div class="grid3">` + Object.entries(SKINS).map(([id, k]) =>
+    `<button class="tile ${RAR_CLASS[k.r]} ${own.includes(id) ? '' : 'unknown'} ${(meta.skin || 'none') === id ? 'worn' : ''}" data-v="${own.includes(id) ? 'skin:' + id : 'view:skins'}">
+      <img src="${sprUrl(HERO_SPRITE[meta.char] || 'hero-ronin')}" style="filter:${own.includes(id) ? k.filter : ''}" alt=""><span class="nm">${own.includes(id) ? k.name : '？？？'}</span></button>`).join('') +
+    `</div><button class="choice back" data-v="view:gacha">◀ 返回</button>`;
+}
+async function pullGacha(n) {
+  const G = gachaState(); if (G.tickets < n) return;
+  G.tickets -= n;
+  const prizes = Array.from({ length: n }, gachaRoll);
+  const best = ['legend', 'epic', 'rare', 'common'].find(r => prizes.some(p => p.rar === r));
+  // 轉把手：機器搖晃，膠囊掉出來，顏色就是最高的稀有度（動畫期間對話框不接受點擊）
+  $('sheet').onclick = null;
+  $('sheet').innerHTML = pixify(`<div class="camp camp-gacha">${gachaHtml()}</div>`); $('modal').hidden = false;
+  $('sheet').querySelectorAll('button').forEach(b => b.disabled = true);
+  const m = $('machine'); if (m) m.classList.add('crank');
+  for (let i = 0; i < 4; i++) { tone(300 + i * 90, .08, 'square', .05); await sleep(160); }
+  if (m) { m.classList.remove('crank'); m.insertAdjacentHTML('afterend', `<img class="capsule ${best}" src="${sprUrl(CAPSULE[best])}" alt="">`); }
+  await sleep(best === 'legend' ? 900 : best === 'epic' ? 650 : 450);
+  await fanfare(best);
+  const lines = prizes.map(p => ({ p, text: applyPrize(p) }));
+  store.set('fd.meta', meta);
+  if (n === 1) {
+    const { p, text } = lines[0];
+    await modal(`<div class="info"><img class="big-ic ${p.kind === 'skin' ? '' : ''}" src="${prizeImg(p)}" style="${p.kind === 'skin' ? 'filter:' + SKINS[p.id].filter : ''}" alt=""><h2 class="${RAR_CLASS[p.rar]}">${RARITY_NAME[p.rar]}</h2><p>${text}</p></div><button class="choice primary" data-v="ok">好</button>`);
+  } else {
+    await modal(`<div class="hub-top"><h2>10 連抽</h2></div><div class="grid5">` + lines.map(({ p, text }) =>
+      `<div class="prize ${RAR_CLASS[p.rar]}" title="${text}"><img src="${prizeImg(p)}" style="${p.kind === 'skin' ? 'filter:' + SKINS[p.id].filter : ''}" alt=""><small>${p.n ? '×' + p.n : p.dup ? '魂晶' : p.kind === 'skin' ? '外觀' : '★'}</small></div>`).join('') +
+      `</div><button class="choice primary" data-v="ok">好</button>`);
+  }
 }
 
 function hubHtml() {
@@ -1711,7 +1836,7 @@ function hubHtml() {
   // 角色：大圖 + 左右切換
   h += `<div class="hero-pick">
     <button class="arrow" data-v="char:${CHAR_IDS[(CHAR_IDS.indexOf(id) + CHAR_IDS.length - 1) % CHAR_IDS.length]}" aria-label="上一個角色">◀</button>
-    <button class="hero-card ${own ? '' : 'locked'}" data-v="info:char" aria-label="${c.name}"><img src="${sprUrl(HERO_SPRITE[id])}" alt=""><span>${c.name}</span><span class="worn-gear">${Object.keys(SLOTS).map(sl => meta.equip[sl] ? `<img src="${sprUrl('gear-' + meta.equip[sl])}" alt="">` : '').join('')}</span></button>
+    <button class="hero-card ${own ? '' : 'locked'}" data-v="info:char" aria-label="${c.name}"><img src="${sprUrl(HERO_SPRITE[id])}" style="${own ? 'filter:' + skinFilter() : ''}" alt=""><span>${c.name}</span><span class="worn-gear">${Object.keys(SLOTS).map(sl => meta.equip[sl] ? `<img src="${sprUrl('gear-' + meta.equip[sl])}" alt="">` : '').join('')}</span></button>
     <button class="arrow" data-v="char:${CHAR_IDS[(CHAR_IDS.indexOf(id) + 1) % CHAR_IDS.length]}" aria-label="下一個角色">▶</button>
   </div>`;
   if (!own) h += `<button class="choice buy" data-v="buychar:${id}" ${meta.vault < c.cost ? 'disabled' : ''}>解鎖 <img class="ic" src="${sprUrl('ui-coin')}" alt="">${c.cost}</button>`;
@@ -1725,6 +1850,7 @@ function hubHtml() {
   h += `<div class="hub-icons">
     <button class="hub-btn" data-v="view:upg"><img src="${sprUrl('ev-market')}" alt=""><span>升級</span>${canUp ? '<i class="dot"></i>' : ''}</button>
     <button class="hub-btn" data-v="view:forge"><img src="${sprUrl('forge')}" alt=""><span>鍛造</span>${Object.keys(EQUIP).some(k => (!meta.gear[k] && haveFor(starCost(k, 0))) || (meta.gear[k] && meta.gear[k] < STAR_MAX && haveFor(starCost(k, meta.gear[k])))) ? '<i class="dot"></i>' : ''}</button>
+    <button class="hub-btn" data-v="view:gacha"><img src="${sprUrl('gacha-machine')}" alt=""><span>扭蛋</span>${gachaState().tickets ? '<i class="dot"></i>' : ''}</button>
     <button class="hub-btn" data-v="view:login"><img src="${sprUrl('login-calendar')}" alt=""><span>簽到</span>${canClaim() ? '<i class="dot"></i>' : ''}</button>
     <button class="hub-btn" data-v="view:codex"><img src="${sprUrl('relic-allSeeing')}" alt=""><span>圖鑑 ${got}/${Object.keys(MYTHS).length}</span></button>
   </div>`;
@@ -1764,12 +1890,15 @@ async function camp() {
   store.del('fd.run');
   let view = canClaim() && meta.runs ? 'login' : 'hub', arg = [];   // 今天還沒領就先打開簽到（第一次玩先看主畫面）
   for (;;) {
-    const html = view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml() : view === 'forge' ? forgeHtml() : view === 'login' ? loginHtml()
+    const html = view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml() : view === 'forge' ? forgeHtml() : view === 'login' ? loginHtml() : view === 'gacha' ? gachaHtml() : view === 'rates' ? ratesHtml() : view === 'skins' ? skinsHtml()
       : view === 'info' ? (arg[0] === 'gear' ? gearInfoHtml(arg[1]) : infoHtml(...arg)) : hubHtml();
     const v = await modal(`<div class="camp camp-${view}">${html}</div>`);
     const [kind, a, b] = v.split(':');
     if (kind === 'go') break;
     if (kind === 'claim') { await claimLogin(); view = 'login'; continue; }
+    if (kind === 'pull') { await pullGacha(+a); view = 'gacha'; continue; }
+    if (kind === 'buyticket') { if (meta.vault >= TICKET_PRICE) { meta.vault -= TICKET_PRICE; gachaState().tickets++; sfx.bank(); } store.set('fd.meta', meta); continue; }
+    if (kind === 'skin') { meta.skin = a; sfx.rare(); store.set('fd.meta', meta); continue; }
     if (kind === 'view') view = a;
     else if (kind === 'info') { view = 'info'; arg = [a, b]; }
     else if (kind === 'craft') {
