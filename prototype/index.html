@@ -101,6 +101,19 @@ body {
 .hex.boss { fill: color-mix(in srgb, var(--danger) 30%, var(--tile)); stroke: var(--danger); stroke-width: .12; }
 .power { font-size: .42px; font-family: var(--font-display); font-weight: 700; fill: var(--fg); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .glyph { font-size: .9px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+/* 8.13 像素美術 */
+.spr, .floor { image-rendering: pixelated; pointer-events: none; }
+.spr.known { opacity: .5; }
+.spr.bones { opacity: .55; }
+.hex.skin { fill: transparent; }
+.hex.skin.covered { fill: rgba(0, 0, 0, .28); }
+.hex.skin.flippable { fill: rgba(255, 255, 255, .06); stroke: rgba(255, 255, 255, .55); stroke-width: .045; }
+.hex.skin.open { fill: rgba(0, 0, 0, .12); stroke: none; }
+.hex.skin.boss { fill: rgba(240, 86, 107, .18); }
+.hex.skin.myth { fill: rgba(30, 0, 8, .45); }
+.reveal .icon img, .pix { image-rendering: pixelated; }
+.reveal .icon img { width: 76px; height: 76px; display: block; margin: 0 auto; }
+.choice .pix { width: 40px; height: 40px; display: block; margin: 0 auto 2px; }
 .glyph.known { opacity: .45; }
 .player { fill: none; stroke: var(--amber); stroke-width: .1; pointer-events: none; }
 .cell { cursor: default; }
@@ -116,7 +129,7 @@ body {
   transform: scale(.6); opacity: 0; transition: transform .18s ease-out, opacity .18s;
 }
 .reveal.show .card { transform: scale(1); opacity: 1; }
-.reveal .icon { font-size: 40px; line-height: 1.1; }
+.reveal .icon { font-size: 40px; line-height: 1.1; min-height: 44px; }
 .reveal .label { font-family: var(--font-display); font-weight: 700; font-size: 18px; margin-top: 4px; }
 .reveal .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
 .card.rare { border-color: var(--r-rare); box-shadow: 0 0 24px color-mix(in srgb, var(--r-rare) 45%, transparent); }
@@ -322,6 +335,17 @@ const MYTHS = {
   crown:     { icon: '♛', name: '貪婪王冠', cond: '在量表 70% 以上連續翻 4 格都沒崩塌', desc: '貪婪門檻從 70% 降到 30%', cost: '量表低於 60% 時不能撤離' },
   heart:     { icon: '🫀', name: '崩塌之心', cond: '在第 5 層以後崩塌過 1 次', desc: '下一次崩塌時，這一層的戰利品全部保留，直接掉到下一層', cost: '再崩塌一次整局結束，沒入袋的全部帶不走' },
 };
+
+// ============ 像素美術（8.13） ============
+const SPRITE = {
+  '💰': 'treasure', '⚠️': 'trap', '💀': 'chain', '❓': 'event', '🔍': 'clue', '🕳️': 'stairs', '🗝️': 'key', '🔒': 'sealed',
+  '🌫️': 'fog', '⚰️': 'coffin', '📹': 'camera', '💠': 'crystal', '🚪': 'exit', '🗿': 'pillar', '🔱': 'pillar', '🔌': 'node', '🔴': 'myth',
+  '👹': 'grunt', '🦹': 'thief', '💣': 'bomber', '🦴': 'skeleton', '📦': 'mimic', '🤖': 'drone', '🦑': 'tentacle', '👺': 'gate',
+  '☠️': 'boss-boneKing', '🖥️': 'boss-mainframe', '🐙': 'boss-abyssLord',
+};
+const sprUrl = name => `sprites/${name}.png`;
+const HERO_SPRITE = { ronin: 'hero-ronin', thief: 'hero-thief', gambler: 'hero-gambler' };
+const iconHtml = icon => SPRITE[icon] ? `<img src="${sprUrl(SPRITE[icon])}" alt="">` : icon;
 
 // ============ 工具 ============
 const $ = id => document.getElementById(id);
@@ -653,12 +677,21 @@ function render() {
     if (glyph && t.type === 'trap' && t.chain && (t.open || F.flash)) glyph = '💀';
     if (t.fogged) glyph = '🌫️';
     if (t.again) glyph = '🦴';
+    const zone = zoneOf(R.floor), here = k === F.player;
+    const floorImg = `<image class="floor" href="${sprUrl((t.open && !t.fogged ? 'open-' : 'floor-') + zone)}" x="-.814" y="-.94" width="1.628" height="1.88" preserveAspectRatio="none"/>`;
+    let art = '';
+    if (t.type === 'boss' && !t.open) art = `<image class="spr" href="${sprUrl(SPRITE[glyph])}" x="-1" y="-1.45" width="2" height="2"/>`;
+    else if (t.type === 'mythic' && !t.open && !F.flash) art = `<image class="spr" href="${sprUrl('myth')}" x="-.5" y="-.5" width="1" height="1"/>`;
+    else if (glyph && SPRITE[glyph] && !(here && t.open && !t.again && !t.fogged)) {
+      const faded = t.again ? ' bones' : t.open || t.type === 'sealed' ? '' : ' known';
+      art = `<image class="spr${faded}" href="${sprUrl(SPRITE[glyph])}" x="-.6" y="-.6" width="1.2" height="1.2"/>`;
+    } else if (glyph && !SPRITE[glyph]) art = `<text class="glyph ${t.open ? '' : 'known'}">${glyph}</text>`;
+    const hero = here ? `<image class="spr" href="${sprUrl(HERO_SPRITE[R.char] || 'hero-ronin')}" x="-.62" y="-.78" width="1.24" height="1.24"/>` : '';
     html += `<g class="cell ${can || ((t.fogged || t.again) && !busy) ? 'can' : ''}" data-k="${k}" transform="translate(${x},${y})">` +
-      `<polygon class="hex ${cls}" points="${pts}"/>` +
-      (glyph ? `<text class="glyph ${t.open || t.type === 'boss' || t.type === 'sealed' ? '' : 'known'}"${t.type === 'boss' ? ' y="-.12"' : ''}>${glyph}</text>` : '') +
-      (t.type === 'boss' ? `<text class="power" y=".52">${F.boss.strength}</text>` : '') +
+      floorImg + `<polygon class="hex skin ${cls}" points="${pts}"/>` + art + hero +
+      (t.type === 'boss' && !t.open ? `<text class="power" y=".62">${F.boss.strength}</text>` : '') +
       (t.open && t.elite ? `<text class="power" x=".45" y="-.45">⭐</text>` : '') +
-      (k === F.player ? `<polygon class="player" points="${pts}" transform="scale(.78)"/>` : '') + '</g>';
+      (here ? `<polygon class="player" points="${pts}" transform="scale(.94)"/>` : '') + '</g>';
   }
   svg.innerHTML = html;
 
@@ -731,7 +764,7 @@ function toast(msg, ms = 1800) {
 async function showReveal(icon, label, sub, cls, ms) {
   const el = $('reveal'), card = el.querySelector('.card');
   card.className = 'card ' + (cls || '');
-  card.querySelector('.icon').textContent = icon;
+  card.querySelector('.icon').innerHTML = iconHtml(icon);
   card.querySelector('.label').textContent = label;
   card.querySelector('.sub').textContent = sub || '';
   el.classList.add('show');
@@ -1424,7 +1457,7 @@ function campHtml() {
   if (!meta.runs) h += `<p>點旁邊的格子翻牌。每翻一格量表會上升，量表越高，下一翻崩塌的機率越高。隨時可以按 <b style="color:var(--amber)">撤離</b> 把戰利品帶回金庫；找到 🕳️ 下樓口可以往下走，越深寶物越值錢。崩塌的話，沒入袋的戰利品會掉大半。</p><p>帶回來的資源可以在這裡買永久升級。</p>`;
   h += `<h3>角色</h3><div class="row-choice">` + Object.entries(CHARS).map(([id, c]) => {
     const own = meta.chars.includes(id);
-    return `<button class="choice ${meta.char === id ? 'on' : ''}" data-v="char:${id}" ${!own && v < c.cost ? 'disabled' : ''}>${c.icon} ${c.name}<br><small>${own ? (meta.char === id ? '使用中' : '選擇') : `解鎖 ${c.cost}`}</small></button>`;
+    return `<button class="choice ${meta.char === id ? 'on' : ''}" data-v="char:${id}" ${!own && v < c.cost ? 'disabled' : ''}><img class="pix" src="${sprUrl(HERO_SPRITE[id])}" alt="">${c.name}<br><small>${own ? (meta.char === id ? '使用中' : '選擇') : `解鎖 ${c.cost}`}</small></button>`;
   }).join('') + `</div><p style="font-size:12px">${CHARS[meta.char].icon} ${CHARS[meta.char].desc}</p>`;
   h += `<h3>出發樓層</h3><div class="row-choice">` + Object.entries(SHORTCUTS).map(([f, sc]) => {
     f = +f; const own = meta.shortcuts.includes(f), locked = sc.boss && meta.bossBeat < sc.boss;
