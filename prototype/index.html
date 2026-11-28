@@ -64,7 +64,11 @@ body {
 .loot b { font-family: var(--font-display); font-size: 18px; font-variant-numeric: tabular-nums; }
 .loot .bank b { color: var(--amber); }
 
-.meter-wrap { background: var(--panel); border-radius: 10px; padding: 8px 10px 10px; }
+.meter-wrap { background: var(--panel); border-radius: 10px; padding: 8px 10px 10px; border: 2px solid transparent; }
+.meter-wrap.danger { border-color: var(--danger); animation: danger 1.2s ease-in-out infinite; }
+@keyframes danger { 50% { border-color: transparent; } }
+.btn.exit.glow { box-shadow: 0 0 0 3px var(--bg), 0 0 18px var(--amber); animation: glow 1.2s ease-in-out infinite; }
+@keyframes glow { 50% { box-shadow: 0 0 0 3px var(--bg), 0 0 4px var(--amber); } }
 .meter-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--muted); }
 .risk { font-family: var(--font-display); font-size: 26px; font-weight: 700; color: var(--fg); font-variant-numeric: tabular-nums; }
 .risk.hot { color: var(--danger); }
@@ -251,7 +255,9 @@ const CHAIN_FROM = 10, CHAIN_RATE = .3; // 連鎖陷阱：第 10 層起，30% �
 const DOOR_METER = 50;                  // 第 5 節：第 10 層起，量表 ≥ 50% 才能開門
 const ITEM_FROM_RARE = .30;                        // 8.2
 const RELIC_FROM_RARE = .15, RELIC_FROM_EPIC = .50; // 8.8
-const BAG_SIZE = 3, MAX_HP = 10, RADIUS = 3;
+const BAG_SIZE = 3, MAX_HP = 12, RADIUS = 3;
+const DESCEND_HEAL = 3;                  // 3.4 每下一層回 3 血
+const dmgStep = () => Math.floor((R.floor - 1) / 5);   // 每 5 層傷害 +1
 
 // 5.4 永久升級（用金庫購買，跨局保留）
 const UPGRADES = {
@@ -486,7 +492,7 @@ function pathSteps(fromK, toK) {                                  // 只走已�
   }
   return 99;
 }
-// 4.5 走路：每走一步量表 +2%，而且每一步都用「崩塌機率的一半」判定崩塌
+// 4.5 走路：每走一步量表 +2%；走到目的地時，用「終點量表崩塌機率的一半」判定一次崩塌
 const WALK_RISK = .5;
 function walkPath(fromK, toK) {                                   // 沿著已翻開的格子，回傳經過的格子
   if (fromK === toK) return [];
@@ -509,17 +515,12 @@ function walkPlan(toK) {
   const toExit = toK === F.exit;
   return { path, steps: path.length + (toExit && has('deepDiver') ? 2 : 0), free: toExit ? 2 * has('boots') : 0 };
 }
-function walkOdds(plan) {                                          // 走到目的地不崩塌的機率
-  let m = F.meter, p = 1;
-  for (let i = 0; i < plan.steps; i++) {
-    if (i < plan.free) continue;
-    m += STEP_COST;
-    if (m >= 100) return 0;
-    p *= 1 - WALK_RISK * riskAt(m);
-  }
-  return p;
-}
 const walkCost = plan => Math.max(0, plan.steps - plan.free) * STEP_COST;
+function walkOdds(plan) {                                          // 走到目的地不崩塌的機率：走完只判定一次
+  const end = F.meter + walkCost(plan);
+  if (end >= 100) return 0;
+  return plan.steps ? 1 - WALK_RISK * riskAt(end) : 1;
+}
 function returnCost() { return walkCost(walkPlan(F.exit)); }
 const pct = p => p >= .995 ? '100%' : p < .01 && p > 0 ? '<1%' : Math.round(p * 100) + '%';
 async function walk(toK, reason) {
@@ -531,13 +532,14 @@ async function walk(toK, reason) {
       if (F.meter >= 100) {
         if (useDecoy()) { F.meter = 90; await showReveal('🎭', '替身擋下了爆表', '', 'epic', 900); }
         else { render(); await collapse(reason); return false; }
-      } else if (rnd() < WALK_RISK * riskAt(F.meter)) {
-        if (useDecoy()) { sfx.rare(); await showReveal('🎭', '替身擋下了崩塌', '繼續走', 'epic', 900); }
-        else { render(); await collapse(reason); return false; }
       }
     }
     render(); tone(260 + Math.min(F.meter, 100) * 3, .05, 'square', .03); buzz(8);
-    await sleep(F.meter >= 70 ? 260 : 170);
+    await sleep(F.meter >= 70 ? 240 : 160);
+  }
+  if (plan.steps && rnd() < WALK_RISK * riskAt(F.meter)) {
+    if (useDecoy()) { sfx.rare(); await showReveal('🎭', '替身擋下了崩塌', '平安抵達', 'epic', 900); }
+    else { await collapse(reason); return false; }
   }
   return true;
 }
@@ -615,6 +617,7 @@ function render() {
   const risk = shownChance();
   $('risk').textContent = (risk * 100).toFixed(risk < .1 ? 1 : 0) + '%';
   $('risk').classList.toggle('hot', risk >= .2);
+  document.querySelector('.meter-wrap').classList.toggle('danger', risk >= .2);
   $('meterNo').textContent = Math.round(F.meter);
   $('fill').style.width = Math.max(0, Math.min(100, F.meter)) + '%';
   $('fill').classList.toggle('hot', F.meter >= greedLine());
@@ -636,12 +639,13 @@ function render() {
   const stairsPlan = F.stairsFound ? walkPlan(stairsKey()) : null;
   const toStairs = stairsPlan ? walkCost(stairsPlan) : 0;
   const missing = need.find(n => !needDone(n));
-  $('downSub').textContent = ok ? `走過去 +${toStairs}%｜成功 ${pct(walkOdds(stairsPlan))}` : F.boss ? '先擊敗王' : !F.stairsFound ? '找到下樓口' : `還缺 ${NEED_LABEL[missing]}`;
+  $('downSub').textContent = ok ? `走過去 +${toStairs}%｜崩塌 ${pct(1 - walkOdds(stairsPlan))}` : F.boss ? '先擊敗王' : !F.stairsFound ? '找到下樓口' : `還缺 ${NEED_LABEL[missing]}`;
   const exitBtn = $('btnExit'), over = F.meter + rc >= 100;
   const crownLock = hasM('crown') && F.meter < 60;
   exitBtn.disabled = busy || !!has('blade') || crownLock;
   exitBtn.classList.toggle('warn', over && !has('blade'));
-  $('exitSub').textContent = has('blade') ? '無歸之刃：沒有退路' : crownLock ? '貪婪王冠：量表 60% 才能走' : over ? '回程會爆表！' : `入袋 ${Math.round(F.loot + R.carried)}｜回程成功 ${pct(exitOdds)}`;
+  exitBtn.classList.toggle('glow', risk >= .2 && !over && !exitBtn.disabled);
+  $('exitSub').textContent = has('blade') ? '無歸之刃：沒有退路' : crownLock ? '貪婪王冠：量表 60% 才能走' : over ? '回程會爆表！' : `入袋 ${Math.round(F.loot + R.carried)}｜回程崩塌 ${pct(1 - exitOdds)}`;
 
   // 遺物
   const ids = Object.keys(R.relics);
@@ -882,7 +886,7 @@ async function openTile(t, primary) {
   } else if (t.type === 'sealed') {
     await openSealed(before);
   } else if (t.type === 'gate') {
-    const base = 2 + Math.floor(rnd() * 3) + Math.floor((R.floor - 1) / 4);
+    const base = 2 + Math.floor(rnd() * 2) + dmgStep();      // 守門者 2–3 血
     const dmg = Math.max(0, base - has('armor')) * (has('warGod') ? 2 : 1);
     const v = Math.round(treasureValue('epic', before) * (1 + .15 * has('knife')) * (has('bloodPact') ? 2 : 1) * tileMult);
     R.hp -= dmg; F.loot += v; sfx.bad(); buzz([60, 40, 120]); shakeBoard();
@@ -894,7 +898,7 @@ async function openTile(t, primary) {
   } else if (t.type === 'treasure') {
     await openTreasure(before);
   } else if (t.type === 'enemy') {
-    const base = 1 + Math.floor(rnd() * 3) + Math.floor((R.floor - 1) / 4);
+    const base = 1 + Math.floor(rnd() * 2) + dmgStep();      // 一般敵人 1–2 血
     const dmg = Math.max(0, base - has('armor')) * (has('warGod') ? 2 : 1);
     // 3.2 敵人掉的戰利品和寶物一樣骰稀有度，另外累積戰意、有機會掉道具
     const rar = rollRarity(before, true);
@@ -1139,7 +1143,7 @@ async function evacuate() {
     const v = await modal(`<h2>回程會爆表</h2><p>量表 ${Math.round(F.meter)}% + 回程 ${rc}% 會超過 100%，走回去就會崩塌。</p><button class="choice" data-v="y">還是要走</button><button class="choice primary" data-v="n">留下來想辦法</button>`);
     if (v !== 'y') return;
   } else if (odds < .7 && !R.bag.includes('decoy')) {
-    const v = await modal(`<h2>回程很危險</h2><p>每走一步都可能崩塌。照現在的量表，平安走回撤離口的機率只有 <b>${pct(odds)}</b>。</p><button class="choice primary" data-v="y">賭一把，走回去</button><button class="choice" data-v="n">再想想</button>`);
+    const v = await modal(`<h2>回程很危險</h2><p>走回撤離口時量表會漲到 ${Math.round(F.meter + rc)}%，抵達時有 <b>${pct(1 - odds)}</b> 的機率崩塌。</p><button class="choice primary" data-v="y">賭一把，走回去</button><button class="choice" data-v="n">再想想</button>`);
     if (v !== 'y') return;
   }
   busy = true; render();
@@ -1169,6 +1173,7 @@ async function descend() {
     R.carried -= bankedNow; R.banked += bankedNow; meta.vault += bankedNow;
   }
   R.floor++;
+  const healed = Math.min(DESCEND_HEAL, R.maxHp - R.hp); R.hp += healed;
   buzz(40); tone(220, .3, 'sine', .08); tone(165, .4, 'sine', .08, .2);
   newFloor();
   busy = false; render();
@@ -1179,7 +1184,7 @@ async function descend() {
     13: '從這層起過關條件隨機抽 2 種。',
   };
   const note = isBossFloor(R.floor) ? '👑 王層！翻開封印柱削弱王，擊敗它才能下樓。' : notes[R.floor] || '';
-  toast(`第 ${R.floor} 層｜起始量表 ${Math.round(F.meter)}%${bankedNow ? `｜自動入袋 ${bankedNow}` : ''}　${note}`, 2800);
+  toast(`第 ${R.floor} 層｜起始量表 ${Math.round(F.meter)}%${healed ? `｜回復 ${healed} 血` : ''}${bankedNow ? `｜自動入袋 ${bankedNow}` : ''}　${note}`, 2800);
 }
 
 // ============ 營地（5.4） ============
