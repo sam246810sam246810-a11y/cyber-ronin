@@ -297,6 +297,20 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 .prize.r-epic { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px var(--r-epic); background: #3a2050; }
 .prize.r-legend { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px var(--r-legend); background: #4a3418; }
 .rates td { padding: 6px 0; font-size: 16px; }
+.relics img.gear { background: #2e1c42; box-shadow: inset 0 0 0 2px var(--gold-dk); }
+.relics img.gear.r-rare { box-shadow: inset 0 0 0 2px var(--r-rare); }
+.relics img.gear.r-epic { box-shadow: inset 0 0 0 2px var(--r-epic); }
+.relics img.gear.r-legend { box-shadow: inset 0 0 0 2px var(--r-legend); }
+.gcompare { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.gcompare.one { grid-template-columns: 1fr; justify-items: center; }
+.gcompare .lbl { display: block; text-align: center; color: var(--muted); font-size: 12px; margin-bottom: 2px; }
+.gcard { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; background: #2e1c42; text-align: center; font-size: 12px; box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--gold-dk); min-width: 0; }
+.gcard img { width: 48px; height: 48px; }
+.gcard b { font-weight: normal; font-size: 15px; }
+.gcard small { color: var(--muted); font-size: 11px; }
+.gcard.r-rare { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--r-rare); } .gcard.r-rare b { color: var(--r-rare); }
+.gcard.r-epic { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--r-epic); } .gcard.r-epic b { color: var(--r-epic); }
+.gcard.r-legend { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--r-legend); } .gcard.r-legend b { color: var(--r-legend); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 
@@ -597,7 +611,7 @@ const seenIcon = t => t.type === 'enemy' && t.foe ? (t.foe === 'mimic' ? ICON.tr
 const seenName = t => t.type === 'enemy' && t.foe ? (t.foe === 'mimic' ? NAME.treasure : FOES[t.foe].name) : NAME[t.type];
 const VALOR_CUT = 2, VALOR_MAX = 10;    // 每層戰意讓下一個王戰力 −2，最多累積 10 層
 
-// ============ 5.6 素材與裝備 ============
+// ============ 5.6 素材與裝備（裝備只在地城裡撿，一局有效） ============
 const MATS = {
   bone:    { name: '骨片',     desc: '地下墓穴的素材' },
   circuit: { name: '電路板',   desc: '霓虹廢城的素材' },
@@ -606,32 +620,75 @@ const MATS = {
 };
 const ZONE_MAT = { crypt: 'bone', neon: 'circuit', abyss: 'shard' };
 const SLOTS = { weapon: '武器', armor: '護甲', charm: '飾品' };
-const STAR_MAX = 3;
-const st = (arr, s) => arr[Math.min(s, arr.length) - 1];
+// 裝備的「型」：每一型是一種打法，沒有誰比較強。稀有度只決定詞條的數量和強度。
+// unlock：在營地工坊用素材把這一型加進掉落池（一開始只有三把骨製的）
 const EQUIP = {
-  boneBlade:    { slot: 'weapon', r: 'common', name: '骨刃',     cost: { bone: 5, coin: 50 },                            fx: s => ({ bossCut: st([2, 3, 4], s) }),         text: s => `王的戰力 −${st([2, 3, 4], s)}` },
-  plasma:       { slot: 'weapon', r: 'rare',   name: '電漿刀',   cost: { circuit: 6, bone: 4, coin: 150 },               fx: s => ({ dmgCut: st([1, 1, 2], s) }),          text: s => `敵人傷害 −${st([1, 1, 2], s)}` },
-  abyssBlade:   { slot: 'weapon', r: 'epic',   name: '深淵太刀', cost: { shard: 6, essence: 2, coin: 400 },              fx: s => ({ enemyLoot: st([.2, .3, .4], s) }),    text: s => `敵人戰利品 +${st([20, 30, 40], s)}%` },
-  zanshin:      { slot: 'weapon', r: 'legend', name: '斬念',     cost: { essence: 5, shard: 5, circuit: 5, coin: 1000 }, fx: s => ({ valorBonus: 1, bossCut: st([0, 3, 6], s), maxHp: -2 }), text: s => `每次擊敗敵人戰意多 +1${s > 1 ? `，王的戰力 −${st([0, 3, 6], s)}` : ''}`, minus: '最大血量 −2' },
-  boneMail:     { slot: 'armor',  r: 'common', name: '骨甲',     cost: { bone: 6, coin: 50 },                            fx: s => ({ maxHp: s }),                          text: s => `最大血量 +${s}` },
-  cloak:        { slot: 'armor',  r: 'rare',   name: '絕緣披風', cost: { circuit: 6, coin: 150 },                        fx: s => ({ trapCut: st([3, 4, 5], s) }),         text: s => `陷阱的量表 −${st([3, 4, 5], s)}%` },
-  voidMail:     { slot: 'armor',  r: 'epic',   name: '虛空鎧',   cost: { shard: 8, essence: 2, coin: 400 },              fx: s => ({ heal: s }),                           text: s => `下樓時多回 ${s} 血` },
-  shell:        { slot: 'armor',  r: 'legend', name: '不朽之殼', cost: { essence: 6, shard: 6, bone: 6, coin: 1000 },    fx: s => ({ decoy: 1, startMeter: st([5, 4, 3], s) }), text: () => '每局開始帶 1 個替身', minus: s => `每層起始量表 +${st([5, 4, 3], s)}%` },
-  whistle:      { slot: 'charm',  r: 'common', name: '骨哨',     cost: { bone: 4, coin: 40 },                            fx: s => ({ startMeter: -st([2, 3, 4], s) }),     text: s => `每層起始量表 −${st([2, 3, 4], s)}%` },
-  circuitCharm: { slot: 'charm',  r: 'rare',   name: '電路護符', cost: { circuit: 5, bone: 3, coin: 150 },               fx: s => ({ matRate: st([.1, .2, .3], s) }),      text: s => `素材掉率 +${st([10, 20, 30], s)}%` },
-  abyssEye:     { slot: 'charm',  r: 'epic',   name: '深淵之眼', cost: { shard: 6, essence: 1, coin: 400 },              fx: s => ({ reveal: s }),                         text: s => `每層開局看穿 ${s} 格` },
-  greedSigil:   { slot: 'charm',  r: 'legend', name: '貪婪印記', cost: { essence: 5, shard: 6, coin: 1000 },             fx: s => ({ treasure: st([.15, .2, .25], s), startMeter: 5 }), text: s => `寶物價值 +${st([15, 20, 25], s)}%`, minus: '每層起始量表 +5%' },
+  boneBlade:    { slot: 'weapon', name: '骨刃',     fx: { bossCut: 4 },                     text: '王的戰力 −4',               unlock: null },
+  plasma:       { slot: 'weapon', name: '電漿刀',   fx: { dmgCut: 1 },                      text: '敵人傷害 −1',               unlock: { circuit: 6, bone: 4 } },
+  abyssBlade:   { slot: 'weapon', name: '深淵太刀', fx: { enemyLoot: .3 },                  text: '敵人戰利品 +30%',           unlock: { shard: 6, essence: 1 } },
+  zanshin:      { slot: 'weapon', name: '斬念',     fx: { valorBonus: 1, maxHp: -2 },       text: '每次擊敗敵人戰意多 +1',      minus: '最大血量 −2', unlock: { essence: 3, shard: 4 } },
+  boneMail:     { slot: 'armor',  name: '骨甲',     fx: { maxHp: 2 },                       text: '最大血量 +2',               unlock: null },
+  cloak:        { slot: 'armor',  name: '絕緣披風', fx: { trapCut: 5 },                     text: '陷阱的量表 −5%',            unlock: { circuit: 6 } },
+  voidMail:     { slot: 'armor',  name: '虛空鎧',   fx: { heal: 2 },                        text: '下樓時多回 2 血',           unlock: { shard: 6, essence: 1 } },
+  shell:        { slot: 'armor',  name: '不朽之殼', fx: { decoy: 1, startMeter: 5 },        text: '撿到時送 1 個替身',          minus: '每層起始量表 +5%', unlock: { essence: 3, bone: 6 } },
+  whistle:      { slot: 'charm',  name: '骨哨',     fx: { startMeter: -3 },                 text: '每層起始量表 −3%',          unlock: null },
+  circuitCharm: { slot: 'charm',  name: '電路護符', fx: { matRate: .3 },                    text: '素材掉率 +30%',             unlock: { circuit: 5, bone: 3 } },
+  abyssEye:     { slot: 'charm',  name: '深淵之眼', fx: { reveal: 1 },                      text: '每層開局看穿 1 格',          unlock: { shard: 5, essence: 1 } },
+  greedSigil:   { slot: 'charm',  name: '貪婪印記', fx: { treasure: .25, startMeter: 5 },   text: '寶物價值 +25%',             minus: '每層起始量表 +5%', unlock: { essence: 3, shard: 4 } },
 };
-const minusText = (e, s) => typeof e.minus === 'function' ? e.minus(s) : e.minus || '';
+// 隨機詞條：稀有 1 條、史詩 2 條、傳說 2 條（數值 ×1.5）
+const AFFIXES = {
+  treasure:   { v: .1,  text: v => `寶物 +${Math.round(v * 100)}%` },
+  maxHp:      { v: 1,   text: v => `最大血量 +${v}` },
+  enemyLoot:  { v: .15, text: v => `敵人戰利品 +${Math.round(v * 100)}%` },
+  trapCut:    { v: 2,   text: v => `陷阱量表 −${v}%` },
+  startMeter: { v: -2,  text: v => `起始量表 ${v}%` },
+  heal:       { v: 1,   text: v => `下樓回血 +${v}` },
+  matRate:    { v: .15, text: v => `素材掉率 +${Math.round(v * 100)}%` },
+  bossCut:    { v: 3,   text: v => `王的戰力 −${v}` },
+};
+const AFFIX_COUNT = { common: 0, rare: 1, epic: 2, legend: 2 };
+// 裝備掉落：寶物骰到稀有以上 12%、精英 25%、守門者 50%、封印格 40%、王必掉
+const GEAR_FROM_TREASURE = .12, GEAR_FROM_ELITE = .25, GEAR_FROM_GATE = .5, GEAR_FROM_SEALED = .4;
+const gearPool = () => Object.keys(EQUIP).filter(id => !EQUIP[id].unlock || (meta.blueprints || []).includes(id));
+function makeGear(rar, slot) {
+  const ids = gearPool().filter(id => !slot || EQUIP[id].slot === slot);
+  const base = pickOne(ids);
+  const keys = shuffle(Object.keys(AFFIXES)).slice(0, AFFIX_COUNT[rar]);
+  const mult = rar === 'legend' ? 1.5 : 1;
+  const val = k => Number.isInteger(AFFIXES[k].v) ? Math.round(AFFIXES[k].v * mult) : Math.round(AFFIXES[k].v * mult * 100) / 100;   // 整數詞條保持整數
+  return { base, rar, affixes: keys.map(k => ({ k, v: val(k) })) };
+}
+const gearFx = g => { const o = { ...EQUIP[g.base].fx }; for (const a of g.affixes) o[a.k] = (o[a.k] || 0) + a.v; return o; };
 function gfx(key) {                                               // 身上裝備的效果加總
+  if (!R || !R.gear) return 0;
   let sum = 0;
-  for (const slot of Object.keys(SLOTS)) {
-    const id = meta.equip && meta.equip[slot], s = id && meta.gear && meta.gear[id];
-    if (s) sum += EQUIP[id].fx(s)[key] || 0;
-  }
+  for (const g of Object.values(R.gear)) if (g) sum += gearFx(g)[key] || 0;
   return sum;
 }
-const starCost = (id, s) => Object.fromEntries(Object.entries(EQUIP[id].cost).map(([k, v]) => [k, v * (s <= 0 ? 1 : s)]));   // 鍛造 ×1、升 2 星 ×1、升 3 星 ×2
+const gearLines = g => [EQUIP[g.base].text, ...g.affixes.map(a => AFFIXES[a.k].text(a.v))];
+const gearCard = g => `<div class="gcard ${RAR_CLASS[g.rar]}"><img src="${sprUrl('gear-' + g.base)}" alt=""><b>${EQUIP[g.base].name}</b><small>${RARITY_NAME[g.rar]}｜${SLOTS[EQUIP[g.base].slot]}</small>` +
+  gearLines(g).map(t => `<span>${t}</span>`).join('') + (EQUIP[g.base].minus ? `<span class="cost">${EQUIP[g.base].minus}</span>` : '') + `</div>`;
+function equipGear(g) {
+  const slot = EQUIP[g.base].slot, before = gfx('maxHp');
+  R.gear[slot] = g;
+  const diff = gfx('maxHp') - before;                             // 血量上限跟著換
+  R.maxHp = Math.max(4, R.maxHp + diff); R.hp = Math.max(1, Math.min(R.maxHp, R.hp + Math.max(0, diff)));
+  if (EQUIP[g.base].fx.decoy && !g.gaveDecoy) { g.gaveDecoy = true; R.bag.push('decoy'); }
+}
+async function gainGear(rar) {
+  if (!gearPool().length) return;
+  const g = makeGear(rar), slot = EQUIP[g.base].slot, cur = R.gear[slot];
+  await fanfare(rar);
+  if (!cur) {
+    equipGear(g);
+    await modal(`<h2>撿到裝備</h2><div class="gcompare one">${gearCard(g)}</div><button class="choice primary" data-v="ok">裝上</button>`);
+    return;
+  }
+  const v = await modal(`<h2>撿到裝備</h2><div class="gcompare"><div><small class="lbl">身上的</small>${gearCard(cur)}</div><div><small class="lbl">新的</small>${gearCard(g)}</div></div>
+    <button class="choice primary" data-v="swap">換上新的</button><button class="choice" data-v="keep">保留原本的</button>`);
+  if (v === 'swap') equipGear(g);
+}
 const haveFor = cost => Object.entries(cost).every(([k, v]) => (k === 'coin' ? meta.vault : (meta.mats[k] || 0)) >= v);
 function payFor(cost) { for (const [k, v] of Object.entries(cost)) { if (k === 'coin') meta.vault -= v; else meta.mats[k] -= v; } }
 function dropMat(id, n = 1) {
@@ -652,14 +709,13 @@ function fxAttr(k) {
   return { cls: ' ' + f.name, delay: `animation-delay:${-Math.round(performance.now() - f.start)}ms;` };
 }
 async function boardFx(name, ms) { const b = $('board'); b.classList.add(name); await sleep(ms); }
-let meta = Object.assign({ vault: 0, best: 0, runs: 0, up: {}, chars: ['ronin'], char: 'ronin', bossBeat: 0, shortcuts: [1], startFloor: 1, flags: {}, codex: {}, mats: {}, gear: {}, equip: {} }, store.get('fd.meta') || {});
+let meta = Object.assign({ vault: 0, best: 0, runs: 0, up: {}, chars: ['ronin'], char: 'ronin', bossBeat: 0, shortcuts: [1], startFloor: 1, flags: {}, codex: {}, mats: {}, blueprints: [] }, store.get('fd.meta') || {});
 
 function newRun() {
   $('board').classList.remove('crumble', 'enter');
-  const maxHp = Math.max(4, MAX_HP + 2 * lvl('hp') + gfx('maxHp'));
-  R = { floor: meta.startFloor || 1, hp: maxHp, maxHp, char: meta.char || 'ronin', carried: 0, bag: [], relics: {}, legend: null, eventBonus: 0, banked: 0, mythics: [], events: 0, hourglassUsed: false, heartUsed: false, valor: 0, mats: {} };
+  const maxHp = MAX_HP + 2 * lvl('hp');
+  R = { floor: meta.startFloor || 1, hp: maxHp, maxHp, char: meta.char || 'ronin', carried: 0, bag: [], relics: {}, legend: null, eventBonus: 0, banked: 0, mythics: [], events: 0, hourglassUsed: false, heartUsed: false, valor: 0, mats: {}, gear: {} };
   for (let i = 0; i < lvl('supply'); i++) R.bag.push(randomItem());
-  for (let i = 0; i < gfx('decoy'); i++) R.bag.push('decoy');                // 不朽之殼
   newFloor();
 }
 function newFloor() {
@@ -922,7 +978,8 @@ function render() {
   // 遺物
   const ids = Object.keys(R.relics);
   const myths = R.mythics.map(id => `<img class="myth" src="${sprUrl('item-myth-' + id)}" alt="${MYTHS[id].name}" title="${MYTHS[id].name}">`).join('');
-  $('relics').innerHTML = myths + ids.map(id => `<img src="${sprUrl('relic-' + id)}" alt="${RELICS[id].name}" title="${RELICS[id].name}">${R.relics[id] > 1 ? `<span class="stk px-text">${R.relics[id]}</span>` : ''}`).join('')
+  const gearIcons = Object.values(R.gear || {}).filter(Boolean).map(g => `<img class="gear ${RAR_CLASS[g.rar]}" src="${sprUrl('gear-' + g.base)}" alt="${EQUIP[g.base].name}" title="${EQUIP[g.base].name}">`).join('');
+  $('relics').innerHTML = gearIcons + myths + ids.map(id => `<img src="${sprUrl('relic-' + id)}" alt="${RELICS[id].name}" title="${RELICS[id].name}">${R.relics[id] > 1 ? `<span class="stk px-text">${R.relics[id]}</span>` : ''}`).join('')
     || '<span class="none px-text">遺物：還沒有</span>';
   // 背包
   let slots = '';
@@ -1022,8 +1079,9 @@ async function chooseRelic(title) {                               // 8.8 王層�
 }
 function showRelicList() {
   const ids = Object.keys(R.relics);
-  if (!ids.length && !R.mythics.length) { toast('還沒有遺物'); return; }
-  modal(`<h2>這局的遺物</h2>` + R.mythics.map(id => { const d = MYTHS[id];
+  const gear = Object.values(R.gear || {}).filter(Boolean);
+  if (!ids.length && !R.mythics.length && !gear.length) { toast('還沒有裝備和遺物'); return; }
+  modal(`<h2>這局的裝備與遺物</h2>` + (gear.length ? `<div class="gcompare">${gear.map(gearCard).join('')}</div>` : '') + R.mythics.map(id => { const d = MYTHS[id];
     return `<p><b style="color:var(--danger)">${d.icon} ${d.name}</b>　<small>神話</small><br>${d.desc}<br><span class="cost">代價：${d.cost}</span></p>`; }).join('') + ids.map(id => {
     const d = RELICS[id];
     return `<p><b style="color:var(--fg)">${d.icon} ${d.name}${R.relics[id] > 1 ? ` ×${R.relics[id]}` : ''}</b>　<small>${RARITY_NAME[d.r]}</small><br>${d.desc}${d.cost ? `<br><span class="cost">代價：${d.cost}</span>` : ''}</p>`;
@@ -1264,6 +1322,7 @@ async function openTile(t, primary) {
     R.valor = Math.min(VALOR_MAX, R.valor + 2);
     await sleep(150); sfx.epic();
     await showReveal('👺', `擊敗守門者｜史詩戰利品 +${v}`, `受傷 −${dmg} 血｜⚔️ 戰意 +2`, 'epic', 1200);
+    if (rnd() < GEAR_FROM_GATE) await gainGear(rnd() < .3 ? 'epic' : 'rare');
   } else if (t.type === 'treasure') {
     await openTreasure(before);
   } else if (t.type === 'enemy') {
@@ -1344,6 +1403,7 @@ async function openTile(t, primary) {
 }
 async function openTreasure(before) {
   const rar = rollRarity(before);
+  if ((rar === 'rare' || rar === 'epic') && rnd() < GEAR_FROM_TREASURE) return gainGear(rar);
   if (rar === 'legend') { const pool = relicPool('legend'); if (pool.length) return grantRelic(pickOne(pool)); }
   if (rar === 'epic' && rnd() < RELIC_FROM_EPIC) { const pool = relicPool('epic'); if (pool.length) return grantRelic(pickOne(pool)); }
   if (rar === 'rare') {
@@ -1405,6 +1465,7 @@ async function fightFoe(t, before) {
   if (R.valor > before0) notes.push(`⚔️ 戰意 ${R.valor}（下一個王 −${VALOR_CUT * R.valor}）`);
   if (rar !== 'common') { await sleep(150); sfx[rar](); }
   await showReveal(d.icon, `擊敗${name}｜${RARITY_NAME[rar]}戰利品 +${v}`, notes.join('｜'), rar === 'common' ? 'bad' : rar, rar === 'epic' ? 1100 : 850);
+  if (elite && rnd() < GEAR_FROM_ELITE) await gainGear(rar === 'common' ? 'rare' : rar);
   if (rnd() < (elite ? .4 : ENEMY_ITEM)) {
     const it = randomItem();
     sfx.rare(); await showReveal(ITEMS[it].icon, `${name}掉落：${ITEMS[it].name}`, '', ITEMS[it].rarity, 700);
@@ -1440,6 +1501,7 @@ async function openSealed(before) {
   const x = rnd();
   if (x < .15) { const pool = relicPool('legend'); if (pool.length) return grantRelic(pickOne(pool)); }
   if (x < .6) { const pool = relicPool('epic'); if (pool.length) return grantRelic(pickOne(pool)); }
+  if (rnd() < GEAR_FROM_SEALED) return gainGear(rnd() < .25 ? 'legend' : 'epic');
   const v = Math.round(treasureValue('epic', before) * 1.5 * tileMult);
   F.loot += v;
   const ms = await fanfare('epic');
@@ -1537,6 +1599,7 @@ async function fightBoss(t, k) {
   await showReveal(ITEMS[it].icon, ITEMS[it].name, '王的遺留物', ITEMS[it].rarity, 800);
   await gainItem(it);
   dropMat(ZONE_MAT[zoneOf(R.floor)], 3); dropMat('essence');
+  await gainGear(rnd() < .25 ? 'legend' : 'epic');
   gachaState().tickets++; store.set('fd.meta', meta); toast(`+1 <img class="ic" src="${sprUrl('gacha-ticket')}" alt="">扭蛋券`, 1400);   // 5.8 打倒王送扭蛋券
   await chooseRelic('👑 王的遺物');
   F.meter += GAIN.boss;
@@ -1656,33 +1719,23 @@ const vaultChip = () => `<span class="chip"><img src="${sprUrl('ui-vault')}" alt
 const pips = (l, max) => '<span class="pips">' + '■'.repeat(l) + '<i>' + '■'.repeat(max - l) + '</i></span>';
 
 const RAR_CLASS = { common: '', rare: 'r-rare', epic: 'r-epic', legend: 'r-legend' };
-const stars = s => `<span class="stars">${'★'.repeat(s)}<i>${'★'.repeat(STAR_MAX - s)}</i></span>`;
 const matsBar = () => `<div class="mats-bar">${Object.keys(MATS).map(k => `<span><img src="${sprUrl('mat-' + k)}" alt="${MATS[k].name}" title="${MATS[k].name}">${meta.mats[k] || 0}</span>`).join('')}${vaultChip()}</div>`;
+const unlocked = id => !EQUIP[id].unlock || (meta.blueprints || []).includes(id);
+// 營地工坊：用素材把新的裝備型加進掉落池（多一種打法，不是變強）
 function forgeHtml() {
-  let h = `<div class="hub-top"><h2>鍛造</h2></div>${matsBar()}`;
-  h += `<div class="equip-row">` + Object.entries(SLOTS).map(([slot, nm]) => {
-    const id = meta.equip[slot];
-    return `<button class="eq-slot" data-v="${id ? 'info:gear:' + id : 'none'}" aria-label="${nm}"><img src="${sprUrl(id ? 'gear-' + id : 'slot-' + slot)}" alt="">${id ? stars(meta.gear[id]) : `<small>${nm}</small>`}</button>`;
-  }).join('') + `</div><div class="grid4">` + Object.entries(EQUIP).map(([id, e]) => {
-    const s = meta.gear[id] || 0, craftable = !s && haveFor(starCost(id, 0)), upg = s && s < STAR_MAX && haveFor(starCost(id, s));
-    const worn = Object.values(meta.equip).includes(id);
-    return `<button class="tile ${RAR_CLASS[e.r]} ${s ? '' : 'unknown'} ${craftable || upg ? 'can' : ''} ${worn ? 'worn' : ''}" data-v="info:gear:${id}"><img src="${sprUrl('gear-' + id)}" alt="">${s ? stars(s) : '<small>未鍛造</small>'}</button>`;
+  return `<div class="hub-top"><h2>工坊</h2></div>${matsBar()}<p class="hint">解鎖的裝備才會在地城裡掉落</p><div class="grid4">` + Object.entries(EQUIP).map(([id, e]) => {
+    const own = unlocked(id), can = !own && haveFor(e.unlock);
+    return `<button class="tile ${own ? '' : 'unknown'} ${can ? 'can' : ''}" data-v="info:gear:${id}"><img src="${sprUrl('gear-' + id)}" alt=""><small>${own ? SLOTS[e.slot] : '未解鎖'}</small></button>`;
   }).join('') + `</div><button class="choice back" data-v="view:hub">◀ 返回</button>`;
-  return h;
 }
 function gearInfoHtml(id) {
-  const e = EQUIP[id], s = meta.gear[id] || 0, worn = meta.equip[e.slot] === id;
-  const next = s ? Math.min(s + 1, STAR_MAX) : 1, cost = starCost(id, s);
-  const costHtml = Object.entries(cost).map(([k, v]) => {
-    const have = k === 'coin' ? meta.vault : (meta.mats[k] || 0);
-    return `<span class="${have >= v ? '' : 'short'}"><img class="ic" src="${sprUrl(k === 'coin' ? 'ui-coin' : 'mat-' + k)}" alt="">${v}</span>`;
-  }).join(' ');
-  let h = `<div class="info"><img class="big-ic ${s ? '' : 'sil'}" src="${sprUrl('gear-' + id)}" alt=""><h2 class="${RAR_CLASS[e.r]}">${e.name}</h2>
-    <small>${RARITY_NAME[e.r] || '普通'}｜${SLOTS[e.slot]}</small>${s ? stars(s) : ''}
-    <p>${e.text(Math.max(s, 1))}</p>${minusText(e, Math.max(s, 1)) ? `<p class="cost">代價：${minusText(e, Math.max(s, 1))}</p>` : ''}
-    ${s && s < STAR_MAX ? `<p class="hint">升到 ${next} 星：${e.text(next)}</p>` : ''}</div>`;
-  if (!s || s < STAR_MAX) h += `<p class="recipe">${costHtml}</p><button class="choice primary" data-v="craft:${id}" ${haveFor(cost) ? '' : 'disabled'}>${s ? '升星' : '鍛造'}</button>`;
-  if (s) h += `<button class="choice" data-v="${worn ? 'unequip:' + e.slot : 'equip:' + id}">${worn ? '卸下' : '裝備'}</button>`;
+  const e = EQUIP[id], own = unlocked(id);
+  let h = `<div class="info"><img class="big-ic ${own ? '' : 'sil'}" src="${sprUrl('gear-' + id)}" alt=""><h2>${e.name}</h2><small>${SLOTS[e.slot]}</small>
+    <p>${e.text}</p>${e.minus ? `<p class="cost">代價：${e.minus}</p>` : ''}<p class="hint">在地城裡撿到時，稀有度越高，附帶的隨機詞條越多</p></div>`;
+  if (!own) {
+    const cost = Object.entries(e.unlock).map(([k, v]) => `<span class="${(meta.mats[k] || 0) >= v ? '' : 'short'}"><img class="ic" src="${sprUrl('mat-' + k)}" alt="">${v}</span>`).join(' ');
+    h += `<p class="recipe">${cost}</p><button class="choice primary" data-v="unlock:${id}" ${haveFor(e.unlock) ? '' : 'disabled'}>解鎖</button>`;
+  }
   return h + `<button class="choice back" data-v="view:forge">◀ 返回</button>`;
 }
 // ============ 5.7 每日登入（7 天一輪，錯過不會歸零） ============
@@ -1753,11 +1806,11 @@ function gachaRoll() {
   }
   if (rar === 'rare') {
     if (rnd() < .3) return { rar, kind: 'mat', id: 'essence', n: 1 };
-    return { rar, kind: 'gear', id: pickOne(Object.keys(EQUIP).filter(k => EQUIP[k].r === 'common' || EQUIP[k].r === 'rare')) };
+    return { rar, kind: 'gear', id: pickOne(['plasma', 'cloak', 'circuitCharm']) };
   }
   const skins = Object.keys(SKINS).filter(k => SKINS[k].r === rar);
   if (rnd() < .3) return { rar, kind: 'skin', id: pickOne(skins) };
-  return { rar, kind: 'gear', id: pickOne(Object.keys(EQUIP).filter(k => EQUIP[k].r === rar)) };
+  return { rar, kind: 'gear', id: pickOne(rar === 'legend' ? ['zanshin', 'shell', 'greedSigil'] : ['abyssBlade', 'voidMail', 'abyssEye']) };
 }
 function applyPrize(p) {                       // 回傳說明文字；重複的會換成魂晶
   const essenceFor = { common: 1, rare: 1, epic: 2, legend: 4 };
@@ -1768,11 +1821,9 @@ function applyPrize(p) {                       // 回傳說明文字；重複的
     if (meta.skins.includes(p.id)) { meta.mats.essence = (meta.mats.essence || 0) + 2; p.dup = true; return `外觀「${SKINS[p.id].name}」重複 → 魂晶 ×2`; }
     meta.skins.push(p.id); return `新外觀「${SKINS[p.id].name}」`;
   }
-  const s = meta.gear[p.id] || 0, e = EQUIP[p.id];
-  if (s >= STAR_MAX) { const n = essenceFor[e.r]; meta.mats.essence = (meta.mats.essence || 0) + n; p.dup = true; return `${e.name}已滿星 → 魂晶 ×${n}`; }
-  meta.gear[p.id] = s + 1;
-  if (!s && !meta.equip[e.slot]) meta.equip[e.slot] = p.id;
-  return s ? `${e.name} 升到 ${s + 1} 星` : `新裝備「${e.name}」`;
+  const e = EQUIP[p.id];                                          // 裝備藍圖：解鎖這一型進掉落池
+  if (unlocked(p.id)) { const n = essenceFor[p.rar]; meta.mats.essence = (meta.mats.essence || 0) + n; p.dup = true; return `「${e.name}」藍圖重複 → 魂晶 ×${n}`; }
+  (meta.blueprints = meta.blueprints || []).push(p.id); return `解鎖藍圖「${e.name}」`;
 }
 const prizeImg = p => sprUrl(p.kind === 'coin' ? 'ui-coin' : p.kind === 'mat' ? 'mat-' + p.id : p.kind === 'skin' ? HERO_SPRITE.ronin : 'gear-' + p.id);
 function gachaHtml() {
@@ -1791,7 +1842,7 @@ function gachaHtml() {
 function ratesHtml() {
   return `<div class="hub-top"><h2>機率</h2></div><table class="rates">` +
     Object.entries(GACHA_RATES).map(([r, p]) => `<tr><td><img class="ic" src="${sprUrl(CAPSULE[r])}" alt="">${RARITY_NAME[r]}</td><td>${Math.round(p * 100)}%</td></tr>`).join('') +
-    `</table><p class="hint">普通：素材或金幣｜稀有：普通／稀有裝備或魂晶｜史詩、傳說：同稀有度的裝備或外觀。抽到已有的裝備會升星，滿星和重複外觀換成魂晶。</p>
+    `</table><p class="hint">普通：素材或金幣｜稀有：裝備藍圖或魂晶｜史詩、傳說：裝備藍圖或外觀。藍圖會把那一型裝備加進地城的掉落池；重複的藍圖和外觀換成魂晶。</p>
     <button class="choice back" data-v="view:gacha">◀ 返回</button>`;
 }
 function skinsHtml() {
@@ -1836,7 +1887,7 @@ function hubHtml() {
   // 角色：大圖 + 左右切換
   h += `<div class="hero-pick">
     <button class="arrow" data-v="char:${CHAR_IDS[(CHAR_IDS.indexOf(id) + CHAR_IDS.length - 1) % CHAR_IDS.length]}" aria-label="上一個角色">◀</button>
-    <button class="hero-card ${own ? '' : 'locked'}" data-v="info:char" aria-label="${c.name}"><img src="${sprUrl(HERO_SPRITE[id])}" style="${own ? 'filter:' + skinFilter() : ''}" alt=""><span>${c.name}</span><span class="worn-gear">${Object.keys(SLOTS).map(sl => meta.equip[sl] ? `<img src="${sprUrl('gear-' + meta.equip[sl])}" alt="">` : '').join('')}</span></button>
+    <button class="hero-card ${own ? '' : 'locked'}" data-v="info:char" aria-label="${c.name}"><img src="${sprUrl(HERO_SPRITE[id])}" style="${own ? 'filter:' + skinFilter() : ''}" alt=""><span>${c.name}</span></button>
     <button class="arrow" data-v="char:${CHAR_IDS[(CHAR_IDS.indexOf(id) + 1) % CHAR_IDS.length]}" aria-label="下一個角色">▶</button>
   </div>`;
   if (!own) h += `<button class="choice buy" data-v="buychar:${id}" ${meta.vault < c.cost ? 'disabled' : ''}>解鎖 <img class="ic" src="${sprUrl('ui-coin')}" alt="">${c.cost}</button>`;
@@ -1849,7 +1900,7 @@ function hubHtml() {
   // 功能圖示
   h += `<div class="hub-icons">
     <button class="hub-btn" data-v="view:upg"><img src="${sprUrl('ev-market')}" alt=""><span>升級</span>${canUp ? '<i class="dot"></i>' : ''}</button>
-    <button class="hub-btn" data-v="view:forge"><img src="${sprUrl('forge')}" alt=""><span>鍛造</span>${Object.keys(EQUIP).some(k => (!meta.gear[k] && haveFor(starCost(k, 0))) || (meta.gear[k] && meta.gear[k] < STAR_MAX && haveFor(starCost(k, meta.gear[k])))) ? '<i class="dot"></i>' : ''}</button>
+    <button class="hub-btn" data-v="view:forge"><img src="${sprUrl('forge')}" alt=""><span>工坊</span>${Object.keys(EQUIP).some(k => !unlocked(k) && haveFor(EQUIP[k].unlock)) ? '<i class="dot"></i>' : ''}</button>
     <button class="hub-btn" data-v="view:gacha"><img src="${sprUrl('gacha-machine')}" alt=""><span>扭蛋</span>${gachaState().tickets ? '<i class="dot"></i>' : ''}</button>
     <button class="hub-btn" data-v="view:login"><img src="${sprUrl('login-calendar')}" alt=""><span>簽到</span>${canClaim() ? '<i class="dot"></i>' : ''}</button>
     <button class="hub-btn" data-v="view:codex"><img src="${sprUrl('relic-allSeeing')}" alt=""><span>圖鑑 ${got}/${Object.keys(MYTHS).length}</span></button>
@@ -1901,15 +1952,10 @@ async function camp() {
     if (kind === 'skin') { meta.skin = a; sfx.rare(); store.set('fd.meta', meta); continue; }
     if (kind === 'view') view = a;
     else if (kind === 'info') { view = 'info'; arg = [a, b]; }
-    else if (kind === 'craft') {
-      const s0 = meta.gear[a] || 0, cost = starCost(a, s0);
-      if (s0 < STAR_MAX && haveFor(cost)) {
-        payFor(cost); meta.gear[a] = s0 + 1;
-        if (!s0 && !meta.equip[EQUIP[a].slot]) meta.equip[EQUIP[a].slot] = a;           // 第一次做出來，欄位空著就直接裝上
-        sfx.epic(); buzz([40, 60, 120]);
-      }
-    } else if (kind === 'equip') { if (meta.gear[a]) meta.equip[EQUIP[a].slot] = a; sfx.rare(); }
-    else if (kind === 'unequip') { delete meta.equip[a]; }
+    else if (kind === 'unlock') {
+      const e = EQUIP[a];
+      if (!unlocked(a) && haveFor(e.unlock)) { payFor(e.unlock); (meta.blueprints = meta.blueprints || []).push(a); sfx.epic(); buzz([40, 60, 120]); }
+    }
     else if (kind === 'none') { view = 'forge'; }
     else if (kind === 'up') {
       const cost = UPGRADES[a].costs[lvl(a)];
@@ -1940,7 +1986,7 @@ $('relics').addEventListener('click', showRelicList);
 
 const saved = store.get('fd.run');
 if (saved && saved.R && saved.F) {
-  R = Object.assign({ relics: {}, legend: null, eventBonus: 0, banked: 0, maxHp: MAX_HP, char: 'ronin', mythics: [], events: 0, hourglassUsed: false, heartUsed: false, valor: 0, mats: {} }, saved.R);
+  R = Object.assign({ relics: {}, legend: null, eventBonus: 0, banked: 0, maxHp: MAX_HP, char: 'ronin', mythics: [], events: 0, hourglassUsed: false, heartUsed: false, valor: 0, mats: {}, gear: {} }, saved.R);
   F = saved.F;
   R.bag = R.bag.filter(it => ITEMS[it]);                         // 舊存檔裡已移除的道具
   if (!F.need) { F.need = floorNeeds(R.floor); F.gateDone = false; }
