@@ -14,6 +14,7 @@
   i-items.png   4x3：透視、穩定劑、替身、加注籌碼、封印鑰、6 件神話
   i-relics.png  5x4：20 件遺物
   i-events.png  4x4：15 種事件 + 營地
+  i-login.png   3x1：日曆、禮物、大獎寶箱
   i-gear.png    5x4：4 種素材、鍛造、12 件裝備、3 個裝備欄位
 """
 import json
@@ -38,6 +39,7 @@ GRIDS = {
                               "gear-boneBlade", "gear-plasma", "gear-abyssBlade", "gear-zanshin", "slot-weapon",
                               "gear-boneMail", "gear-cloak", "gear-voidMail", "gear-shell", "slot-armor",
                               "gear-whistle", "gear-circuitCharm", "gear-abyssEye", "gear-greedSigil", "slot-charm"]),
+    "i-login": (3, 1, 96, "login-", ["calendar", "gift", "grand"]),
     "i-events": (4, 4, 96, "ev-", ["bet", "merchant", "altar", "spring", "relic", "cursedChest", "trapped", "mirror",
                                     "wheel", "market", "campfire", "seer", "highLow", "greedShrine", "wishWell", "camp"]),
 }
@@ -46,6 +48,23 @@ GRIDS = {
 def crop_alpha(im, threshold=24):
     box = im.getchannel("A").point(lambda v: 255 if v > threshold else 0).getbbox()
     return im.crop(box) if box else None
+
+
+def widest_run(img):
+    """只留最寬的一段連續不透明欄，去掉旁邊格子跑進來的碎片。"""
+    a = img.getchannel("A").point(lambda v: 255 if v > 24 else 0)
+    w, h = a.size
+    cols = [any(a.getpixel((x, y)) for y in range(0, h, 2)) for x in range(w)]
+    best, cur = (0, w - 1), None
+    best_len = -1
+    for x, v in enumerate(cols + [False]):
+        if v and cur is None:
+            cur = x
+        elif not v and cur is not None:
+            if x - cur > best_len:
+                best, best_len = (cur, x - 1), x - cur
+            cur = None
+    return crop_alpha(img.crop((best[0], 0, best[1] + 1, h)))
 
 
 def fit_square(img, size):
@@ -88,6 +107,8 @@ def main(src):
             if cell is None:
                 print("empty", sheet, name)
                 continue
+            if sheet == "i-login":
+                cell = widest_run(cell)
             save(fit_square(cell, size), SPR / f"{prefix}{name}.png")
 
     # 有厚度的六角格（尖頂），統一寬度 144
