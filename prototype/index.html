@@ -201,6 +201,43 @@ button { font-family: var(--font); }
 .codex { display: grid; gap: 4px; font-size: 13px; }
 .codex .unk { color: var(--muted); }
 .ic { width: 22px; height: 22px; vertical-align: -5px; }
+/* ---- 營地 ---- */
+.camp { display: flex; flex-direction: column; gap: 12px; }
+.hub-top { display: flex; align-items: center; justify-content: space-between; }
+.chip { display: inline-flex; align-items: center; gap: 4px; font-size: 22px; color: var(--gold); }
+.chip img { width: 30px; height: 30px; }
+.hint { color: var(--muted) !important; font-size: 13px !important; text-align: center; }
+.hero-pick { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.arrow { width: 40px; height: 56px; border: 0; background: #3a2550; color: var(--gold); font-size: 20px; cursor: pointer; box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--gold-dk); }
+.hero-card { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; color: var(--fg); font-size: 18px; cursor: pointer; padding: 0; }
+.hero-card img { width: 128px; height: 128px; }
+.hero-card.locked img { filter: brightness(.25); }
+.floors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.fl { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; border: 0; background: #3a2550; color: var(--fg); font-size: 15px; cursor: pointer; box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--gold-dk); }
+.fl img { width: 28px; height: 28px; }
+.fl b { font-weight: normal; }
+.fl small { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; }
+.fl.on { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--gold); background: #4a3064; }
+.fl:disabled { opacity: .45; cursor: default; }
+.hub-icons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.hub-btn { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; color: var(--fg); font-size: 12px; cursor: pointer; padding: 4px 0; }
+.hub-btn img { width: 48px; height: 48px; }
+.hub-btn .dot { position: absolute; top: 2px; right: 14%; width: 10px; height: 10px; background: var(--danger); box-shadow: 0 0 0 2px var(--ink); }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px 6px; border: 0; background: #2e1c42; color: var(--fg); cursor: pointer; box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--gold-dk); }
+.tile.can { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--gold); }
+.tile img { width: 44px; height: 44px; }
+.tile .nm { font-size: 12px; }
+.tile small { font-size: 12px; color: var(--gold); display: inline-flex; align-items: center; }
+.tile.unknown img, .big-ic.sil { filter: brightness(0) drop-shadow(0 0 1px var(--muted)); opacity: .7; }
+.tile small img, .fl small img { width: 18px; height: 18px; }
+.pips { font-size: 10px; letter-spacing: 1px; color: var(--gold); }
+.pips i { font-style: normal; color: #4a3a5a; }
+.info { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.big-ic { width: 96px; height: 96px; }
+.choice.back { text-align: center; min-height: 40px; }
+.choice.buy { text-align: center; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.choice.go { font-size: 20px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 
@@ -349,7 +386,7 @@ Object.assign(SPRITE, {
   '👁️‍🗨️': 'item-myth-eye', '⏳': 'item-myth-hourglass', '🌀': 'item-myth-rift', '♛': 'item-myth-crown', '🫀': 'item-myth-heart',
   '🎲': 'ev-bet', '🧳': 'ev-merchant', '🕯️': 'ev-altar', '⛲': 'ev-spring', '🎒': 'ev-relic', '🧰': 'ev-cursedChest', '🙏': 'ev-trapped',
   '🪞': 'ev-mirror', '🎡': 'ev-wheel', '🏪': 'ev-market', '🔥': 'ev-campfire', '🧙': 'ev-seer', '🎴': 'ev-highLow', '💎': 'ev-greedShrine',
-  '🪙': 'ev-wishWell', '🏕️': 'ev-camp', '❤️': 'ui-heart', '⚔️': 'ui-swords', '💥': 'chain', '👑': 'boss-boneKing',
+  '🪙': 'ev-wishWell', '🏕️': 'ev-camp', '❤️': 'ui-heart', '⚔️': 'ui-swords', '🏃': 'ui-run', '💥': 'chain', '👑': 'boss-boneKing',
 });
 const sprUrl = name => `sprites/${name}.png`;
 // 把文字裡的 emoji 換成像素圖示（對話框、提示用）
@@ -1486,54 +1523,95 @@ async function announceZone() {
   await modal(`<div class="zone-banner"><div class="zicon">${Z.icon}</div><h2>第 ${Z.no} 區：${Z.name}</h2></div><p>${Z.desc}</p><p>這一區的王：${BOSSES[Z.boss].icon} ${BOSSES[Z.boss].name}</p><button class="choice primary" data-v="ok">前進</button>`);
 }
 
-// ============ 營地（5.4） ============
-function campHtml() {
-  const v = Math.round(meta.vault);
-  let h = `<h2>🏕️ 營地</h2><div class="camp-vault"><span>金庫</span><b><img src="${sprUrl('ui-vault')}" alt="">${v}</b></div>`;
-  if (!meta.runs) h += `<p>點旁邊的格子翻牌。每翻一格量表會上升，量表越高，下一翻崩塌的機率越高。隨時可以按 <b style="color:var(--amber)">撤離</b> 把戰利品帶回金庫；找到 🕳️ 下樓口可以往下走，越深寶物越值錢。崩塌的話，沒入袋的戰利品會掉大半。</p><p>帶回來的資源可以在這裡買永久升級。</p>`;
-  h += `<h3>角色</h3><div class="row-choice">` + Object.entries(CHARS).map(([id, c]) => {
-    const own = meta.chars.includes(id);
-    return `<button class="choice ${meta.char === id ? 'on' : ''}" data-v="char:${id}" ${!own && v < c.cost ? 'disabled' : ''}><img class="pix" src="${sprUrl(HERO_SPRITE[id])}" alt="">${c.name}<br><small>${own ? (meta.char === id ? '使用中' : '選擇') : `解鎖 ${c.cost}`}</small></button>`;
-  }).join('') + `</div><p style="font-size:12px">${CHARS[meta.char].icon} ${CHARS[meta.char].desc}</p>`;
-  h += `<h3>出發樓層</h3><div class="row-choice">` + Object.entries(SHORTCUTS).map(([f, sc]) => {
-    f = +f; const own = meta.shortcuts.includes(f), locked = sc.boss && meta.bossBeat < sc.boss;
-    const label = own ? (meta.startFloor === f ? '出發點' : '選擇') : locked ? `先打倒第 ${sc.boss} 層王` : `解鎖 ${sc.cost}`;
-    return `<button class="choice ${meta.startFloor === f ? 'on' : ''}" data-v="floor:${f}" ${locked || (!own && v < sc.cost) ? 'disabled' : ''}>第 ${f} 層<br><small>${label}</small></button>`;
+// ============ 營地（5.4）：主畫面 + 圖示按鈕，細節點進去才看 ============
+const UPG_ICON = { hp: 'ui-heart', supply: 'ui-bag', safe: 'item-stabilizer', vaultBox: 'ui-vault', memory: 'relic-oldMap', contacts: 'ev-merchant' };
+const CHAR_IDS = Object.keys(CHARS);
+const vaultChip = () => `<span class="chip"><img src="${sprUrl('ui-vault')}" alt="金庫">${Math.round(meta.vault)}</span>`;
+const pips = (l, max) => '<span class="pips">' + '■'.repeat(l) + '<i>' + '■'.repeat(max - l) + '</i></span>';
+
+function hubHtml() {
+  const id = meta.char, c = CHARS[id], own = meta.chars.includes(id);
+  const got = Object.keys(MYTHS).filter(k => meta.codex[k]).length;
+  const canUp = Object.entries(UPGRADES).some(([k, u]) => lvl(k) < u.costs.length && meta.vault >= u.costs[lvl(k)]);
+  let h = `<div class="hub-top"><h2>🏕️ 營地</h2>${vaultChip()}</div>`;
+  if (!meta.runs) h += `<p class="hint">翻牌賺錢，量表越高越容易崩塌。見好就按 🏃 撤離！</p>`;
+  // 角色：大圖 + 左右切換
+  h += `<div class="hero-pick">
+    <button class="arrow" data-v="char:${CHAR_IDS[(CHAR_IDS.indexOf(id) + CHAR_IDS.length - 1) % CHAR_IDS.length]}" aria-label="上一個角色">◀</button>
+    <button class="hero-card ${own ? '' : 'locked'}" data-v="info:char" aria-label="${c.name}"><img src="${sprUrl(HERO_SPRITE[id])}" alt=""><span>${c.name}</span></button>
+    <button class="arrow" data-v="char:${CHAR_IDS[(CHAR_IDS.indexOf(id) + 1) % CHAR_IDS.length]}" aria-label="下一個角色">▶</button>
+  </div>`;
+  if (!own) h += `<button class="choice buy" data-v="buychar:${id}" ${meta.vault < c.cost ? 'disabled' : ''}>解鎖 <img class="ic" src="${sprUrl('ui-coin')}" alt="">${c.cost}</button>`;
+  // 出發樓層
+  h += `<div class="floors">` + Object.entries(SHORTCUTS).map(([f, sc]) => {
+    f = +f; const owned = meta.shortcuts.includes(f), locked = sc.boss && meta.bossBeat < sc.boss;
+    return `<button class="fl ${meta.startFloor === f ? 'on' : ''} ${owned ? '' : 'lock'}" data-v="floor:${f}" ${locked ? 'disabled' : ''} aria-label="從第 ${f} 層出發">
+      <img src="${sprUrl('ui-stairs')}" alt=""><b>B${f}</b>${owned ? '' : locked ? '<small>🔒</small>' : `<small><img class="ic" src="${sprUrl('ui-coin')}" alt="">${sc.cost}</small>`}</button>`;
   }).join('') + `</div>`;
-  const got = Object.keys(MYTHS).filter(id => meta.codex[id]).length;
-  h += `<h3>神話圖鑑 ${got}/${Object.keys(MYTHS).length}</h3><div class="codex">` + Object.entries(MYTHS).map(([id, d]) => meta.codex[id]
-    ? `<div>${d.icon} <b>${d.name}</b>｜${d.desc}</div>`
-    : `<div class="unk">❔ ？？？｜出現條件：${d.cond}</div>`).join('') + `</div>`;
-  h += `<h3>永久升級</h3>` + Object.entries(UPGRADES).map(([id, u]) => {
-    const l = lvl(id), max = l >= u.costs.length, cost = u.costs[l];
-    return `<div class="upg"><div class="txt">${u.icon} ${u.name} <span class="lv">Lv ${l}/${u.costs.length}</span><small>${u.desc(l)}</small></div>` +
-      `<button class="choice" data-v="up:${id}" ${max || v < cost ? 'disabled' : ''}>${max ? '已滿' : cost}</button></div>`;
-  }).join('');
-  h += `<button class="choice primary" data-v="go">出發（第 ${meta.startFloor} 層）</button>`;
+  // 功能圖示
+  h += `<div class="hub-icons">
+    <button class="hub-btn" data-v="view:upg"><img src="${sprUrl('ev-market')}" alt=""><span>升級</span>${canUp ? '<i class="dot"></i>' : ''}</button>
+    <button class="hub-btn" data-v="view:codex"><img src="${sprUrl('relic-allSeeing')}" alt=""><span>圖鑑 ${got}/${Object.keys(MYTHS).length}</span></button>
+  </div>`;
+  h += `<button class="choice primary go" data-v="go" ${own ? '' : 'disabled'}>出發</button>`;
   return h;
+}
+function upgHtml() {
+  return `<div class="hub-top"><h2>升級</h2>${vaultChip()}</div><div class="grid3">` + Object.entries(UPGRADES).map(([id, u]) => {
+    const l = lvl(id), max = l >= u.costs.length, cost = u.costs[l];
+    return `<button class="tile ${!max && meta.vault >= cost ? 'can' : ''}" data-v="info:up:${id}">
+      <img src="${sprUrl(UPG_ICON[id])}" alt=""><span class="nm">${u.name}</span>${pips(l, u.costs.length)}
+      <small>${max ? 'MAX' : `<img class="ic" src="${sprUrl('ui-coin')}" alt="">${cost}`}</small></button>`;
+  }).join('') + `</div><button class="choice back" data-v="view:hub">◀ 返回</button>`;
+}
+function codexHtml() {
+  return `<div class="hub-top"><h2>神話圖鑑</h2></div><div class="grid3">` + Object.entries(MYTHS).map(([id, d]) =>
+    `<button class="tile ${meta.codex[id] ? '' : 'unknown'}" data-v="info:myth:${id}"><img src="${sprUrl('item-myth-' + id)}" alt=""><span class="nm">${meta.codex[id] ? d.name : '？？？'}</span></button>`
+  ).join('') + `</div><button class="choice back" data-v="view:hub">◀ 返回</button>`;
+}
+function infoHtml(kind, id) {
+  if (kind === 'char') {
+    const c = CHARS[meta.char];
+    return `<div class="info"><img class="big-ic" src="${sprUrl(HERO_SPRITE[meta.char])}" alt=""><h2>${c.name}</h2><p>${c.desc}</p></div><button class="choice back" data-v="view:hub">◀ 返回</button>`;
+  }
+  if (kind === 'up') {
+    const u = UPGRADES[id], l = lvl(id), max = l >= u.costs.length, cost = u.costs[l];
+    return `<div class="info"><img class="big-ic" src="${sprUrl(UPG_ICON[id])}" alt=""><h2>${u.name}</h2>${pips(l, u.costs.length)}<p>${u.desc(l)}</p></div>` +
+      (max ? '' : `<button class="choice primary" data-v="up:${id}" ${meta.vault < cost ? 'disabled' : ''}>升級 <img class="ic" src="${sprUrl('ui-coin')}" alt="">${cost}</button>`) +
+      `<button class="choice back" data-v="view:upg">◀ 返回</button>`;
+  }
+  const d = MYTHS[id], known = meta.codex[id];
+  return `<div class="info"><img class="big-ic ${known ? '' : 'sil'}" src="${sprUrl('item-myth-' + id)}" alt=""><h2>${known ? d.name : '？？？'}</h2>` +
+    (known ? `<p>${d.desc}</p><p class="cost">代價：${d.cost}</p>` : `<p class="hint">出現條件：${d.cond}</p>`) +
+    `</div><button class="choice back" data-v="view:codex">◀ 返回</button>`;
 }
 async function camp() {
   store.del('fd.run');
+  let view = 'hub', arg = [];
   for (;;) {
-    const v = await modal(campHtml());
-    const [kind, id] = v.split(':');
+    const html = view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml() : view === 'info' ? infoHtml(...arg) : hubHtml();
+    const v = await modal(`<div class="camp camp-${view}">${html}</div>`);
+    const [kind, a, b] = v.split(':');
     if (kind === 'go') break;
-    if (kind === 'up') {
-      const cost = UPGRADES[id].costs[lvl(id)];
-      if (cost != null && meta.vault >= cost) { meta.vault -= cost; meta.up[id] = lvl(id) + 1; sfx.bank(); buzz(30); }
-    } else if (kind === 'char') {
-      if (!meta.chars.includes(id) && meta.vault >= CHARS[id].cost) { meta.vault -= CHARS[id].cost; meta.chars.push(id); sfx.epic(); }
-      if (meta.chars.includes(id)) meta.char = id;
+    if (kind === 'view') view = a;
+    else if (kind === 'info') { view = 'info'; arg = [a, b]; }
+    else if (kind === 'up') {
+      const cost = UPGRADES[a].costs[lvl(a)];
+      if (cost != null && meta.vault >= cost) { meta.vault -= cost; meta.up[a] = lvl(a) + 1; sfx.bank(); buzz(30); }
+    } else if (kind === 'char') meta.char = a;
+    else if (kind === 'buychar') {
+      if (!meta.chars.includes(a) && meta.vault >= CHARS[a].cost) { meta.vault -= CHARS[a].cost; meta.chars.push(a); sfx.epic(); }
     } else if (kind === 'floor') {
-      const f = +id, sc = SHORTCUTS[f];
+      const f = +a, sc = SHORTCUTS[f];
       if (!meta.shortcuts.includes(f) && !(sc.boss && meta.bossBeat < sc.boss) && meta.vault >= sc.cost) { meta.vault -= sc.cost; meta.shortcuts.push(f); sfx.epic(); }
       if (meta.shortcuts.includes(f)) meta.startFloor = f;
     }
     store.set('fd.meta', meta);
   }
+  if (!meta.chars.includes(meta.char)) meta.char = 'ronin';
   newRun(); render();
   await announceZone();
-  if (R.floor > 1) toast(`捷徑：從第 ${R.floor} 層出發，起始戰利品 0`, 2400);
+  if (R.floor > 1) toast(`捷徑：從 B${R.floor} 出發`, 2000);
 }
 
 // ============ 啟動 ============
