@@ -25,6 +25,11 @@
   --font-display: "Chakra Petch", "Noto Sans TC", system-ui, sans-serif;
   --font-body: "Noto Sans TC", system-ui, -apple-system, sans-serif;
 }
+/* 5.5 地城分區：每一區換一組底色，強調色不變 */
+:root[data-zone="neon"] { --bg: #0c121e; --panel: #152033; --tile: #1f2d47; --tile-hi: #2b4166; --tile-open: #101a2b; --line: #35527a; --muted: #8fa3c0; }
+:root[data-zone="abyss"] { --bg: #110912; --panel: #1d111f; --tile: #2b182e; --tile-hi: #3e2342; --tile-open: #140b16; --line: #573259; --muted: #a790a8; }
+.zone-banner { text-align: center; }
+.zone-banner .zicon { font-size: 52px; line-height: 1.1; }
 [hidden] { display: none !important; }
 html, body { height: 100%; }
 body { margin: 0; }
@@ -227,9 +232,9 @@ const TILES = [            // 3.1 / 4.5：出現比例、量表增加
   { type: 'event',    p: .15, gain: 4 },
   { type: 'clue',     p: .15, gain: 2 },
 ];
-const GAIN = { treasure: 5, enemy: 6, trap: 15, event: 4, clue: 2, stairs: 3, key: 3, pillar: 7, boss: 8, mythic: 5, fog: 2, gate: 6, sealed: 5 };
-const ICON = { treasure: '💰', enemy: '👹', trap: '⚠️', event: '❓', clue: '🔍', stairs: '🕳️', key: '🗝️', exit: '🚪', start: '', pillar: '🗿', boss: '👑', mythic: '🔴', closed: '⛔', gate: '👺', sealed: '🔒' };
-const NAME = { treasure: '寶物', enemy: '敵人', trap: '陷阱', event: '事件', clue: '線索', stairs: '下樓口', key: '鑰匙', pillar: '封印柱', boss: '王', mythic: '神話', closed: '關閉的撤離口', gate: '守門者', sealed: '封印格' };
+const GAIN = { treasure: 5, enemy: 6, trap: 15, event: 4, clue: 2, stairs: 3, key: 3, pillar: 7, boss: 8, mythic: 5, fog: 2, gate: 6, sealed: 5, coffin: 5, camera: 0, crystal: 12 };
+const ICON = { treasure: '💰', enemy: '👹', trap: '⚠️', event: '❓', clue: '🔍', stairs: '🕳️', key: '🗝️', exit: '🚪', start: '', pillar: '🗿', boss: '👑', mythic: '🔴', closed: '⛔', gate: '👺', sealed: '🔒', coffin: '⚰️', camera: '📹', crystal: '💠' };
+const NAME = { treasure: '寶物', enemy: '敵人', trap: '陷阱', event: '事件', clue: '線索', stairs: '下樓口', key: '鑰匙', pillar: '封印柱', boss: '王', mythic: '神話', closed: '關閉的撤離口', gate: '守門者', sealed: '封印格', coffin: '棺材', camera: '監視器', crystal: '深淵結晶' };
 const GREED = 70, SAFE_ZONE = 20, STEP_COST = 2, FLOOR_MULT = .10;
 const KEEP_FLOOR = .2, KEEP_CARRIED = .5;          // 4.3
 const RARITY_VALUE = { common: 10, rare: 20, epic: 40, legend: 80 };
@@ -387,7 +392,7 @@ function reduceMeter(amt, min) {                                  // 逆轉沙�
 }
 const floorMult = () => 1 + FLOOR_MULT * (R.floor - 1);
 function treasureValue(rar, before) {
-  let v = RARITY_VALUE[rar] * floorMult() * (1 + .1 * has('coin')) * (1 + R.eventBonus);
+  let v = RARITY_VALUE[rar] * floorMult() * (1 + .1 * has('coin')) * (1 + R.eventBonus) * (zoneOf(R.floor) === 'abyss' ? 1.2 : 1);
   if (has('blade')) v *= 2;
   if (has('greedHeart')) v *= Math.max(.2, before / 50);
   if (before >= greedLine() && !has('calmHeart')) v *= 2;
@@ -411,7 +416,6 @@ function randomItem() {
 }
 // 5.1 王層
 const BOSS_BASE = 30, BOSS_STEP = 8;     // 第 5 層王戰力 30，之後每個王層 +8
-const PILLAR_CUT = 4, TILE_CUT = 1;      // 翻開封印柱 −4，其他格 −1
 const bossPower = f => BOSS_BASE + BOSS_STEP * (f / 5 - 1);
 const bossDamage = () => Math.ceil(F.boss.strength / 3);         // 擊敗王時受的傷
 // 3.2 打怪的回饋
@@ -423,11 +427,37 @@ const FOES = {
   bomber:   { icon: '💣', name: '自爆怪', w: 15, dmg: [0, 0], gain: 12, desc: '不會扣血，但爆炸讓量表 +12%' },
   skeleton: { icon: '🦴', name: '骷髏',   w: 15, dmg: [1, 1], gain: 4,  desc: '倒下後會再站起來，要打兩次；第二次的戰利品 ×2', min: 2 },
   mimic:    { icon: '📦', name: '寶箱怪', w: 10, dmg: [2, 3], gain: 6,  desc: '偽裝成寶物（線索和透視都看成 💰），打贏必掉史詩 ×1.5', min: 3 },
+  drone:    { icon: '🤖', name: '機械守衛', w: 15, dmg: [2, 2], gain: 6, desc: '霓虹廢城限定。戰利品稀有度升一階', zone: 'neon' },
+  tentacle: { icon: '🦑', name: '深淵觸手', w: 15, dmg: [2, 3], gain: 4, desc: '深淵限定。戰意 +2', zone: 'abyss' },
 };
 const ELITE_RATE = .15, ELITE_FROM = 3;   // 第 3 層起 15% 的敵人是精英：傷害 +1、戰利品升一階、戰意 +2、40% 掉道具
 const RAR_UP = { common: 'rare', rare: 'epic', epic: 'epic' };
+
+// 5.5 地城分區：每 5 層換一區（第 11 層以後都是深淵）
+const ZONES = {
+  crypt: { no: 1, from: 1,  icon: '⚰️', name: '地下墓穴', boss: 'boneKing',  special: 'coffin',
+           desc: '骷髏特別多。⚰️ 棺材格一開始就看得到：一半機率是寶藏，一半是精英骷髏。' },
+  neon:  { no: 2, from: 6,  icon: '🌃', name: '霓虹廢城', boss: 'mainframe', special: 'camera', foe: 'drone',
+           desc: '📹 監視器一開始就看得到：翻它旁邊的格子會觸發警報（量表多 +4%）；先把監視器翻掉，量表反而 −6%。出現新敵人 🤖 機械守衛。' },
+  abyss: { no: 3, from: 11, icon: '🌑', name: '深淵',     boss: 'abyssLord', special: 'crystal', foe: 'tentacle',
+           desc: '深淵壓力：每翻一格量表多 +1%，但寶物價值 +20%。💠 深淵結晶看得到：大筆戰利品，量表 +12%。出現新敵人 🦑 深淵觸手。' },
+};
+const zoneOf = f => f >= ZONES.abyss.from ? 'abyss' : f >= ZONES.neon.from ? 'neon' : 'crypt';
+const ZONE_FOE_BOOST = { crypt: { skeleton: 2 }, neon: { thief: 1.5 }, abyss: { mimic: 2 } };
+const SPECIAL_PER_FLOOR = 2;
+// 各區的王（5.1 的封印柱玩法換成三種）
+const BOSSES = {
+  boneKing:  { icon: '☠️', name: '骸骨王',   pillar: '🗿', pillarName: '封印柱',   cut: 4, tileCut: 1,
+               rule: (b) => `翻開 🗿 封印柱 −4，其他格 −1` },
+  mainframe: { icon: '🖥️', name: '機械主腦', pillar: '🔌', pillarName: '電源節點', cut: 6, tileCut: 1, shield: 2,
+               rule: (b) => `電源節點散在外圍，每個 −6，其他格 −1｜護盾：要先破壞 2 個節點才能挑戰${b.broken >= 2 ? '（已解除）' : `（${b.broken}/2）`}` },
+  abyssLord: { icon: '🐙', name: '深淵之主', pillar: '🔱', pillarName: '深淵印記', cut: 6, tileCut: -1,
+               rule: (b) => `翻開 🔱 深淵印記 −6｜其他格會讓王 <b>+1</b>，拖越久越強` },
+};
 // 蓋著的格子被看穿時顯示的樣子（寶箱怪會偽裝成寶物）
-const seenIcon = t => t.type === 'enemy' && t.foe ? (t.foe === 'mimic' ? ICON.treasure : FOES[t.foe].icon) : ICON[t.type];
+const seenIcon = t => t.type === 'enemy' && t.foe ? (t.foe === 'mimic' ? ICON.treasure : FOES[t.foe].icon)
+  : t.type === 'boss' && F.boss ? BOSSES[F.boss.kind || 'boneKing'].icon
+  : t.type === 'pillar' && F.boss ? BOSSES[F.boss.kind || 'boneKing'].pillar : ICON[t.type];
 const seenName = t => t.type === 'enemy' && t.foe ? (t.foe === 'mimic' ? NAME.treasure : FOES[t.foe].name) : NAME[t.type];
 const VALOR_CUT = 2, VALOR_MAX = 10;    // 每層戰意讓下一個王戰力 −2，最多累積 10 層
 
@@ -455,7 +485,11 @@ function newFloor() {
   if (boss) {
     // 王在正中央，周圍一圈是封印柱（一開始就看得到），外圍是一般格子
     tiles[key(0, 0)].type = 'boss';
-    for (const [dq, dr] of DIRS) { const p = tiles[key(dq, dr)]; p.type = 'pillar'; p.known = true; }
+    if (ZONES[zoneOf(f)].boss === 'mainframe') {
+      // 機械主腦：電源節點散在第 2 圈
+      const ring2 = Object.values(tiles).filter(t => !t.type && hexDist(t, { q: 0, r: 0 }) === 2);
+      for (const p of shuffle(ring2).slice(0, 6)) { p.type = 'pillar'; p.known = true; }
+    } else for (const [dq, dr] of DIRS) { const p = tiles[key(dq, dr)]; p.type = 'pillar'; p.known = true; }
   }
   const rest = Object.values(tiles).filter(t => !t.type);
   if (!boss) {
@@ -466,16 +500,21 @@ function newFloor() {
   if (need.includes('key')) pickOne(rest.filter(t => !t.type)).type = 'key';
   if (need.includes('gate')) pickOne(rest.filter(t => !t.type)).type = 'gate';
   if (f >= SEAL_FROM && !boss) { const t = pickOne(rest.filter(t => !t.type)); t.type = 'sealed'; t.known = true; }
+  if (!boss) for (let i = 0; i < SPECIAL_PER_FLOOR; i++) {      // 5.5 各區的專屬格子
+    const c = rest.filter(t => !t.type && hexDist(t, start) >= 2);
+    if (c.length) { const t = pickOne(c); t.type = ZONES[zoneOf(f)].special; t.known = true; }
+  }
   // 遺物會改變格子比例
   const mix = Object.fromEntries(TILES.map(t => [t.type, t.p]));
   if (has('warGod')) mix.enemy *= 2;
   if (has('gamblerKing')) mix.event *= 2;
   if (has('allSeeing')) { mix.treasure += mix.clue; mix.clue = 0; }
   for (const t of rest) if (!t.type) t.type = pickW(mix);
-  const foeMix = Object.fromEntries(Object.entries(FOES).filter(([, d]) => !d.min || f >= d.min).map(([id, d]) => [id, d.w]));
+  const zone = zoneOf(f), boost = ZONE_FOE_BOOST[zone] || {};
+  const foeMix = Object.fromEntries(Object.entries(FOES).filter(([, d]) => (!d.min || f >= d.min) && (!d.zone || d.zone === zone)).map(([id, d]) => [id, d.w * (boost[id] || 1)]));
   for (const t of rest) if (t.type === 'enemy') { t.foe = pickW(foeMix); t.elite = f >= ELITE_FROM && rnd() < ELITE_RATE; }
   for (const t of rest) {
-    if (f >= FOG_FROM && !boss && t.type !== 'sealed' && rnd() < FOG_RATE) t.fog = true;
+    if (f >= FOG_FROM && !boss && !t.known && rnd() < FOG_RATE) t.fog = true;   // 看得到的特殊格不會蓋迷霧
     if (f >= CHAIN_FROM && t.type === 'trap' && rnd() < CHAIN_RATE) t.chain = true;
   }
   // 6.5：蓋著的格子不顯示稀有度，稀有度在翻開的瞬間才決定
@@ -484,7 +523,7 @@ function newFloor() {
     const c = rest.filter(t => !t.known); if (c.length) pickOne(c).known = true;
   }
   F = { tiles, meter: floorStart(f), loot: 0, player: startK, exit: exitK, keyFound: false, stairsFound: false, flips: 0, need, gateDone: false,
-        boss: boss ? { strength: Math.max(0, bossPower(f) - VALOR_CUT * (R.valor || 0)), max: bossPower(f), valorCut: VALOR_CUT * (R.valor || 0), dead: false } : null, echoUsed: false, rerollUsed: false,
+        boss: boss ? { kind: ZONES[zoneOf(f)].boss, broken: 0, strength: Math.max(0, bossPower(f) - VALOR_CUT * (R.valor || 0)), max: bossPower(f), valorCut: VALOR_CUT * (R.valor || 0), dead: false } : null, echoUsed: false, rerollUsed: false,
         clues: 0, greedStreak: 0, myth: null, cluesDead: false, flash: false };
   if (valorUsed) R.valor = 0;                                     // 戰意在王層用掉
   hist = [];
@@ -610,7 +649,7 @@ function render() {
     if (t.type === 'boss') cls += ' boss';
     if (t.type === 'mythic' && !t.open) cls += ' myth';
     if (t.fogged || t.again) cls += ' fogged';
-    let glyph = t.open ? (t.foe ? FOES[t.foe].icon : ICON[t.type]) : t.known || t.type === 'boss' || (F.flash && t.type !== 'mythic') ? seenIcon(t) : '';
+    let glyph = t.open ? (t.foe ? FOES[t.foe].icon : seenIcon(t)) : t.known || t.type === 'boss' || (F.flash && t.type !== 'mythic') ? seenIcon(t) : '';
     if (glyph && t.type === 'trap' && t.chain && (t.open || F.flash)) glyph = '💀';
     if (t.fogged) glyph = '🌫️';
     if (t.again) glyph = '🦴';
@@ -625,7 +664,9 @@ function render() {
 
   const f = R.floor;
   $('floorNo').textContent = f;
-  $('floorTag').textContent = f > 1 ? `寶物 +${Math.round(FLOOR_MULT * (f - 1) * 100)}%` : '';
+  const Z = ZONES[zoneOf(f)];
+  document.documentElement.dataset.zone = zoneOf(f);
+  $('floorTag').textContent = `${Z.icon} ${Z.name}` + (f > 1 ? `｜寶物 +${Math.round(FLOOR_MULT * (f - 1) * 100)}%` : '');
   $('hp').textContent = R.hp;
   $('hpMax').textContent = R.maxHp;
   $('valor').hidden = !R.valor;
@@ -650,7 +691,7 @@ function render() {
   const need = F.need || [];
   $('goal').innerHTML = F.boss
     ? (F.boss.dead ? '目標：<b>✅ 王已擊敗</b>，可以下樓了'
-      : `目標：擊敗 <b>👑 王</b>（戰力 <b class="num">${F.boss.strength}</b>，打它會受傷 <b class="num">${bossDamage()}</b>）<br>${F.boss.valorCut ? `⚔️ 戰意已削弱 −${F.boss.valorCut}｜` : ''}翻開 🗿 封印柱 −${PILLAR_CUT}，其他格 −${TILE_CUT}`)
+      : `目標：擊敗 <b>${BOSSES[F.boss.kind || 'boneKing'].icon} ${BOSSES[F.boss.kind || 'boneKing'].name}</b>（戰力 <b class="num">${F.boss.strength}</b>，打它會受傷 <b class="num">${bossDamage()}</b>）<br>${F.boss.valorCut ? `⚔️ 戰意已削弱 −${F.boss.valorCut}｜` : ''}${BOSSES[F.boss.kind || 'boneKing'].rule(F.boss)}`)
     : '目標：' + [...need.map(n => `<b>${needDone(n) ? '✅' : ''}${NEED_LABEL[n]}</b>`), `<b>${F.stairsFound ? '✅' : ''}🕳️ 下樓口</b>`].join(' ＋ ');
 
   const down = $('btnDown'), ok = canDescend();
@@ -1050,15 +1091,22 @@ async function openTile(t, primary) {
     F.stairsFound = true; sfx.rare(); buzz(30);
     await showReveal('🕳️', '找到下樓口', needsMet() ? '可以往下走了' : '還有過關條件沒達成', 'rare', 800);
   } else if (t.type === 'pillar') {
-    F.boss.strength = Math.max(0, F.boss.strength - PILLAR_CUT);
+    const B = BOSSES[F.boss.kind || 'boneKing'];
+    F.boss.strength = Math.max(0, F.boss.strength - B.cut); F.boss.broken = (F.boss.broken || 0) + 1;
     sfx.rare(); buzz([20, 20, 40]);
-    await showReveal('🗿', '封印柱碎裂', `王的戰力 −${PILLAR_CUT}`, 'rare', 700);
+    await showReveal(B.pillar, `${B.pillarName}碎裂`, `${B.name}的戰力 −${B.cut}${B.shield && F.boss.broken === B.shield ? '｜護盾解除！' : ''}`, 'rare', 700);
+  } else if (t.type === 'coffin' || t.type === 'camera' || t.type === 'crystal') {
+    if (!await openSpecial(t, before)) return false;
   } else if (t.type === 'key') {
     F.keyFound = true; sfx.rare(); buzz(30);
     await showReveal('🗝️', '找到鑰匙', '', 'rare', 700);
   }
 
-  if (F.boss && type0 !== 'pillar') F.boss.strength = Math.max(0, F.boss.strength - TILE_CUT);
+  if (F.boss && type0 !== 'pillar') F.boss.strength = Math.max(0, F.boss.strength - BOSSES[F.boss.kind || 'boneKing'].tileCut);
+  // 5.5 霓虹廢城：翻到監視器旁邊的格子會觸發警報
+  if (type0 !== 'camera' && neighbors(t).some(x => x.type === 'camera' && !x.open)) { F.meter += 4; toast('📹 警報！量表 +4%'); }
+  // 5.5 深淵壓力
+  if (zoneOf(R.floor) === 'abyss') F.meter += 1;
   const g = gainFor(type0, t);
   if (g >= 0) F.meter += g * gainMult; else reduceMeter(-g, 0);
   if (!await checkOverflow()) return false;
@@ -1143,6 +1191,29 @@ async function fightFoe(t, before) {
   }
   return true;
 }
+// 5.5 各區的專屬格子；回傳 false 表示這局已經結束
+async function openSpecial(t, before) {
+  if (t.type === 'coffin') {
+    if (rnd() < .5) {
+      const rar = RAR_UP[rollRarity(before, true)], v = Math.round(treasureValue(rar, before) * 1.5 * tileMult);
+      F.loot += v; const ms = await fanfare(rar);
+      await showReveal('⚰️', `棺材裡的陪葬品 +${v}`, `${RARITY_NAME[rar]} ×1.5`, rar === 'common' ? '' : rar, ms);
+      return true;
+    }
+    sfx.bad(); await showReveal('⚰️', '棺材蓋被推開了……', '精英骷髏！', 'bad', 900);
+    t.type = 'enemy'; t.foe = 'skeleton'; t.elite = true;
+    return fightFoe(t, before);
+  }
+  if (t.type === 'camera') {
+    reduceMeter(6, floorStart(R.floor)); sfx.rare();
+    await showReveal('📹', '監視器關閉', '量表 −6%', 'rare', 700);
+    return true;
+  }
+  const v = Math.round(treasureValue('epic', before) * 1.2 * tileMult);       // crystal
+  F.loot += v; const ms = await fanfare('epic');
+  await showReveal('💠', `深淵結晶 +${v}`, `量表 +${gainFor('crystal')}%`, 'epic', ms);
+  return true;
+}
 async function openSealed(before) {
   // 3.3 封印格：一定是史詩以上
   const x = rnd();
@@ -1212,10 +1283,12 @@ async function gainMyth(t) {
 // ============ 王 ============
 async function fightBoss(t, k) {
   if (busy || F.boss.dead) return;
-  if (!flippable(t)) { toast('先翻開王旁邊的格子，才能挑戰王'); return; }
+  const B = BOSSES[F.boss.kind || 'boneKing'];
+  if (!flippable(t)) { toast(`先翻開${B.name}旁邊的格子，才能挑戰`); return; }
   if (peekMode) { toast('透視看不穿王'); return; }
+  if (B.shield && (F.boss.broken || 0) < B.shield) { toast(`🛡️ ${B.name}的護盾還在：先破壞 ${B.shield} 個${B.pillarName}`); return; }
   const dmg = bossDamage();
-  const v = await modal(`<h2>👑 挑戰王</h2><p>王的戰力 ${F.boss.strength}。打贏它你會受傷 <b>${dmg}</b> 血（你有 ${R.hp} 血），量表 +${GAIN.boss}%。</p>
+  const v = await modal(`<h2>${B.icon} 挑戰${B.name}</h2><p>戰力 ${F.boss.strength}。打贏它你會受傷 <b>${dmg}</b> 血（你有 ${R.hp} 血），量表 +${GAIN.boss}%。</p>
     ${dmg >= R.hp ? '<p style="color:var(--danger)">你的血不夠，挑戰就會倒下。</p>' : ''}
     <p>翻開更多格子可以削弱王，但量表也會更高。</p>
     <button class="choice primary" data-v="y">挑戰</button><button class="choice" data-v="n">再想想</button>`);
@@ -1328,8 +1401,20 @@ async function descend() {
     10: `從這層起量表要 ≥${DOOR_METER}% 才能開門；小心 💀 連鎖陷阱。`,
     13: '從這層起過關條件隨機抽 2 種。',
   };
-  const note = isBossFloor(R.floor) ? '👑 王層！翻開封印柱削弱王，擊敗它才能下樓。' : notes[R.floor] || '';
+  const note = isBossFloor(R.floor) ? `👑 王層！擊敗${BOSSES[F.boss.kind].name}才能下樓。` : notes[R.floor] || '';
+  await announceZone();
   toast(`第 ${R.floor} 層｜起始量表 ${Math.round(F.meter)}%${healed ? `｜回復 ${healed} 血` : ''}${bankedNow ? `｜自動入袋 ${bankedNow}` : ''}　${note}`, 2800);
+}
+
+// 5.5 進入新的一區時顯示橫幅
+async function announceZone() {
+  const id = zoneOf(R.floor), Z = ZONES[id];
+  if (R.floor !== Z.from) return;
+  meta.zonesSeen = meta.zonesSeen || {};
+  if (meta.zonesSeen[id]) { toast(`${Z.icon} 第 ${Z.no} 區：${Z.name}`, 2000); return; }   // 看過一次以後只顯示簡短提示
+  meta.zonesSeen[id] = true; store.set('fd.meta', meta); render();
+  [196, 247, 294, 392].forEach((f, i) => tone(f, .5, 'sine', .07, i * .14));
+  await modal(`<div class="zone-banner"><div class="zicon">${Z.icon}</div><h2>第 ${Z.no} 區：${Z.name}</h2></div><p>${Z.desc}</p><p>這一區的王：${BOSSES[Z.boss].icon} ${BOSSES[Z.boss].name}</p><button class="choice primary" data-v="ok">前進</button>`);
 }
 
 // ============ 營地（5.4） ============
@@ -1378,6 +1463,7 @@ async function camp() {
     store.set('fd.meta', meta);
   }
   newRun(); render();
+  await announceZone();
   if (R.floor > 1) toast(`捷徑：從第 ${R.floor} 層出發，起始戰利品 0`, 2400);
 }
 
