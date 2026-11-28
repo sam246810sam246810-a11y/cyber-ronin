@@ -57,15 +57,13 @@ BAG_SIZE = 3               # 背包格數；滿了以後新道具會擠掉最不
 ITEM_WEIGHTS = {
     "stabilizer": 35,      # 穩定劑：量表 −20%
     "peek": 30,            # 透視：先看一格，是陷阱就換一格翻
-    "warp": 20,            # 撤離符：瞬間回到撤離口，回程成本歸零
     "decoy": 15,           # 替身：擋掉一次崩塌
 }
-ITEM_RANK = ["peek", "stabilizer", "warp", "decoy"]   # 背包滿時，越前面越先丟
+ITEM_RANK = ["peek", "stabilizer", "decoy"]   # 背包滿時，越前面越先丟
 
 STABILIZER_AMOUNT = 20
 STABILIZER_USE_AT = 0.15   # 崩塌機率 ≥ 15% 時使用穩定劑
 PEEK_USE_AT = 0.10         # 翻到陷阱後量表的崩塌機率 ≥ 10% 才值得用透視
-WARP_USE_AT = 6            # 回程成本 ≥ 6% 才用撤離符
 DECOY_RESET = 90           # 替身擋掉爆表後，量表設為 90%
 
 FLIP_SECONDS = 5           # 估算時間用：每翻一格約 5 秒（含演出）
@@ -210,8 +208,6 @@ class Run:
                 return "collapse", loot
 
         # 走回撤離口：每步推高量表，不判定崩塌，推到 100% 就崩塌
-        if dist * STEP_COST >= WARP_USE_AT and self.use("warp"):
-            return "exit", loot
         meter += dist * STEP_COST
         self.flips += dist * 0.3   # 走路比翻牌快，大約算 0.3 翻的時間
         collapsed, meter = self.overflow(meter)
@@ -260,7 +256,7 @@ def best_policy(target, runs, rng, items, mult, cfg=None):
     return best
 
 
-ITEM_NAMES = {"stabilizer": "穩", "peek": "透", "warp": "撤", "decoy": "替"}
+ITEM_NAMES = {"stabilizer": "穩", "peek": "透", "decoy": "替"}
 
 # --compare-items 用的掉率設定
 ITEM_PRESETS = {
@@ -269,7 +265,7 @@ ITEM_PRESETS = {
     "建議": {},
     "高掉率": {"ITEM_FROM_EVENT": 0.40, "ITEM_FROM_RARE": 0.45},
     "建議＋無背包上限": {"BAG_SIZE": 99},
-    "建議＋替身加倍": {"ITEM_WEIGHTS": {"stabilizer": 30, "peek": 25, "warp": 15, "decoy": 30}},
+    "建議＋替身加倍": {"ITEM_WEIGHTS": {"stabilizer": 30, "peek": 25, "decoy": 30}},
 }
 
 

@@ -239,7 +239,7 @@ const RARITY_TABLE = [
 const ITEMS = {            // 8.1（原型先做 4 種）
   peek:       { name: '透視',   icon: '👁️', rarity: 'rare', w: 30, desc: '點一格蓋著的格子，先看裡面是什麼' },
   stabilizer: { name: '穩定劑', icon: '🧪', rarity: 'rare', w: 35, desc: '量表 −20%' },
-  warp:       { name: '撤離符', icon: '📜', rarity: 'rare', w: 20, desc: '瞬間回到撤離口，回程歸零' },
+  raise:      { name: '加注籌碼', icon: '♠️', rarity: 'epic', w: 15, desc: '下一格的獎勵 ×3，但量表增加 ×2' },
   decoy:      { name: '替身',   icon: '🎭', rarity: 'epic', w: 15, desc: '自動擋掉一次崩塌' },
   sealKey:    { name: '封印鑰', icon: '🔑', rarity: 'rare', w: 10, desc: '打開一格 🔒 封印格', minFloor: 7 },
 };
@@ -410,7 +410,7 @@ const ENEMY_ITEM = .15;                 // 擊敗敵人有 15% 掉道具
 const VALOR_CUT = 2, VALOR_MAX = 10;    // 每層戰意讓下一個王戰力 −2，最多累積 10 層
 
 // ============ 狀態 ============
-let R, F, busy = false, peekMode = false, tileMult = 1, hist = [];
+let R, F, busy = false, peekMode = false, tileMult = 1, gainMult = 1, hist = [];
 let meta = Object.assign({ vault: 0, best: 0, runs: 0, up: {}, chars: ['ronin'], char: 'ronin', bossBeat: 0, shortcuts: [1], startFloor: 1, flags: {}, codex: {} }, store.get('fd.meta') || {});
 
 function newRun() {
@@ -601,7 +601,7 @@ function render() {
   let slots = '<span class="lbl">背包</span>';
   for (let i = 0; i < bagSize(); i++) {
     const it = R.bag[i];
-    slots += `<button class="slot${it ? ' full ' + ITEMS[it].rarity : ''}${it === 'peek' && peekMode ? ' active' : ''}" data-i="${i}" ${!it || busy ? 'disabled' : ''} aria-label="${it ? `${ITEMS[it].name}：${ITEMS[it].desc}` : '空格'}">${it ? `${ITEMS[it].icon} ${ITEMS[it].name}` : ''}</button>`;
+    slots += `<button class="slot${it ? ' full ' + ITEMS[it].rarity : ''}${(it === 'peek' && peekMode) || (it === 'raise' && R.raiseArmed && R.bag.indexOf('raise') === i) ? ' active' : ''}" data-i="${i}" ${!it || busy ? 'disabled' : ''} aria-label="${it ? `${ITEMS[it].name}：${ITEMS[it].desc}` : '空格'}">${it ? `${ITEMS[it].icon} ${ITEMS[it].name}` : ''}</button>`;
   }
   $('bag').innerHTML = slots;
 }
@@ -650,10 +650,10 @@ function useItem(i) {
     reduceMeter(amt, floorStart(R.floor));
     toast(`🧪 量表 −${amt}%`);
   }
-  if (it === 'warp') {
-    if (has('blade')) { toast('🗡️ 無歸之刃：撤離口已經消失'); return; }
-    if (F.player === F.exit) { toast('你已經在撤離口了'); return; }
-    F.player = F.exit; toast('📜 瞬間回到撤離口');
+  if (it === 'raise') {
+    R.raiseArmed = !R.raiseArmed;
+    toast(R.raiseArmed ? '♠️ 已加注：下一格獎勵 ×3，量表增加 ×2' : '取消加注');
+    save(); render(); return;
   }
   R.bag.splice(i, 1); save(); render();
 }
@@ -801,9 +801,14 @@ async function flip(k) {
   } else {
     if (fogTap) t.fogged = false;
     if (t.type === 'sealed') R.bag.splice(R.bag.indexOf('sealKey'), 1);
+    if (R.raiseArmed && R.bag.includes('raise')) {            // 8.1 加注籌碼
+      R.raiseArmed = false; R.bag.splice(R.bag.indexOf('raise'), 1);
+      tileMult *= 3; gainMult = 2;
+      sfx.epic(); await showReveal('♠️', '加注！', '這一格獎勵 ×3，量表 ×2', 'epic', 700);
+    }
     ok = await openTile(t, true);
   }
-  tileMult = 1;
+  tileMult = 1; gainMult = 1;
   if (!ok) return;
   F.greedStreak = before >= GREED ? F.greedStreak + 1 : 0;
 
@@ -899,7 +904,7 @@ async function openTile(t, primary) {
 
   if (F.boss && type0 !== 'pillar') F.boss.strength = Math.max(0, F.boss.strength - TILE_CUT);
   const g = gainFor(type0);
-  if (g >= 0) F.meter += g; else reduceMeter(-g, 0);
+  if (g >= 0) F.meter += g * gainMult; else reduceMeter(-g, 0);
   if (!await checkOverflow()) return false;
 
   // 連鎖引信：陷阱一次翻開周圍最多 3 格，不判定崩塌
@@ -930,7 +935,7 @@ async function openTreasure(before) {
   let v = treasureValue(rar === 'legend' ? 'epic' : rar, before) * tileMult;
   const tags = [];
   if (before >= greedLine() && !has('calmHeart')) tags.push('貪婪 ×2');
-  if (tileMult > 1) tags.push(`賭神 ×${tileMult}`);
+  if (tileMult > 1) tags.push(`獎勵 ×${tileMult}`);
   if (has('echo') && !F.echoUsed) { F.echoUsed = true; v *= 2; tags.push('回聲 ×2'); }
   F.loot += v;
   const shown = rar === 'legend' ? 'epic' : rar;
@@ -1191,6 +1196,7 @@ const saved = store.get('fd.run');
 if (saved && saved.R && saved.F) {
   R = Object.assign({ relics: {}, legend: null, eventBonus: 0, banked: 0, maxHp: MAX_HP, char: 'ronin', mythics: [], events: 0, hourglassUsed: false, heartUsed: false, valor: 0 }, saved.R);
   F = saved.F;
+  R.bag = R.bag.filter(it => ITEMS[it]);                         // 舊存檔裡已移除的道具
   if (!F.need) { F.need = floorNeeds(R.floor); F.gateDone = false; }
   render();
 } else {
