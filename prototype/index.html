@@ -386,22 +386,22 @@ const DOOR_METER = 50;                  // 第 5 節：第 10 層起，量表 �
 const ITEM_FROM_RARE = .30;                        // 8.2
 const RELIC_FROM_RARE = .15, RELIC_FROM_EPIC = .50; // 8.8
 const BAG_SIZE = 3, MAX_HP = 12, RADIUS = 3;
-const DESCEND_HEAL = 3;                  // 3.4 每下一層回 3 血
-const dmgStep = () => Math.floor((R.floor - 1) / 5);   // 每 5 層傷害 +1
+const DESCEND_HEAL = 4;                  // 3.4 每下一層回 4 血
+const dmgStep = () => Math.floor((R.floor - 1) / 10);  // 第 11 層起傷害 +1（4.8 平衡）
 
 // 5.4 永久升級（用金庫購買，跨局保留）
 const UPGRADES = {
-  hp:       { icon: '❤️', name: '強健體魄', costs: [150, 400, 900], desc: l => `最大血量 +2（目前 ${MAX_HP + 2 * l}）` },
-  supply:   { icon: '🎒', name: '起始補給', costs: [200, 600],      desc: l => `每局開始帶隨機道具（目前 ${l} 個）` },
-  safe:     { icon: '🧘', name: '冷靜訓練', costs: [300, 800],      desc: l => `安全區 +3%（目前 +${3 * l}%）` },
-  vaultBox: { icon: '🔐', name: '保險箱',   costs: [250, 700],      desc: l => `崩塌時這一層多保留 10%（目前保留 ${20 + 10 * l}%）` },
-  memory:   { icon: '🧠', name: '地圖記憶', costs: [300],           desc: () => '每層開局看穿 1 格' },
-  contacts: { icon: '🤝', name: '商人人脈', costs: [200],           desc: () => '流浪商人只要 1 血' },
+  hp:       { icon: '❤️', name: '強健體魄', costs: [200, 600, 1300], desc: l => `最大血量 +2（目前 ${MAX_HP + 2 * l}）` },
+  supply:   { icon: '🎒', name: '起始補給', costs: [300, 900],      desc: l => `每局開始帶隨機道具（目前 ${l} 個）` },
+  safe:     { icon: '🧘', name: '冷靜訓練', costs: [450, 1200],      desc: l => `安全區 +3%（目前 +${3 * l}%）` },
+  vaultBox: { icon: '🔐', name: '保險箱',   costs: [400, 1000],      desc: l => `崩塌時這一層多保留 10%（目前保留 ${20 + 10 * l}%）` },
+  memory:   { icon: '🧠', name: '地圖記憶', costs: [450],           desc: () => '每層開局看穿 1 格' },
+  contacts: { icon: '🤝', name: '商人人脈', costs: [300],           desc: () => '流浪商人只要 1 血' },
 };
 const CHARS = {
   ronin:   { icon: '⚔️', name: '浪人', cost: 0,   desc: '沒有特殊能力，最純粹的見好就收。' },
-  thief:   { icon: '🥷', name: '盜賊', cost: 800, desc: '每層開局看穿所有陷阱。' },
-  gambler: { icon: '🎲', name: '賭徒', cost: 800, desc: '每完成一個事件，這局寶物價值 +5%。' },
+  thief:   { icon: '🥷', name: '盜賊', cost: 1000, desc: '每層開局看穿所有陷阱。' },
+  gambler: { icon: '🎲', name: '賭徒', cost: 1000, desc: '每完成一個事件，這局寶物價值 +5%。' },
 };
 const SHORTCUTS = {                // 5.3 捷徑：打過王才能買，從王的下一層開始，起始戰利品 0
   1:  { cost: 0 },

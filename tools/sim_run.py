@@ -69,6 +69,15 @@ DECOY_RESET = 90           # 替身擋掉爆表後，量表設為 90%
 
 FLIP_SECONDS = 5           # 估算時間用：每翻一格約 5 秒（含演出）
 
+# ---- 血量、敵人、王、素材（3.4、3.5、5.1、5.6） ----
+MAX_HP = 12
+DESCEND_HEAL = 4
+MAT_FROM_TREASURE = .20
+MAT_FROM_ENEMY = .35
+BOSS_BASE, BOSS_STEP = 30, 8
+PILLARS, PILLAR_CUT, PILLAR_GAIN = 6, 4, 7
+VALOR_CUT = 2
+
 
 # ---- 規則 ------------------------------------------------------------
 
@@ -94,6 +103,11 @@ class Run:
         self.bag = []
         self.flips = 0
         self.used = {k: 0 for k in ITEM_WEIGHTS}
+        self.hp = MAX_HP
+        self.valor = 0
+        self.mats = 0
+        self.died = False
+        self.bosses = 0
 
     def c(self, key):
         return self.cfg.get(key, globals()[key])
@@ -148,6 +162,34 @@ class Run:
         loot = 0.0
         n = 0
 
+        if floor % 5 == 0:
+            # 5.1 王層（簡化）：翻開 6 根封印柱，再挑戰王
+            dist = 2
+            for _ in range(PILLARS):
+                if self.try_collapse(meter, floor):
+                    return "collapse", loot
+                meter += PILLAR_GAIN
+                self.flips += 1
+                collapsed, meter = self.overflow(meter)
+                if collapsed:
+                    return "collapse", loot
+            power = BOSS_BASE + BOSS_STEP * (floor // 5 - 1) - PILLARS * PILLAR_CUT - 2 - VALOR_CUT * self.valor
+            self.valor = 0
+            self.hp -= max(0, -(-power // 3))
+            if self.hp <= 0:
+                self.died = True
+                return "collapse", loot
+            if self.try_collapse(meter, floor):
+                return "collapse", loot
+            meter += 8
+            loot += m.RARITY_VALUE["epic"] * 2 * (1 + self.mult * (floor - 1))
+            self.mats += 4
+            self.bosses += 1
+            self.gain_item()
+            if not final:
+                return "down", loot
+            n = 99                                        # 打完王直接走回撤離口
+
         def cleared():
             ok = need - {"door"} <= done
             if "door" in need:
@@ -189,8 +231,21 @@ class Run:
                     if meter >= m.GREED_THRESHOLD:
                         value *= 2
                     loot += value
+                if rng.random() < MAT_FROM_TREASURE:
+                    self.mats += 1
             elif name == "enemy":
-                loot += m.ENEMY_LOOT
+                # 3.4 敵人戰利品和寶物一樣骰稀有度；3.5 一般敵人傷害 1–2，第 11 層起 +1
+                self.hp -= 1 + rng.randint(0, 1) + (floor - 1) // 10
+                if self.hp <= 0:
+                    self.died = True
+                    return "collapse", loot
+                value = m.rarity_value(meter, floor, rng) * (1 + self.mult * (floor - 1))
+                if meter >= m.GREED_THRESHOLD:
+                    value *= 2
+                loot += value
+                self.valor = min(10, self.valor + 1)
+                if rng.random() < MAT_FROM_ENEMY:
+                    self.mats += 1
             elif name == "event":
                 loot += m.EVENT_LOOT
                 if rng.random() < self.c("ITEM_FROM_EVENT"):
@@ -203,6 +258,12 @@ class Run:
                     if cond == "gate":
                         meter += GATE_METER
                         loot += GATE_LOOT
+                        self.hp -= 2 + rng.randint(0, 1) + (floor - 1) // 10
+                        self.valor = min(10, self.valor + 2)
+                        self.mats += 2
+                        if self.hp <= 0:
+                            self.died = True
+                            return "collapse", loot
 
             collapsed, meter = self.overflow(meter)
             if collapsed:
@@ -224,6 +285,7 @@ def simulate(target, stop_at, runs, rng, items, mult, cfg=None):
     flips_total = 0.0
     collapses = 0
     used = {k: 0 for k in ITEM_WEIGHTS}
+    mats_total = tickets_total = deaths = 0
     for _ in range(runs):
         run = Run(rng, items, mult, cfg)
         carried = 0.0
@@ -238,7 +300,12 @@ def simulate(target, stop_at, runs, rng, items, mult, cfg=None):
                 banked = carried + loot
                 break
             carried += loot
+            run.hp = min(MAX_HP, run.hp + DESCEND_HEAL)
         banked_total += banked
+        if result == "exit":
+            mats_total += run.mats
+            tickets_total += run.bosses
+        deaths += run.died
         flips_total += run.flips
         for k, v in run.used.items():
             used[k] += v
@@ -247,6 +314,9 @@ def simulate(target, stop_at, runs, rng, items, mult, cfg=None):
         "minutes": flips_total / runs * FLIP_SECONDS / 60,
         "collapse": collapses / runs,
         "used": {k: v / runs for k, v in used.items()},
+        "mats": mats_total / runs,
+        "deaths": deaths / runs,
+        "tickets": tickets_total / runs,
     }
 
 
@@ -275,10 +345,10 @@ ITEM_PRESETS = {
 def print_row(target, r):
     used = " ".join(f"{ITEM_NAMES[k]}{v:.1f}" for k, v in r["used"].items())
     print(f"  {target:>5}   {r['stop']:>6}%  {r['ev']:8.1f}  {r['minutes']:6.1f}分"
-          f"  {r['collapse']:5.0%}  {r['ev'] / r['minutes']:9.1f}   {used}")
+          f"  {r['collapse']:5.0%}  {r['deaths']:5.0%}  {r['ev'] / r['minutes']:9.1f}  {r['mats']:5.1f}  {r['tickets']:4.2f}   {used}")
 
 
-HEADER = "  目標層  最佳停手  平均入袋  平均時間  崩塌率  每分鐘入袋   每局用掉的道具"
+HEADER = "  目標層  最佳停手  平均入袋  平均時間  崩塌率  血盡率  每分鐘入袋  素材  扭蛋券   每局用掉的道具"
 
 
 def main():
