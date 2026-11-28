@@ -486,9 +486,60 @@ function pathSteps(fromK, toK) {                                  // 只走已�
   }
   return 99;
 }
-function returnCost() {
-  const steps = pathSteps(F.player, F.exit) + (has('deepDiver') ? 2 : 0) - 2 * has('boots');
-  return Math.max(0, steps) * STEP_COST;
+// 4.5 走路：每走一步量表 +2%，而且每一步都用「崩塌機率的一半」判定崩塌
+const WALK_RISK = .5;
+function walkPath(fromK, toK) {                                   // 沿著已翻開的格子，回傳經過的格子
+  if (fromK === toK) return [];
+  const prev = { [fromK]: null }; let frontier = [fromK];
+  while (frontier.length) {
+    const next = [];
+    for (const k of frontier) for (const n of neighbors(F.tiles[k])) {
+      const nk = key(n.q, n.r);
+      if (!n.open || nk in prev) continue;
+      prev[nk] = k;
+      if (nk === toK) { const path = []; for (let c = toK; c !== fromK; c = prev[c]) path.unshift(c); return path; }
+      next.push(nk);
+    }
+    frontier = next;
+  }
+  return null;
+}
+function walkPlan(toK) {
+  const path = walkPath(F.player, toK) || [];
+  const toExit = toK === F.exit;
+  return { path, steps: path.length + (toExit && has('deepDiver') ? 2 : 0), free: toExit ? 2 * has('boots') : 0 };
+}
+function walkOdds(plan) {                                          // 走到目的地不崩塌的機率
+  let m = F.meter, p = 1;
+  for (let i = 0; i < plan.steps; i++) {
+    if (i < plan.free) continue;
+    m += STEP_COST;
+    if (m >= 100) return 0;
+    p *= 1 - WALK_RISK * riskAt(m);
+  }
+  return p;
+}
+const walkCost = plan => Math.max(0, plan.steps - plan.free) * STEP_COST;
+function returnCost() { return walkCost(walkPlan(F.exit)); }
+const pct = p => p >= .995 ? '100%' : p < .01 && p > 0 ? '<1%' : Math.round(p * 100) + '%';
+async function walk(toK, reason) {
+  const plan = walkPlan(toK);
+  for (let i = 0; i < plan.steps; i++) {
+    if (plan.path[i]) F.player = plan.path[i];
+    if (i >= plan.free) {
+      F.meter += STEP_COST;
+      if (F.meter >= 100) {
+        if (useDecoy()) { F.meter = 90; await showReveal('🎭', '替身擋下了爆表', '', 'epic', 900); }
+        else { render(); await collapse(reason); return false; }
+      } else if (rnd() < WALK_RISK * riskAt(F.meter)) {
+        if (useDecoy()) { sfx.rare(); await showReveal('🎭', '替身擋下了崩塌', '繼續走', 'epic', 900); }
+        else { render(); await collapse(reason); return false; }
+      }
+    }
+    render(); tone(260 + Math.min(F.meter, 100) * 3, .05, 'square', .03); buzz(8);
+    await sleep(F.meter >= 70 ? 260 : 170);
+  }
+  return true;
 }
 function stairsKey() { return Object.keys(F.tiles).find(k => F.tiles[k].type === 'stairs'); }
 const canDescend = () => F.boss ? F.boss.dead : F.stairsFound && needsMet();
@@ -570,7 +621,7 @@ function render() {
   $('safeBar').style.width = safeLimit(f) + '%';
   $('greed').innerHTML = has('calmHeart') ? '冷靜之心：不會貪婪翻倍'
     : F.meter >= greedLine() ? '<span class="badge">貪婪中：寶物 ×2</span>' : `${greedLine()}% 起寶物 ×2`;
-  const rc = returnCost();
+  const exitPlan = walkPlan(F.exit), rc = walkCost(exitPlan), exitOdds = walkOdds(exitPlan);
   $('returnCost').textContent = '+' + rc;
 
   const need = F.need || [];
@@ -582,14 +633,15 @@ function render() {
   const down = $('btnDown'), ok = canDescend();
   down.disabled = busy || !ok;
   down.classList.toggle('ready', ok);
-  const toStairs = F.stairsFound ? pathSteps(F.player, stairsKey()) * STEP_COST : 0;
+  const stairsPlan = F.stairsFound ? walkPlan(stairsKey()) : null;
+  const toStairs = stairsPlan ? walkCost(stairsPlan) : 0;
   const missing = need.find(n => !needDone(n));
-  $('downSub').textContent = ok ? `走過去 +${toStairs}%` : F.boss ? '先擊敗王' : !F.stairsFound ? '找到下樓口' : `還缺 ${NEED_LABEL[missing]}`;
+  $('downSub').textContent = ok ? `走過去 +${toStairs}%｜成功 ${pct(walkOdds(stairsPlan))}` : F.boss ? '先擊敗王' : !F.stairsFound ? '找到下樓口' : `還缺 ${NEED_LABEL[missing]}`;
   const exitBtn = $('btnExit'), over = F.meter + rc >= 100;
   const crownLock = hasM('crown') && F.meter < 60;
   exitBtn.disabled = busy || !!has('blade') || crownLock;
   exitBtn.classList.toggle('warn', over && !has('blade'));
-  $('exitSub').textContent = has('blade') ? '無歸之刃：沒有退路' : crownLock ? '貪婪王冠：量表 60% 才能走' : over ? '回程會爆表！' : `入袋 ${Math.round(F.loot + R.carried)}`;
+  $('exitSub').textContent = has('blade') ? '無歸之刃：沒有退路' : crownLock ? '貪婪王冠：量表 60% 才能走' : over ? '回程會爆表！' : `入袋 ${Math.round(F.loot + R.carried)}｜回程成功 ${pct(exitOdds)}`;
 
   // 遺物
   const ids = Object.keys(R.relics);
@@ -1082,17 +1134,16 @@ async function collapse(reason) {
 async function evacuate() {
   if (busy || has('blade')) return;
   if (hasM('crown') && F.meter < 60) { toast('♛ 貪婪王冠：量表 60% 以上才能撤離'); return; }
-  const rc = returnCost(), m0 = F.meter;
+  const rc = returnCost(), m0 = F.meter, odds = walkOdds(walkPlan(F.exit));
   if (F.meter + rc >= 100 && !R.bag.includes('decoy')) {
     const v = await modal(`<h2>回程會爆表</h2><p>量表 ${Math.round(F.meter)}% + 回程 ${rc}% 會超過 100%，走回去就會崩塌。</p><button class="choice" data-v="y">還是要走</button><button class="choice primary" data-v="n">留下來想辦法</button>`);
     if (v !== 'y') return;
+  } else if (odds < .7 && !R.bag.includes('decoy')) {
+    const v = await modal(`<h2>回程很危險</h2><p>每走一步都可能崩塌。照現在的量表，平安走回撤離口的機率只有 <b>${pct(odds)}</b>。</p><button class="choice primary" data-v="y">賭一把，走回去</button><button class="choice" data-v="n">再想想</button>`);
+    if (v !== 'y') return;
   }
-  busy = true;
-  F.meter += rc;
-  if (F.meter >= 100) {
-    if (useDecoy()) { F.meter = 90; await showReveal('🎭', '替身擋下了爆表', '', 'epic', 900); }
-    else return collapse('回程途中崩塌了');
-  }
+  busy = true; render();
+  if (!await walk(F.exit, '回程途中崩塌了')) return;
   if (m0 >= 85) meta.flags.evac85 = true;
   const loot = Math.round(F.loot + R.carried);
   const sell = R.bag.reduce((s, it) => s + ITEM_SELL[ITEMS[it].rarity], 0);
@@ -1107,13 +1158,8 @@ async function evacuate() {
 }
 async function descend() {
   if (busy || !canDescend()) return;
-  busy = true;
-  const cost = pathSteps(F.player, stairsKey()) * STEP_COST;
-  F.meter += cost;
-  if (F.meter >= 100) {
-    if (useDecoy()) F.meter = 90;
-    else return collapse('走向下樓口時崩塌了');
-  }
+  busy = true; render();
+  if (!await walk(stairsKey(), '走向下樓口時崩塌了')) return;
   R.carried += F.loot;
   // 深潛者 20%、無歸之刃 30%：下樓時自動入袋
   const frac = (has('deepDiver') ? .2 : 0) + (has('blade') ? .3 : 0);

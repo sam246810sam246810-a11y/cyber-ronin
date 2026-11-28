@@ -32,6 +32,7 @@ import sim_meter as m
 # ---- 新增數值（初版，待原型驗證） -------------------------------------
 
 STEP_COST = 2              # 4.5 回程每走一步 +2%
+WALK_RISK = 0.5            # 4.5 回程每一步用崩塌機率的一半判定崩塌
 DIST_GROW = 0.5            # 每翻一格，離撤離口的距離 +1 的機率
 EXIT_OFFSET_FLOOR = 7      # 5.2 第 7 層起，撤離口和起點之間隔 1–3 格
 
@@ -207,12 +208,15 @@ class Run:
             if collapsed:
                 return "collapse", loot
 
-        # 走回撤離口：每步推高量表，不判定崩塌，推到 100% 就崩塌
-        meter += dist * STEP_COST
+        # 走回撤離口：每步量表 +2%，並用崩塌機率的一半判定崩塌（4.5）
         self.flips += dist * 0.3   # 走路比翻牌快，大約算 0.3 翻的時間
-        collapsed, meter = self.overflow(meter)
-        if collapsed:
-            return "collapse", loot
+        for _ in range(dist):
+            meter += STEP_COST
+            collapsed, meter = self.overflow(meter)
+            if collapsed:
+                return "collapse", loot
+            if self.rng.random() < WALK_RISK * m.collapse_chance(meter, floor) and not self.use("decoy"):
+                return "collapse", loot
         return "exit", loot
 
 
