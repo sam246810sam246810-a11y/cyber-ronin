@@ -88,6 +88,7 @@ body {
 .hex.peeking { stroke: var(--amber); stroke-width: .14; }
 .hex.myth { fill: #12060a; stroke: var(--danger); stroke-width: .16; animation: mythpulse .9s ease-in-out infinite; }
 @keyframes mythpulse { 50% { stroke: #000; stroke-opacity: .5; } }
+.hex.fogged { fill: var(--tile); stroke: var(--muted); stroke-dasharray: .15 .1; }
 .hex.boss { fill: color-mix(in srgb, var(--danger) 30%, var(--tile)); stroke: var(--danger); stroke-width: .12; }
 .power { font-size: .42px; font-family: var(--font-display); font-weight: 700; fill: var(--fg); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .glyph { font-size: .9px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
@@ -222,9 +223,9 @@ const TILES = [            // 3.1 / 4.5：出現比例、量表增加
   { type: 'event',    p: .15, gain: 4 },
   { type: 'clue',     p: .15, gain: 2 },
 ];
-const GAIN = { treasure: 5, enemy: 6, trap: 15, event: 4, clue: 2, stairs: 3, key: 3, pillar: 7, boss: 8, mythic: 5 };
-const ICON = { treasure: '💰', enemy: '👹', trap: '⚠️', event: '❓', clue: '🔍', stairs: '🕳️', key: '🗝️', exit: '🚪', start: '', pillar: '🗿', boss: '👑', mythic: '🔴', closed: '⛔' };
-const NAME = { treasure: '寶物', enemy: '敵人', trap: '陷阱', event: '事件', clue: '線索', stairs: '下樓口', key: '鑰匙', pillar: '封印柱', boss: '王', mythic: '神話', closed: '關閉的撤離口' };
+const GAIN = { treasure: 5, enemy: 6, trap: 15, event: 4, clue: 2, stairs: 3, key: 3, pillar: 7, boss: 8, mythic: 5, fog: 2, gate: 6, sealed: 5 };
+const ICON = { treasure: '💰', enemy: '👹', trap: '⚠️', event: '❓', clue: '🔍', stairs: '🕳️', key: '🗝️', exit: '🚪', start: '', pillar: '🗿', boss: '👑', mythic: '🔴', closed: '⛔', gate: '👺', sealed: '🔒' };
+const NAME = { treasure: '寶物', enemy: '敵人', trap: '陷阱', event: '事件', clue: '線索', stairs: '下樓口', key: '鑰匙', pillar: '封印柱', boss: '王', mythic: '神話', closed: '關閉的撤離口', gate: '守門者', sealed: '封印格' };
 const GREED = 70, SAFE_ZONE = 20, STEP_COST = 2, FLOOR_MULT = .10;
 const KEEP_FLOOR = .2, KEEP_CARRIED = .5;          // 4.3
 const RARITY_VALUE = { common: 10, rare: 20, epic: 40, legend: 80 };
@@ -240,8 +241,14 @@ const ITEMS = {            // 8.1（原型先做 4 種）
   stabilizer: { name: '穩定劑', icon: '🧪', rarity: 'rare', w: 35, desc: '量表 −20%' },
   warp:       { name: '撤離符', icon: '📜', rarity: 'rare', w: 20, desc: '瞬間回到撤離口，回程歸零' },
   decoy:      { name: '替身',   icon: '🎭', rarity: 'epic', w: 15, desc: '自動擋掉一次崩塌' },
+  sealKey:    { name: '封印鑰', icon: '🔑', rarity: 'rare', w: 10, desc: '打開一格 🔒 封印格', minFloor: 7 },
 };
 const ITEM_SELL = { rare: 10, epic: 25 };          // 8.4
+// 3.3 深層格子
+const FOG_FROM = 4, FOG_RATE = .15;     // 迷霧格：第 4 層起，一般格子有 15% 蓋著迷霧
+const SEAL_FROM = 7;                    // 封印格：第 7 層起每層一格
+const CHAIN_FROM = 10, CHAIN_RATE = .3; // 連鎖陷阱：第 10 層起，30% 的陷阱會連鎖
+const DOOR_METER = 50;                  // 第 5 節：第 10 層起，量表 ≥ 50% 才能開門
 const ITEM_FROM_RARE = .30;                        // 8.2
 const RELIC_FROM_RARE = .15, RELIC_FROM_EPIC = .50; // 8.8
 const BAG_SIZE = 3, MAX_HP = 10, RADIUS = 3;
@@ -357,7 +364,7 @@ function rollRarity(m, noLegend) {
   return rar;
 }
 function baseGain(type) {
-  if (type === 'enemy') return has('warGod') ? -3 : GAIN.enemy + (has('bloodPact') ? 3 : 0);
+  if (type === 'enemy' || type === 'gate') return has('warGod') ? -3 : GAIN[type] + (has('bloodPact') ? 3 : 0);
   if (type === 'event') return has('gamblerKing') ? 8 : GAIN.event;
   return GAIN[type] || 0;
 }
@@ -378,7 +385,21 @@ function treasureValue(rar, before) {
   return Math.round(v);
 }
 const isBossFloor = f => f % 5 === 0;                              // 5.1 每 5 層一個王層
-const floorNeedsKey = f => f >= 4 && !isBossFloor(f);             // 第 5 節（原型做到鑰匙條件）
+// 第 5 節 過關條件（下樓口以外還要達成的）
+function floorNeeds(f) {
+  if (isBossFloor(f) || f <= 3) return [];
+  if (f <= 6) return ['key'];
+  if (f <= 9) return ['key', 'gate'];
+  if (f <= 12) return ['door'];
+  return shuffle(['key', 'gate', 'door']).slice(0, 2);          // 13 層以後：隨機抽 2 種
+}
+const NEED_LABEL = { key: '🗝️ 鑰匙', gate: '👺 守門者', door: `量表 ≥${DOOR_METER}%` };
+const needDone = n => n === 'key' ? F.keyFound : n === 'gate' ? F.gateDone : n === 'door' ? F.meter >= DOOR_METER : true;
+const needsMet = () => (F.need || []).every(needDone);
+function randomItem() {
+  const pool = Object.fromEntries(Object.entries(ITEMS).filter(([, d]) => !d.minFloor || R.floor >= d.minFloor));
+  return pickW(pool, 'w');
+}
 // 5.1 王層
 const BOSS_BASE = 30, BOSS_STEP = 8;     // 第 5 層王戰力 30，之後每個王層 +8
 const PILLAR_CUT = 4, TILE_CUT = 1;      // 翻開封印柱 −4，其他格 −1
@@ -395,7 +416,7 @@ let meta = Object.assign({ vault: 0, best: 0, runs: 0, up: {}, chars: ['ronin'],
 function newRun() {
   const maxHp = MAX_HP + 2 * lvl('hp');
   R = { floor: meta.startFloor || 1, hp: maxHp, maxHp, char: meta.char || 'ronin', carried: 0, bag: [], relics: {}, legend: null, eventBonus: 0, banked: 0, mythics: [], events: 0, hourglassUsed: false, heartUsed: false, valor: 0 };
-  for (let i = 0; i < lvl('supply'); i++) R.bag.push(pickW(ITEMS, 'w'));
+  for (let i = 0; i < lvl('supply'); i++) R.bag.push(randomItem());
   newFloor();
 }
 function newFloor() {
@@ -419,19 +440,26 @@ function newFloor() {
     const far = rest.filter(t => hexDist(t, start) >= 2);
     pickOne(far).type = 'stairs';
   }
-  if (floorNeedsKey(f)) pickOne(rest.filter(t => !t.type)).type = 'key';
+  const need = floorNeeds(f);
+  if (need.includes('key')) pickOne(rest.filter(t => !t.type)).type = 'key';
+  if (need.includes('gate')) pickOne(rest.filter(t => !t.type)).type = 'gate';
+  if (f >= SEAL_FROM && !boss) { const t = pickOne(rest.filter(t => !t.type)); t.type = 'sealed'; t.known = true; }
   // 遺物會改變格子比例
   const mix = Object.fromEntries(TILES.map(t => [t.type, t.p]));
   if (has('warGod')) mix.enemy *= 2;
   if (has('gamblerKing')) mix.event *= 2;
   if (has('allSeeing')) { mix.treasure += mix.clue; mix.clue = 0; }
   for (const t of rest) if (!t.type) t.type = pickW(mix);
+  for (const t of rest) {
+    if (f >= FOG_FROM && !boss && t.type !== 'sealed' && rnd() < FOG_RATE) t.fog = true;
+    if (f >= CHAIN_FROM && t.type === 'trap' && rnd() < CHAIN_RATE) t.chain = true;
+  }
   // 6.5：蓋著的格子不顯示稀有度，稀有度在翻開的瞬間才決定
   if (R.char === 'thief') for (const t of rest) if (t.type === 'trap') t.known = true;
   for (let i = 0; i < has('oldMap') + lvl('memory'); i++) {
     const c = rest.filter(t => !t.known); if (c.length) pickOne(c).known = true;
   }
-  F = { tiles, meter: floorStart(f), loot: 0, player: startK, exit: exitK, keyFound: false, stairsFound: false, flips: 0,
+  F = { tiles, meter: floorStart(f), loot: 0, player: startK, exit: exitK, keyFound: false, stairsFound: false, flips: 0, need, gateDone: false,
         boss: boss ? { strength: Math.max(0, bossPower(f) - VALOR_CUT * (R.valor || 0)), max: bossPower(f), valorCut: VALOR_CUT * (R.valor || 0), dead: false } : null, echoUsed: false, rerollUsed: false,
         clues: 0, greedStreak: 0, myth: null, cluesDead: false, flash: false };
   if (valorUsed) R.valor = 0;                                     // 戰意在王層用掉
@@ -463,7 +491,7 @@ function returnCost() {
   return Math.max(0, steps) * STEP_COST;
 }
 function stairsKey() { return Object.keys(F.tiles).find(k => F.tiles[k].type === 'stairs'); }
-const canDescend = () => F.boss ? F.boss.dead : F.stairsFound && (!floorNeedsKey(R.floor) || F.keyFound);
+const canDescend = () => F.boss ? F.boss.dead : F.stairsFound && needsMet();
 
 // ============ 音效與震動 ============
 let actx;
@@ -510,10 +538,13 @@ function render() {
     if (!t.open && peekMode && can) cls += ' peeking';
     if (t.type === 'boss') cls += ' boss';
     if (t.type === 'mythic' && !t.open) cls += ' myth';
-    const glyph = t.open || t.known || t.type === 'boss' || (F.flash && t.type !== 'mythic') ? ICON[t.type] : '';
-    html += `<g class="cell ${can ? 'can' : ''}" data-k="${k}" transform="translate(${x},${y})">` +
+    if (t.fogged) cls += ' fogged';
+    let glyph = t.open || t.known || t.type === 'boss' || (F.flash && t.type !== 'mythic') ? ICON[t.type] : '';
+    if (glyph && t.type === 'trap' && t.chain && (t.open || F.flash)) glyph = '💀';
+    if (t.fogged) glyph = '🌫️';
+    html += `<g class="cell ${can || (t.fogged && !busy) ? 'can' : ''}" data-k="${k}" transform="translate(${x},${y})">` +
       `<polygon class="hex ${cls}" points="${pts}"/>` +
-      (glyph ? `<text class="glyph ${t.open || t.type === 'boss' ? '' : 'known'}"${t.type === 'boss' ? ' y="-.12"' : ''}>${glyph}</text>` : '') +
+      (glyph ? `<text class="glyph ${t.open || t.type === 'boss' || t.type === 'sealed' ? '' : 'known'}"${t.type === 'boss' ? ' y="-.12"' : ''}>${glyph}</text>` : '') +
       (t.type === 'boss' ? `<text class="power" y=".52">${F.boss.strength}</text>` : '') +
       (k === F.player ? `<polygon class="player" points="${pts}" transform="scale(.78)"/>` : '') + '</g>';
   }
@@ -542,19 +573,18 @@ function render() {
   const rc = returnCost();
   $('returnCost').textContent = '+' + rc;
 
-  const need = floorNeedsKey(f);
+  const need = F.need || [];
   $('goal').innerHTML = F.boss
     ? (F.boss.dead ? '目標：<b>✅ 王已擊敗</b>，可以下樓了'
       : `目標：擊敗 <b>👑 王</b>（戰力 <b class="num">${F.boss.strength}</b>，打它會受傷 <b class="num">${bossDamage()}</b>）<br>${F.boss.valorCut ? `⚔️ 戰意已削弱 −${F.boss.valorCut}｜` : ''}翻開 🗿 封印柱 −${PILLAR_CUT}，其他格 −${TILE_CUT}`)
-    : need
-    ? `目標：<b>${F.keyFound ? '✅' : ''}🗝️ 鑰匙</b> 和 <b>${F.stairsFound ? '✅' : ''}🕳️ 下樓口</b>`
-    : `目標：<b>${F.stairsFound ? '✅ ' : ''}找到 🕳️ 下樓口</b>`;
+    : '目標：' + [...need.map(n => `<b>${needDone(n) ? '✅' : ''}${NEED_LABEL[n]}</b>`), `<b>${F.stairsFound ? '✅' : ''}🕳️ 下樓口</b>`].join(' ＋ ');
 
   const down = $('btnDown'), ok = canDescend();
   down.disabled = busy || !ok;
   down.classList.toggle('ready', ok);
   const toStairs = F.stairsFound ? pathSteps(F.player, stairsKey()) * STEP_COST : 0;
-  $('downSub').textContent = ok ? `走過去 +${toStairs}%` : F.boss ? '先擊敗王' : need && F.stairsFound ? '還缺鑰匙' : '找到下樓口';
+  const missing = need.find(n => !needDone(n));
+  $('downSub').textContent = ok ? `走過去 +${toStairs}%` : F.boss ? '先擊敗王' : !F.stairsFound ? '找到下樓口' : `還缺 ${NEED_LABEL[missing]}`;
   const exitBtn = $('btnExit'), over = F.meter + rc >= 100;
   const crownLock = hasM('crown') && F.meter < 60;
   exitBtn.disabled = busy || !!has('blade') || crownLock;
@@ -611,6 +641,7 @@ async function gainItem(name) {
 function useItem(i) {
   const it = R.bag[i]; if (!it || busy) return;
   if (it === 'decoy') { toast('替身會在崩塌時自動觸發'); return; }
+  if (it === 'sealKey') { toast('點一格 🔒 封印格就會用掉封印鑰'); return; }
   if (it === 'peek') { peekMode = !peekMode; toast(peekMode ? '點一格要透視的格子' : '取消透視'); render(); return; }
   if (it === 'stabilizer') {
     if (has('greedHeart')) { toast('❤️‍🔥 貪婪之心：穩定劑對你無效'); return; }
@@ -694,7 +725,7 @@ async function runEvent() {
       }
     }
   } else if (kind === 'merchant') {
-    const it = pickW(ITEMS, 'w');
+    const it = randomItem();
     const price = lvl('contacts') ? 1 : 2;
     const v = await modal(`<h2>🧳 流浪商人</h2><p>「${price} 點血換一個 ${ITEMS[it].icon} ${ITEMS[it].name}，要不要？」<br>${ITEMS[it].desc}。</p><button class="choice primary" data-v="y" ${R.hp <= price ? 'disabled' : ''}>付 ${price} 血交換</button><button class="choice" data-v="n">不要</button>`);
     if (v === 'y' && R.hp > price) { R.hp -= price; await gainItem(it); }
@@ -708,7 +739,7 @@ async function runEvent() {
     const heal = Math.min(3, R.maxHp - R.hp); R.hp += heal;
     sfx.common(); await showReveal('⛲', '湧泉', heal ? `回復 ${heal} 血` : '血量已滿', '', 800);
   } else {
-    const it = pickW(ITEMS, 'w');
+    const it = randomItem();
     sfx.rare(); await showReveal(ITEMS[it].icon, '旅人的遺物', ITEMS[it].name, ITEMS[it].rarity, 800);
     await gainItem(it);
   }
@@ -722,9 +753,13 @@ async function runEvent() {
 // ============ 翻牌 ============
 async function flip(k) {
   const t = F.tiles[k];
-  if (busy || !t || !flippable(t)) return;
-  if (t.type === 'boss') return fightBoss(t, k);
+  if (busy || !t) return;
+  const fogTap = !!t.fogged;                                      // 迷霧格的第二次點擊
+  if (!fogTap && !flippable(t)) return;
+  if (t.type === 'boss' && !fogTap) return fightBoss(t, k);
+  if (t.type === 'sealed' && !R.bag.includes('sealKey')) { toast('🔒 要用 🔑 封印鑰才能打開'); return; }
   if (peekMode) {
+    if (fogTap) { toast('迷霧格要再點一次才看得到'); return; }
     if (t.known) { toast('這格已經看得到了'); return; }
     peekMode = false;
     R.bag.splice(R.bag.indexOf('peek'), 1);
@@ -755,7 +790,19 @@ async function flip(k) {
     if (d === 6) tileMult = 6;
   }
   F.player = k;
-  const ok = await openTile(t, true);
+  let ok;
+  if (t.fog && !fogTap) {
+    // 第一次點迷霧格：只會掀開迷霧，還要再點一次
+    t.open = true; t.fogged = true; t.fog = false; F.flips++;
+    F.meter += gainFor('fog');
+    tone(240, .3, 'sine', .05); buzz(15);
+    await showReveal('🌫️', '迷霧', '再點一次才看得到裡面', '', 650);
+    ok = await checkOverflow();
+  } else {
+    if (fogTap) t.fogged = false;
+    if (t.type === 'sealed') R.bag.splice(R.bag.indexOf('sealKey'), 1);
+    ok = await openTile(t, true);
+  }
   tileMult = 1;
   if (!ok) return;
   F.greedStreak = before >= GREED ? F.greedStreak + 1 : 0;
@@ -775,6 +822,18 @@ async function openTile(t, primary) {
   if (!primary) render();
   if (t.type === 'mythic') {
     await gainMyth(t);
+  } else if (t.type === 'sealed') {
+    await openSealed(before);
+  } else if (t.type === 'gate') {
+    const base = 2 + Math.floor(rnd() * 3) + Math.floor((R.floor - 1) / 4);
+    const dmg = Math.max(0, base - has('armor')) * (has('warGod') ? 2 : 1);
+    const v = Math.round(treasureValue('epic', before) * (1 + .15 * has('knife')) * (has('bloodPact') ? 2 : 1) * tileMult);
+    R.hp -= dmg; F.loot += v; sfx.bad(); buzz([60, 40, 120]); shakeBoard();
+    if (R.hp <= 0) { R.hp = 0; await showReveal('👺', '被守門者擊倒', `受傷 −${dmg} 血`, 'bad', 800); await collapse('你倒在守門者面前'); return false; }
+    F.gateDone = true;
+    R.valor = Math.min(VALOR_MAX, R.valor + 2);
+    await sleep(150); sfx.epic();
+    await showReveal('👺', `擊敗守門者｜史詩戰利品 +${v}`, `受傷 −${dmg} 血｜⚔️ 戰意 +2`, 'epic', 1200);
   } else if (t.type === 'treasure') {
     await openTreasure(before);
   } else if (t.type === 'enemy') {
@@ -792,13 +851,22 @@ async function openTile(t, primary) {
     if (rar !== 'common') { await sleep(150); sfx[rar](); }
     await showReveal('👹', `擊敗敵人｜${RARITY_NAME[rar]}戰利品 +${v}`, notes.join('｜'), rar === 'common' ? 'bad' : rar, rar === 'epic' ? 1100 : 850);
     if (rnd() < ENEMY_ITEM) {
-      const it = pickW(ITEMS, 'w');
+      const it = randomItem();
       sfx.rare(); await showReveal(ITEMS[it].icon, `敵人掉落：${ITEMS[it].name}`, '', ITEMS[it].rarity, 700);
       await gainItem(it);
     }
   } else if (t.type === 'trap') {
     sfx.bad(); buzz([80, 40, 80]); shakeBoard();
-    await showReveal('⚠️', '陷阱！', `量表 +${GAIN.trap}%`, 'bad', 800);
+    await showReveal(t.chain ? '💀' : '⚠️', t.chain ? '連鎖陷阱！' : '陷阱！', `量表 +${gainFor('trap')}%`, 'bad', 800);
+    if (t.chain) {
+      // 連鎖陷阱：一起觸發周圍還蓋著的陷阱
+      const linked = neighbors(t).filter(x => !x.open && x.type === 'trap');
+      for (const x of linked) { x.open = true; x.fog = false; F.meter += gainFor('trap'); }
+      if (linked.length) {
+        render(); sfx.collapse(); buzz([120, 60, 120, 60, 200]); shakeBoard();
+        await showReveal('💀', `連鎖引爆 ${linked.length} 個陷阱`, `量表再 +${gainFor('trap') * linked.length}%`, 'bad', 1000);
+      }
+    }
     if (has('trapHunter')) {
       const rar = rollRarity(before, true), v = treasureValue(rar, before);
       F.loot += v; sfx[rar]();
@@ -819,7 +887,7 @@ async function openTile(t, primary) {
     }
   } else if (t.type === 'stairs') {
     F.stairsFound = true; sfx.rare(); buzz(30);
-    await showReveal('🕳️', '找到下樓口', floorNeedsKey(R.floor) && !F.keyFound ? '還需要鑰匙' : '可以往下走了', 'rare', 800);
+    await showReveal('🕳️', '找到下樓口', needsMet() ? '可以往下走了' : '還有過關條件沒達成', 'rare', 800);
   } else if (t.type === 'pillar') {
     F.boss.strength = Math.max(0, F.boss.strength - PILLAR_CUT);
     sfx.rare(); buzz([20, 20, 40]);
@@ -836,7 +904,7 @@ async function openTile(t, primary) {
 
   // 連鎖引信：陷阱一次翻開周圍最多 3 格，不判定崩塌
   if (primary && t.type === 'trap' && has('chainFuse')) {
-    const around = shuffle(neighbors(t).filter(x => !x.open && x.type !== 'boss')).slice(0, 3);
+    const around = shuffle(neighbors(t).filter(x => !x.open && x.type !== 'boss' && x.type !== 'sealed')).slice(0, 3);
     if (around.length) {
       sfx.epic(); buzz([30, 30, 30, 30]);
       await showReveal('🧨', '連鎖引信', `一次翻開 ${around.length} 格`, 'legend', 800);
@@ -852,7 +920,7 @@ async function openTreasure(before) {
   if (rar === 'rare') {
     const x = rnd();
     if (x < ITEM_FROM_RARE) {
-      const it = pickW(ITEMS, 'w');
+      const it = randomItem();
       sfx.rare(); buzz(30);
       await showReveal(ITEMS[it].icon, ITEMS[it].name, '稀有道具', 'rare', 700);
       return gainItem(it);
@@ -868,6 +936,16 @@ async function openTreasure(before) {
   const shown = rar === 'legend' ? 'epic' : rar;
   const ms = await fanfare(shown);
   await showReveal('💰', `${RARITY_NAME[shown]}寶物 +${v}`, tags.join('｜'), shown === 'common' ? '' : shown, ms);
+}
+async function openSealed(before) {
+  // 3.3 封印格：一定是史詩以上
+  const x = rnd();
+  if (x < .15) { const pool = relicPool('legend'); if (pool.length) return grantRelic(pickOne(pool)); }
+  if (x < .6) { const pool = relicPool('epic'); if (pool.length) return grantRelic(pickOne(pool)); }
+  const v = Math.round(treasureValue('epic', before) * 1.5 * tileMult);
+  F.loot += v;
+  const ms = await fanfare('epic');
+  await showReveal('🔒', `封印寶藏 +${v}`, '史詩 ×1.5', 'epic', ms);
 }
 async function checkOverflow() {
   if (F.meter < 100) return true;
@@ -894,7 +972,7 @@ async function maybeSpawnMyth() {
   const all = Object.values(F.tiles).filter(normal);
   const near = all.filter(flippable);
   const t = pickOne(near.length ? near : all); if (!t) return;
-  t.type = 'mythic'; t.mythic = pickOne(pool); t.known = false;
+  t.type = 'mythic'; t.mythic = pickOne(pool); t.known = false; t.fog = false; t.chain = false;
   F.myth = key(t.q, t.r);
   render();
   // 預兆：心跳聲、震動、畫面輕微晃動（6.5 唯一看得到的例外）
@@ -954,7 +1032,7 @@ async function fightBoss(t, k) {
   F.loot += val;
   const ms = await fanfare('epic');
   await showReveal('💰', `王的寶藏 +${val}`, '史詩', 'epic', ms + 200);
-  const it = pickW(ITEMS, 'w');
+  const it = randomItem();
   await showReveal(ITEMS[it].icon, ITEMS[it].name, '王的遺留物', ITEMS[it].rarity, 800);
   await gainItem(it);
   await chooseRelic('👑 王的遺物');
@@ -1043,7 +1121,13 @@ async function descend() {
   buzz(40); tone(220, .3, 'sine', .08); tone(165, .4, 'sine', .08, .2);
   newFloor();
   busy = false; render();
-  const note = isBossFloor(R.floor) ? '👑 王層！翻開封印柱削弱王，擊敗它才能下樓。' : R.floor === 4 ? '從這層起，要先找到 🗝️ 鑰匙才能下樓。' : '';
+  const notes = {
+    4: '從這層起要先找到 🗝️ 鑰匙；有些格子會蓋著 🌫️ 迷霧。',
+    7: '從這層起還要擊敗 👺 守門者；🔒 封印格要用 🔑 封印鑰打開。',
+    10: `從這層起量表要 ≥${DOOR_METER}% 才能開門；小心 💀 連鎖陷阱。`,
+    13: '從這層起過關條件隨機抽 2 種。',
+  };
+  const note = isBossFloor(R.floor) ? '👑 王層！翻開封印柱削弱王，擊敗它才能下樓。' : notes[R.floor] || '';
   toast(`第 ${R.floor} 層｜起始量表 ${Math.round(F.meter)}%${bankedNow ? `｜自動入袋 ${bankedNow}` : ''}　${note}`, 2800);
 }
 
@@ -1106,7 +1190,9 @@ $('relics').addEventListener('click', showRelicList);
 const saved = store.get('fd.run');
 if (saved && saved.R && saved.F) {
   R = Object.assign({ relics: {}, legend: null, eventBonus: 0, banked: 0, maxHp: MAX_HP, char: 'ronin', mythics: [], events: 0, hourglassUsed: false, heartUsed: false, valor: 0 }, saved.R);
-  F = saved.F; render();
+  F = saved.F;
+  if (!F.need) { F.need = floorNeeds(R.floor); F.gateDone = false; }
+  render();
 } else {
   newRun(); render();
   camp();
