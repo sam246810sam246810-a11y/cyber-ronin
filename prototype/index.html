@@ -3461,7 +3461,8 @@ function questsHtml() {
     <button class="tile" data-v="view:titles"><img src="${sprUrl('ui-title')}" alt=""><span class="nm">稱號</span></button>
     <button class="tile" data-v="view:tower"><img src="${sprUrl('ui-tower')}" alt=""><span class="nm">挑戰塔</span></button>
     <button class="tile" data-v="view:weekly"><img src="${sprUrl('boss-' + WEEKLY.kind)}" alt=""><span class="nm">每週王</span></button>
-    <button class="tile" data-v="tutreset"><img src="${sprUrl(TUT_GUIDE)}" alt=""><span class="nm">重看教學</span></button></div>
+    <button class="tile" data-v="tutreset"><img src="${sprUrl(TUT_GUIDE)}" alt=""><span class="nm">重看教學</span></button>
+    <button class="tile" data-v="wipe"><img src="${sprUrl('trap')}" alt=""><span class="nm">重置存檔</span></button></div>
     <button class="choice back" data-v="view:hub">◀ 返回</button>`;
 }
 function achHtml() {
@@ -4371,6 +4372,18 @@ async function camp() {
     if (kind === 'story') { $('modal').hidden = true; await storyScene(a, +b); continue; }
     if (kind === 'codexrw') { codexClaim(a, b); store.set('fd.meta', meta); continue; }
     if (kind === 'title') { meta.title = a; store.set('fd.meta', meta); continue; }
+    if (kind === 'wipe') {                                          // 重置存檔：確認兩次，清掉本機存檔（和自己的每週王分數）後重新開始
+      const v1 = await modal(`<div class="info"><img class="big-ic" src="${sprUrl('trap')}" alt=""><h2>重置存檔？</h2><p>角色、服裝、金幣、扭蛋幣、寵物、設施、圖鑑、紀錄……全部都會清空，從頭開始。這個動作沒辦法復原。</p></div><button class="choice" data-v="no">算了</button><button class="choice primary" data-v="yes">確定重置</button>`);
+      if (v1 === 'yes') {
+        const v2 = await modal(`<div class="info"><h2>真的要全部清空嗎？</h2><p>最後確認一次。</p></div><button class="choice primary" data-v="no">不要，保留存檔</button><button class="choice" data-v="yes">清空，重新開始</button>`);
+        if (v2 === 'yes') {
+          try { if (LB.db && LB.uid) await LB.db.doc('lb/' + LB.uid).delete(); } catch {}
+          store.del('fd.run'); store.del('fd.meta');
+          meta = null; location.reload(); return;
+        }
+      }
+      view = 'quests'; continue;
+    }
     if (kind === 'tutreset') { meta.tut = {}; store.set('fd.meta', meta); toast('教學會在遇到時重新出現', 1600); view = 'hub'; continue; }
     if (kind === 'go') break;
     if (kind === 'daily') { if (!dailyDone()) { challenge = today(); break; } continue; }
