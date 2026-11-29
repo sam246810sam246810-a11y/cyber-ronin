@@ -1156,7 +1156,8 @@ const shuffle = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i
 const key = (q, r) => q + ',' + r;
 const DIRS = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
 const hexDist = (a, b) => (Math.abs(a.q - b.q) + Math.abs(a.r - b.r) + Math.abs(a.q + a.r - b.q - b.r)) / 2;
-const sleep = ms => new Promise(r => setTimeout(r, ms));
+let SIM = false;                                                  // 數值模擬用：跳過所有等待
+const sleep = ms => SIM ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
@@ -3515,7 +3516,7 @@ const XQUESTS = {
   flips30: { icon: 'treasure',   name: '勤勞的精靈', desc: '一局翻開 30 格',          need: 30, get: () => (R.stats || {}).flips || 0 },
   events3: { icon: 'event',      name: '節日熱鬧',   desc: '一局完成 3 個事件',       need: 3,  get: () => (R.stats || {}).events || 0 },
 };
-const XQ_REWARD = 15;
+const XQ_REWARD = 25;                                              // 經濟模擬後從 15 調高：每天 3 個任務 75 雪花，活動期間換得到限定服裝
 function xqToday() {
   const d = today(); meta.xq = meta.xq || {};
   if (meta.xq.date !== d) { const g = mulberry32(hashStr(d + ':xq')), ids = Object.keys(XQUESTS); const pick = []; while (pick.length < 3) { const id = ids[Math.floor(g() * ids.length)]; if (!pick.includes(id)) pick.push(id); } meta.xq = { date: d, ids: pick, best: {}, done: {} }; }
@@ -3893,7 +3894,7 @@ async function petEvolve(id) {
 function petFx(key) { if (!R || !R.pet || R.tower) return 0; return PETS[R.pet.id].fx(R.pet.lv)[key] || 0; }
 function rollEgg(type) {                                         // 翻到敵人、寶物時低機率撿到蛋；精英、守門者、王比較容易
   const c = { treasure: .012, enemy: .02, gate: .08, sealed: .08, coffin: .03, iceChest: .03 }[type] || 0;
-  if (!c || rnd() >= c * (1 + R.floor * .03)) return;
+  if (!c || rnd() >= c * (.45 + R.floor * .05)) return;          // 經濟模擬後調整：第 1 層約原本的一半，第 11 層起才比原本多
   (meta.eggs = meta.eggs || []).push({ left: EGG_RUNS }); R.eggs = (R.eggs || 0) + 1; store.set('fd.meta', meta);
   sfx.epic(); toast('🥚 撿到一顆寵物蛋！冒險 2 趟後就會孵化', 2200);
 }
@@ -3982,10 +3983,10 @@ function initTownScroll() {
 }
 // 5.22 小鎮發展：用金庫的金幣蓋設施，每個 3 級；蓋好的設施會出現在小鎮廣場
 const FACILITIES = {
-  spring: { icon: 'fac-spring', name: '溫泉',   cost: [3000, 9000, 25000],  floor: [0, 8, 15], fx: l => `下樓回血 +${l}`, x: 14, y: 74 },
-  tavern: { icon: 'fac-tavern', name: '酒館',   cost: [4000, 12000, 30000], floor: [0, 8, 15], fx: l => `出發時多帶 ${[0, 1, 1, 2][l]} 個道具${l >= 2 ? `、最大血量 +${l - 1}` : ''}`, x: 86, y: 74 },
-  well:   { icon: 'fac-well',   name: '許願池', cost: [2500, 8000, 20000],  floor: [0, 6, 12], fx: l => `每天許願一次：金幣，${[0, 10, 20, 30][l]}% 機率得到扭蛋幣`, x: 20, y: 99 },
-  market: { icon: 'fac-market', name: '市集',   cost: [5000, 15000, 35000], floor: [0, 10, 18], fx: l => `寶物價值 +${l * 2}%、黑市打 ${10 - l * 1.5} 折`, x: 80, y: 99 },
+  spring: { icon: 'fac-spring', name: '溫泉',   cost: [1800, 9000, 25000],  floor: [0, 8, 15], fx: l => `下樓回血 +${l}`, x: 14, y: 74 },
+  tavern: { icon: 'fac-tavern', name: '酒館',   cost: [2500, 12000, 30000], floor: [0, 8, 15], fx: l => `出發時多帶 ${[0, 1, 1, 2][l]} 個道具${l >= 2 ? `、最大血量 +${l - 1}` : ''}`, x: 86, y: 74 },
+  well:   { icon: 'fac-well',   name: '許願池', cost: [1500, 8000, 20000],  floor: [0, 6, 12], fx: l => `每天許願一次：金幣，${[0, 10, 20, 30][l]}% 機率得到扭蛋幣`, x: 20, y: 99 },
+  market: { icon: 'fac-market', name: '市集',   cost: [3000, 15000, 35000], floor: [0, 10, 18], fx: l => `寶物價值 +${l * 2}%、黑市打 ${10 - l * 1.5} 折`, x: 80, y: 99 },
 };
 const facLv = id => (meta.fac || {})[id] || 0;
 function buildHtml() {
