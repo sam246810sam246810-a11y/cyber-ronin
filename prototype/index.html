@@ -67,6 +67,9 @@ button { font-family: var(--font); }
 .stats .combo.pop { animation: combopop .35s steps(3); }
 .stats .combo.lost { color: var(--danger); animation: shake .3s steps(3); }
 @keyframes combopop { 50% { transform: scale(1.35); } }
+.sndbtn { width: 30px; height: 30px; padding: 3px; border: 0; background: rgba(0,0,0,.35); box-shadow: inset 0 0 0 2px var(--ink, #1a0f24); cursor: pointer; flex: none; }
+.sndbtn svg, .hub-btn.snd svg { width: 100%; height: 100%; image-rendering: pixelated; }
+.hub-btn.snd svg { width: 48px; height: 48px; }
 .stats { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 28px; font-size: 16px; }
 .st { display: inline-flex; align-items: center; gap: 3px; }
 .st img { width: 24px; height: 24px; }
@@ -448,6 +451,7 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
     <span class="st" id="valor" title="戰意" hidden><img src="sprites/ui-swords.png" alt="戰意"><b id="valorNo">0</b></span>
     <button class="modchip" id="modChip" hidden aria-label="樓層修飾"><img id="modImg" src="sprites/fog.png" alt=""></button>
     <span class="goal" id="goal"></span>
+    <button class="sndbtn" id="btnSnd" aria-label="聲音"></button>
   </div>
   <div class="hidden-stats"><span id="floorTag"></span><span id="vault"></span><span id="greed"></span><span id="returnCost"></span></div>
   <div class="board" id="board">
@@ -665,7 +669,7 @@ function comboFx(cls) { const el = $('combo'); if (!el) return; el.classList.rem
 async function settleCombo(lootBefore, neutral) {
   if (comboBroken) {
     const lost = R.combo || 0; R.combo = 0; comboBroken = false;
-    if (lost >= 3) { render(); $('combo').hidden = false; $('comboNo').textContent = lost; comboFx('lost'); toast(`連翻中斷（${lost}）`); }
+    if (lost >= 3) { render(); $('combo').hidden = false; $('comboNo').textContent = lost; comboFx('lost'); sfx.comboBreak(); toast(`連翻中斷（${lost}）`); }
     return;
   }
   if (neutral) return;                                           // 第一次點迷霧格：不加也不斷
@@ -673,7 +677,7 @@ async function settleCombo(lootBefore, neutral) {
   if (bonus && got > 0) { const extra = Math.round(got * bonus); F.loot += extra; if (extra) toast(`連翻 +${extra}`, 900); }
   R.combo = (R.combo || 0) + 1;
   statMax('maxCombo', R.combo);
-  render(); comboFx('pop');
+  render(); comboFx('pop'); sfx.combo(R.combo);
   if (R.combo % COMBO_STEP === 0) {
     reduceMeter(COMBO_CALM, 0); sfx.rare(); buzz([20, 20, 40]);
     await showReveal('⚡', `${R.combo} 連翻！`, `量表 −${COMBO_CALM}%｜戰利品 +${Math.round(comboBonus(R.combo) * 100)}%`, R.combo >= 10 ? 'epic' : 'rare', 800);
@@ -1030,28 +1034,171 @@ async function walk(toK, reason) {
 function stairsKey() { return Object.keys(F.tiles).find(k => F.tiles[k].type === 'stairs'); }
 const canDescend = () => F.boss ? F.boss.dead : F.stairsFound && needsMet();
 
-// ============ 音效與震動 ============
-let actx;
-function tone(freq, dur = .08, type = 'triangle', vol = .08, delay = 0) {
-  try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + delay;
-    o.type = type; o.frequency.setValueAtTime(freq, t0);
-    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
-    o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + dur + .02);
-  } catch {}
+// ============ 音效與背景音樂（全部用 Web Audio 即時合成，沒有音檔） ============
+let actx, master, musicBus, sfxBus, musicFilter, noiseBuf;
+const SND_MODES = ['all', 'sfx', 'off'];
+const sndMode = () => (meta && meta.snd) || 'all';
+function audio() {
+  if (actx) return actx;
+  actx = new (window.AudioContext || window.webkitAudioContext)();
+  const comp = actx.createDynamicsCompressor();
+  comp.threshold.value = -14; comp.ratio.value = 4;
+  master = actx.createGain(); master.connect(comp).connect(actx.destination);
+  sfxBus = actx.createGain(); sfxBus.connect(master);
+  musicFilter = actx.createBiquadFilter(); musicFilter.type = 'lowpass'; musicFilter.frequency.value = 2600;
+  musicBus = actx.createGain(); musicBus.gain.value = 0; musicBus.connect(musicFilter).connect(master);
+  noiseBuf = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
+  const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  applySnd();
+  return actx;
 }
+function applySnd() {
+  if (!actx) return;
+  const m = sndMode(), t = actx.currentTime;
+  sfxBus.gain.setTargetAtTime(m === 'off' ? 0 : 1, t, .02);
+  musicBus.gain.setTargetAtTime(m === 'all' ? MUSIC_VOL : 0, t, .3);
+  const b = $('btnSnd'); if (b) { b.innerHTML = sndIcon(m); b.title = SND_NAME[m]; }
+}
+const MUSIC_VOL = 1.4;
+const SND_NAME = { all: '聲音：全開', sfx: '聲音：只有音效', off: '聲音：靜音' };
+function sndIcon(m) {                                              // 像素喇叭
+  const r = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+  let s = r(1, 6, 3, 4, '#f0c040') + r(4, 5, 1, 6, '#f0c040') + r(5, 4, 1, 8, '#f0c040') + r(6, 3, 2, 10, '#f0c040');
+  if (m === 'off') s += r(10, 5, 1, 1, '#e04040') + r(11, 6, 1, 1, '#e04040') + r(12, 7, 2, 2, '#e04040') + r(14, 6, 1, 1, '#e04040') + r(15, 5, 1, 1, '#e04040') + r(11, 9, 1, 1, '#e04040') + r(10, 10, 1, 1, '#e04040') + r(14, 9, 1, 1, '#e04040') + r(15, 10, 1, 1, '#e04040');
+  else { s += r(10, 6, 1, 4, '#fff'); if (m === 'all') s += r(12, 4, 1, 1, '#fff') + r(13, 5, 1, 6, '#fff') + r(12, 11, 1, 1, '#fff'); }
+  return `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${s}</svg>`;
+}
+function cycleSnd() {
+  meta.snd = SND_MODES[(SND_MODES.indexOf(sndMode()) + 1) % SND_MODES.length];
+  store.set('fd.meta', meta); audio(); actx.resume && actx.resume(); applySnd(); toast(SND_NAME[meta.snd], 1000);
+  if (meta.snd === 'all') updateMusic(true);
+}
+// 一個合成音：type 波形，可以滑音（to），attack 淡入
+function voice(freq, t, dur, vol, type = 'triangle', bus = sfxBus, to = 0, attack = .004) {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(bus); o.start(t); o.stop(t + dur + .02);
+}
+// 雜訊：爆炸、刷牌、鼓
+function noise(t, dur, vol, freq = 2000, ftype = 'bandpass', bus = sfxBus, to = 0) {
+  const s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+  s.buffer = noiseBuf; f.type = ftype; f.frequency.setValueAtTime(freq, t); f.Q.value = ftype === 'bandpass' ? 1.2 : .7;
+  if (to) f.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  s.connect(f).connect(g).connect(bus); s.start(t, Math.random() * .5); s.stop(t + dur + .02);
+}
+function kick(t, vol, bus = sfxBus) { voice(150, t, .18, vol, 'sine', bus, 42, .002); }
+// 舊介面：tone(頻率, 長度, 波形, 音量, 延遲)
+function tone(freq, dur = .08, type = 'triangle', vol = .08, delay = 0) {
+  try { audio(); voice(freq, actx.currentTime + delay, dur, vol, type); } catch {}
+}
+const at = (d = 0) => actx.currentTime + d;
+const play = fn => { try { audio(); if (sndMode() !== 'off') fn(); } catch {} };
 const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
 const sfx = {
-  flip() { tone(320, .05, 'square', .04); },
-  common() { tone(660, .1); },
-  rare() { tone(660, .1); tone(880, .14, 'triangle', .08, .09); },
-  epic() { [523, 659, 784, 1047].forEach((f, i) => tone(f, .18, 'triangle', .09, i * .09)); },
-  legend() { [392, 523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .26, 'triangle', .1, i * .11)); tone(131, 1.2, 'sine', .08, .1); },
-  bad() { tone(140, .25, 'sawtooth', .07); },
-  collapse() { tone(90, .6, 'sawtooth', .12); tone(60, .8, 'square', .08, .1); },
-  bank() { [784, 988, 1175].forEach((f, i) => tone(f, .15, 'sine', .08, i * .07)); },
+  click() { play(() => voice(1400, at(), .03, .03, 'square')); },
+  flip() { play(() => { noise(at(), .09, .18, 2500, 'bandpass', sfxBus, 6000); voice(300, at(.02), .06, .035, 'square', sfxBus, 420); }); },
+  common() { play(() => { voice(1319, at(), .08, .06, 'square'); voice(1760, at(.07), .22, .06, 'square'); }); },   // 叮叮：撿到錢
+  rare() { play(() => [988, 1319, 1760].forEach((f, i) => voice(f, at(i * .07), .2, .06, 'square'))); },
+  epic() { play(() => { [523, 659, 784, 1047].forEach((f, i) => voice(f, at(i * .09), .22, .08, 'square')); voice(262, at(), .5, .08, 'triangle'); noise(at(.3), .4, .05, 8000, 'highpass'); }); },
+  legend() { play(() => { [392, 523, 659, 784, 1047, 1319].forEach((f, i) => voice(f, at(i * .11), .3, .08, 'square')); [131, 165, 196].forEach(f => voice(f, at(.1), 1.4, .06, 'triangle')); noise(at(.6), 1, .06, 9000, 'highpass'); }); },
+  bad() { play(() => { kick(at(), .35); noise(at(), .14, .25, 900, 'lowpass'); voice(160, at(), .25, .06, 'sawtooth', sfxBus, 70); }); },          // 被打
+  trap() { play(() => { noise(at(), .7, .45, 3000, 'lowpass', sfxBus, 120); kick(at(), .45); voice(220, at(), .4, .07, 'sawtooth', sfxBus, 55); }); },   // 爆炸
+  slash() { play(() => { noise(at(), .12, .3, 1800, 'bandpass', sfxBus, 7000); voice(700, at(.02), .08, .05, 'square', sfxBus, 1400); }); },
+  block() { play(() => { voice(1800, at(), .12, .06, 'square', sfxBus, 1200); voice(2400, at(), .2, .04, 'triangle'); }); },
+  collapse() { play(() => { noise(at(), 2.2, .55, 600, 'lowpass', sfxBus, 60); [90, 67, 50].forEach((f, i) => kick(at(i * .35), .5)); voice(110, at(), 1.6, .08, 'sawtooth', sfxBus, 40); }); musicHold(3); },
+  bank() { play(() => { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => voice(f, at(i * .1), i === 5 ? .6 : .14, .08, 'square')); for (let i = 0; i < 8; i++) voice(1600 + Math.random() * 1200, at(.3 + i * .06), .1, .03, 'square'); }); musicHold(2); },
+  heal() { play(() => [784, 988, 1175, 1568].forEach((f, i) => voice(f, at(i * .06), .25, .04, 'sine'))); },
+  descend() { play(() => { for (let i = 0; i < 4; i++) { noise(at(i * .16), .06, .2, 500, 'lowpass'); voice(392 / (1 + i * .25), at(i * .16), .2, .05, 'triangle'); } }); },
+  combo(n) { play(() => { const f = 440 * Math.pow(2, Math.min(n, 20) / 12); voice(f, at(), .08, .05, 'square'); voice(f * 1.5, at(.06), .12, .04, 'square'); }); },
+  comboBreak() { play(() => [660, 523, 392, 262].forEach((f, i) => voice(f, at(i * .06), .12, .05, 'square'))); },
+  roar() { play(() => { noise(at(), 1.2, .4, 300, 'lowpass', sfxBus, 1200); voice(70, at(), 1.2, .1, 'sawtooth', sfxBus, 45); }); },
 };
+
+// ---- 背景音樂：每一區一首，用種子生成旋律，量表越危險越緊張 ----
+const SCALES = { maj: [0, 2, 4, 5, 7, 9, 11], min: [0, 2, 3, 5, 7, 8, 10], hmin: [0, 2, 3, 5, 7, 8, 11], dor: [0, 2, 3, 5, 7, 9, 10], phr: [0, 1, 3, 5, 7, 8, 10] };
+const TRACKS = {
+  camp:  { bpm: 84,  root: 60, scale: 'maj',  prog: [0, 5, 3, 4, 0, 5, 1, 4], lead: 'triangle', bass: 'triangle', drums: 0, arp: 0, density: .5 },
+  crypt: { bpm: 96,  root: 57, scale: 'hmin', prog: [0, 5, 3, 4, 0, 5, 3, 4], lead: 'square',   bass: 'triangle', drums: 1, arp: 0, density: .55 },
+  neon:  { bpm: 120, root: 52, scale: 'dor',  prog: [0, 6, 5, 6, 0, 6, 3, 4], lead: 'square',   bass: 'sawtooth', drums: 2, arp: 1, density: .6 },
+  abyss: { bpm: 72,  root: 50, scale: 'phr',  prog: [0, 1, 0, 6, 0, 1, 5, 4], lead: 'sine',     bass: 'sine',     drums: 1, arp: 0, density: .4, drone: 1 },
+  boss:  { bpm: 148, root: 50, scale: 'hmin', prog: [0, 0, 5, 4, 0, 0, 5, 4], lead: 'square',   bass: 'sawtooth', drums: 3, arp: 1, density: .7 },
+};
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+function degNote(T, deg, oct = 0) { const s = SCALES[T.scale], o = Math.floor(deg / 7); return T.root + 12 * (o + oct) + s[((deg % 7) + 7) % 7]; }
+// 用曲名當種子生成 8 小節的旋律：同一首每次聽都一樣
+function compose(name) {
+  const T = TRACKS[name], r = mulberry32(hashStr('music:' + name)), lead = [];
+  const rhythm = [...Array(16)].map((_, i) => i % 2 === 0 ? r() < T.density + (i % 4 === 0 ? .2 : 0) : r() < T.density * .25);
+  let deg = 4;
+  for (let bar = 0; bar < 8; bar++) {
+    const ch = T.prog[bar];
+    for (let s = 0; s < 16; s++) {
+      if (!rhythm[s] || (bar % 4 === 3 && s >= 12)) { lead.push(null); continue; }
+      const tones = [ch, ch + 2, ch + 4, ch + 7];
+      if (s % 4 === 0) deg = tones.reduce((a, b) => Math.abs(b - deg) < Math.abs(a - deg) ? b : a);   // 重拍落在和弦音
+      else deg += r() < .5 ? 1 : -1;
+      deg = Math.max(ch - 2, Math.min(ch + 9, deg));
+      lead.push(bar === 7 && s === 8 ? ch + 7 : deg);
+    }
+  }
+  return { T, lead };
+}
+const MUS = { name: null, song: null, step: 0, next: 0, timer: 0, intensity: 0, holdUntil: 0 };
+function musicStep(song, i, t) {
+  const T = song.T, s = i % 16, bar = Math.floor(i / 16) % 8, ch = T.prog[bar], dt = 60 / T.bpm / 4, hot = MUS.intensity;
+  const B = musicBus;
+  const n = song.lead[i % song.lead.length];
+  if (n !== null) {
+    let len = 1; while (len < 4 && song.lead[(i + len) % song.lead.length] === null) len++;
+    voice(mtof(degNote(T, n, 1)), t, dt * len * .95, T.lead === 'square' ? .035 : .07, T.lead, B, 0, .01);
+  }
+  // 低音
+  if (T.drums >= 2 ? s % 2 === 0 : s % 8 === 0) voice(mtof(degNote(T, ch, -1 + (T.drums >= 2 && s % 4 === 2 ? 1 : 0))), t, dt * (T.drums >= 2 ? 1.8 : 7), T.bass === 'sawtooth' ? .04 : .08, T.bass, B, 0, .01);
+  // 琶音
+  if (T.arp && s % 2 === 1) voice(mtof(degNote(T, ch + [0, 2, 4, 7][(s >> 1) % 4], 1)), t, dt * .9, .02, 'square', B);
+  if (T.drone && s === 0) voice(mtof(degNote(T, 0, -2)), t, dt * 16, .06, 'sine', B, 0, .4);
+  // 鼓
+  const d = T.drums;
+  if ((d >= 1 && s === 0) || (d >= 2 && s % 4 === 0) || (d === 3 && (s === 10 || s === 3))) kick(t, d === 1 ? .25 : .32, B);
+  if ((d >= 1 && s === 8 && bar % 2 === 1) || (d >= 2 && (s === 4 || s === 12))) noise(t, .12, d >= 2 ? .16 : .1, 1800, 'bandpass', B);
+  if ((d >= 2 && s % 2 === 1) || (d === 3) || (hot > .35 && s % 2 === 0)) noise(t, .035, .05 + hot * .05, 8000, 'highpass', B);
+  // 危險時加上心跳
+  if (hot > .5 && (s === 0 || s === 3)) kick(t, .3, B);
+}
+function musicTick() {
+  if (!actx || !MUS.song) return;
+  if (actx.currentTime < MUS.holdUntil) { MUS.next = MUS.holdUntil; return; }
+  while (MUS.next < actx.currentTime + .15) {
+    try { musicStep(MUS.song, MUS.step, MUS.next); } catch {}
+    MUS.next += 60 / MUS.song.T.bpm / 4;
+    MUS.step = (MUS.step + 1) % 128;
+  }
+}
+function setMusic(name, force) {
+  if (!actx || (MUS.name === name && !force)) return;
+  MUS.name = name; MUS.song = compose(name); MUS.step = 0; MUS.next = Math.max(actx.currentTime + .1, MUS.holdUntil);
+  if (sndMode() === 'all') { musicBus.gain.cancelScheduledValues(actx.currentTime); musicBus.gain.setValueAtTime(0, actx.currentTime); musicBus.gain.linearRampToValueAtTime(MUSIC_VOL, actx.currentTime + 1.2); }
+  if (!MUS.timer) MUS.timer = setInterval(musicTick, 30);
+}
+function musicHold(sec) { if (actx) MUS.holdUntil = actx.currentTime + sec; }
+let atCamp = false;
+function updateMusic(force) {
+  if (!actx) return;
+  const name = atCamp || !R || !F ? 'camp' : F.boss && !F.boss.dead ? 'boss' : zoneOf(R.floor);
+  MUS.intensity = atCamp || !F ? 0 : Math.min(1, shownChance() / .4);
+  musicFilter.frequency.setTargetAtTime(2200 + MUS.intensity * 6000, actx.currentTime, .5);
+  setMusic(name, force);
+}
+// 瀏覽器要等玩家第一次點擊才能出聲
+function unlockAudio() {
+  try { audio(); actx.resume && actx.resume(); updateMusic(); } catch {}
+}
+document.addEventListener('pointerdown', unlockAudio, { once: true });
+document.addEventListener('visibilitychange', () => { if (!actx) return; if (document.hidden) actx.suspend(); else actx.resume(); });
+document.addEventListener('click', e => { if (e.target.closest('button')) sfx.click(); });
 async function fanfare(rar) {                                     // 稀有度越高，停頓越久
   if (rar === 'legend') { await sleep(500); buzz([60, 80, 60, 80, 220]); sfx.legend(); return 1800; }
   if (rar === 'epic') { await sleep(250); buzz([40, 60, 120]); sfx.epic(); return 1200; }
@@ -1062,6 +1209,7 @@ async function fanfare(rar) {                                     // 稀有度�
 // ============ 畫面 ============
 const W = Math.sqrt(3);
 function render() {
+  updateMusic();
   const svg = $('svg'); const tiles = Object.values(F.tiles).sort((a, b) => a.r - b.r || a.q - b.q);   // 由上往下畫，下排的格子蓋住上排的厚度
   const pos = t => [W * (t.q + t.r / 2), 1.5 * t.r];
   const xs = tiles.map(t => pos(t)[0]), ys = tiles.map(t => pos(t)[1]);
@@ -1746,7 +1894,7 @@ async function openTile(t, primary) {
     if (!await fightFoe(t, before)) return false;
   } else if (t.type === 'trap') {
     comboBroken = true;
-    sfx.bad(); buzz([80, 40, 80]); shakeBoard();
+    sfx.trap(); buzz([80, 40, 80]); shakeBoard();
     await showReveal(t.chain ? '💀' : '⚠️', t.chain ? '連鎖陷阱！' : '陷阱！', `量表 +${gainFor('trap')}%`, 'bad', 800);
     if (t.chain) {
       // 連鎖陷阱：一起觸發周圍還蓋著的陷阱
@@ -1856,7 +2004,7 @@ async function fightFoe(t, before) {
     const stolen = Math.round(F.loot * .15);
     if (stolen) { F.loot -= stolen; notes.push(`被偷走 ${stolen}`); }
   }
-  R.hp -= dmg; sfx.bad(); buzz(50); shakeBoard();
+  R.hp -= dmg; sfx.slash(); if (dmg) setTimeout(sfx.bad, 90); buzz(50); shakeBoard();
   fxSet(key(t.q, t.r), 'hit', 500); render();
   if (R.hp <= 0) { R.hp = 0; await showReveal(d.icon, `被${name}擊倒`, `受傷 −${dmg} 血`, 'bad', 700); await collapse('你倒下了'); return false; }
   notes.unshift(dmg ? `受傷 −${dmg} 血` : '毫髮無傷');
@@ -2014,6 +2162,7 @@ async function bossDuel(B, kind) {
   const z = ZONE_IDX[zoneOf(R.floor)];
   const max = Math.max(F.boss.strength, 1);
   let hp = F.boss.strength, intent = pickIntent(null), charged = false, log = '王擋住了下樓的路。看清楚它的下一招再出手。';
+  sfx.roar();
   const draw = () => scene(`<h2>${B.icon} ${B.name}</h2><div class="duel">
       <img class="boss-big" id="bossImg" src="${sprUrl(SPRITE[B.icon])}" alt="">
       <div class="bhp"><i style="width:${Math.max(0, hp) / max * 100}%"></i><span>${Math.max(0, hp)} / ${max}</span></div>
@@ -2032,7 +2181,7 @@ async function bossDuel(B, kind) {
     const bossImg = $('bossImg'), sheet = $('sheet');
     // 你的行動
     let dealt = act === 'slash' ? DUEL.slashMin + Math.floor(rnd() * (DUEL.slashMax - DUEL.slashMin + 1)) : act === 'block' ? DUEL.block : 0;
-    if (dealt) { hp -= dealt; bossImg.classList.add('hit'); tone(700, .08, 'square', .07); buzz(30); await sleep(380); bossImg.classList.remove('hit'); }
+    if (dealt) { hp -= dealt; bossImg.classList.add('hit'); act === 'block' ? sfx.block() : sfx.slash(); buzz(30); await sleep(380); bossImg.classList.remove('hit'); }
     if (hp <= 0) { closeScene(); return true; }
     // 王的行動
     let taken = 0, notes = [];
@@ -2313,7 +2462,7 @@ async function descend() {
   R.floor++;
   if (R.floor >= 5) unlockAch('depth5'); if (R.floor >= 10) unlockAch('depth10'); if (R.floor >= 15) unlockAch('depth15');
   const healed = Math.min(DESCEND_HEAL + gfx('heal'), R.maxHp - R.hp); R.hp += healed;
-  buzz(40); tone(220, .3, 'sine', .08); tone(165, .4, 'sine', .08, .2);
+  buzz(40); sfx.descend(); if (healed) setTimeout(sfx.heal, 700);
   newFloor();
   busy = false; $('board').classList.add('enter'); render();
   setTimeout(() => $('board').classList.remove('enter'), 900);
@@ -2533,6 +2682,7 @@ function hubHtml() {
     <button class="hub-btn" data-v="view:login"><img src="${sprUrl('login-calendar')}" alt=""><span>簽到</span>${canClaim() ? '<i class="dot"></i>' : ''}</button>
     <button class="hub-btn" data-v="view:daily"><img src="${sprUrl('ui-daily')}" alt=""><span>挑戰</span>${dailyDone() ? '' : '<i class="dot"></i>'}</button>
     <button class="hub-btn" data-v="view:ach"><img src="${sprUrl('ui-trophy')}" alt=""><span>成就</span></button>
+    <button class="hub-btn snd" data-v="snd">${sndIcon(sndMode())}<span>${{ all: '聲音', sfx: '只有音效', off: '靜音' }[sndMode()]}</span></button>
     <button class="hub-btn" data-v="view:codex"><img src="${sprUrl('relic-allSeeing')}" alt=""><span>圖鑑 ${got}/${Object.keys(MYTHS).length}</span></button>
   </div>`;
   h += `<button class="choice primary go" data-v="go" ${own ? '' : 'disabled'}>出發</button>`;
@@ -2570,12 +2720,14 @@ function infoHtml(kind, id) {
 async function camp() {
   store.del('fd.run');
   activeChallenge = null; RNG = Math.random;
+  atCamp = true; updateMusic();
   let view = canClaim() && meta.runs ? 'login' : 'hub', arg = [], challenge = null;   // 今天還沒領就先打開簽到（第一次玩先看主畫面）
   for (;;) {
     const html = view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml() : view === 'forge' ? forgeHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'daily' ? dailyHtml() : view === 'gacha' ? gachaHtml() : view === 'rates' ? ratesHtml() : view === 'skins' ? skinsHtml()
       : view === 'info' ? (arg[0] === 'gear' ? gearInfoHtml(arg[1]) : arg[0] === 'ach' ? achInfoHtml(arg[1]) : infoHtml(...arg)) : hubHtml();
     const v = await modal(`<div class="camp camp-${view}">${html}</div>`);
     const [kind, a, b] = v.split(':');
+    if (kind === 'snd') { cycleSnd(); continue; }
     if (kind === 'go') break;
     if (kind === 'daily') { if (!dailyDone()) { challenge = today(); break; } continue; }
     if (kind === 'claim') { await claimLogin(); view = 'login'; continue; }
@@ -2603,6 +2755,7 @@ async function camp() {
     store.set('fd.meta', meta);
   }
   if (!meta.chars.includes(meta.char)) meta.char = 'ronin';
+  atCamp = false;
   newRun(challenge); render();
   await announceZone();
   await announceMod();
@@ -2614,6 +2767,8 @@ async function camp() {
 for (const [id, d] of Object.entries(RELICS)) if (!SPRITE[d.icon]) SPRITE[d.icon] = 'relic-' + id;
 $('svg').addEventListener('click', e => { const g = e.target.closest('[data-k]'); if (g) flip(g.dataset.k); });
 $('btnExit').onclick = evacuate;
+$('btnSnd').onclick = cycleSnd;
+$('btnSnd').innerHTML = sndIcon(sndMode()); $('btnSnd').title = SND_NAME[sndMode()];
 $('btnDown').onclick = descend;
 $('bag').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) useItem(+b.dataset.i); });
 $('relics').addEventListener('click', showRelicList);
