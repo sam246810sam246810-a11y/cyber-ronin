@@ -180,8 +180,9 @@ button { font-family: var(--font); }
 .tal-col > b { text-align: center; font-weight: normal; }
 .tal-node { padding: 6px 4px; font: inherit; font-size: 11px; line-height: 1.3; color: var(--fg); text-align: center; background: rgba(0, 0, 0, .35); border: 2px solid rgba(255, 255, 255, .15); }
 .tal-node.got { background: rgba(255, 214, 107, .22); border-color: #ffd66b; color: #fff4c0; }
-.tal-node.next { border-color: #8fd3ff; animation: tutpulse 1.2s steps(2) infinite; }
+.tal-node.next { border-color: #8fd3ff; background: rgba(143, 211, 255, .16); box-shadow: 0 0 8px rgba(143, 211, 255, .55); cursor: pointer; }
 .tal-node:disabled { opacity: .5; }
+.tal-node.got:disabled { opacity: 1; }
 .tower-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .tower-list button { padding: 6px 2px; font: inherit; color: var(--fg); background: rgba(0, 0, 0, .35); border: 2px solid rgba(255, 214, 107, .3); display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .tower-list button b { font-size: 18px; font-weight: normal; } .tower-list button small { font-size: 10px; color: #ffd66b; letter-spacing: -1px; }
