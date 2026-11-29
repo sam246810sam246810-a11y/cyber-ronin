@@ -231,16 +231,6 @@ html[data-zone="neon"] .board .mist { filter: hue-rotate(260deg) saturate(2); op
 .board .loom { position: absolute; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .8s; filter: drop-shadow(0 0 18px rgba(0, 0, 0, .8)); }
 .board .loom.on { opacity: 1; }
 .board .loom.on.gone { opacity: 0; transition: opacity 1.6s; }
-#tunnel { position: fixed; inset: -30vmax; z-index: 90; pointer-events: none; opacity: 0; background: url("fx/tunnel.webp") center / 70vmax auto no-repeat, #1a0d00; }
-#tunnel.on { opacity: 1; transition: opacity .35s; animation: tunnelspin 1.6s cubic-bezier(.3, 0, .7, 1) forwards; }
-#tunnel.on.out { opacity: 0; transition: opacity .45s; background-color: #fff6d8; }
-@keyframes tunnelspin { from { transform: rotate(0) scale(.6); } to { transform: rotate(-260deg) scale(2.4); } }
-#portalGold { position: fixed; z-index: 30; pointer-events: none; opacity: 0; transform: scale(.2); transition: opacity .25s, transform .35s cubic-bezier(.2, 1.4, .4, 1); }
-#portalGold.on { opacity: 1; transform: scale(1); }
-.spr.hero-spr.dive { animation: herodive .55s cubic-bezier(.4, 0, .9, .6) forwards; }
-@keyframes herodive { 35% { transform: translateY(-30%); } 100% { transform: translateY(40%) scale(.1); opacity: 0; } }
-.spr.hero-spr.land { animation: heroland .45s cubic-bezier(.2, 1.5, .5, 1); }
-@keyframes heroland { from { transform: translateY(-60%) scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
 /* 只有「技能」牌子能按：大立繪本身不吃點擊，避免移動時誤觸 */
 .skill-btn.bust { pointer-events: none; }
 .skill-btn.bust small { pointer-events: auto; cursor: pointer; left: 14%; right: 14%; bottom: 0; padding: 6px 0; font-size: 14px; }
@@ -959,7 +949,6 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
   </div>
   </div>
   <div class="hidden-stats"><span id="floorTag"></span><span id="vault"></span><span id="greed"></span><span id="returnCost"></span></div>
-  <div id="tunnel" aria-hidden="true"></div><img id="portalGold" src="fx/portal-gold.webp" alt="" aria-hidden="true">
   <div id="loader" aria-hidden="true"><img src="ui/loading.webp" alt=""><div class="ld-bar"><i id="ldBar"></i></div></div>
   <img id="dangerFrame" src="fx/danger-frame.webp" alt="" aria-hidden="true">
   <div class="board" id="board">
@@ -3936,29 +3925,11 @@ async function timeWarpScene(kind) {
   }
   save(); render();
 }
-async function diveIn() {
-  if (SIM || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const h = document.querySelector('#board .hero-spr'), pg = $('portalGold');
-  if (h) { const r = h.getBoundingClientRect(), w = r.width * 1.1; Object.assign(pg.style, { left: r.left + r.width / 2 - w / 2 + 'px', top: r.bottom - w * .62 + 'px', width: w + 'px' }); pg.classList.add('on'); }
-  await sleep(350);
-  if (h) h.classList.add('dive');
-  await sleep(520);
-  $('tunnel').classList.add('on'); await sleep(650);
-  pg.classList.remove('on');
-}
-async function diveOut() {
-  if (SIM || !$('tunnel').classList.contains('on')) return;
-  await sleep(250);
-  $('tunnel').classList.add('out');
-  const h = document.querySelector('#board .hero-spr'); if (h) h.classList.add('land');
-  await sleep(450); $('tunnel').classList.remove('on', 'out');
-}
 async function descend() {
   if (busy || !canDescend()) return;
   if (!SIM && !armPath('btnDown', stairsKey())) return;
   busy = true; render();
   if (!await walk(stairsKey(), '走向下樓口時崩塌了')) return;
-  await diveIn();
   R.carried += F.loot;
   // 深潛者 20%、無歸之刃 30%：下樓時自動入袋
   const frac = (has('deepDiver') ? .2 : 0) + (has('blade') ? .3 : 0);
@@ -3976,7 +3947,6 @@ async function descend() {
   const healed = zfx('noHeal') ? 0 : Math.min(DESCEND_HEAL + gfx('heal') + facLv('spring'), R.maxHp - R.hp); R.hp += healed;
   buzz(40); sfx.descend(); if (healed) setTimeout(sfx.heal, 700);
   newFloor(); noelGift(); petFloorStart();
-  render(); await diveOut();
   if (warp) {
     F.timeWarp = warp;
     if (warp === 'past') F.meter = 0;
