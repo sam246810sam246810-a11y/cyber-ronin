@@ -231,6 +231,30 @@ html[data-zone="neon"] .board .mist { filter: hue-rotate(260deg) saturate(2); op
 .board .loom { position: absolute; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .8s; filter: drop-shadow(0 0 18px rgba(0, 0, 0, .8)); }
 .board .loom.on { opacity: 1; }
 .board .loom.on.gone { opacity: 0; transition: opacity 1.6s; }
+/* 遇到怪物的對戰斜切特寫 */
+.vs-cut { position: fixed; inset: 0; z-index: 85; background: rgba(8, 4, 14, .62); overflow: hidden; animation: vsfade .18s ease-out; }
+.vs-cut.out { opacity: 0; transition: opacity .2s; }
+@keyframes vsfade { from { opacity: 0; } }
+.vs-cut .vs-band { position: absolute; left: -15%; right: -15%; top: 50%; height: 38vh; transform: translateY(-50%); background: url("fx/vs-band.webp") center / 100% 100% no-repeat; animation: vsband .3s cubic-bezier(.2, 1.2, .4, 1); }
+@keyframes vsband { from { transform: translateY(-50%) scaleX(0); } }
+.vs-cut .vs-hero, .vs-cut .vs-foe { -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+.vs-cut .vs-hero { position: absolute; left: -6vw; top: 50%; width: 62vw; max-width: 340px; transform: translateY(-58%); overflow: hidden; animation: vsinL .34s cubic-bezier(.2, 1.3, .4, 1); filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .7)); }
+.vs-cut .vs-hero img { display: block; width: 400%; max-width: none; }
+.vs-cut .vs-foe { position: absolute; right: -6vw; top: 50%; width: 66vw; max-width: 360px; transform: translateY(-52%); animation: vsinR .34s cubic-bezier(.2, 1.3, .4, 1); filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .7)); }
+.vs-cut.elite .vs-foe { filter: drop-shadow(0 0 10px #ffd66b) drop-shadow(0 6px 10px rgba(0, 0, 0, .7)); }
+@keyframes vsinL { from { transform: translate(-70vw, -58%); } }
+@keyframes vsinR { from { transform: translate(70vw, -52%); } }
+.vs-cut.hit .vs-hero { animation: vsknockL .3s ease-out; }
+.vs-cut.hit .vs-foe { animation: vsknockR .3s ease-out; }
+@keyframes vsknockL { 30% { transform: translate(4vw, -58%); } }
+@keyframes vsknockR { 30% { transform: translate(-3vw, -52%) rotate(3deg); } }
+.vs-cut .vs-spark { position: absolute; z-index: 2; left: 46%; top: 48%; width: 92vw; max-width: 480px; mix-blend-mode: screen; transform: translate(-50%, -50%) scale(0); opacity: 0; pointer-events: none; }
+.vs-cut.hit .vs-spark { animation: vsspark .55s ease-out forwards; }
+@keyframes vsspark { 0% { transform: translate(-50%, -50%) scale(.2); opacity: 1; } 60% { opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.15); opacity: 0; } }
+.vs-cut .vs-dmg { position: absolute; z-index: 3; left: 10%; top: 27%; display: flex; align-items: center; gap: 4px; font-size: 30px; color: #ff5a5a; opacity: 0; }
+.vs-cut .vs-dmg img { width: 34px; height: 34px; image-rendering: pixelated; }
+.vs-cut.hit .vs-dmg { animation: vsdmg .7s ease-out forwards; }
+@keyframes vsdmg { 0% { opacity: 0; transform: translateY(14px) scale(.6); } 30% { opacity: 1; transform: translateY(0) scale(1.15); } 100% { opacity: 1; transform: translateY(-8px) scale(1); } }
 /* 只有「技能」牌子能按：大立繪本身不吃點擊，避免移動時誤觸 */
 .skill-btn.bust { pointer-events: none; }
 .skill-btn.bust small { pointer-events: auto; cursor: pointer; left: 14%; right: 14%; bottom: 0; padding: 6px 0; font-size: 14px; }
@@ -3043,6 +3067,26 @@ setInterval(() => {
   Object.assign(p.style, { left: l + w * edge + 'px', top: t + h * (.15 + Math.random() * .35) + 'px', width: 10 + Math.random() * 10 + 'px' });
   $('board').appendChild(p); setTimeout(() => p.remove(), 1300);
 }, 520);
+// 遇到怪物：約 1 秒的對戰斜切特寫（左主角、右怪物，中間撞出火花）；點一下可略過
+async function foeCutin(foe, dmg, elite) {
+  if (SIM || matchMedia('(prefers-reduced-motion: reduce)').matches || !FOES[foe]) return;
+  const el = document.createElement('div');
+  el.className = 'vs-cut' + (elite ? ' elite' : '');
+  el.innerHTML = `<div class="vs-band"></div>
+    <span class="vs-hero"><img src="ui/bustx-${R.char}.webp" alt=""></span>
+    <img class="vs-foe" src="ui/vs-${foe}.webp" alt="">
+    <img class="vs-spark" src="fx/vs-spark.webp" alt="">
+    ${dmg ? `<span class="vs-dmg px-text"><img src="${sprUrl('ui-heart')}" alt="">-${dmg}</span>` : ''}`;
+  document.body.appendChild(el);
+  let skip = false; el.addEventListener('click', () => { skip = true; });
+  const wait = ms => new Promise(r => { const t0 = performance.now(); (function f() { if (skip || performance.now() - t0 >= ms) r(); else requestAnimationFrame(f); })(); });
+  await wait(360);
+  el.classList.add('hit'); sfx.slash(); buzz(40);
+  if (dmg) el.querySelector('.vs-hero img').style.transform = 'translateX(-25%)';   // 換成受傷的表情
+  await wait(720);
+  el.classList.add('out'); await wait(skip ? 0 : 200); el.remove();
+  return true;
+}
 async function useSkill() {
   if (busy || !R || (R.skillUses || 0) >= skillMax() || atCamp || !SKILLS[R.char]) return;
   busy = true; R.skillUses = (R.skillUses || 0) + 1; render();
@@ -3347,7 +3391,8 @@ async function fightFoe(t, before) {
   }
   let dmgTaken = dmg;
   if (isChar('sakura') && dmg && !F.sakuraGuard) { F.sakuraGuard = true; dmgTaken = 0; notes.push('🌸 櫻花護身'); }
-  R.hp -= dmgTaken; sfx.slash(); if (dmgTaken) setTimeout(sfx.bad, 90); buzz(50); shakeBoard();
+  const cut = await foeCutin(t.foe, dmgTaken, elite);
+  R.hp -= dmgTaken; if (!cut) sfx.slash(); if (dmgTaken) setTimeout(sfx.bad, 90); buzz(50); shakeBoard();
   fxSet(key(t.q, t.r), 'hit', 500); render();
   if (R.hp > 0 && R.hp <= R.maxHp * .3 && !F.saidHurt) { F.saidHurt = true; say('hurt'); }
   if (R.hp <= 0) { R.hp = 0; await showReveal(d.icon, `被${name}擊倒`, `受傷 −${dmg} 血`, 'bad', 700); await collapse('你倒下了'); return false; }
