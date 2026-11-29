@@ -923,7 +923,31 @@ const STAR_UP = {
 };
 const starRoad = id => [[2, '技能強化：' + STAR_UP[id][0]], [3, STAR_UP[id][1].replace('被動：', '被動強化：')], [4, '專屬技能每局可以用 2 次'], [5, '覺醒：寶物 +10%、金色光環、金色技能特寫']];
 const starIcons = (n, max = 5) => Array.from({ length: max }, (_, i) => `<img class="star-ic" src="${sprUrl(i < n ? 'ui-star' : 'ui-star-empty')}" alt="">`).join('');
-const DUP_GEMS = { common: 1, rare: 2, epic: 4, legend: 8, mythic: 20 };
+// 滿 5 星後再抽到：給星輝（不退扭蛋幣，免得越抽越多）。星輝只能在星輝商店換升星、服裝、素材、金幣
+const DUP_DUST = { common: 1, rare: 2, epic: 5, legend: 15, mythic: 40 };
+const DUST_STAR = { common: 15, rare: 30, epic: 60, legend: 120, mythic: 250 };   // 指定角色升 1 星
+const DUST_FIT = { rare: 20, epic: 50, legend: 120 };                              // 指定一套（非限定）服裝
+const dustChip = () => `<span class="chip"><img src="${sprUrl('ui-starup')}" alt="星輝">${meta.dust || 0}</span>`;
+function dustShopHtml() {
+  const d = meta.dust || 0;
+  const row = (img, name, sub, cost, v, ok) => `<div class="shop-row"><img src="${img}" alt=""><div><b>${name}</b><small>${sub}</small></div><button class="choice" data-v="${v}" ${ok && d >= cost ? '' : 'disabled'}><img class="ic" src="${sprUrl('ui-starup')}" alt="">${cost}</button></div>`;
+  const chars = Object.keys(CHARS).filter(id => ownChar(id) && charStars(id) < 5);
+  const fits = Object.keys(OUTFITS).filter(f => !OUTFITS[f].limited && DUST_FIT[OUTFITS[f].r] && !(meta.outfits || []).includes(f));
+  return `<div class="hub-top"><h2>星輝商店</h2>${dustChip()}</div><p class="hint">角色滿 5 星後再抽到會變成星輝。星輝可以指定讓角色升星、換服裝，但不能換扭蛋幣。</p>
+    <h3>指定升星</h3>${chars.length ? chars.map(id => row(animUrl(heroSpr(id)), CHARS[id].name, `${RARITY_NAME[CHARS[id].r]}｜${charStars(id)} 星 → ${charStars(id) + 1} 星`, DUST_STAR[CHARS[id].r], 'dust:star:' + id, true)).join('') : '<p class="hint">擁有的角色都滿星了</p>'}
+    <h3>指定服裝</h3>${fits.length ? fits.map(f => row(animUrl('fit-' + f), OUTFITS[f].name, `${RARITY_NAME[OUTFITS[f].r]}｜${CHARS[OUTFITS[f].c].name}的服裝`, DUST_FIT[OUTFITS[f].r], 'dust:fit:' + f, true)).join('') : '<p class="hint">一般服裝都收集齊了</p>'}
+    <h3>其他</h3>${row(sprUrl('mat-essence'), '魂晶 ×1', '稀有素材', 8, 'dust:ess', true)}${row(sprUrl('ui-coin'), '金幣 ×1000', '', 5, 'dust:coin', true)}
+    <button class="choice back" data-v="view:summon">◀ 返回</button>`;
+}
+function dustBuy(kind, id) {
+  const d = meta.dust || 0;
+  if (kind === 'star' && ownChar(id) && charStars(id) < 5 && d >= DUST_STAR[CHARS[id].r]) { meta.dust -= DUST_STAR[CHARS[id].r]; meta.stars = meta.stars || {}; meta.stars[id] = charStars(id) + 1; toast(`「${CHARS[id].name}」升到 ${charStars(id)} 星`, 1800); }
+  else if (kind === 'fit' && OUTFITS[id] && !OUTFITS[id].limited && !(meta.outfits || []).includes(id) && d >= DUST_FIT[OUTFITS[id].r]) { meta.dust -= DUST_FIT[OUTFITS[id].r]; (meta.outfits = meta.outfits || []).push(id); toast(`得到服裝「${OUTFITS[id].name}」`, 1800); }
+  else if (kind === 'ess' && d >= 8) { meta.dust -= 8; meta.mats.essence = (meta.mats.essence || 0) + 1; toast('魂晶 +1', 1200); }
+  else if (kind === 'coin' && d >= 5) { meta.dust -= 5; meta.vault += 1000; toast('金幣 +1000', 1200); }
+  else return;
+  sfx.epic(); buzz([30, 40, 80]);
+}
 // 5.16 服裝：每個角色一套替換服裝，分稀有度，穿上有小加成
 // 服裝：c 是哪個角色的；同一個角色可以有很多套。limited 只在活動期間抽得到
 const OUTFITS = {
@@ -3876,7 +3900,7 @@ function applyPull(p) {                                         // 回傳一行�
     meta.chars = meta.chars || ['ronin']; meta.stars = meta.stars || {};
     if (!meta.chars.includes(p.id)) { meta.chars.push(p.id); meta.stars[p.id] = 1; p.isNew = true; return `新角色「${CHARS[p.id].name}」`; }
     if (charStars(p.id) < 5) { meta.stars[p.id] = charStars(p.id) + 1; p.star = true; return `「${CHARS[p.id].name}」升到 ${charStars(p.id)} 星`; }
-    const g = DUP_GEMS[p.rar]; gachaState().tickets += g; p.gems = g; return `「${CHARS[p.id].name}」已滿星 → 退還扭蛋幣 ${g}`;
+    const g = DUP_DUST[p.rar]; meta.dust = (meta.dust || 0) + g; p.dust = g; return `「${CHARS[p.id].name}」已滿星 → 星輝 +${g}`;
   }
   meta.outfits = meta.outfits || [];
   if (!meta.outfits.includes(p.id)) { meta.outfits.push(p.id); p.isNew = true; return `新服裝「${OUTFITS[p.id].name}」（${CHARS[fitOwner(p.id)].name}）`; }
@@ -3917,7 +3941,7 @@ function poolHtml(k) {
       <button class="choice primary" data-v="pull:${k}:1" ${G.tickets < 1 ? 'disabled' : ''}>抽 1 次<br><small><img class="ic" src="${sprUrl('ui-gem')}" alt="">×1</small></button>
       <button class="choice primary" data-v="pull:${k}:10" ${G.tickets < 10 ? 'disabled' : ''}>抽 10 次<br><small><img class="ic" src="${sprUrl('ui-gem')}" alt="">×10</small></button>
     </div>
-    <div class="gacha-foot"><button class="choice" data-v="view:rates:${k}">機率</button>${chars ? '<button class="choice" data-v="view:chars">角色一覽</button>' : '<button class="choice" data-v="view:wardrobe">衣櫃</button>'}</div>
+    <div class="gacha-foot"><button class="choice" data-v="view:rates:${k}">機率</button>${chars ? '<button class="choice" data-v="view:chars">角色一覽</button><button class="choice" data-v="view:dust" style="grid-column:1 / -1"><img class="ic" src="' + sprUrl('ui-starup') + '" alt="">星輝商店（' + (meta.dust || 0) + '）</button>' : '<button class="choice" data-v="view:wardrobe">衣櫃</button>'}</div>
     <button class="choice back" data-v="view:hub">◀ 返回</button>`;
 }
 function ratesHtml(k) {
@@ -4003,7 +4027,7 @@ async function pullPool(k, n) {
     await modal(`<div class="info">${art}<h2 class="${RAR_CLASS[p.rar]}">${RARITY_NAME[p.rar]}${p.isNew ? '｜NEW' : ''}</h2><p>${text}</p></div><button class="choice primary" data-v="ok">好</button>`);
   } else {
     await modal(`<div class="hub-top"><h2>10 連抽</h2></div><div class="grid5">` + lines.map(({ p, text }) =>
-      `<div class="prize ${RAR_CLASS[p.rar]}" title="${text}"><img src="${pullImg(p)}" alt=""><small>${p.isNew ? 'NEW' : p.star ? '★+1' : p.gems ? '💜+' + p.gems : '金幣'}</small></div>`).join('') +
+      `<div class="prize ${RAR_CLASS[p.rar]}" title="${text}"><img src="${pullImg(p)}" alt=""><small>${p.isNew ? 'NEW' : p.star ? '★+1' : p.dust ? '星輝+' + p.dust : '金幣'}</small></div>`).join('') +
       `</div><button class="choice primary" data-v="ok">好</button>`);
   }
 }
@@ -4126,7 +4150,7 @@ async function camp() {
     const html = view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml(arg[0] || 'foe') : view === 'forge' ? forgeHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'daily' ? dailyHtml()
       : view === 'summon' ? poolHtml('chars') : view === 'boutique' ? poolHtml('outfits') : view === 'rates' ? ratesHtml(arg[0]) : view === 'chars' ? charsHtml() : view === 'wardrobe' ? wardrobeHtml() : view === 'quests' ? questsHtml()
       : view === 'xmas' ? xmasHtml(arg[0] || 'quest') : view === 'build' ? buildHtml() : view === 'titles' ? titlesHtml()
-      : view === 'talent' ? talentHtml() : view === 'pets' ? petsHtml() : view === 'tower' ? towerHtml(arg[0])
+      : view === 'dust' ? dustShopHtml() : view === 'talent' ? talentHtml() : view === 'pets' ? petsHtml() : view === 'tower' ? towerHtml(arg[0])
       : view === 'info' ? (arg[0] === 'gear' ? gearInfoHtml(arg[1]) : arg[0] === 'ach' ? achInfoHtml(arg[1]) : arg[0] === 'char' ? charInfoHtml(arg[1]) : infoHtml(...arg)) : hubHtml();
     $('modal').classList.toggle('campfull', view === 'hub');
     $('modal').classList.toggle('intown', view !== 'hub');
@@ -4142,6 +4166,7 @@ async function camp() {
       if ((meta.mats[m] || 0) >= cost && bondPts(id) < BOND_LV[5]) { meta.mats[m] -= cost; const up = addBond(id, pts); sfx.rare(); toast(up ? '♥ ' + up : `♥ 好感度 +${pts}`, 1800); }
       store.set('fd.meta', meta); continue;
     }
+    if (kind === 'dust') { dustBuy(a, b); store.set('fd.meta', meta); continue; }
     if (kind === 'tal') { if (talUsed() < talPts() && talLv(a) < 5) { meta.tal = meta.tal || {}; meta.tal[a] = talLv(a) + 1; sfx.rare(); buzz(20); } store.set('fd.meta', meta); continue; }
     if (kind === 'talreset') { meta.tal = {}; sfx.common(); store.set('fd.meta', meta); continue; }
     if (kind === 'pet') { meta.pet = meta.pet === a ? null : a; sfx.rare(); store.set('fd.meta', meta); continue; }
