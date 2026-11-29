@@ -272,7 +272,6 @@ button { font-family: var(--font); }
 .npc { position: absolute; transform: translate(-50%, -100%); animation: npcbreath 2.4s steps(2) infinite; }
 .npc img { display: block; width: 100%; image-rendering: pixelated; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .3)); }
 @keyframes npcbreath { 50% { transform: translate(-50%, calc(-100% - 2px)); } }
-.town-hero.walking img { animation: hop .28s steps(2) infinite; }
 .town-hero { position: absolute; z-index: 2; padding: 0; border: 0; background: none; cursor: pointer; transform: translate(-50%, -100%); }
 .town-hero img { display: block; width: 100%; image-rendering: pixelated; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .35)); }
 .town-hero .plate { position: absolute; left: 50%; bottom: -4px; transform: translate(-50%, 100%); padding: 1px 8px; font-weight: normal; font-size: 13px; color: var(--gold); white-space: nowrap; background: rgba(20, 10, 30, .85); box-shadow: inset 0 0 0 2px var(--gold-dk); }
@@ -1771,11 +1770,7 @@ async function showReveal(icon, label, sub, cls, ms) {
 function modal(html) {
   $('sheet').innerHTML = pixify(html); $('modal').hidden = false;
   return new Promise(res => {
-    $('sheet').onclick = async e => {
-      const b = e.target.closest('[data-v]'); if (!b || b.disabled || townWalking) return;
-      if (b.dataset.walk) await heroWalkTo(b.dataset.walk);
-      $('modal').hidden = true; res(b.dataset.v);
-    };
+    $('sheet').onclick = e => { const b = e.target.closest('[data-v]'); if (b && !b.disabled) { $('modal').hidden = true; res(b.dataset.v); } };
     $('sheet').scrollTop = 0;
     setTimeout(() => { const b = $('sheet').querySelector('[data-v]'); b && b.focus({ preventScroll: true }); }, 30);
   });
@@ -2446,7 +2441,7 @@ async function runTips() {
 async function townTips() {
   if ((meta.tut || {}).off) return;
   await sleep(250);
-  if (!meta.runs) return tip('gate', '.b-gate', '歡迎來到冒險者小鎮！點哪棟建築，角色就會走過去。點最上面的傳送門就能進地城。');
+  if (!meta.runs) return tip('gate', '.b-gate', '歡迎來到冒險者小鎮！點建築就能進去，點最上面的傳送門就能進地城。');
   await tip('summon', '.b-summon', '地城裡撿到的 💜 扭蛋幣，可以在召喚神殿抽新角色。');
   await tip('dojo', '.b-dojo', '帶回來的金幣拿去訓練所升級。爬得越深，能練得越高。');
   await tip('hero', '.town-hero', '點你的角色可以換角色、換服裝、送禮物。');
@@ -3467,9 +3462,8 @@ function hubHtml() {
   const dot = on => on ? '<i class="dot"></i>' : '';
   const canUp = Object.keys(UPGRADES).some(upgReady);
   const canForge = Object.keys(EQUIP).some(k => unlocked(k) ? forgeLv(k) < FORGE_MAX && haveFor(forgeCost(k)) : haveFor(EQUIP[k].unlock));
-  const B = (cls, v, spot, label, on) => `<button class="bld ${cls}" data-v="${v}" data-walk="${spot}" aria-label="${label}">${dot(on)}</button>`;
-  const P = TOWN_SPOTS[townPos] || TOWN_SPOTS.plaza;
-  // 冒險者小鎮：點建築，角色會沿著廣場和樓梯走到門口再進去；點角色本人進角色頁
+  const B = (cls, v, spot, label, on) => `<button class="bld ${cls}" data-v="${v}" aria-label="${label}">${dot(on)}</button>`;
+  // 冒險者小鎮：點建築直接進去；角色站在廣場，點角色本人進角色頁
   return `<div class="town">${townFx()}
     ${B('b-gate', 'go', 'gate', '出發')}
     ${B('b-summon', 'view:summon', 'summon', '召喚神殿', G.tickets >= 1)}
@@ -3479,49 +3473,9 @@ function hubHtml() {
     ${B('b-quest', 'view:quests', 'quest', '任務板', !dailyDone())}
     ${B('b-library', 'view:codex', 'library', '圖書館')}
     ${B('b-post', 'view:login', 'post', '郵筒', canClaim())}
-    <button class="town-hero" id="townHero" data-v="view:chars" aria-label="${CHARS[id].name}：角色與服裝" style="left:${P[0]}%;top:${P[1]}%;width:${heroW(P[1])}%"><img src="${animUrl(heroSpr(id))}" alt="">${said ? `<span class="town-say">${said}</span>` : ''}</button>
+    <button class="town-hero" id="townHero" data-v="view:chars" aria-label="${CHARS[id].name}：角色與服裝" style="left:50%;top:88%;width:26%"><img src="${animUrl(heroSpr(id))}" alt="">${said ? `<span class="town-say">${said}</span>` : ''}</button>
   </div>
   <div class="town-top">${vaultChip()}${gemChip()}<button class="snd-mini" data-v="snd" aria-label="聲音">${sndIcon(sndMode())}</button></div>`;
-}
-// 小鎮的走路地圖：每個地點的腳底位置（背景圖的百分比）；中間的樓梯在 x=50%
-const TOWN_SPOTS = {
-  plaza: [50, 88], quest: [23, 70], library: [74, 70], post: [88, 71], forge: [26, 55], dojo: [71, 55],
-  summon: [27, 37], boutique: [75, 37], gate: [53, 21],
-};
-const STAIR_X = 50;
-let townPos = 'plaza', townWalking = false;
-const heroW = y => (14 + 12 * (y - 21) / (88 - 21)).toFixed(1);     // 越上面越小，看起來比較遠
-function townPath(from, to) {                                       // 先走到樓梯，沿樓梯上下，再走到門口
-  const a = TOWN_SPOTS[from] || TOWN_SPOTS.plaza, b = TOWN_SPOTS[to];
-  const pts = [a];
-  if (Math.abs(a[1] - b[1]) > 3) {
-    if (Math.abs(a[0] - STAIR_X) > 2) pts.push([STAIR_X, a[1]]);
-    pts.push([STAIR_X, b[1]]);
-  }
-  pts.push(b);
-  return pts;
-}
-async function heroWalkTo(spot) {
-  const el = $('townHero');
-  if (!el || townWalking) return;
-  if (spot === townPos || matchMedia('(prefers-reduced-motion: reduce)').matches) { townPos = spot; return; }
-  townWalking = true;
-  const pts = townPath(townPos, spot), img = el.querySelector('img'), say = el.querySelector('.town-say');
-  if (say) say.remove();
-  el.classList.add('walking');
-  for (let k = 1; k < pts.length; k++) {
-    const [x0, y0] = pts[k - 1], [x1, y1] = pts[k];
-    const dist = Math.hypot((x1 - x0) * .9, (y1 - y0) * 1.6), ms = Math.max(180, dist * 28);
-    if (x1 !== x0) img.style.transform = x1 < x0 ? 'scaleX(-1)' : '';
-    const anim = el.animate([{ left: x0 + '%', top: y0 + '%', width: heroW(y0) + '%' }, { left: x1 + '%', top: y1 + '%', width: heroW(y1) + '%' }], { duration: ms, easing: 'linear', fill: 'forwards' });
-    tone(260 + Math.random() * 60, .04, 'square', .02);
-    await anim.finished;
-    Object.assign(el.style, { left: x1 + '%', top: y1 + '%', width: heroW(y1) + '%' });
-    anim.cancel();
-  }
-  el.classList.remove('walking'); img.style.transform = '';
-  townPos = spot; townWalking = false;
-  await sleep(120);
 }
 
 function upgHtml() {
@@ -3562,7 +3516,7 @@ function maybeTownTalk() {                                       // 回到小鎮
 }
 async function camp() {
   store.del('fd.run');
-  townPos = 'plaza'; maybeTownTalk();
+  maybeTownTalk();
   activeChallenge = null; RNG = Math.random;
   atCamp = true; updateMusic();
   let view = canClaim() && meta.runs ? 'login' : 'hub', arg = [], challenge = null;   // 今天還沒領就先打開簽到（第一次玩先看主畫面）
