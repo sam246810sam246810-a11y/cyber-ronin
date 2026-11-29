@@ -153,7 +153,7 @@ button { font-family: var(--font); }
 .cutin.duo .cutin-text { right: auto; left: 50%; top: 74%; transform: translateX(-50%); align-items: center; animation: none; }
 /* ===== 地城畫面 A3：場景、祭壇、華麗面板、左下大立繪 ===== */
 #app { position: relative; }
-.hud { position: relative; flex: none; padding: 8.2% 5% 2.2%; background: url("ui/dg-hud.webp") center / 100% 100% no-repeat; }
+.hud { position: relative; z-index: 5; flex: none; padding: 8.2% 5% 2.2%; background: url("ui/dg-hud.webp") center / 100% 100% no-repeat; }
 .hud .meterbox { aspect-ratio: 1 / .13; }
 .hud .meterbox .mframe { display: none; }
 .hud .meterbox .mtrack { left: 1%; right: 1%; top: 46%; bottom: 6%; background: #12081c; box-shadow: inset 0 0 0 2px #2a1640, 0 0 0 2px #b8862e; }
@@ -177,6 +177,66 @@ button { font-family: var(--font); }
 .skill-btn.bust.arm small { background: #b8862e; color: #fff; text-shadow: 0 1px 0 #5a3a0a; box-shadow: 0 0 0 2px #ffd66b, 0 0 10px #ffd66b; }
 .skill-btn.bust.arm img { filter: drop-shadow(0 0 12px #ffd66b) drop-shadow(0 4px 6px rgba(0, 0, 0, .6)); }
 .tray .relics img.relic-none { width: 32px; height: 32px; opacity: .6; filter: grayscale(1) brightness(1.1); }   /* 還沒有遺物：灰掉的遺物圖示 */
+/* ===== 地城優化：1A 格子花紋／凹坑、2A 祭壇裂開、3B 霧與月光、4A 頭骨眼睛、5B 表情、6A 寵物、7A 腳印、8A 下樓條件、9A 王層、10B 傳送門 ===== */
+.decal { pointer-events: none; image-rendering: auto; }
+.pit { pointer-events: none; }
+.altar-crack { position: absolute; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .8s; background-image: url("fx/crack-1.webp"); background-position: center;
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.altar-crack { background-size: 42% auto; background-repeat: repeat; mix-blend-mode: screen; }
+.altar-crack.s1 { opacity: .45; }
+.altar-crack.s2 { opacity: .72; background-image: url("fx/crack-2.webp"); background-size: 55% auto; }
+.pebble { position: absolute; z-index: 0; pointer-events: none; image-rendering: pixelated; animation: pebfall 1.2s cubic-bezier(.5, 0, 1, 1) forwards; }
+@keyframes pebfall { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translateY(150px) rotate(220deg); opacity: 0; } }
+.board .mist { position: absolute; left: 0; right: 0; top: 30%; height: 46%; z-index: 2; pointer-events: none; opacity: .26;
+  background: url("fx/mist.webp") 0 30% / auto 60% repeat-x, url("fx/mist.webp") 0 85% / auto 45% repeat-x; animation: mistflow 90s linear infinite; }
+@keyframes mistflow { from { background-position: 0 30%, 0 85%; } to { background-position: 1400px 30%, -1000px 85%; } }
+.board .moon { position: absolute; left: 6%; right: 6%; top: 0; height: 75%; z-index: 2; pointer-events: none; opacity: .3; mix-blend-mode: screen;
+  background: url("fx/moon.webp") center top / 100% 100% no-repeat; }
+html[data-zone="lava"] .board .mist { filter: sepia(1) saturate(2.5) hue-rotate(-25deg) brightness(.8); opacity: .2; }
+html[data-zone="lava"] .board .moon, html[data-zone="neon"] .board .moon { opacity: .12; }
+html[data-zone="neon"] .board .mist { filter: hue-rotate(260deg) saturate(2); opacity: .2; }
+.hud .skull-eyes { position: absolute; left: 49.9%; top: 28%; width: 13%; transform: translate(-50%, -50%); z-index: 3; pointer-events: none; mix-blend-mode: screen; opacity: .45; transition: opacity .6s, filter .6s; }
+.hud[data-eyes="1"] .skull-eyes { opacity: .85; filter: hue-rotate(-18deg) saturate(1.6); }
+.hud[data-eyes="2"] .skull-eyes { opacity: 1; filter: hue-rotate(-42deg) saturate(3.2) brightness(1.15) drop-shadow(0 0 6px #ff2a1a); animation: eyepulse 1.8s ease-in-out infinite; }
+@keyframes eyepulse { 50% { transform: translate(-50%, -50%) scale(1.12); } }
+.skill-btn.bust img#skillImg { transition: none; }
+.skill-btn.bust .emo { position: absolute; left: 58%; top: -2%; width: 24%; height: auto; opacity: 0; transform: scale(.4); transition: opacity .2s, transform .25s cubic-bezier(.2, 1.6, .4, 1); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); }
+.skill-btn.bust .emo.on { opacity: 1; transform: scale(1); }
+.spr.pet-spr { transform-box: fill-box; transform-origin: center bottom; }
+.spr.pet-spr.cheer { animation: petcheer .9s ease-out; }
+@keyframes petcheer { 25% { transform: translateY(-55%) scaleX(-1); } 50% { transform: translateY(-70%) scaleX(1); } 75% { transform: translateY(-20%) scaleX(-1); } 100% { transform: none; } }
+.path-prev { pointer-events: none; }
+.path-prev .feet { opacity: 0; animation: feetin .3s var(--d) forwards; filter: drop-shadow(0 0 .06px #ffd66b); }
+@keyframes feetin { to { opacity: .95; } }
+.path-prev .hexring { animation: ringpulse 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes ringpulse { 50% { opacity: .55; } }
+.path-prev .cost-badge rect { fill: rgba(30, 10, 46, .9); stroke: #ffd66b; stroke-width: .05; }
+.path-prev .cost-badge text { fill: #ffd66b; font: .4px "Cubic11", monospace; text-anchor: middle; }
+.actions .btn.arm { filter: drop-shadow(0 0 8px #ffd66b) brightness(1.12); }
+.actions .btn.down { background: none; }
+.actions .btn.down::before { content: ""; position: absolute; inset: 0; background: url("ui/dg-btn-down.webp") center / 100% 100% no-repeat; z-index: 0; transition: filter .3s; }
+.actions .btn.down:disabled { filter: none; }
+.actions .btn.down:disabled::before { filter: grayscale(1) brightness(.55); }
+.actions .btn.down.ready::before { filter: drop-shadow(0 0 6px #ffd66b) brightness(1.1); }
+.actions .btn.down .needs { position: absolute; left: 7%; right: 7%; top: 50%; transform: translateY(-50%); display: flex; justify-content: space-between; align-items: center; z-index: 1; pointer-events: none; }
+.actions .btn.down .needs img { width: 30px; height: 30px; image-rendering: pixelated; filter: grayscale(1) brightness(.75); opacity: .75; }
+.actions .btn.down .needs img.ok { filter: drop-shadow(0 0 4px #ffd66b); opacity: 1; }
+.actions .btn.down.ready .needs { display: none; }
+.actions .btn.down small { z-index: 1; }
+.board.boss svg { height: 76%; align-self: flex-end; margin-bottom: 2%; }   /* 王層：盤面往下縮一點，讓出上面給巨大的王 */
+.board .loom { position: absolute; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .8s; filter: drop-shadow(0 0 18px rgba(0, 0, 0, .8)); }
+.board .loom.on { opacity: 1; }
+.board .loom.on.gone { opacity: 0; transition: opacity 1.6s; }
+#tunnel { position: fixed; inset: -30vmax; z-index: 90; pointer-events: none; opacity: 0; background: url("fx/tunnel.webp") center / 70vmax auto no-repeat, #1a0d00; }
+#tunnel.on { opacity: 1; transition: opacity .35s; animation: tunnelspin 1.6s cubic-bezier(.3, 0, .7, 1) forwards; }
+#tunnel.on.out { opacity: 0; transition: opacity .45s; background-color: #fff6d8; }
+@keyframes tunnelspin { from { transform: rotate(0) scale(.6); } to { transform: rotate(-260deg) scale(2.4); } }
+#portalGold { position: fixed; z-index: 30; pointer-events: none; opacity: 0; transform: scale(.2); transition: opacity .25s, transform .35s cubic-bezier(.2, 1.4, .4, 1); }
+#portalGold.on { opacity: 1; transform: scale(1); }
+.spr.hero-spr.dive { animation: herodive .55s cubic-bezier(.4, 0, .9, .6) forwards; }
+@keyframes herodive { 35% { transform: translateY(-30%); } 100% { transform: translateY(40%) scale(.1); opacity: 0; } }
+.spr.hero-spr.land { animation: heroland .45s cubic-bezier(.2, 1.5, .5, 1); }
+@keyframes heroland { from { transform: translateY(-60%) scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
 /* 只有「技能」牌子能按：大立繪本身不吃點擊，避免移動時誤觸 */
 .skill-btn.bust { pointer-events: none; }
 .skill-btn.bust small { pointer-events: auto; cursor: pointer; left: 14%; right: 14%; bottom: 0; padding: 6px 0; font-size: 14px; }
@@ -873,7 +933,7 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 </style>
 
 <div id="app">
-  <div class="hud">
+  <div class="hud" id="hud"><img class="skull-eyes" src="ui/skull-eyes.webp" alt="" aria-hidden="true">
   <div class="meterbox" id="meterbox">
     <div class="burst"></div>
     <div class="mtrack"><div class="safe" id="safeBar"></div><div class="fill" id="fill"></div><div class="greed" id="greedMark"></div></div>
@@ -896,21 +956,25 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
   </div>
   </div>
   <div class="hidden-stats"><span id="floorTag"></span><span id="vault"></span><span id="greed"></span><span id="returnCost"></span></div>
+  <div id="tunnel" aria-hidden="true"></div><img id="portalGold" src="fx/portal-gold.webp" alt="" aria-hidden="true">
   <div id="loader" aria-hidden="true"><img src="ui/loading.webp" alt=""><div class="ld-bar"><i id="ldBar"></i></div></div>
   <img id="dangerFrame" src="fx/danger-frame.webp" alt="" aria-hidden="true">
   <div class="board" id="board">
+    <img class="loom" id="bossLoom" alt="" aria-hidden="true">
     <img class="altar" id="altar" src="ui/altar-crypt.webp" alt="" aria-hidden="true">
+    <div class="altar-crack" id="altarCrack" aria-hidden="true"></div>
+    <div class="mist" aria-hidden="true"></div><div class="moon" aria-hidden="true"></div>
     <svg id="svg" aria-label="地圖"></svg>
     <div class="wx" id="wx" aria-hidden="true"></div>
     <div class="reveal" id="reveal"><div class="card pxpanel"><div class="icon"></div><div class="label px-text"></div><div class="sub"></div></div></div>
   </div>
   <div class="tray">
-    <button class="skill-btn bust" id="btnSkill" aria-label="專屬技能"><img id="skillImg" src="ui/bust-ronin.webp" alt=""><small class="px-text">技能</small></button>
+    <button class="skill-btn bust" id="btnSkill" aria-label="專屬技能"><img id="skillImg" src="ui/bust-ronin.webp" alt=""><img class="emo" id="emoIc" alt="" aria-hidden="true"><small class="px-text">技能</small></button>
     <button class="relics" id="relics" aria-label="查看遺物"></button>
     <div class="bag" id="bag"></div>
   </div>
   <div class="actions">
-    <button class="btn down px-text" id="btnDown" disabled aria-label="下樓"><img src="sprites/ui-stairs.png" alt=""><small id="downSub"></small></button>
+    <button class="btn down px-text" id="btnDown" disabled aria-label="下樓"><img src="sprites/ui-stairs.png" alt=""><span class="needs" id="downNeeds"></span><small id="downSub"></small></button>
     <button class="btn exit px-text" id="btnExit" aria-label="撤離"><img src="sprites/ui-run.png" alt=""><small id="exitSub"></small></button>
   </div>
 </div>
@@ -1711,12 +1775,12 @@ function newFloor() {
 }
 // 祭壇：依盤面實際大小擺在格子底下（格子落在祭壇的上表面）
 const ALTAR_FACE = {   // 各區祭壇上表面內框的範圍（原圖像素 x0, y0, x1, y1）
-  crypt: [35, 65, 605, 360], neon: [20, 80, 620, 430], abyss: [35, 40, 605, 370],
+  crypt: [35, 65, 605, 360], neon: [20, 80, 620, 430], abyss: [35, 40, 605, 370], boss: [40, 100, 600, 395],
   frost: [28, 62, 612, 345], lava: [22, 52, 618, 370], sky: [30, 45, 612, 410],
 };
 function placeAltar() {
   const a = $('altar'), b = $('board'), cells = $('svg').querySelectorAll('.cell'); if (!a || !cells.length) return;
-  const zone = zoneOf(R.floor), src = `ui/altar-${zone}.webp`;
+  const boss = !!F.boss, zone = boss ? 'boss' : zoneOf(R.floor), src = `ui/altar-${zone}.webp`;
   if (!a.src.endsWith(src)) { a.classList.remove('on'); a.src = src; a.onload = () => { placeAltar(); }; return; }
   if (!a.naturalWidth) return;
   // 用地圖本身的座標換算（不用格子的畫面位置，否則走路、翻牌動畫時祭壇會跟著晃）
@@ -1726,7 +1790,19 @@ function placeAltar() {
   // 把祭壇上表面（內框）的四邊對齊盤面：橫向、縱向分開縮放
   const [fx0, fy0, fx1, fy1] = ALTAR_FACE[zone] || ALTAR_FACE.crypt, mx = (x1 - x0) * .03, my = (y1 - y0) * .04;
   const sx = (x1 - x0 + mx * 2) / (fx1 - fx0), sy = (y1 - y0 + my * 2) / (fy1 - fy0), br = b.getBoundingClientRect();
-  Object.assign(a.style, { width: a.naturalWidth * sx + 'px', height: a.naturalHeight * sy + 'px', left: Math.round(x0 - mx - fx0 * sx - br.left) + 'px', top: Math.round(y0 - my - fy0 * sy - br.top) + 'px' });
+  const geo = { width: a.naturalWidth * sx + 'px', height: a.naturalHeight * sy + 'px', left: Math.round(x0 - mx - fx0 * sx - br.left) + 'px', top: Math.round(y0 - my - fy0 * sy - br.top) + 'px' };
+  Object.assign(a.style, geo);
+  // 2A 裂縫只畫在祭壇本體上（用祭壇圖當遮罩）
+  const ck = $('altarCrack'); Object.assign(ck.style, geo, { webkitMaskImage: `url(${src})`, maskImage: `url(${src})` });
+  // 9A 王層：巨大的王從平台後方探出來，雙手搭在平台後緣
+  const lm = $('bossLoom');
+  if (boss) {
+    const kind = F.boss.kind || 'boneKing', lsrc = `ui/loom-${kind}.webp`;
+    if (!lm.src.endsWith(lsrc)) lm.src = lsrc;
+    const faceTop = y0 - my - br.top, lw = Math.min((x1 - x0) * 1.05, Math.max(0, faceTop + 40) / .9);   // 王的頭最多稍微伸到上方面板後面
+    Object.assign(lm.style, { width: lw + 'px', left: Math.round((x0 + x1) / 2 - br.left - lw / 2) + 'px', top: Math.round(faceTop - lw * .9) + 'px' });
+    lm.classList.add('on'); lm.classList.toggle('gone', !!F.boss.dead);
+  } else lm.classList.remove('on');
   a.classList.add('on');
 }
 addEventListener('resize', () => { if (R && F) placeAltar(); });
@@ -1752,6 +1828,33 @@ function pathSteps(fromK, toK) {                                  // 只走已�
 }
 // 4.5 走路：每走一步量表 +2%；走到目的地時，用「終點量表崩塌機率的一半」判定一次崩塌
 const WALK_RISK = .5;
+let pathPrev = null;   // { to, btn, t }
+function pathPreviewSvg(pos) {
+  if (!pathPrev || !F.tiles[pathPrev.to]) return '';
+  const plan = walkPlan(pathPrev.to), cells = [F.player, ...plan.path], P = k => pos(F.tiles[k]);
+  let g = '<g class="path-prev">';
+  for (let i = 1; i < cells.length; i++) {
+    const [x0, y0] = P(cells[i - 1]), [x1, y1] = P(cells[i]), ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI + 90;
+    for (const f of [.35, .75]) { const x = x0 + (x1 - x0) * f, y = y0 + (y1 - y0) * f - .1; g += `<image class="feet" href="fx/feet.webp" x="${x - .22}" y="${y - .22}" width=".44" height=".44" transform="rotate(${ang} ${x} ${y})" style="--d:${(i * 2 + (f > .5)) * 70}ms"/>`; }
+  }
+  const [tx, ty] = P(pathPrev.to), cost = walkCost(plan);
+  g += `<image class="hexring" href="fx/hexring.webp" x="${tx - .98}" y="${ty - 1.1}" width="1.96" height="1.96"/>`;
+  g += `<g class="cost-badge" transform="translate(${tx},${ty - 1.25})"><rect x="-.72" y="-.3" width="1.44" height=".6" rx=".3"/><image href="sprites/boss-boneKing.png" x="-.66" y="-.25" width=".5" height=".5"/><text x=".22" y=".14">+${cost}%</text></g>`;
+  return g + '</g>';
+}
+function armPath(btn, to) {   // 第一下：畫出路線；2.5 秒內再按同一顆才真的走
+  if (pathPrev && pathPrev.btn === btn) { clearTimeout(pathPrev.t); pathPrev = null; $(btn).classList.remove('arm'); return true; }
+  if (pathPrev) $(pathPrev.btn).classList.remove('arm');
+  clearTimeout(pathPrev && pathPrev.t);
+  pathPrev = { to, btn, t: setTimeout(() => { if (pathPrev && pathPrev.btn === btn) { pathPrev = null; $(btn).classList.remove('arm'); render(); } }, 2500) };
+  $(btn).classList.add('arm'); buzz(10); render();
+  return false;
+}
+function faceTo(k) {   // 6A 往左走就面向左
+  const a = F.tiles[F.player], b = F.tiles[k]; if (!a || !b) return;
+  const dx = (b.q + b.r / 2) - (a.q + a.r / 2);
+  if (dx) F.face = dx < 0 ? -1 : 1;
+}
 function walkPath(fromK, toK) {                                   // 沿著已翻開的格子，回傳經過的格子
   if (fromK === toK) return [];
   const prev = { [fromK]: null }; let frontier = [fromK];
@@ -1784,7 +1887,7 @@ const pct = p => p >= .995 ? '100%' : p < .01 && p > 0 ? '<1%' : Math.round(p * 
 async function walk(toK, reason) {
   const plan = walkPlan(toK);
   for (let i = 0; i < plan.steps; i++) {
-    if (plan.path[i]) F.player = plan.path[i];
+    if (plan.path[i]) { faceTo(plan.path[i]); F.player = plan.path[i]; }
     if (i >= plan.free) {
       F.meter += STEP_COST;
       if (F.meter >= 100) {
@@ -2033,6 +2136,14 @@ async function fanfare(rar) {                                     // 稀有度�
 
 // ============ 畫面 ============
 const W = Math.sqrt(3);
+// 1A 沒翻的格子：每區 3 種花紋（裂痕／青苔類／符文）隨機貼在格子上，約 1/4 的格子保持原樣
+const DECAL_OP = { 0: .7, 1: .48, 2: .5 };
+function decalFor(t, zone) {
+  const h = ((t.q * 73856093) ^ (t.r * 19349663) ^ (R.floor * 83492791)) >>> 0, v = h % 4;
+  if (!v) return '';
+  const rot = (h >> 3) % 6 * 60;
+  return `<image class="decal" href="ui/dec-${zone}-${v - 1}.webp" x="-.66" y="-.72" width="1.32" height="1.32" clip-path="url(#hexclip)" opacity="${DECAL_OP[v - 1]}" transform="rotate(${rot} 0 -.06)"/>`;
+}
 function render() {
   updateMusic();
   const svg = $('svg'); const tiles = Object.values(F.tiles).sort((a, b) => a.r - b.r || a.q - b.q);   // 由上往下畫，下排的格子蓋住上排的厚度
@@ -2042,7 +2153,8 @@ function render() {
   svg.setAttribute('viewBox', `${minX} ${minY} ${Math.max(...xs) - minX + pad} ${Math.max(...ys) - minY + pad}`);
   svg._bounds = [Math.min(...xs) - W * .47, Math.min(...ys) - .94, Math.max(...xs) + W * .47, Math.max(...ys) + .94];   // 祭壇定位用，不受動畫影響
   const pts = [...Array(6)].map((_, i) => { const a = Math.PI / 180 * (60 * i - 30); return `${(.94 * Math.cos(a)).toFixed(3)},${(.94 * Math.sin(a)).toFixed(3)}`; }).join(' ');
-  let html = '';
+  let html = `<defs><clipPath id="hexclip"><polygon points="${pts}" transform="scale(.84)"/></clipPath>
+    <linearGradient id="pitg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".62"/><stop offset=".42" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs>`;
   for (const t of tiles) {
     const [x, y] = pos(t), k = key(t.q, t.r), can = !busy && flippable(t);
     let cls = t.open ? 'open' : can ? 'flippable' : 'covered';
@@ -2057,7 +2169,8 @@ function render() {
     if (t.again) glyph = '🦴';
     const zone = zoneOf(R.floor), here = k === F.player;
     const opened = t.open && !t.fogged;
-    const floorImg = `<image class="floor" href="${sprUrl((opened ? 'open-' : 'floor-') + zone)}" x="-.85" y="-.98" width="1.7" height="${opened ? 1.877 : 1.853}" preserveAspectRatio="none"/>`;
+    const floorImg = `<image class="floor" href="${sprUrl((opened ? 'open-' : 'floor-') + zone)}" x="-.85" y="${opened ? -.9 : -.98}" width="1.7" height="${opened ? 1.877 : 1.853}" preserveAspectRatio="none"/>`
+      + (opened ? `<polygon class="pit" points="${pts}" transform="scale(.9)" fill="url(#pitg)"/>` : decalFor(t, zone));
     let art = '';
     if (t.type === 'boss' && !t.open) art = `<image class="spr boss-spr" href="${sprUrl(SPRITE[glyph])}" x="-1" y="-1.45" width="2" height="2"/>`;
     else if (t.type === 'mythic' && !t.open && !F.flash) art = `<image class="spr myth-spr" href="${sprUrl('myth')}" x="-.5" y="-.5" width="1" height="1"/>`;
@@ -2065,8 +2178,8 @@ function render() {
       const faded = t.again ? ' bones' : t.open || t.type === 'sealed' ? '' : ' known';
       art = `<image class="spr${faded}" href="${sprUrl(SPRITE[glyph])}" x="-.6" y="-.6" width="1.2" height="1.2"/>`;
     } else if (glyph && !SPRITE[glyph]) art = `<text class="glyph ${t.open ? '' : 'known'}">${glyph}</text>`;
-    const hf = fxAttr('hero');
-    const hero = here ? `<image class="spr pedestal" href="sprites/pedestal.png" x="-.9" y="-.2" width="1.8" height="1.39"/>` + (R.pet ? `<image class="spr pet-spr" href="${animUrl(petSprite(R.pet.id, R.pet.lv))}" x=".3" y="-.62" width="1" height="1"/>` : '') + `<image class="spr hero-spr${hf.cls}" style="${hf.delay}" href="${animUrl(runSpr())}" x="-1.25" y="-2.15" width="2.5" height="2.5"/>` : '';
+    const hf = fxAttr('hero'), pf = fxAttr('pet');
+    const hero = here ? `<image class="spr pedestal" href="sprites/pedestal.png" x="-.9" y="-.2" width="1.8" height="1.39"/>` + `<g transform="scale(${F.face || 1},1)">` + (R.pet ? `<image class="spr pet-spr${pf.cls}" style="${pf.delay}" href="${animUrl(petSprite(R.pet.id, R.pet.lv))}" x=".3" y="-.62" width="1" height="1"/>` : '') + `<image class="spr hero-spr${hf.cls}" style="${hf.delay}" href="${animUrl(runSpr())}" x="-1.25" y="-2.15" width="2.5" height="2.5"/></g>` : '';
     const tf = fxAttr(k), order = ((t.q * 7 + t.r * 13) % 23 + 23) % 23;
     html += `<g class="cell ${can || ((t.fogged || t.again) && !busy) ? 'can' : ''}" data-k="${k}" transform="translate(${x},${y})"><g class="cin${tf.cls}" style="--i:${order};${tf.delay}">` +
       floorImg + `<polygon class="hex skin ${cls}" points="${pts}"/>` + (here ? `<polygon class="player" points="${pts}" transform="scale(.94)"/>` : '') + art + hero +
@@ -2074,8 +2187,10 @@ function render() {
       (t.open && t.elite ? `<text class="power" x=".45" y="-.45">⭐</text>` : '') +
       '</g></g>';
   }
+  html += pathPreviewSvg(pos);
   svg.innerHTML = html;
   const me = svg.querySelector(`[data-k="${F.player}"]`); if (me) svg.appendChild(me);   // 立體棋子會超出格子，放到最上層
+  $('board').classList.toggle('boss', !!F.boss);
   placeAltar();
 
   const f = R.floor;
@@ -2085,6 +2200,9 @@ function render() {
   $('floorTag').textContent = `${Z.icon} ${Z.name}` + (f > 1 ? `｜寶物 +${Math.round(FLOOR_MULT * (f - 1) * 100)}%` : '');
   updateDanger();
   if (window._lastHp != null && R.hp > window._lastHp && !busyHealSkip) setTimeout(() => vfxAt('heal', 'hero', 1.5), 40);
+  if (window._lastHp != null && R.hp < window._lastHp) setExpr('hurt');
+  if (window._lastLoot != null && F.loot > window._lastLoot + 0) { setExpr('happy'); fxSet('pet', 'cheer', 900); }
+  window._lastLoot = F.loot;
   window._lastHp = R.hp;
   $('hp').textContent = R.hp;
   $('hpMax').textContent = R.maxHp;
@@ -2092,7 +2210,7 @@ function render() {
   $('modChip').hidden = !F.mod;
   if (R && SKILLS[R.char]) {
     const left = skillMax() - (R.skillUses || 0);
-    if (!$('skillImg').src.endsWith('bust-' + R.char + '.webp')) $('skillImg').src = 'ui/bust-' + R.char + '.webp'; $('btnSkill').disabled = left <= 0 || busy; $('btnSkill').classList.toggle('used', left <= 0);
+    if (window._bustChar !== R.char) { window._bustChar = R.char; preloadBusts(); } $('btnSkill').disabled = left <= 0 || busy; $('btnSkill').classList.toggle('used', left <= 0);
     $('btnSkill').classList.toggle('awake', myStar() >= 5);
     $('btnSkill').querySelector('small').textContent = skillMax() > 1 ? `技能 ${Math.max(0, left)}` : '技能';
     $('btnSkill').title = `${SKILLS[R.char].name}：${SKILLS[R.char].desc}（這局還能用 ${Math.max(0, left)} 次）`;
@@ -2117,6 +2235,10 @@ function render() {
   $('risk').textContent = (risk * 100).toFixed(risk < .1 ? 1 : 0) + '%';
   $('risk').classList.toggle('hot', risk >= .2);
   $('meterbox').classList.toggle('danger', risk >= .2);
+  const crackSt = F.meter >= 75 ? 2 : F.meter >= 55 ? 1 : 0;   // 2A 祭壇裂開
+  $('altarCrack').className = 'altar-crack s' + crackSt; altarStage = crackSt;
+  $('hud').dataset.eyes = risk >= .2 ? 2 : risk >= .1 ? 1 : 0;     // 4A 頭骨眼睛：金→橘→紅
+  updateBust(risk);
   $('meterNo').textContent = Math.round(F.meter);
   const fillW = Math.max(0, Math.min(100, F.meter));
   $('fill').style.width = fillW + '%';
@@ -2137,6 +2259,11 @@ function render() {
     : need.map(n => n === 'door' ? `<span class="tag ${needDone(n) ? 'ok' : ''}" title="量表要到 ${DOOR_METER}%">≥${DOOR_METER}%</span>` : gi(NEED_IMG[n], needDone(n), NEED_LABEL[n])).join('') + gi('stairs', F.stairsFound, '下樓口');
 
   const down = $('btnDown'), ok = canDescend();
+  // 8A 下樓按鈕上直接顯示還缺什麼；達成的亮起來
+  const NI = { key: 'key', gate: 'gate', door: 'exit' };
+  $('downNeeds').innerHTML = (F.boss ? [`<img class="${F.boss.dead ? 'ok' : ''}" src="sprites/boss-${F.boss.kind || 'boneKing'}.png" alt="王" title="擊敗王">`]
+    : need.map(n => `<img class="${needDone(n) ? 'ok' : ''}" src="${sprUrl(NI[n])}" alt="${NEED_LABEL[n]}" title="${NEED_LABEL[n]}">`))
+    .concat(`<img class="${F.stairsFound ? 'ok' : ''}" src="${sprUrl('stairs')}" alt="下樓口" title="下樓口">`).join('');
   down.disabled = busy || !ok;
   down.classList.toggle('ready', ok);
   const stairsPlan = F.stairsFound ? walkPlan(stairsKey()) : null;
@@ -2903,6 +3030,25 @@ async function skillCutin(id) {
   await sleep(CUTIN_TIME[r] + (awake ? 300 : 0));
   el.classList.add('out'); await sleep(300); el.remove();
 }
+// 5B 立繪表情：平常→受傷／開心（1.4 秒）；危險時一直是緊張的表情；頭旁邊加小符號
+let exprNow = null, exprT = 0, altarStage = 0;
+function setExpr(kind) { exprNow = kind; clearTimeout(exprT); exprT = setTimeout(() => { exprNow = null; if (R && F) updateBust(shownChance()); }, 1400); if (R && F) updateBust(shownChance()); }
+function updateBust(risk) {
+  const k = exprNow || (risk >= .2 ? 'nervous' : ''), src = 'ui/bust-' + R.char + (k ? '-' + k : '') + '.webp', im = $('skillImg');
+  if (!im.src.endsWith(src)) im.src = src;
+  const e = $('emoIc'); if (k) { if (!e.src.endsWith('emo-' + k + '.webp')) e.src = 'ui/emo-' + k + '.webp'; e.classList.add('on'); } else e.classList.remove('on');
+}
+function preloadBusts() { for (const k of ['', '-hurt', '-happy', '-nervous']) new Image().src = 'ui/bust-' + R.char + k + '.webp'; }
+// 2A 量表很高時，祭壇邊緣一直掉小碎石
+setInterval(() => {
+  if (altarStage < 2 || atCamp || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const a = $('altar'); if (!a || !a.classList.contains('on')) return;
+  const p = document.createElement('img'), l = parseFloat(a.style.left), w = parseFloat(a.style.width), t = parseFloat(a.style.top), h = parseFloat(a.style.height);
+  p.className = 'pebble'; p.src = `fx/pebble-${Math.floor(Math.random() * 6)}.webp`; p.alt = '';
+  const edge = Math.random() < .5 ? Math.random() * .18 : .82 + Math.random() * .18;
+  Object.assign(p.style, { left: l + w * edge + 'px', top: t + h * (.15 + Math.random() * .35) + 'px', width: 10 + Math.random() * 10 + 'px' });
+  $('board').appendChild(p); setTimeout(() => p.remove(), 1300);
+}, 520);
 async function useSkill() {
   if (busy || !R || (R.skillUses || 0) >= skillMax() || atCamp || !SKILLS[R.char]) return;
   busy = true; R.skillUses = (R.skillUses || 0) + 1; render();
@@ -2976,6 +3122,7 @@ async function flip(k) {
   const t = F.tiles[k];
   if (busy || !t) return;
   const fogTap = !!(t.fogged || t.again);                         // 迷霧格、骷髏的第二次點擊
+  if (pathPrev) { clearTimeout(pathPrev.t); $(pathPrev.btn).classList.remove('arm'); pathPrev = null; }
   if (!fogTap && !flippable(t)) return;
   if (R.tower && TOWER[R.tower - 1].flips && F.flips >= TOWER[R.tower - 1].flips && !fogTap) { toast(`這關最多翻 ${TOWER[R.tower - 1].flips} 格，該撤離了`, 1600); return; }
   if (t.type === 'boss' && !fogTap) return fightBoss(t, k);
@@ -3014,7 +3161,7 @@ async function flip(k) {
     }
     if (d === 6) tileMult = 6;
   }
-  F.player = k;
+  faceTo(k); F.player = k;
   statMax('maxRisk', riskNow); stat('flips', 1);
   if (riskNow >= .4) unlockAch('edge');
   const lootBefore = F.loot;
@@ -3735,6 +3882,7 @@ async function collapse(reason) {
 async function evacuate() {
   if (busy || has('blade')) return;
   if (hasM('crown') && F.meter < 60) { toast('♛ 貪婪王冠：量表 60% 以上才能撤離'); return; }
+  if (!SIM && !armPath('btnExit', F.exit)) return;
   const rc = returnCost(), m0 = F.meter, odds = walkOdds(walkPlan(F.exit)), riskAtEvac = shownChance();
   if (F.meter + rc >= 100 && !R.bag.includes('decoy')) {
     const v = await modal(`<h2>回程會爆表</h2><p>量表 ${Math.round(F.meter)}% + 回程 ${rc}% 會超過 100%，走回去就會崩塌。</p><button class="choice" data-v="y">還是要走</button><button class="choice primary" data-v="n">留下來想辦法</button>`);
@@ -3783,10 +3931,29 @@ async function timeWarpScene(kind) {
   }
   save(); render();
 }
+async function diveIn() {
+  if (SIM || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const h = document.querySelector('#board .hero-spr'), pg = $('portalGold');
+  if (h) { const r = h.getBoundingClientRect(), w = r.width * 1.1; Object.assign(pg.style, { left: r.left + r.width / 2 - w / 2 + 'px', top: r.bottom - w * .62 + 'px', width: w + 'px' }); pg.classList.add('on'); }
+  await sleep(350);
+  if (h) h.classList.add('dive');
+  await sleep(520);
+  $('tunnel').classList.add('on'); await sleep(650);
+  pg.classList.remove('on');
+}
+async function diveOut() {
+  if (SIM || !$('tunnel').classList.contains('on')) return;
+  await sleep(250);
+  $('tunnel').classList.add('out');
+  const h = document.querySelector('#board .hero-spr'); if (h) h.classList.add('land');
+  await sleep(450); $('tunnel').classList.remove('on', 'out');
+}
 async function descend() {
   if (busy || !canDescend()) return;
+  if (!SIM && !armPath('btnDown', stairsKey())) return;
   busy = true; render();
   if (!await walk(stairsKey(), '走向下樓口時崩塌了')) return;
+  await diveIn();
   R.carried += F.loot;
   // 深潛者 20%、無歸之刃 30%：下樓時自動入袋
   const frac = (has('deepDiver') ? .2 : 0) + (has('blade') ? .3 : 0);
@@ -3804,6 +3971,7 @@ async function descend() {
   const healed = zfx('noHeal') ? 0 : Math.min(DESCEND_HEAL + gfx('heal') + facLv('spring'), R.maxHp - R.hp); R.hp += healed;
   buzz(40); sfx.descend(); if (healed) setTimeout(sfx.heal, 700);
   newFloor(); noelGift(); petFloorStart();
+  render(); await diveOut();
   if (warp) {
     F.timeWarp = warp;
     if (warp === 'past') F.meter = 0;
