@@ -138,6 +138,39 @@ button { font-family: var(--font); }
 .vfx.board-wide { transform: none; object-fit: cover; }
 .reveal .rv-glow { position: absolute; left: 50%; top: 50%; width: min(120vw, 520px); transform: translate(-50%, -50%) scale(.4); opacity: 0; pointer-events: none; image-rendering: pixelated; transition: transform .25s steps(4), opacity .2s steps(3); }
 .reveal.show .rv-glow { transform: translate(-50%, -50%) scale(1); opacity: .9; }
+/* 新功能 */
+.tabs { display: flex; gap: 4px; margin: 0 0 8px; }
+.tabs button { flex: 1; padding: 6px 2px; font: inherit; font-size: 12px; color: var(--fg); background: rgba(0, 0, 0, .3); border: 2px solid rgba(255, 214, 107, .35); }
+.tabs button.on { background: rgba(255, 214, 107, .25); border-color: #ffd66b; }
+.shop-row, .quest-row, .fac-row { display: flex; align-items: center; gap: 8px; padding: 6px; margin: 6px 0; background: rgba(0, 0, 0, .28); border: 2px solid rgba(255, 214, 107, .25); }
+.shop-row img, .quest-row img, .fac-row img { width: 44px; height: 44px; image-rendering: pixelated; flex: none; }
+.shop-row div, .quest-row div, .fac-row div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.shop-row small, .quest-row small, .fac-row small { color: var(--muted); font-size: 11px; line-height: 1.35; }
+.shop-row .choice, .quest-row .choice, .fac-row .choice { width: auto; min-width: 72px; margin: 0; padding: 6px 8px; flex: none; }
+.quest-row.done { opacity: .55; }
+.bar { height: 6px; background: rgba(0, 0, 0, .4); } .bar i { display: block; height: 100%; background: #8fd3ff; }
+.snow-chip img, .ic { vertical-align: middle; }
+.town .b-tree { left: 41%; top: 59%; width: 18%; height: 15%; }
+.town .fac { position: absolute; transform: translate(-50%, -100%); width: 15%; z-index: 2; background: none; border: 0; padding: 0; cursor: pointer; }
+.town .fac img { width: 100%; image-rendering: pixelated; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .35)); }
+.gifts3 { display: flex; justify-content: center; gap: 10px; margin: 14px 0; }
+.gifts3 button { width: 30%; aspect-ratio: 1; background: none; border: 0; padding: 0; cursor: pointer; animation: bob 1.4s steps(4) infinite; }
+.gifts3 button:nth-child(2) { animation-delay: -.45s; } .gifts3 button:nth-child(3) { animation-delay: -.9s; }
+.gifts3 img { width: 100%; image-rendering: pixelated; }
+.gifts3 .got { animation: none; transform: scale(1.12); filter: drop-shadow(0 0 10px #ffd66b); }
+.gifts3 small { display: block; font-size: 11px; color: var(--fg); }
+.story { position: fixed; inset: 0; z-index: 88; display: flex; align-items: flex-end; justify-content: center; cursor: pointer; background: #000 center / cover no-repeat; animation: warpin .3s steps(3); }
+.story .st-art { position: absolute; left: 50%; bottom: 22%; height: 58%; transform: translateX(-50%); image-rendering: pixelated; filter: drop-shadow(0 0 14px rgba(0, 0, 0, .7)); }
+.story .st-art.hi { image-rendering: auto; }
+.story .st-box { position: relative; width: 94%; margin-bottom: 4%; min-height: 20%; padding: 26px 18px 16px; box-sizing: border-box; color: #fff; font-size: 16px; line-height: 1.6;
+  border: 56px solid transparent; border-image: url(ui/c-panel.png) 56 fill / 28px stretch; }
+.story .st-name { position: absolute; left: 10px; top: -14px; padding: 2px 12px; font-size: 14px; color: #fff4c0; background: #3a1a5a; border: 2px solid #ffd66b; }
+.story .st-box.nar { color: #d8cfe8; font-style: italic; }
+.story .st-tap { position: absolute; right: 12px; bottom: 6px; font-size: 11px; color: #ffd66b; animation: tap-blink 1s steps(2) infinite; }
+.story-row { display: flex; gap: 6px; } .story-row .choice { flex: 1; }
+.title-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; font-size: 11px; color: #fff4c0; background: rgba(120, 60, 160, .6); border: 1px solid #ffd66b; vertical-align: middle; }
+.var-card .big-ic { filter: drop-shadow(0 0 12px #ffd66b); }
+.var-card h2 { color: #ffd66b; }
 .reveal .card { position: relative; text-align: center; min-width: 170px; max-width: 86%; padding: 2px 6px; transform: scale(.4); opacity: 0; transition: transform .16s steps(3), opacity .16s steps(3); }
 .reveal.show .card { transform: scale(1); opacity: 1; }
 .reveal .icon { min-height: 64px; }
@@ -836,6 +869,9 @@ const CHARS = {
   noel:       { r: 'mythic', name: '星夜聖誕姬', desc: '聖誕限定。每層開局收到一份禮物（戰利品）；寶物價值 +10%。', limited: 'xmas' },
 };
 const inPool = id => !CHARS[id].limited || XMAS;
+// 稱號：劇情、圖鑑、活動商店拿到；可以挑一個裝備，顯示在角色名旁
+function giveTitle(t) { meta.titles = meta.titles || []; if (meta.titles.includes(t)) return false; meta.titles.push(t); if (!meta.title) meta.title = t; toast(`🎖 得到稱號「${t}」`, 2200); return true; }
+const titleTag = () => meta.title ? `<span class="title-tag">${meta.title}</span>` : '';
 const isChar = id => R && R.char === id;
 const charStars = id => (meta.stars && meta.stars[id]) || 1;
 // 5.19 升星：2 星技能強化、3 星被動強化、4 星技能每局 2 次、5 星覺醒（寶物 +10%、金色光環、金色技能特寫）
@@ -944,7 +980,7 @@ const MYTHS = {
 // ============ 像素美術（8.13） ============
 const SPRITE = {
   '💰': 'treasure', '⚠️': 'trap', '💀': 'chain', '❓': 'event', '🔍': 'clue', '🕳️': 'stairs', '🗝️': 'key', '🔒': 'sealed',
-  '✨': 'ui-star', '💜': 'ui-gem', '🦊': 'hero-kitsune', '🌸': 'hero-sakura', '🥷': 'hero-ninja', '❄️': 'iceChest', '🌋': 'vent', '🪶': 'feather', '🧊': 'crystal', '♨️': 'pillar', '💨': 'feather', '☄️': 'w-meteor', '⚡️': 'w-storm',
+  '✨': 'ui-star', '💜': 'ui-gem', '🦊': 'hero-kitsune', '🌸': 'hero-sakura', '🥷': 'hero-ninja', '❄️': 'iceChest', '🌋': 'vent', '🪶': 'feather', '🧦': 'ev-stocking', '🎁': 'gift-gold', '🎅': 'foe-snowgob', '🔔': 'ui-bell', '🧊': 'crystal', '♨️': 'pillar', '💨': 'feather', '☄️': 'w-meteor', '⚡️': 'w-storm',
   '⛄': 'boss-frostGiant', '🗻': 'boss-lavaGolem', '🦁': 'boss-skyGuardian', '🐻‍❄️': 'yeti', '🟠': 'magma', '🦅': 'harpy',
   '🌫️': 'fog', '⚰️': 'coffin', '📹': 'camera', '💠': 'crystal', '🚪': 'exit', '🗿': 'pillar', '🔱': 'pillar', '🔌': 'node', '🔴': 'myth',
   '👹': 'grunt', '🦹': 'thief', '💣': 'bomber', '🦴': 'skeleton', '📦': 'mimic', '🤖': 'drone', '🦑': 'tentacle', '👺': 'gate',
@@ -1037,7 +1073,16 @@ function gainFor(type, t) {
 }
 // 5.17 扭蛋幣：翻寶物、打敵人、完成事件時低機率掉落；越深越容易；撿到馬上入帳，崩塌也不會掉
 const gemChance = f => Math.min(.06, .004 + .0018 * (f - 1)) * (1 + .05 * lvl('luck'));
+// 聖誕活動：地城裡撿到雪花結晶，撿到就入帳（崩塌也不會掉），越深越多
+function rollSnow(type) {
+  if (!XMAS || !['treasure', 'enemy', 'event', 'gate', 'sealed', 'coffin', 'iceChest', 'crystal', 'clue'].includes(type)) return;
+  if (rnd() >= Math.min(.6, .22 + R.floor * .015)) return;
+  const n = 1 + (rnd() < Math.min(.5, R.floor * .02) ? 1 : 0);
+  meta.snow = (meta.snow || 0) + n; R.snow = (R.snow || 0) + n;
+  toast(`❄ 雪花結晶 +${n}`, 900);
+}
 async function rollGem(type) {
+  rollSnow(type);
   if (!['treasure', 'enemy', 'event', 'gate', 'sealed', 'coffin', 'iceChest', 'crystal'].includes(type)) return;
   if (rnd() >= gemChance(R.floor) * (type === 'gate' || type === 'sealed' ? 3 : 1)) return;
   gachaState().tickets++; R.gems = (R.gems || 0) + 1; store.set('fd.meta', meta);
@@ -1075,7 +1120,7 @@ function reduceMeter(amt, min) {                                  // 逆轉沙�
 }
 const floorMult = () => 1 + FLOOR_MULT * (R.floor - 1);
 function treasureValue(rar, before) {
-  let v = RARITY_VALUE[rar] * floorMult() * (1 + .1 * has('coin')) * (1 + R.eventBonus) * (1 + zfx('treasure')) * (F && F.timeWarp === 'past' ? 2 : 1) * (1 + gfx('treasure') + modv('treasure') + wv('treasure') + outfitFx('treasure') + (isChar('kitsune') ? .15 : 0) + (isChar('noel') ? (s3('noel') ? .15 : .1) : 0) + (myStar() >= 5 ? .1 : 0) + (s3('ronin') ? .05 : 0) + (isChar('kitsune') && s3('kitsune') ? .1 : 0) + bondTreasure(R.char)) * modv('treasureMult', 1);
+  let v = RARITY_VALUE[rar] * floorMult() * (1 + .1 * has('coin')) * (1 + R.eventBonus) * (1 + zfx('treasure')) * (F && F.timeWarp === 'past' ? 2 : 1) * (1 + gfx('treasure') + modv('treasure') + wv('treasure') + outfitFx('treasure') + facLv('market') * .02 + (isChar('kitsune') ? .15 : 0) + (isChar('noel') ? (s3('noel') ? .15 : .1) : 0) + (myStar() >= 5 ? .1 : 0) + (s3('ronin') ? .05 : 0) + (isChar('kitsune') && s3('kitsune') ? .1 : 0) + bondTreasure(R.char)) * modv('treasureMult', 1);
   if (has('blade')) v *= 2;
   if (has('greedHeart')) v *= Math.max(.2, before / 50);
   if (before >= greedLine() && !has('calmHeart')) v *= 2;
@@ -1205,13 +1250,24 @@ const MODS = {
   bounty:  { icon: 'mat-shard',       name: '豐收',     good: '素材掉率 ×2',          bad: '起始量表 +5%',        fx: { matMult: 2, startMeter: 5 } },
   nest:    { icon: 'grunt',           name: '巢穴',     good: '打敵人只漲一半量表',   bad: '敵人多一倍',          fx: { mixEnemy: 2, enemyGainHalf: 1 } },
 };
-const modDef = id => MODS[id] || DAILY_EXTRA[id];
+// 7. 變異樓層：第 4 層起、非王層 12% 機率，整層規則大改（取代一般修飾）
+const VARIANTS = {
+  crystal: { icon: 'var-crystal', name: '水晶迴廊', good: '所有格子一開始全部看得到', bad: '每翻一格量表多 +2%',      fx: { allKnown: 1, extraGain: 2 } },
+  dream:   { icon: 'var-dream',   name: '賭徒之夢', good: '只剩寶物和陷阱；寶物 ×1.6', bad: '陷阱的量表 ×1.5',        fx: { onlyMix: { treasure: 1, trap: .55 }, treasureMult: 1.6, trapMult: 1.5 } },
+  golden:  { icon: 'var-golden',  name: '黃金層',   good: '寶物 ×2.5',                 bad: '起始量表 +20%',          fx: { treasureMult: 2.5, startMeter: 20 } },
+  silent:  { icon: 'var-silent',  name: '寂靜之層', good: '每翻一格量表少 1%',         bad: '沒有敵人和事件',         fx: { onlyMix: { treasure: .55, trap: .15, clue: .3 }, extraGain: -1 } },
+  redmoon: { icon: 'var-redmoon', name: '血月之夜', good: '敵人戰利品 ×3',             bad: '敵人多三倍，全部是精英', fx: { mixEnemy: 3, eliteAll: 1, enemyLootMult: 3 } },
+  fogmaze: { icon: 'var-fogmaze', name: '迷霧迷宮', good: '寶物 +50%',                 bad: '所有格子都蓋著迷霧',     fx: { allFog: 1, treasure: .5 } },
+};
+const VARIANT_RATE = .12, VARIANT_FROM = 4;
+const modDef = id => MODS[id] || DAILY_EXTRA[id] || VARIANTS[id];
 const modv = (k, d = 0) => (F && F.mod && modDef(F.mod).fx[k] !== undefined) ? modDef(F.mod).fx[k] : d;
 async function announceMod() {
   if (!F.mod) return;
-  const M = modDef(F.mod);
-  sfx.rare();
-  await modal(`<div class="info mod-card"><img class="big-ic" src="${sprUrl(M.icon)}" alt=""><h2>${M.name}</h2>
+  const M = modDef(F.mod), V = VARIANTS[F.mod];
+  if (V) { sfx.legend(); buzz([40, 40, 120]); vfxAt('legend', 'board'); }
+  else sfx.rare();
+  await modal(`${V ? '<p class="hint">⚠ 變異樓層</p>' : ''}<div class="info mod-card ${V ? 'var-card' : ''}"><img class="big-ic" src="${sprUrl(M.icon)}" alt=""><h2>${M.name}</h2>
     <p class="good">▲ ${M.good}</p><p class="cost">▼ ${M.bad}</p></div><button class="choice primary" data-v="ok">好</button>`);
 }
 
@@ -1350,7 +1406,8 @@ function newRun(challenge = null) {
   const star0 = D ? 1 : charStars(ch0);
   const maxHp = D && D.def.hpCap ? D.def.hpCap : MAX_HP + lvl('hp') + (ch0 === 'paladin' ? (star0 >= 3 ? 6 : 4) : 0) + (wear0 ? (OUTFIT_FX[OUTFITS[wear0].r].maxHp || 0) : 0);
   R = { challenge, floor: 1, hp: maxHp, maxHp, char: ch0, outfit: wear0, stars: star0, skillUses: 0, carried: 0, bag: [], relics: {}, legend: null, eventBonus: 0, banked: 0, mythics: [], events: 0, hourglassUsed: false, heartUsed: false, valor: 0, mats: {}, gear: {} };
-  for (let i = 0; i < Math.floor((lvl('supply') + 2) / 3); i++) R.bag.push(randomItem());
+  for (let i = 0; i < Math.floor((lvl('supply') + 2) / 3) + [0, 1, 1, 2][facLv('tavern')]; i++) if (R.bag.length < bagSize()) R.bag.push(randomItem());
+  if (!D) { R.maxHp += Math.max(0, facLv('tavern') - 1); R.hp = R.maxHp; }
   window._lastHp = null; lastTile = null;
   newFloor(); noelGift();
 }
@@ -1396,8 +1453,9 @@ function newFloor() {
   }
   // 遺物會改變格子比例
   const daily = R.challenge ? dailyInfo(R.challenge) : null;
-  const mod = daily ? (boss ? null : daily.rule) : !boss && f >= MOD_FROM && rnd() < MOD_RATE ? pickOne(Object.keys(MODS)) : null;
-  const MF = mod ? (MODS[mod] || DAILY_EXTRA[mod]).fx : {};
+  const variant = !daily && !boss && f >= VARIANT_FROM && rnd() < VARIANT_RATE ? pickOne(Object.keys(VARIANTS)) : null;
+  const mod = variant || (daily ? (boss ? null : daily.rule) : !boss && f >= MOD_FROM && rnd() < MOD_RATE ? pickOne(Object.keys(MODS)) : null);
+  const MF = mod ? modDef(mod).fx : {};
   const mix = Object.fromEntries(TILES.map(t => [t.type, t.p]));
   if (MF.mixTreasure) mix.treasure *= MF.mixTreasure;
   if (MF.noClue) mix.clue = 0;
@@ -1405,15 +1463,18 @@ function newFloor() {
   if (has('warGod')) mix.enemy *= 2;
   if (has('gamblerKing')) mix.event *= 2;
   if (has('allSeeing')) { mix.treasure += mix.clue; mix.clue = 0; }
+  if (MF.onlyMix) { for (const k of Object.keys(mix)) mix[k] = MF.onlyMix[k] || 0; }
   for (const t of rest) if (!t.type) t.type = pickW(mix);
   const zone = zoneOf(f), boost = ZONE_FOE_BOOST[zone] || {};
   const foeMix = Object.fromEntries(Object.entries(FOES).filter(([, d]) => (!d.min || f >= d.min) && (!d.zone || d.zone === zone)).map(([id, d]) => [id, d.w * (boost[id] || 1)]));
-  for (const t of rest) if (t.type === 'enemy') { t.foe = pickW(foeMix); t.elite = f >= ELITE_FROM && rnd() < ELITE_RATE; }
+  for (const t of rest) if (t.type === 'enemy') { t.foe = pickW(foeMix); t.elite = MF.eliteAll || (f >= ELITE_FROM && rnd() < ELITE_RATE); }
   const weather = f === 1 ? 'clear' : pickW(ZONE_WEATHER[zoneOf(f)]), WF = WEATHERS[weather].fx;
   for (const t of rest) {
     if (!boss && !t.known && f >= FOG_FROM && rnd() < FOG_RATE) t.fog = true;   // 看得到的特殊格不會蓋迷霧
     if (f >= CHAIN_FROM && t.type === 'trap' && rnd() < CHAIN_RATE) t.chain = true;
   }
+  if (MF.allFog) for (const t of rest) if (!t.known) t.fog = true;
+  if (MF.allKnown) for (const t of rest) t.known = true;
   if (!boss && WF.mistTiles) for (const t of shuffle(rest.filter(t => !t.known && !t.fog)).slice(0, WF.mistTiles)) t.fog = true;   // 薄霧
   // 6.5：蓋著的格子不顯示稀有度，稀有度在翻開的瞬間才決定
   if (R.char === 'thief') for (const t of rest) if (t.type === 'trap') t.known = true;
@@ -1939,7 +2000,7 @@ function relicText(id) {
   return d.desc + (d.cost ? `｜代價：${d.cost}` : '');
 }
 async function grantRelic(id) {
-  const d = RELICS[id];
+  const d = RELICS[id]; markSeen('relic', id);
   R.relics[id] = has(id) + 1;
   if (Object.keys(R.relics).length >= 5) unlockAch('collector');
   if (d.r === 'legend') R.legend = id;
@@ -1972,7 +2033,7 @@ function showRelicList() {
 // 3.6 事件（權重越高越常出現）
 const EVENT_WEIGHTS = {
   bet: 2, merchant: 1.5, altar: 1.5, spring: 1, relic: 1.5,
-  cursedChest: 1.2, trapped: 1, mirror: 1, wheel: 1.2, market: 1, campfire: 1, seer: 1, highLow: 1.2, greedShrine: .8, wishWell: 1, shell: 1.2, slot: 1.4,
+  cursedChest: 1.2, trapped: 1, stocking: XMAS ? 3 : 0, mirror: 1, wheel: 1.2, market: 1, campfire: 1, seer: 1, highLow: 1.2, greedShrine: .8, wishWell: 1, shell: 1.2, slot: 1.4,
 };
 const choiceBtns = (opts) => opts.map(([v, label, dis], i) => `<button class="choice${i === 0 ? ' primary' : ''}" data-v="${v}" ${dis ? 'disabled' : ''}>${label}</button>`).join('');
 function randomRelic(rarity) { const pool = relicPool(rarity); return pool.length ? pickOne(pool) : null; }
@@ -2383,7 +2444,7 @@ const EXTRA_EVENTS = {
   async wheel(m) { return wheelGame(); },
   async market(m) {
     const offers = [randomRelic('rare'), randomRelic('epic')].filter(Boolean);
-    const price = id => Math.round((RELICS[id].r === 'epic' ? 100 : 40) * m);
+    const price = id => Math.round((RELICS[id].r === 'epic' ? 100 : 40) * m * (1 - facLv('market') * .15));
     if (!offers.length) { F.loot += Math.round(5 * m); await showReveal('🏪', '黑市', '今天沒貨', '', 700); return; }
     const v = await modal(`<h2>🏪 地下黑市</h2><p>用<b>這一層的戰利品</b>（目前 ${Math.round(F.loot)}）買遺物。</p>` +
       offers.map(id => `<button class="choice" data-v="${id}" ${F.loot < price(id) ? 'disabled' : ''}>${RELICS[id].icon} ${RELICS[id].name}｜${price(id)}<br><small style="color:var(--muted)">${relicText(id)}</small></button>`).join('') + `<button class="choice" data-v="n">不買</button>`);
@@ -2395,10 +2456,38 @@ const EXTRA_EVENTS = {
   async highLow(m) { return highLowGame(); },
   async greedShrine(m) { return shrineGame(); },
   async wishWell(m) { return wishGame(); },
+  async stocking(m) { return stockingGame(m); },
 };
+// 🧦 聖誕襪：三個禮物盒選一個；可能是大禮，也可能是搗蛋的雪怪
+async function stockingGame(m) {
+  const big = Math.round(treasureValue('epic', F.meter) * 1.2), item = randomItem();
+  const POOL = [
+    { w: 3, k: 'loot', t: `戰利品 +${big}` }, { w: XMAS ? 3 : 0, k: 'snow', t: '雪花結晶 +5' }, { w: 2, k: 'item', t: ITEMS[item].name },
+    { w: .5, k: 'gem', t: '扭蛋幣 +1' }, { w: 1.6, k: 'gob', t: '搗蛋雪怪！' }, { w: 1.2, k: 'calm', t: '量表 −15%' },
+  ];
+  const boxes = []; let gob = false;
+  while (boxes.length < 3) { const x = pickW(Object.fromEntries(POOL.map((p, i) => [i, p.w]))); const c = POOL[x]; if (c.k === 'gob' && gob) continue; if (c.k === 'gob') gob = true; if (boxes.some(b => b.k === c.k && c.k !== 'loot')) continue; boxes.push(c); }
+  const imgs = shuffle(['gift-red', 'gift-green', 'gift-gold']);
+  scene(`<h2>🧦 聖誕襪</h2><div class="info"><img class="big-ic" src="${sprUrl('ev-stocking')}" alt=""></div><p class="hint">襪子裡有三個禮物，只能拿一個。小心——有時候裡面躲著搗蛋的雪怪。</p>
+    <div class="gifts3">${imgs.map((g, i) => `<button data-v="${i}"><img src="${sprUrl(g)}" alt="禮物"></button>`).join('')}</div><button class="choice" data-v="n">不拿了</button>`);
+  const v = await waitTap(); if (v === 'n') return closeScene();
+  lockScene();
+  const els = [...$('sheet').querySelectorAll('.gifts3 button')], pick = boxes[+v];
+  els.forEach((el, i) => { el.disabled = true; el.insertAdjacentHTML('beforeend', `<small>${boxes[i].t}</small>`); if (i === +v) el.classList.add('got'); else el.style.opacity = .45; });
+  tone(700, .1, 'triangle', .06); await sleep(1300); closeScene();
+  if (pick.k !== 'gob') stat('gifts', 1);
+  if (pick.k === 'loot') { F.loot += big; sfx.epic(); return showReveal('🎁', `聖誕禮物 +${big}`, '', 'epic', 1000); }
+  if (pick.k === 'snow') { meta.snow = (meta.snow || 0) + 5; R.snow = (R.snow || 0) + 5; sfx.rare(); return showReveal('❄️', '雪花結晶 +5', '已經入帳', 'rare', 900); }
+  if (pick.k === 'item') { sfx.rare(); await showReveal('🎁', ITEMS[item].name, '聖誕禮物', 'rare', 800); return gainItem(item); }
+  if (pick.k === 'gem') { gachaState().tickets++; R.gems = (R.gems || 0) + 1; sfx.legend(); return showReveal('💜', '扭蛋幣 +1', '聖誕奇蹟！', 'legend', 1100); }
+  if (pick.k === 'calm') { reduceMeter(15, floorStart(R.floor)); sfx.rare(); return showReveal('🔔', '寧靜的鈴聲', '量表 −15%', 'rare', 900); }
+  const lost = Math.round(F.loot * .5); F.loot -= lost; sfx.bad(); buzz([60, 40, 120]);
+  return showReveal('🎅', '搗蛋雪怪！', lost ? `牠抱著 ${lost} 戰利品跑掉了` : '牠在你臉上丟了一顆雪球就跑了', 'bad', 1200);
+}
 async function runEvent() {
   const kind = pickW(EVENT_WEIGHTS);
   const m = floorMult();
+  markSeen('event', kind);
   if (EXTRA_EVENTS[kind]) { await EXTRA_EVENTS[kind](m); }
   stat('events', 1);
   if (R.char === 'gambler') R.eventBonus = Math.round((R.eventBonus + (s3('gambler') ? .08 : .05)) * 100) / 100;
@@ -2443,9 +2532,62 @@ const LINES = {
   noel:       { town: ['聖誕快樂！今天也有禮物喔～', '雪下得好漂亮，要不要一起堆雪人？', '星星在為我們閃閃發亮！'], bond: ['你是我今年收到最棒的禮物。', '明年、後年的聖誕節，也要一起過喔！'],
                 start: '叮叮噹～出發囉！', loot: '是禮物耶！', hurt: '好冷……', collapse: '雪崩啦——！', evac: '平安夜，平安回家！' },
 };
+// 6. 角色個人劇情：好感度 3 級解鎖第一章、5 級解鎖第二章。n＝旁白，c＝角色說話
+const STORY_BG = { 1: 'story-street', 2: 'story-hill' };
+const STORIES = {
+  ronin:      [['camp', [['n', '夜裡，浪人一個人在營火旁磨刀。'], ['c', '……以前的我，只知道往前衝。'], ['c', '有一次貪心多翻了一格，同伴就再也沒回來。'], ['c', '所以我才說，見好就收。……你也要答應我。']]],
+               ['hill', [['n', '山丘上，浪人把斗笠摘了下來。'], ['c', '這把刀，是那位同伴留下的。'], ['c', '這些日子跟你一起走，我好像終於能往前看了。'], ['c', '下次出發……我想走在你身邊，而不是你前面。']]]],
+  miner:      [['street', [['n', '礦工抱著一顆發光的石頭衝了過來。'], ['c', '你看你看！這是我挖到最亮的一顆！'], ['c', '我爸說，真正的寶石要送給重要的人……'], ['c', '咦？我、我是說它很重要啦！哈哈！']]],
+               ['hill', [['c', '我其實很怕黑，地城裡每次都怕得要命。'], ['c', '可是想到你在後面，就覺得還能再挖一下。'], ['n', '她把那顆石頭塞進你手裡。'], ['c', '這次是真的要送你的！不准還我！']]]],
+  apprentice: [['street', [['n', '見習法師抱著一疊比她還高的書。'], ['c', '老、老師說我是學院裡最沒天分的學生……'], ['c', '可是你說我的火球很漂亮。'], ['c', '我想再努力一點，讓你看更漂亮的魔法！']]],
+               ['hill', [['n', '星空下，她小心翼翼地舉起法杖。'], ['c', '這是我自己研究的咒語，只用一次喔。'], ['n', '滿天的光點像花一樣綻開。'], ['c', '……成功了！第一個看到的人，是你，真好。']]]],
+  thief:      [['street', [['c', '別緊張，我只是在看你的錢包有沒有被別人偷。'], ['c', '……好吧，是我想偷，但我放回去了。'], ['c', '在你身邊，手好像就不會亂動了。'], ['c', '這是我第一次覺得「不偷」也挺好的。']]],
+               ['camp', [['n', '盜賊把一枚舊徽章放在你面前。'], ['c', '這是我從貴族家偷來的第一樣東西。'], ['c', '我一直留著，提醒自己是什麼樣的人。'], ['c', '現在把它交給你保管——因為我想當另一種人了。']]]],
+  gambler:    [['street', [['c', '來，猜猜這張牌是紅是黑？'], ['n', '你猜對了。他大笑起來。'], ['c', '人生就是賭局，但跟你組隊，是我押過最穩的一注。'], ['c', '……別說出去，我的招牌會被你砸了。']]],
+               ['hill', [['c', '我曾經把一切都輸光，連命都差點賭上。'], ['c', '是地城讓我重新開始，也是你讓我學會收手。'], ['n', '他把一顆骰子放進你手心。'], ['c', '這顆骰子永遠是六點。……給我的幸運星。']]]],
+  hunter:     [['camp', [['c', '噓——你聽，那是夜鶯的叫聲。'], ['c', '森林教會我等待，也教會我什麼時候該放手。'], ['c', '你翻牌的時候，眼神跟獵人一模一樣。'], ['c', '所以我才願意跟著你。']]],
+               ['hill', [['n', '獵人把弓放下，靠著樹坐在你旁邊。'], ['c', '以前我只相信自己的箭。'], ['c', '現在我多了一個可以背對背的人。'], ['c', '答應我，下次換我守著你的背後。']]]],
+  ninja:      [['street', [['n', '一片落葉落下，忍者已經站在你身後。'], ['c', '……抱歉，習慣了。'], ['c', '忍者不該有牽掛，這是師父的教誨。'], ['c', '可是我最近，常常在找你在哪裡。']]],
+               ['hill', [['c', '今晚不用隱身，我想讓你看見我。'], ['n', '她拉下面罩，臉有點紅。'], ['c', '師父的教誨……我想違背一次。'], ['c', '我的煙遁，以後只為了保護你。']]]],
+  paladin:    [['street', [['c', '騎士的盾，是為了守護弱者。'], ['c', '可是每次在地城，都是你在保護大家做決定。'], ['c', '你比我更像騎士呢。'], ['c', '所以……讓我當你的盾吧！']]],
+               ['hill', [['n', '聖騎士單膝跪下，把劍橫在胸前。'], ['c', '以聖光之名，我在此立誓。'], ['c', '無論地城多深，我都會站在你前面。'], ['c', '……這不是命令，是我自己想做的事。']]]],
+  alchemist:  [['camp', [['c', '我在研究一種讓量表不再上升的藥水。'], ['c', '失敗了三百二十一次，但我不會放棄。'], ['c', '因為你每次回來時，都累得要命。'], ['c', '……別誤會，我只是需要一個實驗對象！']]],
+               ['hill', [['n', '鍊金術士遞給你一瓶閃著金光的藥水。'], ['c', '第三百二十二次，成功了。'], ['c', '它沒有任何效果，只是很漂亮。'], ['c', '我想做一樣東西，單純讓你開心。……就這樣。']]]],
+  astrologer: [['hill', [['c', '你看那顆最亮的星，那是你的命星。'], ['c', '它一直在變亮，我看了好久好久。'], ['c', '星象說，我們的命運線會交會。'], ['c', '……我希望這一次，預言是準的。']]],
+               ['hill', [['n', '流星劃過夜空。'], ['c', '我從來不許願，因為我總是知道結局。'], ['c', '可是跟你在一起的未來，我看不清楚。'], ['c', '所以我想許願——讓我陪你走到最後。']]]],
+  dragoon:    [['camp', [['c', '我的龍死在一場戰鬥裡，從那之後我不再騎龍。'], ['c', '我把憤怒都留給了地城的王。'], ['c', '但你讓我想起，戰鬥不只是為了復仇。'], ['c', '是為了保護還在身邊的人。']]],
+               ['hill', [['n', '天邊出現一個巨大的影子——是一頭年輕的龍。'], ['c', '牠一直跟著我們……我以為我不配再有夥伴。'], ['c', '是你讓我重新打開心。'], ['c', '這一次，我們三個一起飛吧。']]]],
+  kitsune:    [['street', [['c', '呵呵，妾身活了九百年，第一次覺得人類有趣。'], ['c', '你總是在最危險的時候收手，真是聰明。'], ['c', '……還是說，是因為擔心妾身？'], ['c', '開玩笑的。不過，被擔心的感覺，不壞。']]],
+               ['hill', [['n', '九條尾巴在月光下輕輕搖曳。'], ['c', '妾身一直以為，永遠活著是一種詛咒。'], ['c', '現在妾身希望，時間能慢一點。'], ['c', '多陪你一天也好。……這是妾身的真心話。']]]],
+  witch:      [['street', [['c', '我可以讓時間停下來，卻停不住任何人離開。'], ['c', '所以我總是一個人。'], ['c', '你是第一個在我停下時間時，還會對我笑的人。'], ['c', '……真奇怪，明明時間停了，心卻跳得好快。']]],
+               ['hill', [['n', '時之魔女把懷錶交到你手上。'], ['c', '這是我的時間。從今以後，交給你保管。'], ['c', '我不想再停住時間了。'], ['c', '我想跟你一起，好好地往前走。']]]],
+  sakura:     [['street', [['c', '櫻花只開一週，所以每一天都要美美的！'], ['c', '跟你一起冒險的每一天，也像櫻花季一樣。'], ['c', '……欸嘿，這樣說是不是太肉麻了？'], ['c', '不管啦！明年也要一起看櫻花！']]],
+               ['hill', [['n', '月光下，櫻花劍姬收起了刀。'], ['c', '這把刀是母親留給我的，她說要為所愛之人而揮。'], ['c', '我一直不懂那是什麼意思。'], ['c', '現在懂了。……是你喔。']]]],
+  noel:       [['street', [['c', '聖誕快樂！今年的禮物，你想要什麼？'], ['c', '我是星星派來送禮物的，可是一直沒人收我的禮物……'], ['c', '你是第一個對我說「謝謝」的人。'], ['c', '所以今年，我要送你最大的那份！']]],
+               ['hill', [['n', '雪花落在聖誕姬的髮上，星星亮了起來。'], ['c', '其實……我的魔法只有在聖誕節才能用。'], ['c', '節日結束，我就要回星星上了。'], ['c', '但我許了願——每年的今天，都要回到你身邊。']]]],
+};
+
+const storyTitle = (id, ch) => ch === 1 ? `${CHARS[id].name}的夥伴` : `${CHARS[id].name}的知己`;
+function storyArt(id) {
+  const cut = ['kitsune', 'witch', 'sakura', 'noel'].includes(id);
+  return cut ? `<img class="st-art hi" src="fx/cut-${id}.png" alt="">` : `<img class="st-art" src="${animUrl(heroSpr(id))}" alt="" style="height:44%">`;
+}
+async function storyScene(id, ch) {
+  const [bg, lines] = STORIES[id][ch - 1];
+  const el = document.createElement('div'); el.className = 'story'; el.style.backgroundImage = `url(ui/story-${bg}.webp)`;
+  document.body.appendChild(el);
+  for (const [who, text] of lines) {
+    el.innerHTML = (who === 'c' ? storyArt(id) : '') + `<div class="st-box ${who === 'n' ? 'nar' : ''}">${who === 'c' ? `<span class="st-name">${CHARS[id].name}</span>` : ''}${text}<span class="st-tap">▼</span></div>`;
+    tone(520, .03, 'square', .03);
+    await new Promise(r => el.addEventListener('click', r, { once: true }));
+  }
+  el.remove();
+  meta.story = meta.story || {}; meta.story[id + ':' + ch] = 1;
+  giveTitle(storyTitle(id, ch)); store.set('fd.meta', meta);
+}
 // 好感度：一起冒險（撤離 +2、崩塌 +1）、每天第一次聊天 +1、送禮
 const BOND_LV = [0, 5, 15, 30, 50, 80];
-const BOND_REWARD = { 1: '解鎖新台詞', 2: '扭蛋幣 +2', 3: '專屬台詞、寶物 +3%', 4: '扭蛋幣 +3', 5: '扭蛋幣 +5、寶物 +6%' };
+const BOND_REWARD = { 1: '解鎖新台詞', 2: '扭蛋幣 +2', 3: '專屬台詞、寶物 +3%、劇情第一章', 4: '扭蛋幣 +3', 5: '扭蛋幣 +5、寶物 +6%、劇情第二章' };
 const BOND_GEMS = { 2: 2, 4: 3, 5: 5 };
 const bondPts = id => (meta.bond && meta.bond[id]) || 0;
 const bondLv = id => BOND_LV.filter(x => bondPts(id) >= x).length - 1;
@@ -2791,7 +2933,7 @@ async function openTreasure(before) {
 }
 // 3.5 各種敵人
 async function fightFoe(t, before) {
-  t.foe = t.foe || 'grunt';
+  t.foe = t.foe || 'grunt'; markSeen('foe', t.foe);
   const d = FOES[t.foe], elite = !!t.elite, name = (elite ? '精英' : '') + d.name;
   const base = d.dmg[0] + Math.floor(rnd() * (d.dmg[1] - d.dmg[0] + 1)) + (d.dmg[1] ? dmgStep() + modv('dmgPlus') + zfx('dmgPlus') : 0) + (elite ? 1 : 0);
   const dmg = Math.max(0, base - has('armor') - gfx('dmgCut')) * (has('warGod') ? 2 : 1);
@@ -3118,7 +3260,8 @@ function questsHtml() {
   return `<div class="hub-top"><h2>任務板</h2></div><div class="grid3">
     <button class="tile" data-v="view:daily"><img src="${sprUrl('ui-daily')}" alt=""><span class="nm">每日挑戰</span>${dailyDone() ? '' : '<i class="dot"></i>'}</button>
     <button class="tile" data-v="view:ach"><img src="${sprUrl('ui-trophy')}" alt=""><span class="nm">成就</span></button>
-    <button class="tile" data-v="view:codex"><img src="${sprUrl('relic-allSeeing')}" alt=""><span class="nm">神話圖鑑</span></button>
+    <button class="tile" data-v="view:codex:foe"><img src="${sprUrl('ui-codex')}" alt=""><span class="nm">圖鑑</span>${Object.keys(CODEX_CATS).some(k => codexReady(k, 'half') || codexReady(k, 'all')) ? '<i class="dot"></i>' : ''}</button>
+    <button class="tile" data-v="view:titles"><img src="${sprUrl('ui-title')}" alt=""><span class="nm">稱號</span></button>
     <button class="tile" data-v="tutreset"><img src="${sprUrl(TUT_GUIDE)}" alt=""><span class="nm">重看教學</span></button></div>
     <button class="choice back" data-v="view:hub">◀ 返回</button>`;
 }
@@ -3163,6 +3306,62 @@ function dailyHtml() {
     ${done ? `<p class="price">今天：${done.score} 分（B${done.floor}）</p>` : `<button class="choice primary" data-v="daily">開始挑戰</button>`}
     ${hist.length ? `<h3>最近的紀錄｜最高 ${best}</h3><table class="rates">${hist.map(([d, x]) => `<tr><td>${d.slice(5)}｜B${x.floor}｜${x.title}</td><td>${x.score}${x.score === best ? ' 👑' : ''}</td></tr>`).join('')}</table>` : ''}
     <button class="choice back" data-v="view:hub">◀ 返回</button>`;
+}
+// 每日聖誕任務：每天從清單挑 3 個，一局之內達成就算，完成送雪花結晶
+const XQUESTS = {
+  evac:    { icon: 'ui-run',     name: '平安夜',     desc: '成功撤離 1 次',           need: 1,  get: (k) => k === 'evac' ? 1 : 0 },
+  floor6:  { icon: 'ui-stairs',  name: '深入雪洞',   desc: '一局到達第 6 層',         need: 6,  get: () => R.floor },
+  kills8:  { icon: 'ui-swords',  name: '趕走搗蛋鬼', desc: '一局擊敗 8 個敵人',       need: 8,  get: () => (R.stats || {}).kills || 0 },
+  gifts2:  { icon: 'ev-stocking', name: '拆禮物',    desc: '一局打開 2 個聖誕襪禮物', need: 2,  get: () => (R.stats || {}).gifts || 0 },
+  snow8:   { icon: 'ui-snow',    name: '收集雪花',   desc: '一局撿到 8 顆雪花結晶',   need: 8,  get: () => R.snow || 0 },
+  flips30: { icon: 'treasure',   name: '勤勞的精靈', desc: '一局翻開 30 格',          need: 30, get: () => (R.stats || {}).flips || 0 },
+  events3: { icon: 'event',      name: '節日熱鬧',   desc: '一局完成 3 個事件',       need: 3,  get: () => (R.stats || {}).events || 0 },
+};
+const XQ_REWARD = 15;
+function xqToday() {
+  const d = today(); meta.xq = meta.xq || {};
+  if (meta.xq.date !== d) { const g = mulberry32(hashStr(d + ':xq')), ids = Object.keys(XQUESTS); const pick = []; while (pick.length < 3) { const id = ids[Math.floor(g() * ids.length)]; if (!pick.includes(id)) pick.push(id); } meta.xq = { date: d, ids: pick, best: {}, done: {} }; }
+  return meta.xq;
+}
+function xmasFinish(kind) {                                       // 一局結束時更新聖誕任務
+  if (!XMAS || R.challenge) return '';
+  const Q = xqToday(), msgs = [];
+  for (const id of Q.ids) {
+    const q = XQUESTS[id], v = q.get(kind); Q.best[id] = Math.max(Q.best[id] || 0, v);
+    if (!Q.done[id] && v >= q.need) { Q.done[id] = true; meta.snow = (meta.snow || 0) + XQ_REWARD; msgs.push(q.name); }
+  }
+  store.set('fd.meta', meta);
+  return msgs.length ? `<p class="gem-row"><img class="ic" src="${sprUrl('ui-xquest')}" alt="">聖誕任務完成：${msgs.join('、')}｜雪花 +${XQ_REWARD * msgs.length}</p>` : '';
+}
+// 活動商店：用雪花結晶換東西（lim 是整個活動的購買上限）
+const XSHOP = [
+  { id: 'gem1',   icon: 'ui-gem',      name: '扭蛋幣 ×1',     cost: 20,  lim: 30, give: () => { gachaState().tickets += 1; } },
+  { id: 'coin',   icon: 'ui-coin',     name: '金幣 ×500',     cost: 10,  lim: 99, give: () => { meta.vault += 500; } },
+  { id: 'ess',    icon: 'mat-essence', name: '魂晶 ×1',       cost: 25,  lim: 10, give: () => { meta.mats.essence = (meta.mats.essence || 0) + 1; } },
+  { id: 'xronin', icon: 'fit-xronin',  name: '服裝：雪夜浪人', cost: 150, lim: 1, fit: 'xronin' },
+  { id: 'xwitch', icon: 'fit-xwitch',  name: '服裝：冬至魔女', cost: 300, lim: 1, fit: 'xwitch' },
+  { id: 'xkitsune', icon: 'fit-xkitsune', name: '服裝：聖夜雪狐', cost: 600, lim: 1, fit: 'xkitsune' },
+  { id: 'xsakura', icon: 'fit-xsakura', name: '服裝：聖夜櫻',  cost: 600, lim: 1, fit: 'xsakura' },
+  { id: 'noel',   icon: 'hero-noel',   name: '星夜聖誕姬（或升 1 星）', cost: 900, lim: 2, give: () => applyPull({ pool: 'chars', rar: 'mythic', id: 'noel' }) },
+  { id: 'title',  icon: 'ui-title',    name: '稱號「聖誕之星」', cost: 120, lim: 1, give: () => giveTitle('聖誕之星') },
+];
+const xbought = id => (meta.xbuy || {})[id] || 0;
+const xshopOk = it => xbought(it.id) < it.lim && !(it.fit && (meta.outfits || []).includes(it.fit)) && (meta.snow || 0) >= it.cost;
+const snowChip = () => `<span class="chip snow-chip"><img src="${sprUrl('ui-snow')}" alt="雪花結晶">${meta.snow || 0}</span>`;
+function xmasHtml(tab = 'quest') {
+  const Q = xqToday();
+  const tabs = `<div class="tabs"><button class="${tab === 'quest' ? 'on' : ''}" data-v="view:xmas:quest">聖誕任務</button><button class="${tab === 'shop' ? 'on' : ''}" data-v="view:xmas:shop">活動商店</button></div>`;
+  const body = tab === 'quest'
+    ? Q.ids.map(id => { const q = XQUESTS[id], b = Math.min(q.need, Q.best[id] || 0); return `<div class="quest-row ${Q.done[id] ? 'done' : ''}"><img src="${sprUrl(q.icon)}" alt=""><div><b>${q.name}</b><small>${q.desc}｜${Q.done[id] ? '完成' : b + ' / ' + q.need}</small><span class="bar"><i style="width:${b / q.need * 100}%"></i></span></div><small><img class="ic" src="${sprUrl('ui-snow')}" alt="">${XQ_REWARD}</small></div>`; }).join('') + `<p class="hint">每天換 3 個；地城裡也會撿到雪花結晶，越深越多，崩塌也不會掉</p>`
+    : XSHOP.map(it => `<div class="shop-row"><img src="${sprUrl(it.icon)}" alt=""><div><b>${it.name}</b><small><img class="ic" src="${sprUrl('ui-snow')}" alt="">${it.cost}｜${it.fit && (meta.outfits || []).includes(it.fit) ? '已擁有' : `剩 ${it.lim - xbought(it.id)} 次`}</small></div><button class="choice" data-v="xbuy:${it.id}" ${xshopOk(it) ? '' : 'disabled'}>兌換</button></div>`).join('');
+  return `<div class="hub-top"><h2>聖誕樹</h2>${snowChip()}</div>${tabs}${body}<button class="choice back" data-v="view:hub">◀ 返回</button>`;
+}
+function xbuy(id) {
+  const it = XSHOP.find(x => x.id === id); if (!it || !xshopOk(it)) return;
+  meta.snow -= it.cost; meta.xbuy = meta.xbuy || {}; meta.xbuy[id] = xbought(id) + 1;
+  if (it.fit) { meta.outfits = meta.outfits || []; meta.outfits.push(it.fit); toast(`得到服裝「${OUTFITS[it.fit].name}」`, 1800); }
+  else { const msg = it.give(); if (msg) toast(msg, 1800); }
+  sfx.epic(); buzz([30, 40, 80]);
 }
 function finishDaily(total) {
   if (!R.challenge) return '';
@@ -3225,7 +3424,8 @@ async function fightBoss(t, k) {
 }
 
 // ============ 結算 ============
-const gemRow = () => R.gems ? `<p class="gem-row"><img class="ic" src="${sprUrl('ui-gem')}" alt="">扭蛋幣 +${R.gems}（已入帳）</p>` : '';
+const gemRow = () => (R.gems ? `<p class="gem-row"><img class="ic" src="${sprUrl('ui-gem')}" alt="">扭蛋幣 +${R.gems}（已入帳）</p>` : '') +
+  (R.snow ? `<p class="gem-row"><img class="ic" src="${sprUrl('ui-snow')}" alt="">雪花結晶 +${R.snow}（已入帳）</p>` : '');
 const matsRow = kept => {
   const list = Object.entries(R.mats || {}).filter(([, n]) => n);
   if (!list.length) return '';
@@ -3260,7 +3460,7 @@ async function collapse(reason) {
   await sleep(500);
   if (R.floor === 1) unlockAch('oops');
   R.lastKind = 'collapse';
-  const dailyRow = finishDaily(total);
+  const dailyRow = finishDaily(total) + xmasFinish('collapse');
   await modal(summaryHtml('collapse', reason, total, dailyRow + `<table><tr><td>這一層（留 ${Math.round(keepFloor() * 100)}%）</td><td>${Math.round(F.loot)} → ${keptFloor}</td></tr>
     <tr><td>背在身上（留 ${heartEnd ? 0 : 50}%）</td><td>${Math.round(R.carried)} → ${keptCarried}</td></tr>${bankedRow()}</table>${matsRow(false)}`));
   busy = false; peekMode = false; await camp();
@@ -3288,7 +3488,7 @@ async function evacuate() {
   R.stats = R.stats || {}; R.stats.evacRisk = riskAtEvac;
   unlockAch('firstEvac'); if (riskAtEvac >= .3) unlockAch('coolHead'); if (loot + sell >= 1000) unlockAch('rich');
   R.lastKind = 'evac';
-  const dailyRow = finishDaily(loot + sell);
+  const dailyRow = finishDaily(loot + sell) + xmasFinish('evac');
   await modal(summaryHtml('evac', '', loot + sell, dailyRow + `<table><tr><td>戰利品</td><td>${loot}</td></tr>${sell ? `<tr><td>剩下的道具</td><td>${sell}</td></tr>` : ''}${bankedRow()}</table>${matsRow(true)}`));
   busy = false; peekMode = false; await camp();
 }
@@ -3334,7 +3534,7 @@ async function descend() {
   if (warp === 'past') { R.floor = Math.max(1, R.floor - 3); if (isBossFloor(R.floor)) R.floor--; }
   if (warp === 'future') { R.floor += 2; if (isBossFloor(R.floor)) R.floor++; }
   if (R.floor >= 5) unlockAch('depth5'); if (R.floor >= 10) unlockAch('depth10'); if (R.floor >= 15) unlockAch('depth15'); if (R.floor >= 31) unlockAch('depth30');
-  const healed = zfx('noHeal') ? 0 : Math.min(DESCEND_HEAL + gfx('heal'), R.maxHp - R.hp); R.hp += healed;
+  const healed = zfx('noHeal') ? 0 : Math.min(DESCEND_HEAL + gfx('heal') + facLv('spring'), R.maxHp - R.hp); R.hp += healed;
   buzz(40); sfx.descend(); if (healed) setTimeout(sfx.heal, 700);
   newFloor(); noelGift();
   if (warp) {
@@ -3375,6 +3575,30 @@ async function announceZone() {
 const UPG_ICON = { hp: 'ui-heart', supply: 'ui-bag', safe: 'item-stabilizer', vaultBox: 'ui-vault', memory: 'relic-oldMap', contacts: 'ev-merchant', luck: 'ui-gem' };
 const costHtml = c => Object.entries(c).map(([k, v]) => `<span class="${(k === 'coin' ? meta.vault : (meta.mats[k] || 0)) >= v ? '' : 'short'}"><img class="ic" src="${sprUrl(k === 'coin' ? 'ui-coin' : 'mat-' + k)}" alt="">${v}</span>`).join(' ');
 const CHAR_IDS = Object.keys(CHARS);
+// 5.22 小鎮發展：用金庫的金幣蓋設施，每個 3 級；蓋好的設施會出現在小鎮廣場
+const FACILITIES = {
+  spring: { icon: 'fac-spring', name: '溫泉',   cost: [3000, 9000, 25000],  floor: [0, 8, 15], fx: l => `下樓回血 +${l}`, x: 14, y: 74 },
+  tavern: { icon: 'fac-tavern', name: '酒館',   cost: [4000, 12000, 30000], floor: [0, 8, 15], fx: l => `出發時多帶 ${[0, 1, 1, 2][l]} 個道具${l >= 2 ? `、最大血量 +${l - 1}` : ''}`, x: 86, y: 74 },
+  well:   { icon: 'fac-well',   name: '許願池', cost: [2500, 8000, 20000],  floor: [0, 6, 12], fx: l => `每天許願一次：金幣，${[0, 10, 20, 30][l]}% 機率得到扭蛋幣`, x: 20, y: 99 },
+  market: { icon: 'fac-market', name: '市集',   cost: [5000, 15000, 35000], floor: [0, 10, 18], fx: l => `寶物價值 +${l * 2}%、黑市打 ${10 - l * 1.5} 折`, x: 80, y: 99 },
+};
+const facLv = id => (meta.fac || {})[id] || 0;
+function buildHtml() {
+  const wishOk = facLv('well') && meta.wishDay !== today();
+  return `<div class="hub-top"><h2>小鎮發展</h2>${vaultChip()}</div>` + Object.entries(FACILITIES).map(([id, f]) => {
+    const l = facLv(id), max = l >= 3, cost = f.cost[l], gate = f.floor[l] || 0, gated = !max && (meta.best || 0) < gate;
+    return `<div class="fac-row"><img src="${sprUrl(f.icon)}" alt=""><div><b>${f.name} ${l ? 'Lv ' + l : '（未建造）'}</b><small>${l ? f.fx(l) : f.fx(1)}${max ? '' : `<br>下一級：${f.fx(l + 1)}`}</small></div>
+      ${max ? '<small>MAX</small>' : `<button class="choice" data-v="build:${id}" ${gated || meta.vault < cost ? 'disabled' : ''}>${gated ? `B${gate}` : `<img class="ic" src="${sprUrl('ui-coin')}" alt="">${cost}`}</button>`}</div>`;
+  }).join('') + (facLv('well') ? `<button class="choice primary" data-v="wish" ${wishOk ? '' : 'disabled'}>${wishOk ? '向許願池許願' : '今天已經許過願了'}</button>` : '') +
+    `<p class="hint">用金庫的金幣捐款建造；蓋好的設施會出現在小鎮廣場</p><button class="choice back" data-v="view:hub">◀ 返回</button>`;
+}
+function doWish() {
+  if (!facLv('well') || meta.wishDay === today()) return;
+  meta.wishDay = today(); const l = facLv('well'), g = Math.round((150 + Math.random() * 350) * l);
+  meta.vault += g; let msg = `許願池回應了：金幣 +${g}`;
+  if (Math.random() < [0, .1, .2, .3][l]) { gachaState().tickets++; msg += '、扭蛋幣 +1！'; }
+  sfx.epic(); toast(msg, 2200);
+}
 const vaultChip = () => `<span class="chip"><img src="${sprUrl('ui-vault')}" alt="金庫">${Math.round(meta.vault)}</span>`;
 const pips = (l, max) => '<span class="pips">' + '■'.repeat(l) + '<i>' + '■'.repeat(max - l) + '</i></span>';
 
@@ -3514,7 +3738,7 @@ function ratesHtml(k) {
     <button class="choice back" data-v="view:${k === 'chars' ? 'summon' : 'boutique'}">◀ 返回</button>`;
 }
 function charsHtml() {
-  return `<div class="hub-top"><h2>角色</h2>${gemChip()}</div><div class="grid3 roster">` + Object.entries(CHARS).filter(([id]) => inPool(id) || ownChar(id)).map(([id, c]) => {
+  return `<div class="hub-top"><h2>角色${titleTag()}</h2>${gemChip()}</div><div class="grid3 roster">` + Object.entries(CHARS).filter(([id]) => inPool(id) || ownChar(id)).map(([id, c]) => {
     const own = ownChar(id);
     return `<button class="tile ${RAR_CLASS[c.r]} ${own ? '' : 'unknown'} ${meta.char === id ? 'worn' : ''}" data-v="info:char:${id}"><img src="${animUrl(heroSpr(id))}" alt=""><span class="nm">${own ? c.name : '？？？'}</span><small class="stars">${own ? starIcons(charStars(id)) : RARITY_NAME[c.r]}</small></button>`;
   }).join('') + `</div><button class="choice back" data-v="view:hub">◀ 返回</button>`;
@@ -3532,6 +3756,7 @@ function charInfoHtml(id) {
   return `<div class="info char-info">${art}<h2 class="${RAR_CLASS[c.r]}">${own ? c.name : '？？？'}${awake ? ' <img class="crown-ic" src="' + sprUrl('ui-awaken') + '" alt="覺醒">' : ''}</h2><small class="${RAR_CLASS[c.r]}">${RARITY_NAME[c.r]}</small>${own ? `<div class="stars big">${starIcons(st)}</div>` : ''}<p>${c.desc}</p>
     <div class="star-road">${starRoad(id).map(([n, t]) => `<div class="${st >= n ? 'got' : ''}"><span>${starIcons(n, n)}</span><small>${t}</small></div>`).join('')}</div>
     <div class="skill-row"><img src="${sprUrl('skill-' + id)}" alt=""><div><b>專屬技能：${SKILLS[id].name}</b><small>${SKILLS[id].desc}（每局 ${st >= 4 ? 2 : 1} 次）</small></div></div>
+    ${own ? `<div class="story-row">${[1, 2].map(ch => { const ok = bondLv(id) >= (ch === 1 ? 3 : 5), seen = (meta.story || {})[id + ':' + ch]; return `<button class="choice ${ok && !seen ? 'primary' : ''}" data-v="story:${id}:${ch}" ${ok ? '' : 'disabled'}><img class="ic" src="${sprUrl('ui-story')}" alt="">${ok ? `第${ch === 1 ? '一' : '二'}章${seen ? '' : '・NEW'}` : `好感 ${ch === 1 ? 3 : 5} 級`}</button>`; }).join('')}</div>` : ''}
     ${own ? `<div class="bond-row"><b class="hearts">${hearts(id)}</b><small>好感度 Lv ${bondLv(id)}｜${bondPts(id)}${bondLv(id) < 5 ? ' / ' + BOND_LV[bondLv(id) + 1] + '｜下一級：' + BOND_REWARD[bondLv(id) + 1] : '｜最高'}</small>
       ${bondLv(id) < 5 ? `<div class="gifts">${['bone', 'circuit', 'shard', 'essence'].map(m => `<button class="gift" data-v="gift:${id}:${m}" ${(meta.mats[m] || 0) >= (m === 'essence' ? 1 : 3) ? '' : 'disabled'}><img src="${sprUrl('mat-' + m)}" alt="">×${m === 'essence' ? 1 : 3}<small>+${m === 'essence' ? 3 : 1}♥</small></button>`).join('')}</div>` : ''}</div>` : ''}
     ${fitRows}</div>` +
@@ -3601,7 +3826,7 @@ const TOWN_GLOWS = [
   [41, 17, 5, '255,170,60', .9], [50, 16, 5, '255,170,60', 1.2], [64, 16, 5, '255,170,60', 1], [73, 17, 5, '255,170,60', 1.3],
 ];
 const TOWN_NPCS = [   // 圖、x、腳的位置 y、寬度、是否面向左
-  ['npc-merchant', 17, 81, 15, false], ['npc-wizard', 84, 81, 16, true], ['npc-kid', 30, 96, 13, false], ['npc-cat', 70, 95, 10, true],
+  ['npc-merchant', 17, 81, 15, false], ['npc-wizard', 84, 81, 16, true], ['npc-kid', 37, 97, 13, false], ['npc-cat', 63, 96, 10, true],
 ];
 function townFx() {
   return `<div class="town-fx" aria-hidden="true">
@@ -3622,6 +3847,8 @@ function hubHtml() {
   // 冒險者小鎮：點建築直接進去；角色站在廣場，點角色本人進角色頁
   return `<div class="town">${townFx()}
     ${B('b-gate', 'go', 'gate', '出發')}
+    ${XMAS ? B('b-tree', 'view:xmas:quest', 'tree', '聖誕樹：任務和活動商店', xqToday().ids.some(id => !xqToday().done[id]) || XSHOP.some(xshopOk)) : ''}
+    ${Object.entries(FACILITIES).filter(([id]) => facLv(id)).map(([id, f]) => `<button class="fac" data-v="view:build" aria-label="${f.name}" style="left:${f.x}%;top:${f.y}%"><img src="${sprUrl(f.icon)}" alt=""></button>`).join('')}
     ${B('b-summon', 'view:summon', 'summon', '召喚神殿', G.tickets >= 1)}
     ${B('b-boutique', 'view:boutique', 'boutique', '服裝店', G.tickets >= 1)}
     ${B('b-forge', 'view:forge', 'forge', '鐵匠鋪', canForge)}
@@ -3631,7 +3858,7 @@ function hubHtml() {
     ${B('b-post', 'view:login', 'post', '郵筒', canClaim())}
     ${charStars(id) >= 5 ? `<img class="town-aura" src="${animUrl('aura-awaken')}" alt="">` : ''}<button class="town-hero" id="townHero" data-v="view:chars" aria-label="${CHARS[id].name}：角色與服裝" style="left:50%;top:88%;width:26%"><img src="${animUrl(heroSpr(id))}" alt="">${said ? `<span class="town-say">${said}</span>` : ''}</button>
   </div>
-  <div class="town-top">${vaultChip()}${gemChip()}<button class="snd-mini" data-v="snd" aria-label="聲音">${sndIcon(sndMode())}</button></div>`;
+  <div class="town-top">${vaultChip()}${gemChip()}${XMAS ? snowChip() : ''}<button class="snd-mini" data-v="view:build" aria-label="小鎮發展"><img src="${sprUrl('ui-build')}" alt="" style="width:100%;image-rendering:pixelated"></button><button class="snd-mini" data-v="snd" aria-label="聲音">${sndIcon(sndMode())}</button></div>`;
 }
 
 function upgHtml() {
@@ -3641,10 +3868,39 @@ function upgHtml() {
       <img src="${sprUrl(UPG_ICON[id])}" alt=""><span class="nm">${u.name}</span><small>${max ? 'MAX' : `Lv ${l}/${u.max}`}</small></button>`;
   }).join('') + `</div><p class="hint">等級越高越貴，第 4 級起還要素材；爬得越深才能練得越高</p><button class="choice back" data-v="view:hub">◀ 返回</button>`;
 }
-function codexHtml() {
-  return `<div class="hub-top"><h2>神話圖鑑</h2></div><div class="grid3">` + Object.entries(MYTHS).map(([id, d]) =>
-    `<button class="tile ${meta.codex[id] ? '' : 'unknown'}" data-v="info:myth:${id}"><img src="${sprUrl('item-myth-' + id)}" alt=""><span class="nm">${meta.codex[id] ? d.name : '？？？'}</span></button>`
-  ).join('') + `</div><button class="choice back" data-v="view:hub">◀ 返回</button>`;
+// 8. 圖鑑：怪物、事件、遺物、神話；收集一半和全部各有獎勵，全部收齊再送稱號
+const CODEX_CATS = {
+  foe:   { name: '怪物', list: () => Object.keys(FOES),  icon: id => SPRITE[FOES[id].icon] || 'grunt', label: id => FOES[id].name, title: '怪物學者' },
+  event: { name: '事件', list: () => Object.keys(EVENT_WEIGHTS).filter(k => EVENT_WEIGHTS[k] > 0 || (meta.seen?.event || {})[k]), icon: id => id === 'stocking' ? 'ev-stocking' : id === 'shell' ? 'event' : 'ev-' + id, label: id => EVENT_NAME[id] || id, title: '地城見聞錄' },
+  relic: { name: '遺物', list: () => Object.keys(RELICS), icon: id => SPRITE[RELICS[id].icon] || 'relic-' + id, label: id => RELICS[id].name, title: '遺物收藏家' },
+  myth:  { name: '神話', list: () => Object.keys(MYTHS),  icon: id => 'item-myth-' + id, label: id => MYTHS[id].name, title: '神話見證者' },
+};
+const EVENT_NAME = { bet: '骰子賭局', merchant: '流浪商人', altar: '古老祭壇', spring: '回復泉水', relic: '遺物包', cursedChest: '詛咒寶箱', trapped: '被困的冒險者', mirror: '魔鏡', wheel: '命運轉盤', market: '地下黑市', campfire: '營火', seer: '占卜師', highLow: '比大小', greedShrine: '貪婪神龕', wishWell: '許願井', shell: '三杯遊戲', slot: '吃角子老虎', stocking: '聖誕襪' };
+const seen = (cat, id) => cat === 'myth' ? !!meta.codex[id] : !!((meta.seen || {})[cat] || {})[id];
+function markSeen(cat, id) { meta.seen = meta.seen || {}; meta.seen[cat] = meta.seen[cat] || {}; if (!meta.seen[cat][id]) { meta.seen[cat][id] = 1; toast(`📖 圖鑑新增：${CODEX_CATS[cat].label(id)}`, 1200); } }
+const codexCount = cat => { const L = CODEX_CATS[cat].list(); return [L.filter(id => seen(cat, id)).length, L.length]; };
+const codexClaimed = (cat, step) => !!((meta.codexRw || {})[cat + step]);
+const codexReady = (cat, step) => { const [a, n] = codexCount(cat); return !codexClaimed(cat, step) && a >= (step === 'half' ? Math.ceil(n / 2) : n); };
+function codexHtml(cat = 'foe') {
+  const C = CODEX_CATS[cat], [a, n] = codexCount(cat);
+  const tabs = `<div class="tabs">${Object.entries(CODEX_CATS).map(([k, c]) => `<button class="${k === cat ? 'on' : ''}" data-v="view:codex:${k}">${c.name}${codexReady(k, 'half') || codexReady(k, 'all') ? '•' : ''}</button>`).join('')}<button class="${cat === 'titles' ? 'on' : ''}" data-v="view:titles">稱號</button></div>`;
+  const rw = [['half', `收集一半（${Math.ceil(n / 2)}）`, '扭蛋幣 +2'], ['all', `全部收齊（${n}）`, `扭蛋幣 +5、稱號「${C.title}」`]].map(([st, t, r]) =>
+    `<div class="quest-row ${codexClaimed(cat, st) ? 'done' : ''}"><img src="${sprUrl('ui-codex')}" alt=""><div><b>${t}</b><small>${r}</small></div><button class="choice" data-v="codexrw:${cat}:${st}" ${codexReady(cat, st) ? '' : 'disabled'}>${codexClaimed(cat, st) ? '已領' : '領取'}</button></div>`).join('');
+  return `<div class="hub-top"><h2>圖鑑 ${a}/${n}</h2></div>${tabs}${rw}<div class="grid4">` + C.list().map(id =>
+    `<button class="tile ${seen(cat, id) ? '' : 'unknown'}" data-v="${cat === 'myth' ? 'info:myth:' + id : 'view:codex:' + cat}"><img src="${sprUrl(C.icon(id))}" alt=""><small>${seen(cat, id) ? C.label(id) : '？？？'}</small></button>`
+  ).join('') + `</div><button class="choice back" data-v="view:quests">◀ 返回</button>`;
+}
+function codexClaim(cat, step) {
+  if (!codexReady(cat, step)) return;
+  meta.codexRw = meta.codexRw || {}; meta.codexRw[cat + step] = 1;
+  gachaState().tickets += step === 'half' ? 2 : 5; sfx.legend();
+  if (step === 'all') giveTitle(CODEX_CATS[cat].title); else toast('扭蛋幣 +2', 1500);
+}
+function titlesHtml() {
+  const T = meta.titles || [];
+  return `<div class="hub-top"><h2>稱號 ${T.length}</h2></div><div class="tabs">${Object.entries(CODEX_CATS).map(([k, c]) => `<button data-v="view:codex:${k}">${c.name}</button>`).join('')}<button class="on" data-v="view:titles">稱號</button></div>` +
+    (T.length ? T.map(t => `<div class="quest-row"><img src="${sprUrl('ui-title')}" alt=""><div><b>${t}</b></div><button class="choice ${meta.title === t ? 'primary' : ''}" data-v="title:${t}">${meta.title === t ? '裝備中' : '裝備'}</button></div>`).join('')
+      : '<p class="hint">看角色劇情、收齊圖鑑、在聖誕商店都能拿到稱號</p>') + `<button class="choice back" data-v="view:quests">◀ 返回</button>`;
 }
 function infoHtml(kind, id) {
   if (kind === 'char') {
@@ -3661,7 +3917,7 @@ function infoHtml(kind, id) {
   const d = MYTHS[id], known = meta.codex[id];
   return `<div class="info"><img class="big-ic ${known ? '' : 'sil'}" src="${sprUrl('item-myth-' + id)}" alt=""><h2>${known ? d.name : '？？？'}</h2>` +
     (known ? `<p>${d.desc}</p><p class="cost">代價：${d.cost}</p>` : `<p class="hint">出現條件：${d.cond}</p>`) +
-    `</div><button class="choice back" data-v="view:codex">◀ 返回</button>`;
+    `</div><button class="choice back" data-v="view:codex:myth">◀ 返回</button>`;
 }
 function maybeTownTalk() {                                       // 回到小鎮時角色偶爾說一句；每天第一次 +1 好感度
   const id = meta.char; meta.talked = meta.talked || {};
@@ -3677,8 +3933,9 @@ async function camp() {
   atCamp = true; updateMusic();
   let view = canClaim() && meta.runs ? 'login' : 'hub', arg = [], challenge = null;   // 今天還沒領就先打開簽到（第一次玩先看主畫面）
   for (;;) {
-    const html = view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml() : view === 'forge' ? forgeHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'daily' ? dailyHtml()
+    const html = view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml(arg[0] || 'foe') : view === 'forge' ? forgeHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'daily' ? dailyHtml()
       : view === 'summon' ? poolHtml('chars') : view === 'boutique' ? poolHtml('outfits') : view === 'rates' ? ratesHtml(arg[0]) : view === 'chars' ? charsHtml() : view === 'wardrobe' ? wardrobeHtml() : view === 'quests' ? questsHtml()
+      : view === 'xmas' ? xmasHtml(arg[0] || 'quest') : view === 'build' ? buildHtml() : view === 'titles' ? titlesHtml()
       : view === 'info' ? (arg[0] === 'gear' ? gearInfoHtml(arg[1]) : arg[0] === 'ach' ? achInfoHtml(arg[1]) : arg[0] === 'char' ? charInfoHtml(arg[1]) : infoHtml(...arg)) : hubHtml();
     $('modal').classList.toggle('campfull', view === 'hub');
     $('modal').classList.toggle('intown', view !== 'hub');
@@ -3694,6 +3951,12 @@ async function camp() {
       if ((meta.mats[m] || 0) >= cost && bondPts(id) < BOND_LV[5]) { meta.mats[m] -= cost; const up = addBond(id, pts); sfx.rare(); toast(up ? '♥ ' + up : `♥ 好感度 +${pts}`, 1800); }
       store.set('fd.meta', meta); continue;
     }
+    if (kind === 'xbuy') { xbuy(a); store.set('fd.meta', meta); continue; }
+    if (kind === 'build') { const f = FACILITIES[a], l = facLv(a); if (f && l < 3 && meta.vault >= f.cost[l] && (meta.best || 0) >= (f.floor[l] || 0)) { meta.vault -= f.cost[l]; meta.fac = meta.fac || {}; meta.fac[a] = l + 1; sfx.bank(); buzz([30, 60, 120]); toast(`${f.name} 升到 Lv ${l + 1}！`, 1800); } store.set('fd.meta', meta); continue; }
+    if (kind === 'wish') { doWish(); store.set('fd.meta', meta); continue; }
+    if (kind === 'story') { $('modal').hidden = true; await storyScene(a, +b); continue; }
+    if (kind === 'codexrw') { codexClaim(a, b); store.set('fd.meta', meta); continue; }
+    if (kind === 'title') { meta.title = a; store.set('fd.meta', meta); continue; }
     if (kind === 'tutreset') { meta.tut = {}; store.set('fd.meta', meta); toast('教學會在遇到時重新出現', 1600); view = 'hub'; continue; }
     if (kind === 'go') break;
     if (kind === 'daily') { if (!dailyDone()) { challenge = today(); break; } continue; }
