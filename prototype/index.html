@@ -350,6 +350,10 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 .chains { position: absolute; bottom: -6px; display: flex; gap: 6px; }
 .chains i { width: 14px; height: 14px; background: #9aa0ab; box-shadow: 0 0 0 2px var(--ink), inset -3px -3px 0 #5d626c; }
 .chest-wrap.hit { animation: shake .3s steps(3); }
+.modchip { border: 0; padding: 2px; background: #2e1c42; box-shadow: inset 0 0 0 2px var(--gold); cursor: pointer; display: inline-flex; animation: glow 1.6s steps(2) infinite; }
+.modchip img { width: 24px; height: 24px; }
+.mod-card .good { color: var(--safe) !important; font-size: 16px !important; }
+.mod-card .cost { font-size: 16px !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 
@@ -368,6 +372,7 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
     <span class="st" title="背在身上的戰利品"><img src="sprites/ui-bag.png" alt="背在身上"><b id="lootCarried">0</b></span>
     <span class="st" title="這局撿到的素材（撤離才算數）"><img id="matImg" src="sprites/mat-bone.png" alt="素材"><b id="matNo">0</b></span>
     <span class="st" id="valor" title="戰意" hidden><img src="sprites/ui-swords.png" alt="戰意"><b id="valorNo">0</b></span>
+    <button class="modchip" id="modChip" hidden aria-label="樓層修飾"><img id="modImg" src="sprites/fog.png" alt=""></button>
     <span class="goal" id="goal"></span>
   </div>
   <div class="hidden-stats"><span id="floorTag"></span><span id="vault"></span><span id="greed"></span><span id="returnCost"></span></div>
@@ -530,7 +535,7 @@ const store = {
 // ============ 規則 ============
 const has = id => (R && R.relics && R.relics[id]) || 0;
 const hasM = id => !!(R && R.mythics && R.mythics.includes(id));
-const greedLine = () => hasM('crown') ? 30 : GREED;
+const greedLine = () => hasM('crown') ? 30 : modv('greed', GREED);
 const startMeter = f => Math.min(35, (f - 1) * 3);               // 4.2
 const lvl = id => (meta.up && meta.up[id]) || 0;
 const safeLimit = f => startMeter(f) + SAFE_ZONE + 3 * lvl('safe'); // 4.4（遺物不影響安全區；永久升級會）
@@ -563,9 +568,9 @@ function rollRarity(m, noLegend) {
   return rar;
 }
 function baseGain(type, t) {
-  if (type === 'enemy' || type === 'gate') return has('warGod') ? -3 : (t && t.foe ? FOES[t.foe].gain + (t.elite ? 2 : 0) : GAIN[type]) + (has('bloodPact') ? 3 : 0);
+  if (type === 'enemy' || type === 'gate') return has('warGod') ? -3 : Math.round(((t && t.foe ? FOES[t.foe].gain + (t.elite ? 2 : 0) : GAIN[type]) + (has('bloodPact') ? 3 : 0)) * (modv('enemyGainHalf') ? .5 : 1));
   if (type === 'event') return has('gamblerKing') ? 8 : GAIN.event;
-  if (type === 'trap') return Math.max(0, GAIN.trap - gfx('trapCut'));
+  if (type === 'trap') return Math.max(0, Math.round((GAIN.trap - gfx('trapCut')) * modv('trapMult', 1)));
   return GAIN[type] || 0;
 }
 function gainFor(type, t) {
@@ -581,7 +586,7 @@ function reduceMeter(amt, min) {                                  // 逆轉沙�
 }
 const floorMult = () => 1 + FLOOR_MULT * (R.floor - 1);
 function treasureValue(rar, before) {
-  let v = RARITY_VALUE[rar] * floorMult() * (1 + .1 * has('coin')) * (1 + R.eventBonus) * (zoneOf(R.floor) === 'abyss' ? 1.2 : 1) * (1 + gfx('treasure'));
+  let v = RARITY_VALUE[rar] * floorMult() * (1 + .1 * has('coin')) * (1 + R.eventBonus) * (zoneOf(R.floor) === 'abyss' ? 1.2 : 1) * (1 + gfx('treasure') + modv('treasure')) * modv('treasureMult', 1);
   if (has('blade')) v *= 2;
   if (has('greedHeart')) v *= Math.max(.2, before / 50);
   if (before >= greedLine() && !has('calmHeart')) v *= 2;
@@ -649,6 +654,28 @@ const seenIcon = t => t.type === 'enemy' && t.foe ? (t.foe === 'mimic' ? ICON.tr
   : t.type === 'pillar' && F.boss ? BOSSES[F.boss.kind || 'boneKing'].pillar : ICON[t.type];
 const seenName = t => t.type === 'enemy' && t.foe ? (t.foe === 'mimic' ? NAME.treasure : FOES[t.foe].name) : NAME[t.type];
 const VALOR_CUT = 2, VALOR_MAX = 10;    // 每層戰意讓下一個王戰力 −2，最多累積 10 層
+
+// ============ 5.9 樓層修飾：每層隨機一個祝福加詛咒 ============
+const MOD_FROM = 2, MOD_RATE = .75;               // 第 2 層起，非王層 75% 會有修飾
+const MODS = {
+  gold:    { icon: 'treasure',        name: '黃金之層', good: '寶物 ×1.5',            bad: '陷阱的量表 ×1.5',     fx: { treasureMult: 1.5, trapMult: 1.5 } },
+  fog:     { icon: 'fog',             name: '濃霧',     good: '寶物 +30%',            bad: '每一格都蓋著迷霧',     fx: { treasure: .3, fogAll: 1 } },
+  calm:    { icon: 'item-stabilizer', name: '寧靜',     good: '起始量表 −10%',        bad: '寶物 −20%',           fx: { startMeter: -10, treasure: -.2 } },
+  blood:   { icon: 'item-myth-heart', name: '血月',     good: '敵人戰利品 ×2',        bad: '敵人傷害 +1',         fx: { enemyLootMult: 2, dmgPlus: 1 } },
+  frenzy:  { icon: 'ev-campfire',     name: '狂熱',     good: '貪婪門檻降到 55%',     bad: '每翻一格量表多 +1%',  fx: { greed: 55, extraGain: 1 } },
+  vault:   { icon: 'sealed',          name: '寶藏室',   good: '寶物格多一倍',         bad: '沒有線索格',          fx: { mixTreasure: 2, noClue: 1 } },
+  vision:  { icon: 'relic-prophet',   name: '靈視',     good: '開局看穿 4 格',        bad: '起始量表 +5%',        fx: { reveal: 4, startMeter: 5 } },
+  bounty:  { icon: 'mat-shard',       name: '豐收',     good: '素材掉率 ×2',          bad: '起始量表 +5%',        fx: { matMult: 2, startMeter: 5 } },
+  nest:    { icon: 'grunt',           name: '巢穴',     good: '打敵人只漲一半量表',   bad: '敵人多一倍',          fx: { mixEnemy: 2, enemyGainHalf: 1 } },
+};
+const modv = (k, d = 0) => (F && F.mod && MODS[F.mod].fx[k] !== undefined) ? MODS[F.mod].fx[k] : d;
+async function announceMod() {
+  if (!F.mod) return;
+  const M = MODS[F.mod];
+  sfx.rare();
+  await modal(`<div class="info mod-card"><img class="big-ic" src="${sprUrl(M.icon)}" alt=""><h2>${M.name}</h2>
+    <p class="good">▲ ${M.good}</p><p class="cost">▼ ${M.bad}</p></div><button class="choice primary" data-v="ok">好</button>`);
+}
 
 // ============ 5.6 素材與裝備（裝備只在地城裡撿，一局有效） ============
 const MATS = {
@@ -735,7 +762,7 @@ function dropMat(id, n = 1) {
   toast(`+${n} <img class="ic" src="${sprUrl('mat-' + id)}" alt="">${MATS[id].name}`, 1200);
 }
 function rollMat(chance, id) {                                    // 機率掉落；電路護符提高機率
-  if (rnd() < chance * (1 + gfx('matRate'))) dropMat(id);
+  if (rnd() < chance * (1 + gfx('matRate')) * modv('matMult', 1)) dropMat(id);
 }
 
 // ============ 狀態 ============
@@ -791,7 +818,12 @@ function newFloor() {
     if (c.length) { const t = pickOne(c); t.type = ZONES[zoneOf(f)].special; t.known = true; }
   }
   // 遺物會改變格子比例
+  const mod = !boss && f >= MOD_FROM && rnd() < MOD_RATE ? pickOne(Object.keys(MODS)) : null;
+  const MF = mod ? MODS[mod].fx : {};
   const mix = Object.fromEntries(TILES.map(t => [t.type, t.p]));
+  if (MF.mixTreasure) mix.treasure *= MF.mixTreasure;
+  if (MF.noClue) mix.clue = 0;
+  if (MF.mixEnemy) mix.enemy *= MF.mixEnemy;
   if (has('warGod')) mix.enemy *= 2;
   if (has('gamblerKing')) mix.event *= 2;
   if (has('allSeeing')) { mix.treasure += mix.clue; mix.clue = 0; }
@@ -800,15 +832,15 @@ function newFloor() {
   const foeMix = Object.fromEntries(Object.entries(FOES).filter(([, d]) => (!d.min || f >= d.min) && (!d.zone || d.zone === zone)).map(([id, d]) => [id, d.w * (boost[id] || 1)]));
   for (const t of rest) if (t.type === 'enemy') { t.foe = pickW(foeMix); t.elite = f >= ELITE_FROM && rnd() < ELITE_RATE; }
   for (const t of rest) {
-    if (f >= FOG_FROM && !boss && !t.known && rnd() < FOG_RATE) t.fog = true;   // 看得到的特殊格不會蓋迷霧
+    if (!boss && !t.known && (MF.fogAll || (f >= FOG_FROM && rnd() < FOG_RATE))) t.fog = true;   // 看得到的特殊格不會蓋迷霧
     if (f >= CHAIN_FROM && t.type === 'trap' && rnd() < CHAIN_RATE) t.chain = true;
   }
   // 6.5：蓋著的格子不顯示稀有度，稀有度在翻開的瞬間才決定
   if (R.char === 'thief') for (const t of rest) if (t.type === 'trap') t.known = true;
-  for (let i = 0; i < has('oldMap') + lvl('memory') + gfx('reveal'); i++) {
+  for (let i = 0; i < has('oldMap') + lvl('memory') + gfx('reveal') + (MF.reveal || 0); i++) {
     const c = rest.filter(t => !t.known); if (c.length) pickOne(c).known = true;
   }
-  F = { tiles, meter: floorStart(f), loot: 0, player: startK, exit: exitK, keyFound: false, stairsFound: false, flips: 0, need, gateDone: false,
+  F = { tiles, mod, meter: Math.max(0, floorStart(f) + (MF.startMeter || 0)), loot: 0, player: startK, exit: exitK, keyFound: false, stairsFound: false, flips: 0, need, gateDone: false,
         boss: boss ? { kind: ZONES[zoneOf(f)].boss, broken: 0, strength: Math.max(0, bossPower(f) - VALOR_CUT * (R.valor || 0) - gfx('bossCut')), max: bossPower(f), valorCut: VALOR_CUT * (R.valor || 0), dead: false } : null, echoUsed: false, rerollUsed: false,
         clues: 0, greedStreak: 0, myth: null, cluesDead: false, flash: false };
   if (valorUsed) R.valor = 0;                                     // 戰意在王層用掉
@@ -969,6 +1001,8 @@ function render() {
   $('hp').textContent = R.hp;
   $('hpMax').textContent = R.maxHp;
   $('matImg').src = sprUrl('mat-' + ZONE_MAT[zoneOf(R.floor)]);
+  $('modChip').hidden = !F.mod;
+  if (F.mod) { $('modImg').src = sprUrl(MODS[F.mod].icon); $('modChip').title = `${MODS[F.mod].name}：${MODS[F.mod].good}／${MODS[F.mod].bad}`; }
   $('matNo').textContent = Object.values(R.mats || {}).reduce((a, b) => a + b, 0);
   $('valor').hidden = !R.valor;
   $('valorNo').textContent = R.valor || 0;
@@ -1445,7 +1479,7 @@ async function openTile(t, primary) {
   } else if (t.type === 'sealed') {
     await openSealed(before);
   } else if (t.type === 'gate') {
-    const base = 2 + Math.floor(rnd() * 2) + dmgStep();      // 守門者 2–3 血
+    const base = 2 + Math.floor(rnd() * 2) + dmgStep() + modv('dmgPlus');      // 守門者 2–3 血
     const dmg = Math.max(0, base - has('armor') - gfx('dmgCut')) * (has('warGod') ? 2 : 1);
     const v = Math.round(treasureValue('epic', before) * (1 + .15 * has('knife')) * (has('bloodPact') ? 2 : 1) * tileMult);
     R.hp -= dmg; F.loot += v; sfx.bad(); buzz([60, 40, 120]); shakeBoard();
@@ -1519,7 +1553,7 @@ async function openTile(t, primary) {
   // 5.5 深淵壓力
   if (zoneOf(R.floor) === 'abyss') F.meter += 1;
   const g = gainFor(type0, t);
-  if (g >= 0) F.meter += g * gainMult; else reduceMeter(-g, 0);
+  if (g >= 0) F.meter += g * gainMult + modv('extraGain'); else reduceMeter(-g, 0);
   if (!await checkOverflow()) return false;
 
   // 連鎖引信：陷阱一次翻開周圍最多 3 格，不判定崩塌
@@ -1562,7 +1596,7 @@ async function openTreasure(before) {
 async function fightFoe(t, before) {
   t.foe = t.foe || 'grunt';
   const d = FOES[t.foe], elite = !!t.elite, name = (elite ? '精英' : '') + d.name;
-  const base = d.dmg[0] + Math.floor(rnd() * (d.dmg[1] - d.dmg[0] + 1)) + (d.dmg[1] ? dmgStep() : 0) + (elite ? 1 : 0);
+  const base = d.dmg[0] + Math.floor(rnd() * (d.dmg[1] - d.dmg[0] + 1)) + (d.dmg[1] ? dmgStep() + modv('dmgPlus') : 0) + (elite ? 1 : 0);
   const dmg = Math.max(0, base - has('armor') - gfx('dmgCut')) * (has('warGod') ? 2 : 1);
   const notes = [];
   if (t.foe === 'mimic' && !t.revealedMimic) { t.revealedMimic = true; sfx.bad(); buzz([30, 30, 90]); await showReveal('📦', '寶箱……張開了嘴！', '是寶箱怪', 'bad', 900); }
@@ -1586,7 +1620,7 @@ async function fightFoe(t, before) {
   let rar = rollRarity(before, true);
   if (t.foe === 'mimic') rar = 'epic';
   if (elite) rar = RAR_UP[rar];
-  let mult = (1 + .15 * has('knife') + gfx('enemyLoot')) * (has('bloodPact') ? 2 : 1) * tileMult;
+  let mult = (1 + .15 * has('knife') + gfx('enemyLoot')) * (has('bloodPact') ? 2 : 1) * tileMult * modv('enemyLootMult', 1);
   if (t.foe === 'mimic') mult *= 1.5;
   if (t.revived) mult *= 2;
   const v = Math.round(treasureValue(rar, before) * mult);
@@ -1830,6 +1864,7 @@ async function descend() {
   };
   const note = isBossFloor(R.floor) ? `👑 王層！擊敗${BOSSES[F.boss.kind].name}才能下樓。` : notes[R.floor] || '';
   await announceZone();
+  await announceMod();
   toast(`第 ${R.floor} 層｜起始量表 ${Math.round(F.meter)}%${healed ? `｜回復 ${healed} 血` : ''}${bankedNow ? `｜自動入袋 ${bankedNow}` : ''}　${note}`, 2800);
 }
 
@@ -2105,6 +2140,7 @@ async function camp() {
   if (!meta.chars.includes(meta.char)) meta.char = 'ronin';
   newRun(); render();
   await announceZone();
+  await announceMod();
   if (R.floor > 1) toast(`捷徑：從 B${R.floor} 出發`, 2000);
 }
 
@@ -2115,6 +2151,7 @@ $('btnExit').onclick = evacuate;
 $('btnDown').onclick = descend;
 $('bag').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) useItem(+b.dataset.i); });
 $('relics').addEventListener('click', showRelicList);
+$('modChip').addEventListener('click', () => { if (F.mod && !busy) { const M = MODS[F.mod]; toast(`${M.name}｜▲ ${M.good}｜▼ ${M.bad}`, 2600); } });
 
 const saved = store.get('fd.run');
 if (saved && saved.R && saved.F) {
