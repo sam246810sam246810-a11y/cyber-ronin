@@ -16,6 +16,7 @@
   i-events.png  4x4：15 種事件 + 營地
   i-login.png   3x1：日曆、禮物、大獎寶箱
   i-gacha.png   3x2：扭蛋機、扭蛋券、灰藍紫金膠囊
+  n-icons.png   3x1：連翻、每日挑戰、獎盃
   i-gear.png    5x4：4 種素材、鍛造、12 件裝備、3 個裝備欄位
 """
 import json
@@ -42,6 +43,7 @@ GRIDS = {
                               "gear-whistle", "gear-circuitCharm", "gear-abyssEye", "gear-greedSigil", "slot-charm"]),
     "i-login": (3, 1, 96, "login-", ["calendar", "gift", "grand"]),
     "i-gacha": (3, 2, 160, "", ["gacha-machine", "gacha-ticket", "cap-grey", "cap-blue", "cap-purple", "cap-gold"]),
+    "n-icons": (3, 1, 96, "ui-", ["combo", "daily", "trophy"]),
     "i-events": (4, 4, 96, "ev-", ["bet", "merchant", "altar", "spring", "relic", "cursedChest", "trapped", "mirror",
                                     "wheel", "market", "campfire", "seer", "highLow", "greedShrine", "wishWell", "camp"]),
 }

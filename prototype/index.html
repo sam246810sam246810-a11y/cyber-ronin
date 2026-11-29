@@ -444,7 +444,7 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
     <span class="st" title="這一層的戰利品"><img src="sprites/ui-coin.png" alt="這一層"><b id="lootFloor">0</b></span>
     <span class="st" title="背在身上的戰利品"><img src="sprites/ui-bag.png" alt="背在身上"><b id="lootCarried">0</b></span>
     <span class="st" title="這局撿到的素材（撤離才算數）"><img id="matImg" src="sprites/mat-bone.png" alt="素材"><b id="matNo">0</b></span>
-    <span class="st combo" id="combo" title="連翻" hidden><img src="sprites/ui-run.png" alt="連翻">×<b id="comboNo">0</b><small id="comboPct"></small></span>
+    <span class="st combo" id="combo" title="連翻" hidden><img src="sprites/ui-combo.png" alt="連翻">×<b id="comboNo">0</b><small id="comboPct"></small></span>
     <span class="st" id="valor" title="戰意" hidden><img src="sprites/ui-swords.png" alt="戰意"><b id="valorNo">0</b></span>
     <button class="modchip" id="modChip" hidden aria-label="樓層修飾"><img id="modImg" src="sprites/fog.png" alt=""></button>
     <span class="goal" id="goal"></span>
@@ -574,11 +574,11 @@ const SPRITE = {
   '☠️': 'boss-boneKing', '🖥️': 'boss-mainframe', '🐙': 'boss-abyssLord',
 };
 Object.assign(SPRITE, {
-  '⚡': 'ui-run', '👁️': 'item-peek', '🧪': 'item-stabilizer', '🎭': 'item-decoy', '♠️': 'item-raise', '🔑': 'item-sealKey',
+  '⚡': 'ui-combo', '👁️': 'item-peek', '🧪': 'item-stabilizer', '🎭': 'item-decoy', '♠️': 'item-raise', '🔑': 'item-sealKey',
   '👁️‍🗨️': 'item-myth-eye', '⏳': 'item-myth-hourglass', '🌀': 'item-myth-rift', '♛': 'item-myth-crown', '🫀': 'item-myth-heart',
   '🎲': 'ev-bet', '🧳': 'ev-merchant', '🕯️': 'ev-altar', '⛲': 'ev-spring', '🎒': 'ev-relic', '🧰': 'ev-cursedChest', '🙏': 'ev-trapped',
   '🪞': 'ev-mirror', '🎡': 'ev-wheel', '🏪': 'ev-market', '🔥': 'ev-campfire', '🧙': 'ev-seer', '🎴': 'ev-highLow', '💎': 'ev-greedShrine',
-  '🪙': 'ev-wishWell', '🏕️': 'ev-camp', '🏆': 'item-myth-crown', '🥤': 'ev-bet', '❤️': 'ui-heart', '⚔️': 'ui-swords', '🏃': 'ui-run', '💥': 'chain', '👑': 'boss-boneKing',
+  '🪙': 'ev-wishWell', '🏕️': 'ev-camp', '🏆': 'ui-trophy', '🥤': 'ev-bet', '❤️': 'ui-heart', '⚔️': 'ui-swords', '🏃': 'ui-run', '💥': 'chain', '👑': 'boss-boneKing',
 });
 const sprUrl = name => `sprites/${name}.png`;
 // 把文字裡的 emoji 換成像素圖示（對話框、提示用）
@@ -2079,8 +2079,8 @@ const ACH = {
   mythHunter: { icon: 'myth',             name: '神話獵人',   desc: '第一次拿到神話',                          reward: { ticket: 2 } },
   legendGear: { icon: 'gear-zanshin',     name: '天選之人',   desc: '撿到傳說裝備',                            reward: { ticket: 1 } },
   hundred:    { icon: 'ui-swords',        name: '百戰',       desc: '累計擊敗 100 個敵人',                     reward: { coin: 300 } },
-  combo10:    { icon: 'ui-run',           name: '手感正熱',   desc: '連翻 10 次沒踩到陷阱',                    reward: { ticket: 1 } },
-  combo20:    { icon: 'ui-run',           name: '神之手',     desc: '連翻 20 次沒踩到陷阱',                    reward: { ticket: 2 } },
+  combo10:    { icon: 'ui-combo',         name: '手感正熱',   desc: '連翻 10 次沒踩到陷阱',                    reward: { ticket: 1 } },
+  combo20:    { icon: 'ui-combo',         name: '神之手',     desc: '連翻 20 次沒踩到陷阱',                    reward: { ticket: 2 } },
   oops:       { icon: 'chain',            name: '出師未捷',   desc: '在第 1 層就崩塌',                         reward: { coin: 50 } },
 };
 const rewardText = r => Object.entries(r).map(([k, v]) => `<img class="ic" src="${sprUrl(k === 'coin' ? 'ui-coin' : 'gacha-ticket')}" alt="">${v}`).join(' ');
@@ -2531,8 +2531,8 @@ function hubHtml() {
     <button class="hub-btn" data-v="view:forge"><img src="${sprUrl('forge')}" alt=""><span>工坊</span>${Object.keys(EQUIP).some(k => !unlocked(k) && haveFor(EQUIP[k].unlock)) ? '<i class="dot"></i>' : ''}</button>
     <button class="hub-btn" data-v="view:gacha"><img src="${sprUrl('gacha-machine')}" alt=""><span>扭蛋</span>${gachaState().tickets ? '<i class="dot"></i>' : ''}</button>
     <button class="hub-btn" data-v="view:login"><img src="${sprUrl('login-calendar')}" alt=""><span>簽到</span>${canClaim() ? '<i class="dot"></i>' : ''}</button>
-    <button class="hub-btn" data-v="view:daily"><img src="${sprUrl('item-myth-dice')}" alt=""><span>挑戰</span>${dailyDone() ? '' : '<i class="dot"></i>'}</button>
-    <button class="hub-btn" data-v="view:ach"><img src="${sprUrl('item-myth-crown')}" alt=""><span>成就</span></button>
+    <button class="hub-btn" data-v="view:daily"><img src="${sprUrl('ui-daily')}" alt=""><span>挑戰</span>${dailyDone() ? '' : '<i class="dot"></i>'}</button>
+    <button class="hub-btn" data-v="view:ach"><img src="${sprUrl('ui-trophy')}" alt=""><span>成就</span></button>
     <button class="hub-btn" data-v="view:codex"><img src="${sprUrl('relic-allSeeing')}" alt=""><span>圖鑑 ${got}/${Object.keys(MYTHS).length}</span></button>
   </div>`;
   h += `<button class="choice primary go" data-v="go" ${own ? '' : 'disabled'}>出發</button>`;
