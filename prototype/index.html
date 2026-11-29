@@ -255,6 +255,21 @@ html[data-zone="neon"] .board .mist { filter: hue-rotate(260deg) saturate(2); op
 .vs-cut .vs-dmg img { width: 34px; height: 34px; image-rendering: pixelated; }
 .vs-cut.hit .vs-dmg { animation: vsdmg .7s ease-out forwards; }
 @keyframes vsdmg { 0% { opacity: 0; transform: translateY(14px) scale(.6); } 30% { opacity: 1; transform: translateY(0) scale(1.15); } 100% { opacity: 1; transform: translateY(-8px) scale(1); } }
+/* 雲端存檔、存檔碼 */
+.cloud-ask { position: fixed; inset: 0; z-index: 150; display: flex; align-items: center; justify-content: center; background: rgba(8, 4, 14, .7); }
+.cloud-ask .cloud-card { width: min(86vw, 340px); padding: 22px 20px 16px; text-align: center; border: 30px solid transparent; border-image: url("ui/c-panel.png") 56 fill / 30px stretch; }
+.cloud-ask .cloud-card > img { width: 56px; height: 56px; image-rendering: pixelated; }
+.cloud-ask h3 { margin: 6px 0; } .cloud-ask p { font-size: 18px; margin: 6px 0; } .cloud-ask small { display: block; color: var(--muted); margin-bottom: 10px; }
+.cloud-ask .ic { width: 22px; height: 22px; vertical-align: middle; image-rendering: pixelated; }
+.save-code { width: 100%; box-sizing: border-box; font: 12px/1.3 monospace; background: rgba(0, 0, 0, .35); color: var(--fg); border: 2px solid rgba(255, 214, 107, .4); padding: 6px; word-break: break-all; }
+/* 還沒開放的建築與項目 */
+.bld.locked { background: rgba(10, 4, 20, .5); border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+.bld.locked .lock-tag { display: flex; align-items: center; gap: 3px; padding: 2px 8px 2px 4px; font-size: 14px; color: #ffd66b; background: rgba(20, 8, 34, .85); box-shadow: 0 0 0 2px #b8862e; border-radius: 10px; }
+.bld.locked .lock-tag img { width: 20px; height: 20px; image-rendering: pixelated; }
+.bld.locked .lock-tag img.lk { width: 26px; height: 26px; }
+.tile.locked { opacity: .55; filter: grayscale(.8); }
+.tile.locked .lock-tag { display: flex; align-items: center; justify-content: center; gap: 3px; }
+.tile.locked .lock-tag img { width: 18px; height: 18px; image-rendering: pixelated; }
 /* 只有「技能」牌子能按：大立繪本身不吃點擊，避免移動時誤觸 */
 .skill-btn.bust { pointer-events: none; }
 .skill-btn.bust small { pointer-events: auto; cursor: pointer; left: 14%; right: 14%; bottom: 0; padding: 6px 0; font-size: 14px; }
@@ -959,15 +974,15 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
     <span id="risk" class="risk px-text">0%</span><img class="risk-ic" src="sprites/boss-boneKing.png" alt="崩塌機率">
   </div>
   <div class="stats px-text">
-    <span class="st" title="樓層"><img src="sprites/ui-stairs.png" alt="樓層">B<b id="floorNo">1</b></span>
-    <span class="st" title="血量"><img src="sprites/ui-heart.png" alt="血量"><b id="hp">12</b><span class="max">/<span id="hpMax">12</span></span></span>
-    <span class="st" title="這一層的戰利品"><img src="sprites/ui-coin.png" alt="這一層"><b id="lootFloor">0</b></span>
-    <span class="st" title="背在身上的戰利品"><img src="sprites/ui-bag.png" alt="背在身上"><b id="lootCarried">0</b></span>
-    <span class="st" title="這局撿到的素材（撤離才算數）"><img id="matImg" src="sprites/mat-bone.png" alt="素材"><b id="matNo">0</b></span>
-    <span class="st combo" id="combo" title="連翻" hidden><img src="sprites/ui-combo.png" alt="連翻">×<b id="comboNo">0</b><small id="comboPct"></small></span>
-    <span class="st" id="valor" title="戰意" hidden><img src="sprites/ui-swords.png" alt="戰意"><b id="valorNo">0</b></span>
-    <button class="modchip" id="modChip" hidden aria-label="樓層修飾"><img id="modImg" src="sprites/fog.png" alt=""></button>
-    <button class="modchip" id="wxChip" hidden aria-label="天氣"><img id="wxImg" src="sprites/w-clear.png" alt=""></button>
+    <span class="st" title="樓層"><img data-spr="ui-stairs" alt="樓層">B<b id="floorNo">1</b></span>
+    <span class="st" title="血量"><img data-spr="ui-heart" alt="血量"><b id="hp">12</b><span class="max">/<span id="hpMax">12</span></span></span>
+    <span class="st" title="這一層的戰利品"><img data-spr="ui-coin" alt="這一層"><b id="lootFloor">0</b></span>
+    <span class="st" title="背在身上的戰利品"><img data-spr="ui-bag" alt="背在身上"><b id="lootCarried">0</b></span>
+    <span class="st" title="這局撿到的素材（撤離才算數）"><img id="matImg" data-spr="mat-bone" alt="素材"><b id="matNo">0</b></span>
+    <span class="st combo" id="combo" title="連翻" hidden><img data-spr="ui-combo" alt="連翻">×<b id="comboNo">0</b><small id="comboPct"></small></span>
+    <span class="st" id="valor" title="戰意" hidden><img data-spr="ui-swords" alt="戰意"><b id="valorNo">0</b></span>
+    <button class="modchip" id="modChip" hidden aria-label="樓層修飾"><img id="modImg" data-spr="fog" alt=""></button>
+    <button class="modchip" id="wxChip" hidden aria-label="天氣"><img id="wxImg" data-spr="w-clear" alt=""></button>
     <span class="goal" id="goal"></span>
     <button class="sndbtn" id="btnSnd" aria-label="聲音"></button>
   </div>
@@ -990,8 +1005,8 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
     <div class="bag" id="bag"></div>
   </div>
   <div class="actions">
-    <button class="btn down px-text" id="btnDown" disabled aria-label="下樓"><img src="sprites/ui-stairs.png" alt=""><span class="needs" id="downNeeds"></span><small id="downSub"></small></button>
-    <button class="btn exit px-text" id="btnExit" aria-label="撤離"><img src="sprites/ui-run.png" alt=""><small id="exitSub"></small></button>
+    <button class="btn down px-text" id="btnDown" disabled aria-label="下樓"><img data-spr="ui-stairs" alt=""><span class="needs" id="downNeeds"></span><small id="downSub"></small></button>
+    <button class="btn exit px-text" id="btnExit" aria-label="撤離"><img data-spr="ui-run" alt=""><small id="exitSub"></small></button>
   </div>
 </div>
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
@@ -1256,7 +1271,13 @@ Object.assign(SPRITE, {
   '🎰': 'ev-slot', '7️⃣': 'sym-7', '🍒': 'sym-cherry', '🔔': 'sym-bell', '🍀': 'sym-clover', '💀️': 'sym-skull', '🪞': 'ev-mirror', '🎡': 'ev-wheel', '🏪': 'ev-market', '🔥': 'ev-campfire', '🧙': 'ev-seer', '🎴': 'ev-highLow', '💎': 'ev-greedShrine',
   '🪙': 'ev-wishWell', '🏕️': 'ev-camp', '🏆': 'ui-trophy', '🥤': 'ev-bet', '❤️': 'ui-heart', '⚔️': 'ui-swords', '🏃': 'ui-run', '💥': 'chain', '👑': 'boss-boneKing',
 });
-const sprUrl = name => `sprites/${name}.png`;
+// 165 張小圖示打包在 sprites/pack.json（遊戲頁有檔案數上限）；讀不到圖包時（例如本機直接開檔）退回個別的 PNG
+let SPRP = {};
+const sprUrl = name => SPRP[name] || `sprites/${name}.png`;
+const SPR_READY = (async () => {
+  try { const r = await fetch('sprites/pack.json'); if (r.ok) SPRP = await r.json(); } catch {}
+  document.querySelectorAll('img[data-spr]').forEach(i => { i.src = sprUrl(i.dataset.spr); });
+})();
 const animUrl = name => `sprites/anim/${name}.webp`;          // 角色待機動畫（動態 WebP）
 // 把文字裡的 emoji 換成像素圖示（對話框、提示用）
 let EMOJI_RE = null;
@@ -1281,7 +1302,7 @@ let SIM = false;                                                  // 數值模�
 const sleep = ms => SIM ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} if (k === 'fd.meta' && typeof cloudSave === 'function') cloudSave(); },
   del(k) { try { localStorage.removeItem(k); } catch {} },
 };
 
@@ -3138,20 +3159,41 @@ async function runTips() {
   if (F.weather && F.weather !== 'clear') await tip('weather', '#wxChip', '每一層的天氣都不一樣，點這個圖示看它的效果。');
   if (F.mod) await tip('mod', '#modChip', '這層有特殊規則：一個好處加一個壞處，點圖示可以再看一次。');
 }
+// ===== 系統依進度逐步開放：前幾局只有地城和抽卡，其他建築上鎖，達成條件後由狐狸介紹 =====
+const UNLOCKS = {
+  dojo:     { runs: 1, sel: '.b-dojo',     name: '訓練所',   text: '訓練所開放了！帶回來的金幣可以在這裡升級，爬得越深能練得越高。' },
+  boutique: { runs: 2, sel: '.b-boutique', name: '服裝店',   text: '服裝店開放了！用扭蛋幣抽服裝，換上之後地城裡的樣子也會跟著變。' },
+  build:    { runs: 3, sel: '.town-btns [data-v="view:build"]', name: '小鎮發展', text: '可以捐款蓋設施了！金庫的金幣捐出去，往下滑的新開發區就會蓋起建築。' },
+  daily:    { runs: 3, name: '每日挑戰' },
+  forge:    { best: 3, sel: '.b-forge',    name: '鐵匠鋪',   text: '鐵匠鋪開放了！用地城撿到的素材打造和強化裝備。' },
+  library:  { best: 5, sel: '.b-library',  name: '圖書館',   text: '圖書館開放了！這裡有圖鑑和角色的故事，收集越多獎勵越多。' },
+  pets:     { best: 5, egg: true, sel: '.town-btns [data-v="view:pets"]', name: '寵物小屋', text: '寵物小屋開放了！地城撿到的蛋冒險 2 趟就會孵化，寵物會跟著你冒險。' },
+  tower:    { best: 8, name: '深淵挑戰塔' },
+  weekly:   { best: 10, name: '每週王' },
+};
+const isOpen = k => { const u = UNLOCKS[k]; if (!u) return true;
+  return (meta.runs || 0) >= (u.runs || 0) && (meta.best || 0) >= (u.best || 0) || (u.egg && ((meta.eggs || []).length || Object.keys(meta.pets || {}).length)); };
+const lockHint = k => { const u = UNLOCKS[k]; return u.best ? `<img src="${sprUrl('ui-stairs')}" alt="">B${u.best}` : `<img src="${sprUrl('ui-run')}" alt="">${u.runs}`; };
+const lockMsg = k => { const u = UNLOCKS[k]; return `🔒 ${u.name}：${u.best ? `到過第 ${u.best} 層` : `冒險 ${u.runs} 趟`}後開放`; };
 // 小鎮：第一次進來指傳送門；玩過一局後介紹抽獎和升級
 async function townTips() {
-  if ((meta.tut || {}).off) return;
   await sleep(250);
+  meta.unl = meta.unl || {};
+  for (const [k, u] of Object.entries(UNLOCKS)) if (isOpen(k) && !meta.unl[k]) {
+    meta.unl[k] = 1; store.set('fd.meta', meta);
+    if (u.sel && meta.runs) { const off = (meta.tut || {}).off; if (off) meta.tut.off = 0; await tip('unl-' + k, u.sel, u.text); if (off) meta.tut.off = 1; }
+  }
+  if ((meta.tut || {}).off) return;
   if (!meta.runs) return tip('gate', '.b-gate', '歡迎來到冒險者小鎮！點建築就能進去，點最上面的傳送門就能進地城。');
   await tip('summon', '.b-summon', '地城裡撿到的 💜 扭蛋幣，可以在召喚神殿抽新角色。');
-  await tip('dojo', '.b-dojo', '帶回來的金幣拿去訓練所升級。爬得越深，能練得越高。');
+  if (isOpen('dojo')) await tip('dojo', '.b-dojo', '帶回來的金幣拿去訓練所升級。爬得越深，能練得越高。');
   await tip('hero', '.town-hero', '點你的角色可以換角色、換服裝、送禮物。');
   // 新系統：第一次解鎖時九尾帶你看一次
-  if ((meta.eggs || []).length || Object.keys(meta.pets || {}).length) await tip('pets', '.town-btns [data-v="view:pets"]', '撿到寵物蛋了！冒險 2 趟就能在寵物小屋孵化，孵出來的寵物會跟著你一起冒險。');
+  if (isOpen('pets') && ((meta.eggs || []).length || Object.keys(meta.pets || {}).length)) await tip('pets', '.town-btns [data-v="view:pets"]', '撿到寵物蛋了！冒險 2 趟就能在寵物小屋孵化，孵出來的寵物會跟著你一起冒險。');
   if (talPts() > 0) await tip('talent', '.b-dojo', '天賦樹解鎖了！訓練所裡可以點天賦，選貪婪、謹慎或戰鬥流派。');
-  if ((meta.best || 0) >= 3) await tip('tower', '.b-quest', '任務板裡有「深淵挑戰塔」和「每週王」，挑戰固定關卡拿星星和排名。');
-  if ((meta.runs || 0) >= 2) await tip('build', '.town-btns [data-v="view:build"]', '金庫的金幣可以捐款蓋設施。往下滑就是新開發區，蓋好的建築會出現在那裡。');
-  if (Object.keys(CODEX_CATS).some(k => codexReady(k, 'half'))) await tip('codex', '.b-quest', '圖鑑可以領獎勵了！在任務板的圖鑑裡。');
+  if (isOpen('tower')) await tip('tower', '.b-quest', '任務板裡有「深淵挑戰塔」和「每週王」，挑戰固定關卡拿星星和排名。');
+  if (isOpen('build')) await tip('build', '.town-btns [data-v="view:build"]', '金庫的金幣可以捐款蓋設施。往下滑就是新開發區，蓋好的建築會出現在那裡。');
+  if (isOpen('library') && Object.keys(CODEX_CATS).some(k => codexReady(k, 'half'))) await tip('codex', '.b-quest', '圖鑑可以領獎勵了！在任務板的圖鑑裡。');
   if ((meta.chars || []).length >= 2) await tip('duo', '.town-hero', '有兩個以上的角色了！在角色頁可以設定副手，特定組合用技能時會發動雙人羈絆技。');
 }
 
@@ -3704,15 +3746,18 @@ function summaryHtml(kind, reason, total, rows) {
     <p class="hint">金庫 ${Math.round(meta.vault)}｜最深紀錄 B${meta.best}</p></div>
     <button class="choice primary" data-v="new">回小鎮</button>`;
 }
+const qt = (k, v, img, nm, dot) => isOpen(k) ? `<button class="tile" data-v="${v}"><img src="${img}" alt=""><span class="nm">${nm}</span>${dot ? '<i class="dot"></i>' : ''}</button>`
+  : `<button class="tile locked" data-v="locked:${k}"><img src="${img}" alt=""><span class="nm lock-tag">${lockHint(k)}</span></button>`;
 function questsHtml() {
   return `<div class="hub-top"><h2>任務板</h2></div><div class="grid3">
-    <button class="tile" data-v="view:daily"><img src="${sprUrl('ui-daily')}" alt=""><span class="nm">每日挑戰</span>${dailyDone() ? '' : '<i class="dot"></i>'}</button>
+    ${qt('daily', 'view:daily', sprUrl('ui-daily'), '每日挑戰', !dailyDone())}
     <button class="tile" data-v="view:ach"><img src="${sprUrl('ui-trophy')}" alt=""><span class="nm">成就</span></button>
     <button class="tile" data-v="view:codex:foe"><img src="${sprUrl('ui-codex')}" alt=""><span class="nm">圖鑑</span>${Object.keys(CODEX_CATS).some(k => codexReady(k, 'half') || codexReady(k, 'all')) ? '<i class="dot"></i>' : ''}</button>
     <button class="tile" data-v="view:titles"><img src="${sprUrl('ui-title')}" alt=""><span class="nm">稱號</span></button>
-    <button class="tile" data-v="view:tower"><img src="${sprUrl('ui-tower')}" alt=""><span class="nm">挑戰塔</span></button>
-    <button class="tile" data-v="view:weekly"><img src="${sprUrl('boss-' + WEEKLY.kind)}" alt=""><span class="nm">每週王</span></button>
+    ${qt('tower', 'view:tower', sprUrl('ui-tower'), '挑戰塔')}
+    ${qt('weekly', 'view:weekly', sprUrl('boss-' + WEEKLY.kind), '每週王')}
     <button class="tile" data-v="tutreset"><img src="${sprUrl(TUT_GUIDE)}" alt=""><span class="nm">重看教學</span></button>
+    <button class="tile" data-v="savecode"><img src="${sprUrl('ui-vault')}" alt=""><span class="nm">存檔碼</span></button>
     <button class="tile" data-v="wipe"><img src="${sprUrl('trap')}" alt=""><span class="nm">重置存檔</span></button></div>
     <button class="choice back" data-v="view:hub">◀ 返回</button>`;
 }
@@ -4085,6 +4130,63 @@ const WEEKLY = (() => { const floor = 10 + (WEEK_N % 5) * 5; return { floor, kin
 const weeklyBest = () => ((meta.weekly || {})[WEEK_ID] || 0);
 const LB = { db: null, user: null, uid: null, rows: null, err: '' };
 (async () => { try { if (!window.claude || !window.claude.use) return; LB.db = await window.claude.use('db'); LB.user = await window.claude.use('user'); LB.uid = LB.user ? await LB.user.id() : null; } catch {} })();
+// ===== 雲端存檔：每個玩家的進度存在自己私人的 data/users/<id>/save（別人、包括遊戲頁擁有者都看不到）=====
+// 新裝置先檢查雲端；雲端進度比較多就問要不要讀回，問完之前不會把這台的空白進度傳上去
+var CLOUD = { db: null, uid: null, ready: false, last: 0, timer: 0 };   // var：開場就可能有人存檔，避免還沒宣告就被用到
+const cloudRef = () => CLOUD.db.doc('data/users/' + CLOUD.uid + '/save');
+function cloudSave(now) {
+  if (!CLOUD || !CLOUD.ready || !meta) return;
+  clearTimeout(CLOUD.timer);
+  const wait = now ? 0 : Math.max(0, 15000 - (Date.now() - CLOUD.last));   // 最多 15 秒傳一次
+  CLOUD.timer = setTimeout(async () => {
+    CLOUD.last = Date.now();
+    const s = JSON.stringify(meta); if (s.length > 240000) return;
+    try { await cloudRef().set({ v: 1, at: Date.now(), runs: meta.runs || 0, best: meta.best || 0, meta: s }); } catch {}
+  }, wait);
+}
+addEventListener('visibilitychange', () => { if (document.hidden) cloudSave(true); });
+(async () => {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const db = await window.claude.use('db'), user = await window.claude.use('user');
+    const uid = user ? await user.id() : null; if (!db || !uid) return;
+    CLOUD.db = db; CLOUD.uid = uid;
+    const snap = await cloudRef().get(), d = snap.exists ? snap.data() : null;
+    if (d && d.meta && ((d.runs || 0) > (meta.runs || 0) || (d.best || 0) > (meta.best || 0))) {
+      const pick = await cloudAsk(d);
+      if (pick === 'load') { store.del('fd.run'); localStorage.setItem('fd.meta', d.meta); location.reload(); return; }
+    }
+    CLOUD.ready = true; cloudSave(true);
+  } catch {}
+})();
+async function cloudAsk(d) {   // 不用 modal()：小鎮那邊可能正在等 modal，這裡用獨立的小視窗
+  await SPR_READY;
+  return new Promise(res => {
+    const el = document.createElement('div'); el.className = 'cloud-ask';
+    el.innerHTML = `<div class="cloud-card"><img src="${sprUrl('ui-vault')}" alt=""><h3>找到雲端存檔</h3>
+      <p><img class="ic" src="${sprUrl('ui-run')}" alt=""> ${d.runs || 0} 局　<img class="ic" src="${sprUrl('ui-stairs')}" alt=""> B${d.best || 0}</p>
+      <small>這台裝置目前：${meta.runs || 0} 局、B${meta.best || 0}。不讀回的話，雲端存檔之後會被這台的進度蓋掉。</small>
+      <button class="choice primary" data-c="load">讀回雲端存檔</button><button class="choice" data-c="keep">用這台的進度</button></div>`;
+    el.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { el.remove(); res(b.dataset.c); } });
+    document.body.appendChild(el);
+  });
+}
+// 存檔碼：備份用。gzip 壓縮後轉成一串文字，可以貼到別的裝置讀回
+async function saveCodeOut() {
+  const raw = new TextEncoder().encode(JSON.stringify(meta));
+  let bytes = raw, tag = 'FD0';
+  if (window.CompressionStream) { bytes = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); tag = 'FD1'; }
+  let b = ''; for (let i = 0; i < bytes.length; i += 8192) b += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return tag + ':' + btoa(b);
+}
+async function saveCodeIn(code) {
+  const m = /^(FD[01]):([A-Za-z0-9+/=\s]+)$/.exec((code || '').trim()); if (!m) throw 0;
+  const bin = atob(m[2].replace(/\s/g, '')), bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  const raw = m[1] === 'FD1' ? new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : bytes;
+  const obj = JSON.parse(new TextDecoder().decode(raw));
+  if (!obj || typeof obj !== 'object' || !Array.isArray(obj.chars)) throw 0;
+  return obj;
+}
 async function lbSubmit(score) {
   if (!LB.db || !LB.uid || !score) return;
   try {
@@ -4217,14 +4319,14 @@ const PLOTS = {
 const PET_SPOTS = [[13, 86], [87, 86], [12, 96], [88, 96], [30, 99], [70, 99]];
 function districtHtml() {
   const plot = (id, img, v, cls, label, dot) => { const [x, y, w] = PLOTS[id]; return `<button class="plot ${cls}" data-v="${v}" aria-label="${label}" style="left:${x}%;top:${y}%;width:${w}%"><img src="ui/${img}${SNOWY ? '-x' : ''}.webp" alt="" loading="lazy">${dot ? '<i class="dot"></i>' : ''}</button>`; };
-  const facs = Object.entries(FACILITIES).map(([id, f]) => {
+  const facs = !isOpen('build') ? '' : Object.entries(FACILITIES).map(([id, f]) => {
     const l = facLv(id);
     if (!l) return plot(id, 'bd-site', 'view:build', 'site', `${f.name}（還沒蓋）`, meta.vault >= f.cost[0]);
     return plot(id, `bd-${id}${l >= 3 ? 3 : 1}`, id === 'well' && meta.wishDay !== today() ? 'wish' : 'view:build', 'lv' + l, `${f.name} Lv ${l}`, id === 'well' && meta.wishDay !== today());
   }).join('');
   // 出戰中的那隻跟在角色旁邊，不會同時出現在小屋
   const pets = Object.keys(PETS).filter(id => petLv(id) && id !== meta.pet).slice(0, PET_SPOTS.length).map((id, i) => `<img class="d-pet" src="${animUrl(petSprite(id))}" alt="" style="left:${PET_SPOTS[i][0]}%;top:${PET_SPOTS[i][1]}%;width:10%;animation-delay:-${i * .5}s">`).join('');
-  return `<div class="district">${facs}${plot('pets', 'bd-pethouse', 'view:pets', '', '寵物小屋', (meta.eggs || []).some(e => !e.left))}${pets}</div>`;
+  return `<div class="district">${facs}${isOpen('pets') ? plot('pets', 'bd-pethouse', 'view:pets', '', '寵物小屋', (meta.eggs || []).some(e => !e.left)) + pets : ''}</div>`;
 }
 let townScrollY = null;
 function initTownScroll() {
@@ -4500,22 +4602,24 @@ function hubHtml() {
   const dot = on => on ? '<i class="dot"></i>' : '';
   const canUp = Object.keys(UPGRADES).some(upgReady);
   const canForge = Object.keys(EQUIP).some(k => unlocked(k) ? forgeLv(k) < FORGE_MAX && haveFor(forgeCost(k)) : haveFor(EQUIP[k].unlock));
-  const B = (cls, v, spot, label, on) => `<button class="bld ${cls}" data-v="${v}" aria-label="${label}">${dot(on)}</button>`;
+  const B = (cls, v, spot, label, on, lk) => lk && !isOpen(lk)
+    ? `<button class="bld ${cls} locked" data-v="locked:${lk}" aria-label="${label}（還沒開放）"><span class="lock-tag px-text"><img class="lk" src="ui/lock.webp" alt="">${lockHint(lk)}</span></button>`
+    : `<button class="bld ${cls}" data-v="${v}" aria-label="${label}">${dot(on)}</button>`;
   // 冒險者小鎮：點建築直接進去；角色站在廣場，點角色本人進角色頁
   return `<div class="town-scroll"><div class="town">${townFx()}<div class="town-more" aria-hidden="true">▼</div>
     ${B('b-gate', 'go', 'gate', '出發')}
     ${XMAS ? B('b-tree', 'view:xmas:quest', 'tree', '聖誕樹：任務和活動商店', xqToday().ids.some(id => !xqToday().done[id]) || XSHOP.some(xshopOk)) : ''}
     ${B('b-summon', 'view:summon', 'summon', '召喚神殿', G.tickets >= 1)}
-    ${B('b-boutique', 'view:boutique', 'boutique', '服裝店', G.tickets >= 1)}
-    ${B('b-forge', 'view:forge', 'forge', '鐵匠鋪', canForge)}
-    ${B('b-dojo', 'view:upg', 'dojo', '訓練所', canUp)}
+    ${B('b-boutique', 'view:boutique', 'boutique', '服裝店', G.tickets >= 1, 'boutique')}
+    ${B('b-forge', 'view:forge', 'forge', '鐵匠鋪', canForge, 'forge')}
+    ${B('b-dojo', 'view:upg', 'dojo', '訓練所', canUp, 'dojo')}
     ${B('b-quest', 'view:quests', 'quest', '任務板', !dailyDone())}
-    ${B('b-library', 'view:codex', 'library', '圖書館')}
+    ${B('b-library', 'view:codex', 'library', '圖書館', false, 'library')}
     ${B('b-post', 'view:login', 'post', '郵筒', canClaim())}
     ${charStars(id) >= 5 ? `<img class="town-aura" src="${animUrl('aura-awaken')}" alt="">` : ''}${meta.pet && petLv(meta.pet) ? `<img class="town-pet" src="${animUrl(petSprite(meta.pet))}" alt="">` : ''}<button class="town-hero" id="townHero" data-v="view:chars" aria-label="${CHARS[id].name}：角色與服裝" style="left:50%;top:88%;width:26%"><img src="${animUrl(heroSpr(id))}" alt="">${said ? `<span class="town-say">${said}</span>` : ''}</button>
   </div>${districtHtml()}</div><div class="daytint"></div>${SNOWY ? '<img class="town-snow" src="fx/wx-snow.webp" alt="" aria-hidden="true">' : SEASON === 'autumn' ? '<div class="town-snow leaves" aria-hidden="true"></div>' : ''}
   <div class="town-top">${vaultChip()}${gemChip()}${XMAS ? snowChip() : ''}</div>
-  <div class="town-btns"><button class="snd-mini" data-v="snd" aria-label="聲音">${sndIcon(sndMode())}</button><button class="snd-mini" data-v="view:pets" aria-label="寵物小屋"><img src="${sprUrl('pet-house')}" alt="" style="width:100%;image-rendering:pixelated">${(meta.eggs || []).some(e => !e.left) ? '<i class="dot"></i>' : ''}</button><button class="snd-mini" data-v="view:build" aria-label="小鎮發展"><img src="${sprUrl('ui-build')}" alt="" style="width:100%;image-rendering:pixelated">${Object.entries(FACILITIES).some(([id, f]) => facLv(id) < 3 && meta.vault >= f.cost[facLv(id)] && (meta.best || 0) >= (f.floor[facLv(id)] || 0)) ? '<i class="dot"></i>' : ''}</button></div>`;
+  <div class="town-btns"><button class="snd-mini" data-v="snd" aria-label="聲音">${sndIcon(sndMode())}</button>${isOpen('pets') ? '' : '<!--'}<button class="snd-mini" data-v="view:pets" aria-label="寵物小屋"><img src="${sprUrl('pet-house')}" alt="" style="width:100%;image-rendering:pixelated">${(meta.eggs || []).some(e => !e.left) ? '<i class="dot"></i>' : ''}</button>${isOpen('pets') ? '' : '-->'}${isOpen('build') ? '' : '<!--'}<button class="snd-mini" data-v="view:build" aria-label="小鎮發展"><img src="${sprUrl('ui-build')}" alt="" style="width:100%;image-rendering:pixelated">${Object.entries(FACILITIES).some(([id, f]) => facLv(id) < 3 && meta.vault >= f.cost[facLv(id)] && (meta.best || 0) >= (f.floor[facLv(id)] || 0)) ? '<i class="dot"></i>' : ''}</button>${isOpen('build') ? '' : '-->'}</div>`;
 }
 
 function upgHtml() {
@@ -4625,12 +4729,31 @@ async function camp() {
     if (kind === 'story') { $('modal').hidden = true; await storyScene(a, +b); continue; }
     if (kind === 'codexrw') { codexClaim(a, b); store.set('fd.meta', meta); continue; }
     if (kind === 'title') { meta.title = a; store.set('fd.meta', meta); continue; }
+    if (kind === 'savecode') {                                      // 存檔碼：複製備份／貼上讀回
+      const code = await saveCodeOut();
+      const v = await modal(`<div class="info"><img class="big-ic" src="${sprUrl('ui-vault')}" alt=""><h2>存檔碼</h2>
+        <p>${CLOUD.ready ? '雲端存檔已開啟，會自動備份。' : '這裡沒有雲端存檔，'}存檔碼可以手動備份，或搬到別的裝置。</p>
+        <textarea id="saveCode" class="save-code" rows="4" spellcheck="false">${code}</textarea></div>
+        <button class="choice primary" data-v="copy">複製存檔碼</button><button class="choice" data-v="load">貼上存檔碼讀回</button><button class="choice back" data-v="no">◀ 返回</button>`);
+      if (v === 'copy') { try { await navigator.clipboard.writeText(code); toast('已複製存檔碼', 1400); } catch { toast('複製失敗，請手動長按選取', 1800); } }
+      if (v === 'load') {
+        const v2 = await modal(`<div class="info"><h2>貼上存檔碼</h2><p>讀回後，這台裝置目前的進度會被取代。</p><textarea id="saveIn" class="save-code" rows="4" spellcheck="false" placeholder="FD1:..."></textarea></div>
+          <button class="choice primary" data-v="go">讀回</button><button class="choice back" data-v="no">◀ 返回</button>`);
+        const txt = (document.getElementById('saveIn') || {}).value;
+        if (v2 === 'go') {
+          try { const obj = await saveCodeIn(txt); store.del('fd.run'); store.set('fd.meta', obj); cloudSave(true); await sleep(400); location.reload(); return; }
+          catch { toast('存檔碼不正確', 1600); }
+        }
+      }
+      continue;
+    }
     if (kind === 'wipe') {                                          // 重置存檔：確認兩次，清掉本機存檔（和自己的每週王分數）後重新開始
       const v1 = await modal(`<div class="info"><img class="big-ic" src="${sprUrl('trap')}" alt=""><h2>重置存檔？</h2><p>角色、服裝、金幣、扭蛋幣、寵物、設施、圖鑑、紀錄……全部都會清空，從頭開始。這個動作沒辦法復原。</p></div><button class="choice" data-v="no">算了</button><button class="choice primary" data-v="yes">確定重置</button>`);
       if (v1 === 'yes') {
         const v2 = await modal(`<div class="info"><h2>真的要全部清空嗎？</h2><p>最後確認一次。</p></div><button class="choice primary" data-v="no">不要，保留存檔</button><button class="choice" data-v="yes">清空，重新開始</button>`);
         if (v2 === 'yes') {
           try { if (LB.db && LB.uid) await LB.db.doc('lb/' + LB.uid).delete(); } catch {}
+          try { CLOUD.ready = false; clearTimeout(CLOUD.timer); if (CLOUD.db && CLOUD.uid) await cloudRef().delete(); } catch {}
           store.del('fd.run'); store.del('fd.meta');
           meta = null; location.reload(); return;
         }
@@ -4639,6 +4762,7 @@ async function camp() {
     }
     if (kind === 'tutreset') { meta.tut = {}; store.set('fd.meta', meta); toast('教學會在遇到時重新出現', 1600); view = 'hub'; continue; }
     if (kind === 'go') break;
+    if (kind === 'locked') { sfx.click && sfx.click(); toast(lockMsg(a), 1800); continue; }
     if (kind === 'daily') { if (!dailyDone()) { challenge = today(); break; } continue; }
     if (kind === 'claim') { await claimLogin(); view = 'login'; continue; }
     if (kind === 'pull') { await pullPool(a, +b); view = a === 'chars' ? 'summon' : 'boutique'; continue; }
@@ -4677,7 +4801,6 @@ function preloadTown() {
   const one = src => new Promise(res => { const i = new Image(); i.onload = i.onerror = () => { done++; if (bar) bar.style.width = (done / list.length * 100) + '%'; res(); }; i.src = src; });
   return Promise.race([Promise.all(list.map(one)), sleep(6000)]).then(() => { const l = $('loader'); if (l) { l.classList.add('done'); setTimeout(() => l.remove(), 600); } });
 }
-preloadTown();
 document.addEventListener('click', e => {                         // 寵物小屋：點寵物摸摸牠
   const im = e.target.closest('.pet-card img.pat'); if (!im) return;
   im.classList.remove('pop'); void im.offsetWidth; im.classList.add('pop');
@@ -4704,6 +4827,8 @@ $('relics').addEventListener('click', showRelicList);
 $('wxChip').addEventListener('click', () => { const W = WEATHERS[F.weather || 'clear']; toast(`${W.name}｜${W.desc}`, 2400); });
 $('modChip').addEventListener('click', () => { if (F.mod && !busy) { const M = modDef(F.mod); toast(`${M.name}｜▲ ${M.good}｜▼ ${M.bad}`, 2600); } });
 
+SPR_READY.then(() => {   // 等小圖示圖包載好才開始畫畫面
+preloadTown();
 const saved = store.get('fd.run');
 if (saved && saved.R && saved.F) {
   R = Object.assign({ relics: {}, legend: null, eventBonus: 0, banked: 0, maxHp: MAX_HP, char: 'ronin', mythics: [], events: 0, hourglassUsed: false, heartUsed: false, valor: 0, mats: {}, gear: {} }, saved.R);
@@ -4717,4 +4842,5 @@ if (saved && saved.R && saved.F) {
   newRun(); render();
   camp();
 }
+});
 </script>
