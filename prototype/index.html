@@ -234,7 +234,8 @@ button { font-family: var(--font); }
 .modal.campfull { padding: 0; background: #120a1c; }
 .modal.campfull .sheet { max-width: 480px; height: 100%; max-height: 100%; border: 0; border-image: none; padding: 0 14px max(14px, env(safe-area-inset-bottom, 0px));
   background: #1d1228 url("ui/camp-bg.webp") top center / 100% auto no-repeat; justify-content: flex-start; }
-.camp-hub { gap: 10px; }
+.camp-hub { gap: 10px; flex: 1; }
+.camp-hub .hub-icons { margin-top: auto; padding-bottom: 6px; }
 .camp-scene { position: relative; aspect-ratio: 2 / 3; margin: 0 -14px -42%; flex: none; }
 .camp-scene .hub-top { position: absolute; top: 10px; left: 14px; right: 14px; }
 .camp-scene .hub-top h2 { text-shadow: 2px 2px 0 #000; }
@@ -254,6 +255,15 @@ button { font-family: var(--font); }
 .fire-glow { position: absolute; left: 46%; top: 42%; width: 46%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, rgba(255, 170, 60, .35), rgba(255, 120, 30, .12) 45%, transparent 70%); mix-blend-mode: screen; animation: fireglow 1.2s steps(3) infinite alternate; }
 @keyframes fireglow { 0% { opacity: .7; transform: translate(-50%, -50%) scale(.95); } 100% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } }
+/* 點背景的地城大門出發 */
+.door-go { position: absolute; left: 66%; top: 11%; width: 27%; height: 17%; padding: 0; border: 0; cursor: pointer; border-radius: 45% 45% 6% 6%;
+  background: radial-gradient(ellipse at 50% 70%, rgba(255, 190, 90, .35), transparent 70%); animation: doorglow 1.4s steps(3) infinite alternate; }
+.door-go span { position: absolute; left: 50%; top: -6px; transform: translate(-50%, -100%); padding: 2px 8px; font-size: 15px; color: #fff; white-space: nowrap;
+  background: var(--danger, #c03030); box-shadow: inset 0 0 0 2px var(--ink, #1a0f24), 0 2px 0 #000; animation: pickbob .8s steps(2) infinite; }
+.door-go:disabled { cursor: default; animation: none; background: none; }
+.door-go:disabled span { background: #555; animation: none; }
+.door-go:focus { outline: none; }
+@keyframes doorglow { 0% { box-shadow: 0 0 0 0 rgba(255, 190, 90, 0); } 100% { box-shadow: 0 0 18px 4px rgba(255, 190, 90, .45); } }
 .hero-name { position: absolute; left: 14px; right: 14px; top: 60%; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; text-shadow: 2px 2px 0 #000; }
 .hero-name b { font-weight: normal; font-size: 20px; color: var(--gold); }
 .hero-name small { font-size: 12px; color: var(--fg) !important; opacity: .85; }
@@ -2902,12 +2912,13 @@ function hubHtml() {
   let h = `<div class="camp-scene">
     <div class="hub-top"><h2>營地</h2>${vaultChip()}</div>
     <i class="fire-glow"></i>
+    <button class="door-go" data-v="go" ${own ? '' : 'disabled'} aria-label="出發"><span class="px-text">${own ? '出發' : '先解鎖'}</span></button>
     ${CHAR_IDS.map(k => { const have = meta.chars.includes(k), on = k === id;
       return `<button class="sitter s-${k} ${on ? 'on' : ''} ${have ? '' : 'locked'}" data-v="${on ? 'info:char' : 'char:' + k}" aria-label="${CHARS[k].name}${have ? '' : '（未解鎖）'}">
         <img src="${sprUrl('sit-' + k)}" style="${have && on ? 'filter:' + skinFilter() : ''}" alt="">${on ? '<i class="pick"></i>' : ''}</button>`; }).join('')}
     <div class="hero-name"><b>${c.name}</b><small>${c.desc}</small></div>
   </div>`;
-  if (!meta.runs) h += `<p class="hint">翻牌賺錢，量表越高越容易崩塌。見好就按 🏃 撤離！</p>`;
+  if (!meta.runs) h += `<p class="hint">點後面的大門出發。翻牌賺錢，量表越高越容易崩塌，見好就按 🏃 撤離！</p>`;
   if (!own) h += `<button class="choice buy" data-v="buychar:${id}" ${meta.vault < c.cost ? 'disabled' : ''}>解鎖 <img class="ic" src="${sprUrl('ui-coin')}" alt="">${c.cost}</button>`;
   // 功能圖示
   h += `<div class="hub-icons">
@@ -2920,7 +2931,6 @@ function hubHtml() {
     <button class="hub-btn snd" data-v="snd">${sndIcon(sndMode())}<span>${{ all: '聲音', sfx: '只有音效', off: '靜音' }[sndMode()]}</span></button>
     <button class="hub-btn" data-v="view:codex"><img src="${sprUrl('relic-allSeeing')}" alt=""><span>圖鑑 ${got}/${Object.keys(MYTHS).length}</span></button>
   </div>`;
-  h += `<button class="choice primary go" data-v="go" ${own ? '' : 'disabled'}>出發</button>`;
   return h;
 }
 function upgHtml() {
