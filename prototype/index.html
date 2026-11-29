@@ -551,6 +551,18 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 .paytable i { font-style: normal; display: inline-flex; }
 .paytable b { font-weight: normal; display: inline-flex; align-items: center; gap: 2px; color: var(--fg); }
 .paytable .ic { width: 16px; height: 16px; }
+/* 9.1 新手教學 */
+.tut { position: fixed; inset: 0; z-index: 80; cursor: pointer; }
+.tut-hole { position: fixed; border-radius: 8px; pointer-events: none; box-shadow: 0 0 0 9999px rgba(6, 3, 12, .72), inset 0 0 0 3px var(--gold); animation: tutpulse 1s steps(2) infinite; }
+@keyframes tutpulse { 50% { box-shadow: 0 0 0 9999px rgba(6, 3, 12, .72), inset 0 0 0 3px #fff; } }
+.tut-bubble { position: fixed; left: 12px; right: 12px; max-width: 420px; margin: 0 auto; display: flex; gap: 10px; align-items: center; padding: 10px 12px; box-sizing: border-box;
+  background: #2a1840; box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--gold), 0 4px 0 #000; animation: tutin .25s steps(3); }
+@keyframes tutin { from { transform: translateY(10px); opacity: 0; } }
+.tut-bubble img { width: 64px; height: 64px; flex: none; image-rendering: pixelated; animation: idle 1.6s steps(2) infinite; }
+.tut-bubble p { margin: 0; flex: 1; font-size: 15px; line-height: 1.55; color: var(--fg); }
+.tut-bubble p .ic { width: 18px; height: 18px; vertical-align: -3px; }
+.tut-bubble small { position: absolute; right: 10px; bottom: -20px; font-size: 12px; color: var(--muted); text-shadow: 1px 1px 0 #000; }
+.tut-skip { position: absolute; left: 8px; bottom: -26px; padding: 2px 8px; border: 0; font-size: 12px; color: var(--muted); background: rgba(20, 10, 30, .9); box-shadow: inset 0 0 0 2px var(--gold-dk); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 
@@ -2158,6 +2170,54 @@ async function runEvent() {
   }
 }
 
+// ============ 9.1 新手教學：狐狸導遊在第一次遇到時用聚光燈指給你看，每個提示只出現一次 ============
+const TUT_GUIDE = 'hero-kitsune';
+const tutDone = id => !!((meta.tut || {})[id] || (meta.tut || {}).off);
+async function tip(id, target, text) {
+  if (tutDone(id) || (R && R.challenge)) return;
+  const el = typeof target === 'string' ? document.querySelector(target) : target;
+  if (!el || !el.getClientRects().length) return;
+  meta.tut = meta.tut || {}; meta.tut[id] = 1; store.set('fd.meta', meta);
+  const r = el.getBoundingClientRect(), pad = 6, H = innerHeight;
+  const below = r.top + r.height / 2 < H * .5 && r.bottom + 150 < H;
+  const ov = document.createElement('div');
+  ov.className = 'tut';
+  ov.innerHTML = `<div class="tut-hole" style="left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + 2 * pad}px;height:${r.height + 2 * pad}px"></div>
+    <div class="tut-bubble" style="${below ? `top:${Math.round(r.bottom + 16)}px` : `bottom:${Math.round(H - r.top + 16)}px`}">
+      <img src="${sprUrl(TUT_GUIDE)}" alt="狐狸導遊"><p class="px-text">${pixify(text)}</p>
+      <button class="tut-skip px-text">跳過教學</button><small class="px-text">點一下繼續</small></div>`;
+  document.body.appendChild(ov);
+  sfx.click(); buzz(10);
+  await new Promise(res => ov.addEventListener('click', e => {
+    if (e.target.closest('.tut-skip')) { meta.tut.off = 1; store.set('fd.meta', meta); }
+    res();
+  }, { once: true }));
+  ov.remove();
+}
+// 地城裡：每次翻完、下樓後檢查有沒有該講的
+async function runTips() {
+  if (!F || atCamp || (meta.tut || {}).off) return;
+  if (!F.flips) return tip('flip', 'g.cell.can', '點發光的格子翻牌。翻到 💰 寶物就是這一層的戰利品！');
+  await tip('meter', '#meterbox', '每翻一格，上面的量表就會漲。量表越高，地城越容易崩塌。');
+  if (shownChance() >= .01) await tip('risk', '#risk', '右上角是「下一翻」崩塌的機率。崩塌的話，這層的戰利品只能帶走一小部分！');
+  if (F.loot >= 30) await tip('exit', '#btnExit', '見好就收！按這裡走回撤離口，戰利品全部帶回小鎮的金庫。');
+  if (canDescend()) await tip('down', '#btnDown', '找到下樓口了！往下走寶物更值錢，但量表起點也更高。');
+  if (R.hp < R.maxHp) await tip('hp', $('hp').closest('.st'), '被敵人打會扣 ❤️，扣光就倒下。每次下樓會回一點血。');
+  if ((R.combo || 0) >= 3) await tip('combo', '#combo', '連續翻牌沒踩到陷阱會累積連翻，戰利品加成越來越高！');
+  if (F.need && F.need.length) await tip('goal', '#goal', '從這層起，下樓前要先達成這裡的條件。');
+  if (F.weather && F.weather !== 'clear') await tip('weather', '#wxChip', '每一層的天氣都不一樣，點這個圖示看它的效果。');
+  if (F.mod) await tip('mod', '#modChip', '這層有特殊規則：一個好處加一個壞處，點圖示可以再看一次。');
+}
+// 小鎮：第一次進來指傳送門；玩過一局後介紹抽獎和升級
+async function townTips() {
+  if ((meta.tut || {}).off) return;
+  await sleep(250);
+  if (!meta.runs) return tip('gate', '.b-gate', '歡迎來到冒險者小鎮！點最上面的傳送門就能進地城。');
+  await tip('summon', '.b-summon', '地城裡撿到的 💜 扭蛋幣，可以在召喚神殿抽新角色。');
+  await tip('dojo', '.b-dojo', '帶回來的金幣拿去訓練所升級。爬得越深，能練得越高。');
+  await tip('hero', '.town-hero', '點你的角色可以換人、換服裝。');
+}
+
 // ============ 翻牌 ============
 async function flip(k) {
   const t = F.tiles[k];
@@ -2242,6 +2302,7 @@ async function flip(k) {
   }
   await maybeSpawnMyth();
   busy = false; save(); render();
+  await runTips();
 }
 
 // 翻開一格並結算。回傳 false 表示這局已經結束（崩塌或倒下）。
@@ -2694,7 +2755,8 @@ function questsHtml() {
   return `<div class="hub-top"><h2>任務板</h2></div><div class="grid3">
     <button class="tile" data-v="view:daily"><img src="${sprUrl('ui-daily')}" alt=""><span class="nm">每日挑戰</span>${dailyDone() ? '' : '<i class="dot"></i>'}</button>
     <button class="tile" data-v="view:ach"><img src="${sprUrl('ui-trophy')}" alt=""><span class="nm">成就</span></button>
-    <button class="tile" data-v="view:codex"><img src="${sprUrl('relic-allSeeing')}" alt=""><span class="nm">神話圖鑑</span></button></div>
+    <button class="tile" data-v="view:codex"><img src="${sprUrl('relic-allSeeing')}" alt=""><span class="nm">神話圖鑑</span></button>
+    <button class="tile" data-v="tutreset"><img src="${sprUrl(TUT_GUIDE)}" alt=""><span class="nm">重看教學</span></button></div>
     <button class="choice back" data-v="view:hub">◀ 返回</button>`;
 }
 function achHtml() {
@@ -2927,6 +2989,7 @@ async function descend() {
   const note = isBossFloor(R.floor) ? `👑 王層！擊敗${BOSSES[F.boss.kind].name}才能下樓。` : notes[R.floor] || '';
   await announceZone();
   await announceMod();
+  setTimeout(runTips, 600);
   toast(`第 ${R.floor} 層｜${WEATHERS[F.weather || 'clear'].name}｜起始量表 ${Math.round(F.meter)}%${healed ? `｜回復 ${healed} 血` : ''}${bankedNow ? `｜自動入袋 ${bankedNow}` : ''}　${note}`, 2800);
 }
 
@@ -3164,10 +3227,13 @@ async function camp() {
       : view === 'info' ? (arg[0] === 'gear' ? gearInfoHtml(arg[1]) : arg[0] === 'ach' ? achInfoHtml(arg[1]) : arg[0] === 'char' ? charInfoHtml(arg[1]) : infoHtml(...arg)) : hubHtml();
     $('modal').classList.toggle('campfull', view === 'hub');
     $('modal').classList.toggle('intown', view !== 'hub');
-    const v = await modal(`<div class="camp camp-${view}">${html}</div>`);
+    const shown = modal(`<div class="camp camp-${view}">${html}</div>`);
+    if (view === 'hub') townTips();
+    const v = await shown;
     $('modal').classList.remove('campfull', 'intown');
     const [kind, a, b] = v.split(':');
     if (kind === 'snd') { cycleSnd(); continue; }
+    if (kind === 'tutreset') { meta.tut = {}; store.set('fd.meta', meta); toast('教學會在遇到時重新出現', 1600); view = 'hub'; continue; }
     if (kind === 'go') break;
     if (kind === 'daily') { if (!dailyDone()) { challenge = today(); break; } continue; }
     if (kind === 'claim') { await claimLogin(); view = 'login'; continue; }
@@ -3192,6 +3258,7 @@ async function camp() {
   await announceZone();
   await announceMod();
   if (challenge) toast('每日挑戰開始！只有這一次機會', 2200);
+  else await runTips();
 }
 
 // ============ 啟動 ============
