@@ -593,10 +593,12 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 @keyframes flash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
 .cine-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; animation: rays-in .4s 1.45s forwards; }
 .cine-bg.pre { opacity: 1; animation: none; filter: brightness(.35) blur(1px); }
-.cine-ov { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 3; pointer-events: none; opacity: 0; animation: rays-in .4s 1.8s forwards; }
 @keyframes rays-in { to { opacity: 1; } }
 .cine-art { position: relative; z-index: 2; image-rendering: pixelated; opacity: 0; filter: drop-shadow(0 0 18px var(--c1)); animation: art-in .7s cubic-bezier(.2, 1.4, .4, 1) 1.7s forwards; }
-.cine-art.splash-art { max-height: 62vh; max-width: 88vw; border: 4px solid #fff3c4; outline: 3px solid #000; box-shadow: 0 0 0 7px var(--c2), 0 0 40px var(--c1); }
+.cine-art.myth-art { height: min(56vh, 460px); max-width: 92vw; object-fit: contain; image-rendering: auto; margin-bottom: 12vh; filter: drop-shadow(0 0 16px #ff9ad8) drop-shadow(0 0 4px #fff); }
+/* 神話：先粉金光芒爆開，角色出現後背景換成她的專屬場景 */
+.cine-scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; opacity: 0; animation: scene-in .9s ease-in-out 2.5s forwards; }
+@keyframes scene-in { 0% { opacity: 0; filter: brightness(3); } 100% { opacity: 1; filter: none; } }
 .cine-art.sprite-art { width: min(70vw, 300px); }
 @keyframes art-in { from { opacity: 0; transform: translateX(40vw) scale(.8); } to { opacity: 1; transform: none; } }
 .cine-name { position: absolute; left: 0; right: 0; bottom: 9vh; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 4px; text-shadow: 3px 3px 0 #000; }
@@ -3470,12 +3472,12 @@ function wardrobeHtml() {
 async function revealCinematic(p) {
   const myth = p.rar === 'mythic', chars = p.pool === 'chars';
   const name = chars ? CHARS[p.id].name : OUTFITS[p.id].name, sub = chars ? RARITY_NAME[p.rar] + '角色' : CHARS[p.id].name + '的' + RARITY_NAME[p.rar] + '服裝';
-  const art = chars && myth ? `<img class="cine-art splash-art" src="ui/splash-${p.id}.webp" alt="">` : `<img class="cine-art sprite-art" src="${pullImg(p)}" alt="">`;
+  const art = chars && myth ? `<img class="cine-art myth-art" src="fx/cut-${p.id}.png" alt="">` : `<img class="cine-art sprite-art" src="${pullImg(p)}" alt="">`;
   const el = document.createElement('div');
   el.className = `cine ${myth ? 'myth' : 'legend'} ${chars && p.id === 'sakura' ? 'petal' : ''}`;
   const bg = `fx/cine-${myth ? 'myth' : 'legend'}.webp`;
   el.innerHTML = `<img class="cine-bg pre" src="${bg}" alt=""><img class="cine-bg" src="${bg}" alt=""><div class="cine-flash"></div>${art}
-    ${chars && p.id === 'sakura' ? '<img class="cine-ov" src="fx/petals.webp" alt="">' : ''}
+    ${chars && myth ? `<img class="cine-scene" src="fx/scene-${p.id}.webp" alt="">` : ''}
     <div class="cine-name"><span class="seal">${RARITY_NAME[p.rar]}</span><b>${name}</b><small>${sub}${p.isNew ? '｜NEW' : p.star ? '｜升到 ' + charStars(p.id) + ' 星' + (charStars(p.id) >= 5 ? '｜覺醒！' : '') : ''}</small></div>
     <small class="cine-tap">點一下繼續</small>`;
   document.body.appendChild(el);

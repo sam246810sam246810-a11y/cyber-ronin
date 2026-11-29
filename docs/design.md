@@ -1239,7 +1239,7 @@ python3 tools/sim_meter.py --runs 100000    # 增加模擬次數
 |---|---|
 | 天氣（雨、雷雨、雪、霧、熱浪、極光、流星雨） | `wx-*.webp`，透明背景，蓋在盤面上；霧和熱浪調淡、底部淡出，才不會擋到格子 |
 | 抽到傳說 | `cine-legend.webp`：金色光芒和魔法陣 |
-| 抽到神話 | `cine-myth.webp`：天空裂開、彩虹光芒，比傳說更華麗；櫻花劍姬再疊一層 `petals.webp` |
+| 抽到神話 | 兩段式：先是 `cine-myth.webp`（粉紫金光芒、兩層魔法陣）爆開，角色出現後背景淡入她的專屬場景 `scene-<id>.webp`（櫻花劍姬：滿月櫻花風暴；九尾：月下鳥居與狐火；時之魔女：巨大時鐘與時光漩渦）。角色用 Higgsfield 去背的全身圖 `cut-<id>.png`，不再放在框框裡 |
 | 召喚光柱 | `pillar.webp`：白色光柱，依這次最高稀有度染色 |
 | 小鎮 | `smoke.webp`、`glow.webp`、`petals.webp`、`flies.webp` |
 
