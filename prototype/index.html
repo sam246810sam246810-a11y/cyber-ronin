@@ -316,13 +316,14 @@ html.xmas .district { background-image: url("ui/district-xmas.webp"); }
 .modal.intown { background: linear-gradient(rgba(10, 5, 18, .72), rgba(10, 5, 18, .72)), url("ui/town-bg.webp") center / cover; }
 html.xmas .modal.intown { background: linear-gradient(rgba(6, 10, 24, .72), rgba(6, 10, 24, .72)), url("ui/town-xmas.webp") center / cover; }
 html.xmas .town { background-image: url("ui/town-xmas.webp"); }
-.town-fx .snow { inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .85; }
+/* 降雪蓋在整個小鎮畫面上（不跟著捲動），往下滑到新開發區也一樣有雪 */
+.town-snow { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .85; pointer-events: none; z-index: 2; }
 .modal.campfull { padding: 0; background: #120a1c; }
 .modal.campfull .sheet { position: relative; max-width: 480px; height: 100%; max-height: 100%; border: 0; border-image: none; padding: 0; overflow: hidden; background: #160d20; }
 .camp-hub { position: relative; height: 100%; }
 .town { position: absolute; left: 50%; bottom: 0; width: max(100%, calc(100dvh * 9 / 16)); aspect-ratio: 9 / 16; transform: translateX(-50%);
   background: url("ui/town-bg.webp") center / 100% 100% no-repeat; image-rendering: pixelated; }
-.town-top { position: absolute; top: 8px; left: 10px; right: 10px; display: flex; align-items: center; gap: 12px; justify-content: flex-end; }
+.town-top { position: absolute; z-index: 3; top: 8px; left: 10px; right: 10px; display: flex; align-items: center; gap: 12px; justify-content: flex-end; }
 .town-top .chip { font-size: 18px; text-shadow: 2px 2px 0 #000; background: rgba(16, 8, 26, .7); padding: 2px 8px 2px 4px; box-shadow: inset 0 0 0 2px var(--gold-dk); }
 .town-top .chip img { width: 24px; height: 24px; }
 .snd-mini { width: 32px; height: 32px; padding: 4px; border: 0; background: rgba(16, 8, 26, .7); box-shadow: inset 0 0 0 2px var(--gold-dk); cursor: pointer; }
@@ -4086,7 +4087,6 @@ function townFx() {
   return `<div class="town-fx" aria-hidden="true">
     <img class="smoke" src="fx/smoke.webp" alt="">
     ${TOWN_GLOWS.map(([x, y, w, c]) => `<img class="glow" src="fx/glow.webp" alt="" style="left:${x}%;top:${y}%;width:${w * 1.3}%${GLOW_TINT[c] ? ';filter:' + GLOW_TINT[c] : ''}">`).join('')}
-    ${XMAS ? '<img class="over snow" src="fx/wx-snow.webp" alt="">' : ''}
   </div>`;
 }
 let talkLine = '';
@@ -4109,7 +4109,7 @@ function hubHtml() {
     ${B('b-library', 'view:codex', 'library', '圖書館')}
     ${B('b-post', 'view:login', 'post', '郵筒', canClaim())}
     ${charStars(id) >= 5 ? `<img class="town-aura" src="${animUrl('aura-awaken')}" alt="">` : ''}${meta.pet && petLv(meta.pet) ? `<img class="town-pet" src="${animUrl('pet-' + meta.pet)}" alt="">` : ''}<button class="town-hero" id="townHero" data-v="view:chars" aria-label="${CHARS[id].name}：角色與服裝" style="left:50%;top:88%;width:26%"><img src="${animUrl(heroSpr(id))}" alt="">${said ? `<span class="town-say">${said}</span>` : ''}</button>
-  </div>${districtHtml()}</div>
+  </div>${districtHtml()}</div>${XMAS ? '<img class="town-snow" src="fx/wx-snow.webp" alt="" aria-hidden="true">' : ''}
   <div class="town-top">${vaultChip()}${gemChip()}${XMAS ? snowChip() : ''}<button class="snd-mini" data-v="view:pets" aria-label="寵物小屋"><img src="${sprUrl((meta.eggs || []).some(e => !e.left) ? 'pet-egg-crack' : 'pet-house')}" alt="" style="width:100%;image-rendering:pixelated"></button><button class="snd-mini" data-v="view:build" aria-label="小鎮發展"><img src="${sprUrl('ui-build')}" alt="" style="width:100%;image-rendering:pixelated"></button><button class="snd-mini" data-v="snd" aria-label="聲音">${sndIcon(sndMode())}</button></div>`;
 }
 
