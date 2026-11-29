@@ -14,6 +14,7 @@
   faces-a.png  3x2：礦工、見習法師、獵人、忍者、聖騎士、鍊金術士 的驚訝頭像
   faces-b.png  3x2：占星師、龍騎士、九尾狐巫女、時之魔女、櫻花劍姬（最後一格空）
   icons-g.png  4x1：扭蛋幣、召喚水晶、衣架、星星
+  slot.png     3x2：吃角子老虎機台、7、櫻桃、鈴鐺、骷髏、幸運草
   heroines.png 3x1：三位神話角色的大立繪
   town.png     小鎮背景（9:16）
 """
@@ -36,6 +37,7 @@ SHEETS = {
     "faces-a": (3, 2, 320, ["face-miner", "face-apprentice", "face-hunter", "face-ninja", "face-paladin", "face-alchemist"]),
     "faces-b": (3, 2, 320, ["face-astrologer", "face-dragoon", "face-kitsune", "face-witch", "face-sakura", None]),
     "icons-g": (4, 1, 96, ["ui-gem", "ui-summon", "ui-outfit", "ui-star"]),
+    "slot": (3, 2, 96, ["ev-slot", "sym-7", "sym-cherry", "sym-bell", "sym-skull", "sym-clover"]),
 }
 
 

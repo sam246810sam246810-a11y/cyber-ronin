@@ -530,6 +530,27 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 @keyframes warpspin { to { transform: rotate(360deg); } }
 @keyframes warpface { 0% { transform: scale(.05) rotate(-720deg); } 45% { transform: scale(1.12) rotate(0); } 52%, 64% { transform: scale(1) translate(-4px, 2px); } 58%, 70% { transform: scale(1) translate(4px, -2px); } 100% { transform: scale(1.04); } }
 @keyframes warptitle { from { transform: scale(3); opacity: 0; } to { transform: none; opacity: 1; } }
+/* 🎰 吃角子老虎 */
+.slotm { position: relative; padding: 18px 12px 14px; background: linear-gradient(#c8283a, #8a1424); box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 6px var(--gold), 0 4px 0 #000; }
+.slot-lights { position: absolute; left: 10px; right: 10px; top: 5px; height: 6px; background: repeating-linear-gradient(90deg, #ffe066 0 6px, transparent 6px 14px); animation: slotlights .5s steps(2) infinite; }
+@keyframes slotlights { 50% { background-position: 7px 0; } }
+.reels { display: flex; justify-content: center; gap: 8px; }
+.reel { width: 76px; height: 76px; overflow: hidden; background: #fff6dc; box-shadow: inset 0 0 0 3px var(--ink), inset 0 6px 8px rgba(0, 0, 0, .35); }
+.reel .strip { display: flex; flex-direction: column; animation: reelspin .35s linear infinite; }
+.reel .strip img, .reel .sym img { width: 76px; height: 76px; padding: 8px; box-sizing: border-box; image-rendering: pixelated; }
+@keyframes reelspin { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+.reel .sym.stop { animation: reelstop .25s steps(3); }
+@keyframes reelstop { 0% { transform: translateY(-30%); } 70% { transform: translateY(8%); } 100% { transform: none; } }
+.slotm.reach { animation: reach .3s steps(2) infinite; }
+@keyframes reach { 50% { box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 6px #fff, 0 0 18px #ffd84a; } }
+.slotm.jackpot { animation: jackpot .25s steps(2) infinite; }
+@keyframes jackpot { 50% { background: linear-gradient(#ffd84a, #ff8a00); } }
+.slot-msg { min-height: 1.6em; }
+.paytable { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; font-size: 12px; color: var(--muted); }
+.paytable span { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.paytable i { font-style: normal; display: inline-flex; }
+.paytable b { font-weight: normal; display: inline-flex; align-items: center; gap: 2px; color: var(--fg); }
+.paytable .ic { width: 16px; height: 16px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 
@@ -730,7 +751,7 @@ Object.assign(SPRITE, {
   '⚡': 'ui-combo', '👁️': 'item-peek', '🧪': 'item-stabilizer', '🎭': 'item-decoy', '♠️': 'item-raise', '🔑': 'item-sealKey',
   '👁️‍🗨️': 'item-myth-eye', '⏳': 'item-myth-hourglass', '🌀': 'item-myth-rift', '♛': 'item-myth-crown', '🫀': 'item-myth-heart',
   '🎲': 'ev-bet', '🧳': 'ev-merchant', '🕯️': 'ev-altar', '⛲': 'ev-spring', '🎒': 'ev-relic', '🧰': 'ev-cursedChest', '🙏': 'ev-trapped',
-  '🪞': 'ev-mirror', '🎡': 'ev-wheel', '🏪': 'ev-market', '🔥': 'ev-campfire', '🧙': 'ev-seer', '🎴': 'ev-highLow', '💎': 'ev-greedShrine',
+  '🎰': 'ev-slot', '7️⃣': 'sym-7', '🍒': 'sym-cherry', '🔔': 'sym-bell', '🍀': 'sym-clover', '💀️': 'sym-skull', '🪞': 'ev-mirror', '🎡': 'ev-wheel', '🏪': 'ev-market', '🔥': 'ev-campfire', '🧙': 'ev-seer', '🎴': 'ev-highLow', '💎': 'ev-greedShrine',
   '🪙': 'ev-wishWell', '🏕️': 'ev-camp', '🏆': 'ui-trophy', '🥤': 'ev-bet', '❤️': 'ui-heart', '⚔️': 'ui-swords', '🏃': 'ui-run', '💥': 'chain', '👑': 'boss-boneKing',
 });
 const sprUrl = name => `sprites/${name}.png`;
@@ -1701,7 +1722,7 @@ function showRelicList() {
 // 3.6 事件（權重越高越常出現）
 const EVENT_WEIGHTS = {
   bet: 2, merchant: 1.5, altar: 1.5, spring: 1, relic: 1.5,
-  cursedChest: 1.2, trapped: 1, mirror: 1, wheel: 1.2, market: 1, campfire: 1, seer: 1, highLow: 1.2, greedShrine: .8, wishWell: 1, shell: 1.2,
+  cursedChest: 1.2, trapped: 1, mirror: 1, wheel: 1.2, market: 1, campfire: 1, seer: 1, highLow: 1.2, greedShrine: .8, wishWell: 1, shell: 1.2, slot: 1.4,
 };
 const choiceBtns = (opts) => opts.map(([v, label, dis], i) => `<button class="choice${i === 0 ? ' primary' : ''}" data-v="${v}" ${dis ? 'disabled' : ''}>${label}</button>`).join('');
 function randomRelic(rarity) { const pool = relicPool(rarity); return pool.length ? pickOne(pool) : null; }
@@ -1740,6 +1761,81 @@ async function wheelGame() {
   const [label, sub, cls] = await WHEEL[r].act();
   closeScene();
   await showReveal('🎡', label, sub, cls, 1000);
+}
+
+// 🎰 吃角子老虎：押這層的戰利品拉桿，三個轉輪一個一個停（可以自己按停）；777 是大獎，還有扭蛋幣
+const SLOT_SYM = { seven: 'sym-7', cherry: 'sym-cherry', bell: 'sym-bell', clover: 'sym-clover', gem: 'ui-gem', heart: 'ui-heart', skull: 'sym-skull' };
+const SLOT_PAY = [   // w：每一轉出現的機率（%）；mult：拿回賭注的幾倍
+  { id: 'jackpot', w: 1.5, reels: ['seven', 'seven', 'seven'], mult: 12, gems: 3, calm: 20, name: '777 大獎！', cls: 'legend' },
+  { id: 'gem3',    w: 2.5, reels: ['gem', 'gem', 'gem'],       mult: 3,  gems: 1,            name: '扭蛋幣連線', cls: 'epic' },
+  { id: 'bell3',   w: 4,   reels: ['bell', 'bell', 'bell'],    mult: 5,                      name: '三個鈴鐺', cls: 'epic' },
+  { id: 'cherry3', w: 6,   reels: ['cherry', 'cherry', 'cherry'], mult: 3,                   name: '三顆櫻桃', cls: 'rare' },
+  { id: 'clover3', w: 3,   reels: ['clover', 'clover', 'clover'], mult: 2, calm: 15,        name: '幸運草', cls: 'rare' },
+  { id: 'heart3',  w: 3,   reels: ['heart', 'heart', 'heart'], mult: 1, heal: 99,            name: '三顆愛心', cls: 'rare' },
+  { id: 'skull3',  w: 4,   reels: ['skull', 'skull', 'skull'], mult: 0, meter: 12,           name: '三個骷髏', cls: 'bad' },
+  { id: 'seven2',  w: 5,   pair: 'seven',  mult: 2,                                          name: '兩個 7', cls: 'rare' },
+  { id: 'cherry2', w: 13,  pair: 'cherry', mult: 1.2,                                        name: '兩顆櫻桃', cls: '' },
+  { id: 'lose',    w: 58,  mult: 0,                                                          name: '沒中', cls: 'bad' },
+];
+const SLOT_BETS = [.1, .25, .5];
+function slotReels(o) {
+  if (o.reels) return o.reels;
+  const names = Object.keys(SLOT_SYM);
+  if (o.pair) { const other = pickOne(names.filter(n => n !== o.pair)); return shuffle([o.pair, o.pair, other]); }
+  return shuffle(names).slice(0, 3);                              // 三個都不一樣：最多一個 7、一顆櫻桃
+}
+const slotStrip = () => [...Object.values(SLOT_SYM), ...Object.values(SLOT_SYM)].map(k => `<img src="${sprUrl(k)}" alt="">`).join('');
+function slotHtml(bet, reels, msg, btns) {
+  return `<h2>🎰 吃角子老虎</h2>
+    <div class="slotm"><div class="slot-lights"></div><div class="reels">${[0, 1, 2].map(i => `<div class="reel" id="reel${i}">${reels ? `<div class="sym"><img src="${sprUrl(SLOT_SYM[reels[i]])}" alt=""></div>` : `<div class="strip">${slotStrip()}</div>`}</div>`).join('')}</div></div>
+    <p class="hint slot-msg">${msg}</p>
+    <div class="paytable">${[['7️⃣7️⃣7️⃣', '×12 💜+3'], ['💜💜💜', '×3 💜+1'], ['🔔🔔🔔', '×5'], ['🍒🍒🍒', '×3'], ['🍀🍀🍀', '×2 量表−15'], ['❤️❤️❤️', '回滿血'], ['7️⃣7️⃣', '×2'], ['🍒🍒', '×1.2'], ['💀️💀️💀️', '量表+12']].map(([a, b]) => `<span><i>${a}</i><b>${b}</b></span>`).join('')}</div>
+    ${btns}`;
+}
+async function slotGame() {
+  const m = floorMult();
+  if (F.loot < 10) { F.loot += Math.round(5 * m); return showReveal('🎰', '機台沒電了', `撿到掉在地上的零錢 +${Math.round(5 * m)}`, '', 800); }
+  scene(slotHtml(0, ['seven', 'seven', 'seven'], '押這一層的戰利品拉一把。三個轉輪會一個一個停，可以自己按「停」。',
+    SLOT_BETS.map((b, i) => `<button class="choice ${i === 0 ? 'primary' : ''}" data-v="b${i}">押 ${Math.round(b * 100)}%（${Math.max(10, Math.round(F.loot * b))}）</button>`).join('') + `<button class="choice" data-v="n">不玩</button>`));
+  const pick = await waitTap();
+  if (pick === 'n') return closeScene();
+  const bet = Math.max(10, Math.round(F.loot * SLOT_BETS[+pick.slice(1)]));
+  let net = 0, gems = 0, spins = 0;
+  for (;;) {
+    if (F.loot < bet) break;
+    F.loot -= bet; net -= bet; spins++;
+    const o = pickW(Object.fromEntries(SLOT_PAY.map(x => [x.id, x.w]))), P = SLOT_PAY.find(x => x.id === o), reels = slotReels(P);
+    scene(slotHtml(bet, null, `押 ${bet}｜轉吧！`, `<button class="choice primary" data-v="stop">停！</button>`));
+    sfx.flip(); const spin = setInterval(() => tone(500 + Math.random() * 300, .03, 'square', .03), 90);
+    for (let i = 0; i < 3; i++) {
+      await Promise.race([waitTap(), sleep(i ? 1100 : 1600)]);
+      const el = $('reel' + i); el.innerHTML = `<div class="sym stop"><img src="${sprUrl(SLOT_SYM[reels[i]])}" alt=""></div>`;
+      tone(i === 2 && P.id === 'jackpot' ? 1046 : 330 + i * 110, .1, 'square', .06); buzz(20);
+      if (i === 1 && reels[0] === 'seven' && reels[1] === 'seven') { $('sheet').querySelector('.slotm').classList.add('reach'); toast('7 7 …！', 900); }
+    }
+    clearInterval(spin);
+    await sleep(350);
+    // 結算這一轉
+    const win = Math.round(bet * P.mult);
+    F.loot += win; net += win;
+    const lines = [];
+    if (win) lines.push(`拿回 ${win}`);
+    if (P.gems) { gachaState().tickets += P.gems; gems += P.gems; R.gems = (R.gems || 0) + P.gems; store.set('fd.meta', meta); lines.push(`扭蛋幣 +${P.gems}`); }
+    if (P.calm) { reduceMeter(P.calm, 0); lines.push(`量表 −${P.calm}%`); }
+    if (P.heal) { R.hp = R.maxHp; lines.push('血量回滿'); }
+    if (P.meter) { F.meter += P.meter; lines.push(`量表 +${P.meter}%`); }
+    if (P.id === 'jackpot') { unlockAch('jackpot'); $('sheet').querySelector('.slotm').classList.add('jackpot'); sfx.legend(); buzz([60, 60, 60, 60, 300]); }
+    else if (P.cls === 'bad') sfx.bad(); else if (P.cls) sfx[P.cls === 'epic' ? 'epic' : 'rare'](); else sfx.common();
+    render();
+    if (F.meter >= 100) { closeScene(); return checkOverflow(); }
+    const again = F.loot >= bet && spins < 5;
+    $('sheet').querySelector('.slot-msg').innerHTML = pixify(`<b class="${P.cls === 'bad' ? 'cost' : 'good'}">${P.name}</b>${lines.length ? '｜' + lines.join('｜') : ''}${spins >= 5 ? '｜機台過熱了' : ''}`);
+    $('sheet').querySelector('[data-v="stop"]').outerHTML = (again ? `<button class="choice primary" data-v="again">再拉一次（押 ${bet}）</button>` : '') + `<button class="choice" data-v="n">收手</button>`;
+    if (P.id === 'jackpot') await sleep(1200);
+    if (await waitTap() !== 'again') break;
+  }
+  closeScene();
+  await showReveal('🎰', net >= 0 ? `贏了 ${net}` : `輸了 ${-net}`, `拉了 ${spins} 次${gems ? `｜扭蛋幣 +${gems}` : ''}`, net > 0 ? (gems ? 'epic' : 'rare') : 'bad', 1000);
 }
 
 // 🎲 地底賭桌：選押多少、押大小，兩顆骰子真的會滾
@@ -2011,6 +2107,7 @@ const EXTRA_EVENTS = {
   spring: () => springGame(),
   relic: () => bundleGame(),
   shell: () => shellGame(),
+  slot: () => slotGame(),
   async cursedChest(m) { return chestGame(); },
   async trapped(m) {
     const loot = Math.round(RARITY_VALUE.rare * 2 * m);
@@ -2542,6 +2639,7 @@ const ACH = {
   skyGuardian:{ icon: 'boss-skyGuardian', name: '登天',       desc: '擊敗天空守護者',                           reward: { ticket: 5 } },
   depth30:    { icon: 'ui-stairs',        name: '輪迴',       desc: '走完 6 區，到達第 31 層',                  reward: { coin: 3000 } },
   timeTravel: { icon: 'w-aurora',         name: '時空旅人',   desc: '穿越時空一次',                             reward: { ticket: 2 } },
+  jackpot:    { icon: 'sym-7',            name: '777',        desc: '吃角子老虎拉到 777',                      reward: { ticket: 2 } },
   oops:       { icon: 'chain',            name: '出師未捷',   desc: '在第 1 層就崩塌',                         reward: { coin: 50 } },
 };
 const rewardText = r => Object.entries(r).map(([k, v]) => `<img class="ic" src="${sprUrl(k === 'coin' ? 'ui-coin' : 'ui-gem')}" alt="">${v}`).join(' ');
