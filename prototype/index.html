@@ -4081,15 +4081,11 @@ const TOWN_GLOWS = [
   [5, 72, 7, '255,210,120', 1.7], [95, 72, 7, '255,210,120', 2.1], [7, 86, 8, '255,210,120', 1.9], [93, 86, 8, '255,210,120', 1.5],
   [41, 17, 5, '255,170,60', .9], [50, 16, 5, '255,170,60', 1.2], [64, 16, 5, '255,170,60', 1], [73, 17, 5, '255,170,60', 1.3],
 ];
-const TOWN_NPCS = [   // 圖、x、腳的位置 y、寬度、是否面向左
-  ['npc-merchant', 17, 81, 15, false], ['npc-wizard', 84, 81, 16, true], ['npc-kid', 37, 97, 13, false], ['npc-cat', 63, 96, 10, true],
-];
 function townFx() {
   return `<div class="town-fx" aria-hidden="true">
     <img class="smoke" src="fx/smoke.webp" alt="">
     ${TOWN_GLOWS.map(([x, y, w, c]) => `<img class="glow" src="fx/glow.webp" alt="" style="left:${x}%;top:${y}%;width:${w * 1.3}%${GLOW_TINT[c] ? ';filter:' + GLOW_TINT[c] : ''}">`).join('')}
     ${XMAS ? '<img class="over snow" src="fx/wx-snow.webp" alt="">' : ''}
-    ${TOWN_NPCS.map(([img, x, y, w, left], i) => `<div class="npc" style="left:${x}%;top:${y}%;width:${w}%;z-index:${y > 88 ? 3 : 1};animation-delay:-${i * .4}s"><img src="${sprUrl(img)}" alt=""${left ? ' style="transform:scaleX(-1)"' : ''}></div>`).join('')}
   </div>`;
 }
 let talkLine = '';
