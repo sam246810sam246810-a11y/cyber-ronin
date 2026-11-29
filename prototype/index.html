@@ -656,46 +656,33 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 .sum-say img { width: 52px; height: 52px; image-rendering: pixelated; }
 .sum-say span { padding: 4px 10px; background: #fff8e8; color: #2a1840; font-size: 14px; box-shadow: 0 0 0 2px #2a1840; }
 .bond-up { text-align: center; color: #ff7fa8 !important; font-size: 13px !important; }
-/* ===== 對話框：木頭鐵件風（A） ===== */
+/* ===== 對話框：魔法水晶風（C） ===== */
 .modal:not(.campfull) .sheet, .reveal .card.pxpanel {
-  border: 28px solid transparent; border-image: url("ui/w-panel.png") 58 fill / 28px stretch;
-  --fg: #3b2615; --muted: #7d5b3a; --gold: #8a3f0a; --gold-dk: #9c7444; --ink: #4a2c14;
-  --r-rare: #1f5fc0; --r-epic: #8233bd; --r-legend: #a86200; --r-mythic: #cc2a78; --safe: #2b8a3e; --danger: #c42222;
-  color: var(--fg); }
+  border: 30px solid transparent; border-image: url("ui/c-panel.png") 56 fill / 30px stretch;
+  --fg: #f6ecff; --muted: #c9b4e6; --gold: #ffd66b; --gold-dk: #b8862c; --ink: #1a0b2e; color: var(--fg); }
 .modal:not(.campfull) .sheet { padding: 2px 4px; }
-.modal:not(.campfull) .sheet h2 { color: #fff0c8; text-shadow: 2px 2px 0 #3a1a08; align-self: center; padding: 0 6px; font-size: 20px;
-  border: 12px solid transparent; border-image: url("ui/w-plaque.png") 46 70 fill / 12px 22px stretch; }
+.modal:not(.campfull) .sheet h2 { color: #fff4cc; text-shadow: 2px 2px 0 #2a0b4a, 0 0 8px rgba(255, 214, 107, .5); align-self: center; padding: 0 8px; font-size: 20px;
+  border: 10px solid transparent; border-image: url("ui/c-plaque.png") 30 80 fill / 10px 30px stretch; }
 .modal:not(.campfull) .sheet .hub-top h2 { align-self: auto; }
-.modal:not(.campfull) .sheet h2.r-rare, .modal:not(.campfull) .sheet h2.r-epic, .modal:not(.campfull) .sheet h2.r-legend, .modal:not(.campfull) .sheet h2.r-mythic { color: #fff0c8 !important; }
-.modal:not(.campfull) .sheet .summary h2, .modal:not(.campfull) .sheet .info h2 { align-self: center; }
-.sheet .choice { background: none; box-shadow: none; text-align: center; color: #fff3dc; text-shadow: 1px 1px 0 #2a1408; min-height: 48px; padding: 0 6px;
-  border: 10px solid transparent; border-image: url("ui/w-btn-dark.png") 20 40 fill / 10px 20px stretch; }
-.sheet .choice.primary { border-image-source: url("ui/w-btn-green.png"); background: none; padding-bottom: 0; min-height: 52px; }
-.sheet .choice.buy { border-image-source: url("ui/w-btn-gold.png"); color: #3b2008; text-shadow: none; }
-.sheet .choice:disabled { filter: grayscale(.85); opacity: .6; }
-.sheet .choice small { color: #f6e2b8 !important; }
-.sheet .choice.buy small { color: #5a3410 !important; }
-.sheet .tile, .sheet .prize, .sheet .gcard, .sheet .sum-grid div, .sheet .fit-row, .sheet .skill-row, .sheet .bond-row, .sheet .gift, .sheet .daily-card, .sheet .daily-hero, .sheet .eq-slot, .sheet .intent {
-  background: #ecd3a2; box-shadow: inset 0 0 0 2px #5a3818, inset 0 0 0 4px #c9a065; color: var(--fg); }
-.sheet .tile.can { box-shadow: inset 0 0 0 2px #5a3818, inset 0 0 0 4px #e09a20; background: #f6e2b4; }
-.sheet .tile.r-rare, .sheet .prize.r-rare, .sheet .gcard.r-rare { box-shadow: inset 0 0 0 2px #5a3818, inset 0 0 0 4px var(--r-rare); }
-.sheet .tile.r-epic, .sheet .prize.r-epic, .sheet .gcard.r-epic { box-shadow: inset 0 0 0 2px #5a3818, inset 0 0 0 4px var(--r-epic); }
-.sheet .tile.r-legend, .sheet .prize.r-legend, .sheet .gcard.r-legend { box-shadow: inset 0 0 0 2px #5a3818, inset 0 0 0 4px var(--r-legend); background: #f6e0a8; }
-.sheet .tile.r-mythic, .sheet .prize.r-mythic { box-shadow: inset 0 0 0 2px #5a3818, inset 0 0 0 4px var(--r-mythic); background: #f6d6dc; }
-.sheet .tile.worn { background: #d9f0c4; }
-.sheet .tile.unknown img, .sheet .big-ic.sil { filter: brightness(0) opacity(.55); }
-.sheet .gift { background: #e3c48c; }
-.sheet .chip { color: #7a3a08; text-shadow: none; }
-.sheet .hint { color: var(--muted) !important; }
-.sheet .good { color: var(--safe) !important; } .sheet .cost, .sheet .short { color: var(--danger) !important; }
-.sheet .bond-row .hearts, .sheet .gift small, .sheet .bond-up { color: #d8336e !important; }
-.sheet .mats-bar { background: #e3c48c; box-shadow: inset 0 0 0 2px #5a3818; }
-.sheet .banner { box-shadow: inset 0 0 0 3px #5a3818, inset 0 0 0 5px var(--r-mythic); }
+.modal:not(.campfull) .sheet h2.r-rare, .modal:not(.campfull) .sheet h2.r-epic, .modal:not(.campfull) .sheet h2.r-legend, .modal:not(.campfull) .sheet h2.r-mythic { color: #fff4cc !important; }
+.sheet .choice { background: none; box-shadow: none; text-align: center; color: #f6ecff; text-shadow: 1px 1px 0 #1a0b2e; min-height: 48px; padding: 0 6px;
+  border: 9px solid transparent; border-image: url("ui/c-btn-dark.png") 18 46 fill / 9px 22px stretch; }
+.sheet .choice.primary { border-image-source: url("ui/c-btn-primary.png"); background: none; padding-bottom: 0; min-height: 52px; color: #fff; text-shadow: 1px 1px 0 #3a0a5a, 0 0 6px rgba(255, 255, 255, .5); }
+.sheet .choice.buy { border-image-source: url("ui/c-btn-gold.png"); color: #3a1a00; text-shadow: 0 1px 0 rgba(255, 255, 255, .4); }
+.sheet .choice:disabled { filter: grayscale(.8); opacity: .55; }
+.sheet .choice small { color: #e8d8ff !important; }
+.sheet .choice.buy small { color: #5a3000 !important; }
+.sheet .tile, .sheet .prize, .sheet .gcard, .sheet .sum-grid div, .sheet .fit-row, .sheet .skill-row, .sheet .bond-row, .sheet .gift, .sheet .daily-card, .sheet .daily-hero, .sheet .eq-slot, .sheet .intent, .sheet .day {
+  background: linear-gradient(#3a1a66, #24104a); box-shadow: inset 0 0 0 2px #12061f, inset 0 0 0 4px #b8862c; color: var(--fg); }
+.sheet .tile.can, .sheet .day.now { box-shadow: inset 0 0 0 2px #12061f, inset 0 0 0 4px #ffd66b, 0 0 8px rgba(255, 214, 107, .5); }
+.sheet .tile.r-rare, .sheet .prize.r-rare, .sheet .gcard.r-rare { box-shadow: inset 0 0 0 2px #12061f, inset 0 0 0 4px var(--r-rare); }
+.sheet .tile.r-epic, .sheet .prize.r-epic, .sheet .gcard.r-epic { box-shadow: inset 0 0 0 2px #12061f, inset 0 0 0 4px var(--r-epic); }
+.sheet .tile.r-legend, .sheet .prize.r-legend, .sheet .gcard.r-legend, .sheet .day.grand { box-shadow: inset 0 0 0 2px #12061f, inset 0 0 0 4px var(--r-legend); background: linear-gradient(#4a2a40, #2c1438); }
+.sheet .tile.r-mythic, .sheet .prize.r-mythic { box-shadow: inset 0 0 0 2px #12061f, inset 0 0 0 4px var(--r-mythic), 0 0 8px rgba(255, 111, 181, .5); background: linear-gradient(#5a1e58, #301040); }
+.sheet .tile.worn { background: linear-gradient(#2e5a3e, #1c3a28); }
+.sheet .gift { background: linear-gradient(#4a2a76, #2c1452); }
+.sheet .mats-bar { background: rgba(20, 8, 40, .6); box-shadow: inset 0 0 0 2px #b8862c; }
 .reveal .card.pxpanel { color: var(--fg); }
-.sheet .day { background: #ecd3a2; box-shadow: inset 0 0 0 2px #5a3818, inset 0 0 0 4px #c9a065; }
-.sheet .day.grand { background: #f6e0a8; box-shadow: inset 0 0 0 2px #5a3818, inset 0 0 0 4px var(--r-legend); }
-.sheet .day.now { box-shadow: inset 0 0 0 2px #5a3818, inset 0 0 0 4px #e09a20; }
-.reveal .card .sub { color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 
