@@ -138,6 +138,34 @@ button { font-family: var(--font); }
 .vfx.board-wide { transform: none; object-fit: cover; }
 .reveal .rv-glow { position: absolute; left: 50%; top: 50%; width: min(120vw, 520px); transform: translate(-50%, -50%) scale(.4); opacity: 0; pointer-events: none; image-rendering: pixelated; transition: transform .25s steps(4), opacity .2s steps(3); }
 .reveal.show .rv-glow { transform: translate(-50%, -50%) scale(1); opacity: .9; }
+/* 每週王排行榜 */
+.lb { display: flex; flex-direction: column; gap: 4px; }
+.lb-row { display: flex; align-items: center; gap: 8px; padding: 4px 8px; background: rgba(0, 0, 0, .28); border: 2px solid rgba(255, 214, 107, .2); }
+.lb-row.me { border-color: #ffd66b; background: rgba(255, 214, 107, .14); }
+.lb-row b { width: 22px; text-align: center; font-weight: normal; color: #ffd66b; }
+.lb-row img { width: 32px; height: 32px; image-rendering: pixelated; }
+.lb-row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 雙人羈絆技 */
+.cutin.duo .cutin-art { height: auto; width: 58vw; max-width: 300px; top: 20%; }
+.cutin.duo .duo-l { left: -6%; }
+.cutin.duo .duo-r { left: auto; right: -6%; top: 34%; transform: scaleX(-1); animation-name: artslide-r; }
+@keyframes artslide-r { 0% { transform: translateX(60vw) scaleX(-1); } 22%, 85% { transform: scaleX(-1); } 100% { transform: translateX(-5vw) scaleX(-1); } }
+.cutin.duo .cutin-text { right: auto; left: 50%; top: 74%; transform: translateX(-50%); align-items: center; animation: none; }
+/* 寵物互動 */
+.pet-card img.pat { cursor: pointer; }
+.pet-card img.pat.pop { animation: petpop .5s steps(4); }
+@keyframes petpop { 30% { transform: translateY(-10px) scale(1.12, .9); } 60% { transform: translateY(0) scale(.92, 1.1); } }
+.pet-card img.fed { animation: munch .9s steps(6); }
+@keyframes munch { 20%, 60% { transform: scale(1.1, .88); } 40%, 80% { transform: scale(.94, 1.06); } }
+.heart-pop { position: fixed; width: 26px; height: 26px; pointer-events: none; z-index: 95; image-rendering: pixelated; animation: heartup .9s ease-out forwards; }
+@keyframes heartup { from { transform: translate(-50%, 0) scale(.6); opacity: 1; } to { transform: translate(-50%, -60px) scale(1.2); opacity: 0; } }
+.evo-in { animation: art-in .7s cubic-bezier(.2, 1.4, .4, 1) both; }
+/* 讀取畫面 */
+#loader { position: fixed; inset: 0; z-index: 200; background: #0b0614; display: flex; align-items: flex-end; justify-content: center; transition: opacity .5s; }
+#loader img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+#loader .ld-bar { position: relative; width: 62%; height: 14px; margin-bottom: 14vh; background: rgba(0, 0, 0, .55); box-shadow: inset 0 0 0 2px #ffd66b, 0 0 0 2px #2a0b4a; }
+#loader .ld-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffd66b, #ff9ad8); transition: width .2s; }
+#loader.done { opacity: 0; pointer-events: none; }
 /* 寵物、天賦、挑戰塔、手感 */
 .pet-spr { pointer-events: none; }
 .town-pet { position: absolute; left: 63%; top: 90%; width: 11%; transform: translate(-50%, -100%); z-index: 2; pointer-events: none; image-rendering: pixelated; }
@@ -186,12 +214,24 @@ html.xmas .town-scroll .town::before { background-image: url("ui/town-xmas.webp"
 .district { position: relative; z-index: 0; left: 50%; width: max(100%, calc(100dvh * 9 / 16)); aspect-ratio: 9 / 16; transform: translateX(-50%); margin-top: calc(max(100%, 100dvh * 9 / 16) * -0.44444);
   background: url("ui/district.webp") center / 100% 100% no-repeat; image-rendering: pixelated; }
 html.xmas .district { background-image: url("ui/district-xmas.webp"); }
+html.season-summer .town-scroll .town::before { background-image: url("ui/town-summer.webp"); }
+html.season-summer .district { background-image: url("ui/district-summer.webp"); }
+html.season-summer .modal.intown { background: linear-gradient(rgba(10, 5, 18, .72), rgba(10, 5, 18, .72)), url("ui/town-summer.webp") center / cover; }
+html.season-autumn .town-scroll .town::before { background-image: url("ui/town-autumn.webp"); }
+html.season-autumn .district { background-image: url("ui/district-autumn.webp"); }
+html.season-autumn .modal.intown { background: linear-gradient(rgba(10, 5, 18, .72), rgba(10, 5, 18, .72)), url("ui/town-autumn.webp") center / cover; }
+.daytint { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+html.time-dusk .daytint { background: rgba(255, 140, 60, .12); mix-blend-mode: soft-light; }
+html.time-night .daytint { background: rgba(30, 40, 110, .3); mix-blend-mode: multiply; }
+html.time-night.xmas .daytint { background: rgba(30, 40, 110, .14); }
+html.time-night .town-fx .glow { opacity: 1; }
+html.time-day .town-fx .glow { opacity: .45; }
 .plot { position: absolute; transform: translate(-50%, -100%); padding: 0; border: 0; background: none; cursor: pointer; }
 .plot img { display: block; width: 100%; image-rendering: pixelated; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .3)); }
 .plot.lv2 img { filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .3)) drop-shadow(0 0 6px rgba(255, 214, 107, .7)); }
 .plot.lv3 img { filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .3)) drop-shadow(0 0 10px rgba(255, 214, 107, .9)); }
 .plot.site img { opacity: .92; }
-.plot .dot { position: absolute; top: 4%; right: 10%; width: 12px; height: 12px; background: var(--danger); box-shadow: 0 0 0 2px var(--ink); }
+.plot .dot { position: absolute; top: -2%; right: 6%; width: 30px; height: 30px; background: url(fx/badge.webp) center / contain no-repeat; }
 .plot:active img { filter: brightness(1.2); }
 .d-pet { position: absolute; transform: translate(-50%, -100%); image-rendering: pixelated; pointer-events: none; animation: npcbreath 2.4s steps(2) infinite; }
 .town-more { position: absolute; left: 50%; bottom: .6%; transform: translateX(-50%); z-index: 4; font-size: 22px; color: #ffd66b; text-shadow: 2px 2px 0 #000; pointer-events: none; animation: bob 1.2s steps(3) infinite; transition: opacity .3s; }
@@ -317,13 +357,17 @@ html.xmas .district { background-image: url("ui/district-xmas.webp"); }
 html.xmas .modal.intown { background: linear-gradient(rgba(6, 10, 24, .72), rgba(6, 10, 24, .72)), url("ui/town-xmas.webp") center / cover; }
 html.xmas .town { background-image: url("ui/town-xmas.webp"); }
 /* 降雪蓋在整個小鎮畫面上（不跟著捲動），往下滑到新開發區也一樣有雪 */
+.town-snow.leaves { background: url(fx/leaves.webp) 0 0 / 45% auto repeat; opacity: .9; }
 .town-snow { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .85; pointer-events: none; z-index: 2; }
 .modal.campfull { padding: 0; background: #120a1c; }
 .modal.campfull .sheet { position: relative; max-width: 480px; height: 100%; max-height: 100%; border: 0; border-image: none; padding: 0; overflow: hidden; background: #160d20; }
 .camp-hub { position: relative; height: 100%; }
 .town { position: absolute; left: 50%; bottom: 0; width: max(100%, calc(100dvh * 9 / 16)); aspect-ratio: 9 / 16; transform: translateX(-50%);
   background: url("ui/town-bg.webp") center / 100% 100% no-repeat; image-rendering: pixelated; }
-.town-top { position: absolute; z-index: 3; top: 8px; left: 10px; right: 10px; display: flex; align-items: center; gap: 12px; justify-content: flex-end; }
+.town-top { position: absolute; z-index: 3; top: 8px; left: 10px; right: 10px; display: flex; align-items: center; gap: 10px; justify-content: flex-end; }
+.town-btns { position: absolute; z-index: 3; top: 48px; right: 10px; display: flex; flex-direction: column; gap: 8px; }
+.town-btns .snd-mini { width: 40px; height: 40px; padding: 5px; position: relative; }
+.town-btns .dot { position: absolute; top: -10px; right: -10px; width: 22px; height: 22px; background: url(fx/badge.webp) center / contain no-repeat; }
 .town-top .chip { font-size: 18px; text-shadow: 2px 2px 0 #000; background: rgba(16, 8, 26, .7); padding: 2px 8px 2px 4px; box-shadow: inset 0 0 0 2px var(--gold-dk); }
 .town-top .chip img { width: 24px; height: 24px; }
 .snd-mini { width: 32px; height: 32px; padding: 4px; border: 0; background: rgba(16, 8, 26, .7); box-shadow: inset 0 0 0 2px var(--gold-dk); cursor: pointer; }
@@ -333,7 +377,7 @@ html.xmas .town { background-image: url("ui/town-xmas.webp"); }
 .bld:active { background: rgba(255, 230, 160, .18); }
 .bld span { position: absolute; left: 50%; bottom: 2%; transform: translateX(-50%); padding: 1px 7px; font-size: 13px; color: #fff; white-space: nowrap; text-shadow: 1px 1px 0 #000;
   background: rgba(20, 10, 30, .78); box-shadow: inset 0 0 0 2px var(--gold-dk); }
-.bld .dot { position: absolute; top: 6%; right: 8%; width: 12px; height: 12px; background: var(--danger); box-shadow: 0 0 0 2px var(--ink); animation: none; }
+.bld .dot { position: absolute; top: 0; right: 4%; width: 30px; height: 30px; background: url(fx/badge.webp) center / contain no-repeat; animation: none; }
 .b-gate     { left: 43%; top: 6%;  width: 25%; height: 13%; border-radius: 48% 48% 6% 6%; background: radial-gradient(ellipse at 50% 60%, rgba(190, 140, 255, .5), transparent 70%); mix-blend-mode: screen; animation: doorbreath 2.6s ease-in-out infinite alternate; }
 .b-summon   { left: 12%; top: 18%; width: 31%; height: 18%; }
 .b-boutique { left: 60%; top: 20%; width: 36%; height: 16%; }
@@ -398,7 +442,7 @@ html.xmas .town { background-image: url("ui/town-xmas.webp"); }
 .roster .tile img { width: 56px; height: 56px; image-rendering: pixelated; }
 .tile.r-mythic { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--r-mythic); }
 .tile.worn { background: #4a3064; }
-.tile .dot { position: absolute; top: 4px; right: 6px; width: 10px; height: 10px; background: var(--danger); }
+.tile .dot { position: absolute; top: 0; right: 2px; width: 22px; height: 22px; background: url(fx/badge.webp) center / contain no-repeat; }
 .tile { position: relative; }
 .prize.r-mythic { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px var(--r-mythic); background: #4a1838; }
 h2.r-mythic, b.r-mythic, small.r-mythic, td.r-mythic { color: var(--r-mythic) !important; }
@@ -408,7 +452,7 @@ b.r-legend, small.r-legend, td.r-legend { color: var(--r-legend) !important; } b
 .hub-icons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .hub-btn { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; color: var(--fg); font-size: 12px; cursor: pointer; padding: 4px 0; }
 .hub-btn img { width: 48px; height: 48px; }
-.hub-btn .dot { position: absolute; top: 2px; right: 14%; width: 10px; height: 10px; background: var(--danger); box-shadow: 0 0 0 2px var(--ink); }
+.hub-btn .dot { position: absolute; top: -4px; right: 10%; width: 22px; height: 22px; background: url(fx/badge.webp) center / contain no-repeat; }
 .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px 6px; border: 0; background: #2e1c42; color: var(--fg); cursor: pointer; box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--gold-dk); }
 .tile.can { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--gold); }
@@ -786,7 +830,7 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 .art-wrap .hero-big { position: relative; }
 .art-wrap.awake .splash { filter: drop-shadow(0 0 10px #ffd66b); }
 .crown-ic { width: 24px; height: 24px; vertical-align: middle; image-rendering: pixelated; }
-.town-aura { position: absolute; left: 50%; top: 88%; width: 36%; transform: translate(-50%, -78%); z-index: 1; pointer-events: none; image-rendering: pixelated; }
+.town-aura { position: absolute; left: 50%; top: 88%; width: 26%; transform: translate(-50%, -72%); z-index: 1; pointer-events: none; image-rendering: pixelated; opacity: .6; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 
@@ -812,6 +856,7 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
     <button class="sndbtn" id="btnSnd" aria-label="聲音"></button>
   </div>
   <div class="hidden-stats"><span id="floorTag"></span><span id="vault"></span><span id="greed"></span><span id="returnCost"></span></div>
+  <div id="loader" aria-hidden="true"><img src="ui/loading.webp" alt=""><div class="ld-bar"><i id="ldBar"></i></div></div>
   <img id="dangerFrame" src="fx/danger-frame.webp" alt="" aria-hidden="true">
   <div class="board" id="board">
     <svg id="svg" aria-label="地圖"></svg>
@@ -895,7 +940,15 @@ const upgReady = id => !upgMax(id) && (meta.best || 0) >= upgFloor(lvl(id)) && h
 // 聖誕活動：11/20 到隔年 1/7。期間小鎮換成聖誕版，限定角色和限定服裝可以抽
 const XMAS_ON = (() => { const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); return (m === 11 && day >= 20) || m === 12 || (m === 1 && day <= 7); })();
 const XMAS = XMAS_ON;
-if (XMAS) document.documentElement.classList.add('xmas');
+// 四季小鎮：聖誕活動期間是聖誕版；其他時間依月份（12–2 冬、3–5 春、6–8 夏、9–11 秋）。網址加 ?season=summer 可以預覽
+const SEASON = (() => { const q = new URLSearchParams(location.search).get('season'); if (['spring', 'summer', 'autumn', 'winter', 'xmas'].includes(q)) return q;
+  if (XMAS) return 'xmas'; const m = new Date().getMonth() + 1; return m <= 2 || m === 12 ? 'winter' : m <= 5 ? 'spring' : m <= 8 ? 'summer' : 'autumn'; })();
+const SNOWY = SEASON === 'xmas' || SEASON === 'winter';
+document.documentElement.classList.add('season-' + SEASON);
+if (SNOWY) document.documentElement.classList.add('xmas');
+// 日夜：依手機時間，白天不變，黃昏偏暖，夜晚偏暗藍，路燈更亮
+const DAYTIME = (() => { const h = new Date().getHours(); return h >= 6 && h < 16 ? 'day' : h >= 16 && h < 19 ? 'dusk' : 'night'; })();
+document.documentElement.classList.add('time-' + DAYTIME);
 const CHARS = {
   ronin:      { r: 'common', name: '浪人',       desc: '初始角色。沒有特殊能力，最純粹的見好就收。' },
   miner:      { r: 'common', name: '礦工',       desc: '陷阱的量表 −2%。' },
@@ -918,6 +971,26 @@ const inPool = id => !CHARS[id].limited || XMAS;
 function giveTitle(t) { meta.titles = meta.titles || []; if (meta.titles.includes(t)) return false; meta.titles.push(t); if (!meta.title) meta.title = t; toast(`🎖 得到稱號「${t}」`, 2200); return true; }
 const titleTag = () => meta.title ? `<span class="title-tag">${meta.title}</span>` : '';
 const isChar = id => R && R.char === id;
+// 雙人羈絆技：出戰角色＋副手剛好是一組，用專屬技能時會追加雙人特寫和額外效果（每局一次）
+const DUOS = [
+  { a: 'kitsune', b: 'sakura',     name: '狐櫻雙舞',   desc: '看穿 4 格；接下來 3 翻戰利品 ×2',  act: () => { const n = revealWhere(() => true, 4); F.sakuraBoost = (F.sakuraBoost || 0) + 3; return `看穿 ${n} 格，接下來 3 翻戰利品 ×2`; } },
+  { a: 'ronin',   b: 'ninja',      name: '影刃',       desc: '接下來 2 翻不會崩塌',              act: () => { F.safeFlips = (F.safeFlips || 0) + 2; return '接下來 2 翻不會崩塌'; } },
+  { a: 'paladin', b: 'alchemist',  name: '聖光鍊成',   desc: '回 3 血、量表 −10%',               act: () => { const h = Math.min(3, R.maxHp - R.hp); R.hp += h; reduceMeter(10, floorStart(R.floor)); return `回 ${h} 血、量表 −10%`; } },
+  { a: 'witch',   b: 'astrologer', name: '星時之環',   desc: '量表 −15%、看穿 4 格',             act: () => { reduceMeter(15, floorStart(R.floor)); return `量表 −15%、看穿 ${revealWhere(() => true, 4)} 格`; } },
+  { a: 'hunter',  b: 'dragoon',    name: '天弓龍騎',   desc: '戰意 +4',                          act: () => { R.valor = Math.min(VALOR_MAX, (R.valor || 0) + 4); return '戰意 +4'; } },
+  { a: 'thief',   b: 'gambler',    name: '千金一擲',   desc: '這層戰利品 +30%',                  act: () => { const g = Math.round(F.loot * .3); F.loot += g; return `戰利品 +${g}`; } },
+  { a: 'miner',   b: 'apprentice', name: '寶石魔法',   desc: '看穿這層所有寶物',                 act: () => `看穿 ${revealWhere(t => t.type === 'treasure')} 格寶物` },
+  { a: 'noel',    b: 'kitsune',    name: '聖夜狐火',   desc: '戰利品 +（稀有寶物 ×3）、量表 −10%', act: () => { const g = Math.round(treasureValue('rare', 0) * 3); F.loot += g; reduceMeter(10, floorStart(R.floor)); return `戰利品 +${g}、量表 −10%`; } },
+];
+const duoOf = (x, y) => DUOS.find(d => (d.a === x && d.b === y) || (d.a === y && d.b === x));
+async function duoCutin(d) {
+  const [x, y] = [R.char, R.partner];
+  const el = document.createElement('div');
+  el.className = 'cutin r-legend duo';
+  el.innerHTML = `<div class="cutin-band"><img src="ui/cut-legend.webp" alt=""></div><img class="cutin-art duo-l" src="${sprUrl('skill-' + x)}" alt=""><img class="cutin-art duo-r" src="${sprUrl('skill-' + y)}" alt=""><div class="cutin-text"><b class="px-text">${d.name}</b><small class="px-text">雙人羈絆技</small></div>`;
+  document.body.appendChild(el); sfx.legend(); buzz([40, 40, 160]);
+  await sleep(1900); el.classList.add('out'); await sleep(300); el.remove();
+}
 const charStars = id => (meta.stars && meta.stars[id]) || 1;
 // 5.19 升星：2 星技能強化、3 星被動強化、4 星技能每局 2 次、5 星覺醒（寶物 +10%、金色光環、金色技能特寫）
 const myStar = () => (R && R.stars) || 1;
@@ -1487,7 +1560,7 @@ function heartbeat() {
 async function boardFx(name, ms) { const b = $('board'); b.classList.add(name); await sleep(ms); }
 let meta = Object.assign({ vault: 0, best: 0, runs: 0, up: {}, chars: ['ronin'], char: 'ronin', bossBeat: 0, shortcuts: [1], startFloor: 1, flags: {}, codex: {}, mats: {}, blueprints: [] }, store.get('fd.meta') || {});
 
-function newRun(challenge = null, tower = null) {
+function newRun(challenge = null, tower = null, weekly = false) {
   $('board').classList.remove('crumble', 'enter');
   activeChallenge = challenge;
   const D = challenge ? dailyInfo(challenge) : null;
@@ -1498,10 +1571,12 @@ function newRun(challenge = null, tower = null) {
   R = { challenge, floor: 1, hp: maxHp, maxHp, char: ch0, outfit: wear0, stars: star0, skillUses: 0, carried: 0, bag: [], relics: {}, legend: null, eventBonus: 0, banked: 0, mythics: [], events: 0, hourglassUsed: false, heartUsed: false, valor: 0, mats: {}, gear: {} };
   if (tower != null) { const T = TOWER[tower]; R.tower = tower + 1; R.floor = T.floor; if (T.hp) { R.maxHp = T.hp; R.hp = T.hp; } }
   if (R.tower) { window._lastHp = null; lastTile = null; R.pet = null; newFloor(); return; }
+  if (weekly) { R.weekly = WEEK_ID; R.floor = WEEKLY.floor; }
   for (let i = 0; i < Math.floor((lvl('supply') + 2) / 3) + [0, 1, 1, 2][facLv('tavern')]; i++) if (R.bag.length < bagSize()) R.bag.push(randomItem());
   if (!D) { R.maxHp += Math.max(0, facLv('tavern') - 1); R.hp = R.maxHp; }
   window._lastHp = null; lastTile = null;
   R.pet = !D && meta.pet && petLv(meta.pet) ? { id: meta.pet, lv: petLv(meta.pet) } : null;
+  R.partner = !D && meta.partner && meta.partner !== R.char && ownChar(meta.partner) ? meta.partner : null;
   newFloor(); noelGift(); petFloorStart();
 }
 function petFloorStart() {                                      // 寵物：每層開局的效果
@@ -1519,6 +1594,7 @@ function newFloor() {
   const runRNG = RNG;
   if (R.challenge) RNG = mulberry32(hashStr(R.challenge + ':floor:' + f));   // 同一天同一層的地圖一模一樣
   if (R.tower) RNG = mulberry32(hashStr('tower:' + R.tower));         // 挑戰塔：每次地圖一樣
+  if (R.weekly) RNG = mulberry32(hashStr('weekly:' + R.weekly));       // 每週王：這週地圖一樣
   const valorUsed = isBossFloor(f);
   for (let q = -RADIUS; q <= RADIUS; q++)
     for (let r = Math.max(-RADIUS, -q - RADIUS); r <= Math.min(RADIUS, -q + RADIUS); r++)
@@ -1663,7 +1739,7 @@ async function walk(toK, reason) {
   return true;
 }
 function stairsKey() { return Object.keys(F.tiles).find(k => F.tiles[k].type === 'stairs'); }
-const canDescend = () => !R.tower && (F.boss ? F.boss.dead : F.stairsFound && needsMet());
+const canDescend = () => !R.tower && !R.weekly && (F.boss ? F.boss.dead : F.stairsFound && needsMet());
 
 // ============ 音效與背景音樂（全部用 Web Audio 即時合成，沒有音檔） ============
 let actx, master, musicBus, sfxBus, musicFilter, noiseBuf;
@@ -1926,7 +2002,7 @@ function render() {
       art = `<image class="spr${faded}" href="${sprUrl(SPRITE[glyph])}" x="-.6" y="-.6" width="1.2" height="1.2"/>`;
     } else if (glyph && !SPRITE[glyph]) art = `<text class="glyph ${t.open ? '' : 'known'}">${glyph}</text>`;
     const hf = fxAttr('hero');
-    const hero = here ? `<image class="spr hero-spr${hf.cls}" style="${hf.delay}" href="${animUrl(runSpr())}" x="-.62" y="-.78" width="1.24" height="1.24"/>` + (R.pet ? `<image class="spr pet-spr" href="${animUrl('pet-' + R.pet.id)}" x=".12" y="-.08" width=".62" height=".62"/>` : '') : '';
+    const hero = here ? `<image class="spr hero-spr${hf.cls}" style="${hf.delay}" href="${animUrl(runSpr())}" x="-.62" y="-.78" width="1.24" height="1.24"/>` + (R.pet ? `<image class="spr pet-spr" href="${animUrl(petSprite(R.pet.id, R.pet.lv))}" x=".12" y="-.08" width=".62" height=".62"/>` : '') : '';
     const tf = fxAttr(k), order = ((t.q * 7 + t.r * 13) % 23 + 23) % 23;
     html += `<g class="cell ${can || ((t.fogged || t.again) && !busy) ? 'can' : ''}" data-k="${k}" transform="translate(${x},${y})"><g class="cin${tf.cls}" style="--i:${order};${tf.delay}">` +
       floorImg + `<polygon class="hex skin ${cls}" points="${pts}"/>` + art + hero +
@@ -2768,6 +2844,8 @@ async function useSkill() {
   const msg = SKILLS[R.char].act();
   stat('skills', 1);
   render(); await showReveal('✨', SKILLS[R.char].name, msg, 'epic', 900);
+  const duo = R.partner && !R.duoUsed && duoOf(R.char, R.partner);
+  if (duo) { R.duoUsed = true; await duoCutin(duo); const m2 = duo.act(); render(); await showReveal('✨', duo.name, m2, 'legend', 1100); }
   busy = false; save(); render();
   if (F.meter >= 100) await checkOverflow();
 }
@@ -2776,7 +2854,7 @@ async function useSkill() {
 const TUT_GUIDE = 'hero-kitsune';
 const tutDone = id => !!((meta.tut || {})[id] || (meta.tut || {}).off);
 async function tip(id, target, text) {
-  if (tutDone(id) || (R && (R.challenge || R.tower))) return;
+  if (tutDone(id) || (R && (R.challenge || R.tower || R.weekly))) return;
   const el = typeof target === 'string' ? document.querySelector(target) : target;
   if (!el || !el.getClientRects().length) return;
   meta.tut = meta.tut || {}; meta.tut[id] = 1; store.set('fd.meta', meta);
@@ -2818,6 +2896,13 @@ async function townTips() {
   await tip('summon', '.b-summon', '地城裡撿到的 💜 扭蛋幣，可以在召喚神殿抽新角色。');
   await tip('dojo', '.b-dojo', '帶回來的金幣拿去訓練所升級。爬得越深，能練得越高。');
   await tip('hero', '.town-hero', '點你的角色可以換角色、換服裝、送禮物。');
+  // 新系統：第一次解鎖時九尾帶你看一次
+  if ((meta.eggs || []).length || Object.keys(meta.pets || {}).length) await tip('pets', '.town-btns [data-v="view:pets"]', '撿到寵物蛋了！冒險 2 趟就能在寵物小屋孵化，孵出來的寵物會跟著你一起冒險。');
+  if (talPts() > 0) await tip('talent', '.b-dojo', '天賦樹解鎖了！訓練所裡可以點天賦，選貪婪、謹慎或戰鬥流派。');
+  if ((meta.best || 0) >= 3) await tip('tower', '.b-quest', '任務板裡有「深淵挑戰塔」和「每週王」，挑戰固定關卡拿星星和排名。');
+  if ((meta.runs || 0) >= 2) await tip('build', '.town-btns [data-v="view:build"]', '金庫的金幣可以捐款蓋設施。往下滑就是新開發區，蓋好的建築會出現在那裡。');
+  if (Object.keys(CODEX_CATS).some(k => codexReady(k, 'half'))) await tip('codex', '.b-quest', '圖鑑可以領獎勵了！在任務板的圖鑑裡。');
+  if ((meta.chars || []).length >= 2) await tip('duo', '.town-hero', '有兩個以上的角色了！在角色頁可以設定副手，特定組合用技能時會發動雙人羈絆技。');
 }
 
 // ============ 翻牌 ============
@@ -3374,6 +3459,7 @@ function questsHtml() {
     <button class="tile" data-v="view:codex:foe"><img src="${sprUrl('ui-codex')}" alt=""><span class="nm">圖鑑</span>${Object.keys(CODEX_CATS).some(k => codexReady(k, 'half') || codexReady(k, 'all')) ? '<i class="dot"></i>' : ''}</button>
     <button class="tile" data-v="view:titles"><img src="${sprUrl('ui-title')}" alt=""><span class="nm">稱號</span></button>
     <button class="tile" data-v="view:tower"><img src="${sprUrl('ui-tower')}" alt=""><span class="nm">挑戰塔</span></button>
+    <button class="tile" data-v="view:weekly"><img src="${sprUrl('boss-' + WEEKLY.kind)}" alt=""><span class="nm">每週王</span></button>
     <button class="tile" data-v="tutreset"><img src="${sprUrl(TUT_GUIDE)}" alt=""><span class="nm">重看教學</span></button></div>
     <button class="choice back" data-v="view:hub">◀ 返回</button>`;
 }
@@ -3574,7 +3660,7 @@ async function collapse(reason) {
   await sleep(500);
   if (R.floor === 1) unlockAch('oops');
   R.lastKind = 'collapse';
-  const dailyRow = finishDaily(total) + xmasFinish('collapse') + towerFinish('collapse', 0);
+  const dailyRow = finishDaily(total) + xmasFinish('collapse') + towerFinish('collapse', 0) + weeklyFinish('collapse', 0);
   await modal(summaryHtml('collapse', reason, total, dailyRow + `<table><tr><td>這一層（留 ${Math.round(keepFloor() * 100)}%）</td><td>${Math.round(F.loot)} → ${keptFloor}</td></tr>
     <tr><td>背在身上（留 ${heartEnd ? 0 : 50}%）</td><td>${Math.round(R.carried)} → ${keptCarried}</td></tr>${bankedRow()}</table>${matsRow(false)}`));
   busy = false; peekMode = false; await camp();
@@ -3602,7 +3688,7 @@ async function evacuate() {
   R.stats = R.stats || {}; R.stats.evacRisk = riskAtEvac;
   unlockAch('firstEvac'); if (riskAtEvac >= .3) unlockAch('coolHead'); if (loot + sell >= 1000) unlockAch('rich');
   R.lastKind = 'evac';
-  const dailyRow = finishDaily(loot + sell) + xmasFinish('evac') + towerFinish('evac', loot);
+  const dailyRow = finishDaily(loot + sell) + xmasFinish('evac') + towerFinish('evac', loot) + weeklyFinish('evac', loot);
   await modal(summaryHtml('evac', '', loot + sell, dailyRow + `<table><tr><td>戰利品</td><td>${loot}</td></tr>${sell ? `<tr><td>剩下的道具</td><td>${sell}</td></tr>` : ''}${bankedRow()}</table>${matsRow(true)}`));
   busy = false; peekMode = false; await camp();
 }
@@ -3735,6 +3821,57 @@ function towerFinish(kind, loot) {                               // 回傳結算
   store.set('fd.meta', meta);
   return `<p class="gem-row">挑戰塔第 ${n + 1} 關：${st ? '★'.repeat(st) + '☆'.repeat(3 - st) : '失敗'}${st > before ? `｜扭蛋幣 +${st - before}` : ''}</p>`;
 }
+// 每週王：每週一換一隻王（第 10～30 層的王輪流），一層定勝負、地圖固定；撤離時帶出的戰利品就是分數
+// 排行榜存在這個 artifact 的共用資料庫（lb/<玩家 id>，每人一筆、只寫自己的）；在 claude.ai 外開啟就只記自己的最佳
+const weekStart = (d = new Date()) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+const WEEK_ID = (() => { const x = weekStart(); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; })();
+const WEEK_N = Math.floor(weekStart().getTime() / 6048e5);
+const WEEKLY = (() => { const floor = 10 + (WEEK_N % 5) * 5; return { floor, kind: ZONES[zoneOf(floor)].boss }; })();
+const weeklyBest = () => ((meta.weekly || {})[WEEK_ID] || 0);
+const LB = { db: null, user: null, uid: null, rows: null, err: '' };
+(async () => { try { if (!window.claude || !window.claude.use) return; LB.db = await window.claude.use('db'); LB.user = await window.claude.use('user'); LB.uid = LB.user ? await LB.user.id() : null; } catch {} })();
+async function lbSubmit(score) {
+  if (!LB.db || !LB.uid || !score) return;
+  try {
+    const ref = LB.db.doc('lb/' + LB.uid), cur = await ref.get(), d = cur.exists ? cur.data() : null;
+    if (!d || d.week !== WEEK_ID || (d.score || 0) < score) await ref.set({ week: WEEK_ID, score, char: R.char, at: Date.now() });
+  } catch {}
+}
+async function lbFill() {
+  const box = document.getElementById('lbList'); if (!box) return;
+  if (!LB.db) { box.innerHTML = '<p class="hint">在 claude.ai 開啟這個遊戲時，會顯示大家的排行榜。</p>'; return; }
+  box.innerHTML = '<p class="hint">讀取排行榜……</p>';
+  try {
+    const snap = await LB.db.collection('lb').where('week', '==', WEEK_ID).orderBy('score', 'desc').limit(20).get();
+    const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const ps = LB.user && rows.length ? await LB.user.profiles(rows.map(r => r.id)) : {};
+    if (!document.getElementById('lbList')) return;
+    if (!rows.length) { box.innerHTML = '<p class="hint">這週還沒有人上榜，搶第一吧！</p>'; return; }
+    box.innerHTML = '';
+    rows.forEach((r, i) => {
+      const row = document.createElement('div'); row.className = 'lb-row' + (r.id === LB.uid ? ' me' : '');
+      const rank = document.createElement('b'); rank.textContent = i + 1;
+      const img = document.createElement('img'); img.src = animUrl('hero-' + (CHARS[r.char] ? r.char : 'ronin')); img.alt = '';
+      const nm = document.createElement('span'); nm.textContent = (ps[r.id] && ps[r.id].name) || (r.id === LB.uid ? '你' : '冒險者');
+      const sc = document.createElement('small'); sc.textContent = Math.round(r.score);
+      row.append(rank, img, nm, sc); box.appendChild(row);
+    });
+  } catch (e) { box.innerHTML = '<p class="hint">排行榜暫時讀不到。</p>'; }
+}
+function weeklyHtml() {
+  const B = BOSSES[WEEKLY.kind];
+  return `<div class="hub-top"><h2>每週王</h2></div><div class="info"><img class="big-ic" src="${sprUrl('boss-' + WEEKLY.kind)}" alt=""><h2>${B.name}</h2>
+    <p>第 ${WEEKLY.floor} 層的王層，地圖這週固定。打倒王再撤離，帶出的戰利品就是分數。可以重複挑戰，取最高分；每週一換一隻王。</p>
+    <p class="price">你這週的最佳：${Math.round(weeklyBest())}</p></div>
+    <button class="choice primary" data-v="weekly">挑戰</button><h3>本週排行榜</h3><div id="lbList" class="lb"></div><button class="choice back" data-v="view:quests">◀ 返回</button>`;
+}
+function weeklyFinish(kind, loot) {
+  if (!R.weekly) return '';
+  const sc = kind === 'evac' ? Math.round(loot) : 0, best = weeklyBest();
+  if (sc > best) { meta.weekly = { [WEEK_ID]: sc }; store.set('fd.meta', meta); }
+  lbSubmit(sc);
+  return `<p class="gem-row">每週王：${sc ? `分數 ${sc}${sc > best ? '｜新紀錄！' : `（最佳 ${Math.round(best)}）`}` : '沒有帶回戰利品'}</p>`;
+}
 // 寵物：地城裡撿到蛋（撿到就入帳），在小鎮孵化。出戰時帶一隻，跟在角色旁邊，有各自的能力，重複孵到或餵金幣可以升級（最多 5 級）
 const PETS = {
   slime:  { r: 'common', name: '回復史萊姆', fx: l => ({ heal: Math.ceil(l / 2) }),                  text: l => `下樓多回 ${Math.ceil(l / 2)} 血` },
@@ -3747,6 +3884,12 @@ const PETS = {
 const PET_HATCH = { common: 40, rare: 35, epic: 20, legend: 5 }, EGG_RUNS = 2, PET_MAX = 5;
 const petLv = id => ((meta.pets || {})[id] || 0);
 const petFeedCost = l => 800 * l * l;
+const petSprite = (id, lv = petLv(id)) => 'pet-' + id + (lv >= PET_MAX ? '-evo' : '');   // 5 級進化換新圖
+let petFed = null;
+async function petEvolve(id) {
+  sfx.legend(); buzz([40, 40, 40, 200]);
+  await modal(`<div class="info"><img class="big-ic" src="${animUrl('pet-' + id)}" alt="" style="width:120px;height:120px;image-rendering:pixelated;opacity:.6"><h3>▼</h3><img class="big-ic evo-in" src="${animUrl(petSprite(id, PET_MAX))}" alt="" style="width:170px;height:170px;image-rendering:pixelated"><h2 class="${RAR_CLASS[PETS[id].r]}">${PETS[id].name} 進化了！</h2><p>${PETS[id].text(PET_MAX)}</p></div><button class="choice primary" data-v="ok">太好了</button>`);
+}
 function petFx(key) { if (!R || !R.pet || R.tower) return 0; return PETS[R.pet.id].fx(R.pet.lv)[key] || 0; }
 function rollEgg(type) {                                         // 翻到敵人、寶物時低機率撿到蛋；精英、守門者、王比較容易
   const c = { treasure: .012, enemy: .02, gate: .08, sealed: .08, coffin: .03, iceChest: .03 }[type] || 0;
@@ -3768,9 +3911,9 @@ function petsHtml() {
   return `<div class="hub-top"><h2>寵物小屋</h2>${vaultChip()}</div>` +
     (eggs.length ? eggs.map((e, i) => `<div class="pet-card"><img src="${sprUrl(e.left ? 'pet-egg' : 'pet-egg-crack')}" alt=""><div><b>寵物蛋</b><small>${e.left ? `再冒險 ${e.left} 趟就會孵化` : '快要孵出來了！'}</small></div><div class="btns"><button class="choice primary" data-v="hatch:${i}" ${e.left ? 'disabled' : ''}>孵化</button></div></div>`).join('') : '') +
     Object.entries(PETS).map(([id, P]) => { const l = petLv(id), on = meta.pet === id;
-      return `<div class="pet-card ${on ? 'on' : ''}"><img src="${l ? animUrl('pet-' + id) : sprUrl('pet-' + id)}" alt="" ${l ? '' : 'style="filter:brightness(0) opacity(.5)"'}><div><b class="${RAR_CLASS[P.r]}">${l ? P.name + '　Lv ' + l : '？？？'}</b><small>${RARITY_NAME[P.r]}｜${l ? P.text(l) : '從蛋裡孵出來'}</small></div>
+      return `<div class="pet-card ${on ? 'on' : ''}"><img class="${l ? 'pat' : ''} ${petFed === id ? 'fed' : ''}" src="${l ? animUrl(petSprite(id)) : sprUrl('pet-' + id)}" alt="${l ? '摸摸' + P.name : ''}" ${l ? '' : 'style="filter:brightness(0) opacity(.5)"'}><div><b class="${RAR_CLASS[P.r]}">${l ? P.name + '　Lv ' + l : '？？？'}</b><small>${RARITY_NAME[P.r]}｜${l ? P.text(l) : '從蛋裡孵出來'}</small></div>
         ${l ? `<div class="btns"><button class="choice ${on ? '' : 'primary'}" data-v="pet:${id}">${on ? '休息' : '出戰'}</button>${l < PET_MAX ? `<button class="choice" data-v="feed:${id}" ${meta.vault >= petFeedCost(l) ? '' : 'disabled'}><img class="ic" src="${sprUrl('ui-coin')}" alt="">${petFeedCost(l)}</button>` : '<small>MAX</small>'}</div>` : ''}</div>`; }).join('') +
-    `<p class="hint">地城裡偶爾會撿到蛋（越深越容易），撿到就入帳；重複孵到同一隻會升級，也可以餵金幣升級</p><button class="choice back" data-v="view:hub">◀ 返回</button>`;
+    `<p class="hint">點寵物可以摸摸牠。地城裡偶爾會撿到蛋（越深越容易）；重複孵到同一隻會升級，也可以餵金幣升級，5 級會進化</p><button class="choice back" data-v="view:hub">◀ 返回</button>`;
 }
 async function hatchScene(r) {
   const P = PETS[r.id];
@@ -3810,18 +3953,22 @@ function talentHtml() {
 }
 // 新開發區：小鎮往下滑就是。五塊地，沒蓋是施工空地，蓋了是建築（Lv3 換成豪華版）；寵物小屋一直都在，孵出的寵物在旁邊
 // x、建築底部 y、寬度（%）；新開發區圖的最上面 25% 跟小鎮底部重疊，所以地塊從 30% 左右開始。兩個季節的圖地塊位置略不同
-const PLOTS = XMAS ? { spring: [23, 41, 34], tavern: [77, 43.5, 36], well: [23, 57, 28], market: [78, 58.5, 36], pets: [50, 92, 44] }
-                   : { spring: [22, 43.5, 34], tavern: [76, 46, 36], well: [22, 60.5, 28], market: [77, 62.5, 36], pets: [51, 91.5, 44] };
+const PLOTS = {
+  snow:   { spring: [23, 41, 34], tavern: [77, 43.5, 36], well: [23, 57, 28], market: [78, 58.5, 36], pets: [50, 92, 44] },
+  spring: { spring: [22, 43.5, 34], tavern: [76, 46, 36], well: [22, 60.5, 28], market: [77, 62.5, 36], pets: [51, 91.5, 44] },
+  summer: { spring: [22, 44, 34], tavern: [79, 45.5, 34], well: [22, 63, 28], market: [79, 63, 34], pets: [49, 95, 44] },
+  autumn: { spring: [19, 44, 28], tavern: [78, 44, 34], well: [20, 60.5, 28], market: [79, 60, 34], pets: [50, 90.5, 44] },
+}[SNOWY ? 'snow' : SEASON];
 const PET_SPOTS = [[13, 86], [87, 86], [12, 96], [88, 96], [30, 99], [70, 99]];
 function districtHtml() {
-  const plot = (id, img, v, cls, label, dot) => { const [x, y, w] = PLOTS[id]; return `<button class="plot ${cls}" data-v="${v}" aria-label="${label}" style="left:${x}%;top:${y}%;width:${w}%"><img src="ui/${img}.webp" alt="">${dot ? '<i class="dot"></i>' : ''}</button>`; };
+  const plot = (id, img, v, cls, label, dot) => { const [x, y, w] = PLOTS[id]; return `<button class="plot ${cls}" data-v="${v}" aria-label="${label}" style="left:${x}%;top:${y}%;width:${w}%"><img src="ui/${img}${SNOWY ? '-x' : ''}.webp" alt="" loading="lazy">${dot ? '<i class="dot"></i>' : ''}</button>`; };
   const facs = Object.entries(FACILITIES).map(([id, f]) => {
     const l = facLv(id);
     if (!l) return plot(id, 'bd-site', 'view:build', 'site', `${f.name}（還沒蓋）`, meta.vault >= f.cost[0]);
     return plot(id, `bd-${id}${l >= 3 ? 3 : 1}`, id === 'well' && meta.wishDay !== today() ? 'wish' : 'view:build', 'lv' + l, `${f.name} Lv ${l}`, id === 'well' && meta.wishDay !== today());
   }).join('');
   // 出戰中的那隻跟在角色旁邊，不會同時出現在小屋
-  const pets = Object.keys(PETS).filter(id => petLv(id) && id !== meta.pet).slice(0, PET_SPOTS.length).map((id, i) => `<img class="d-pet" src="${animUrl('pet-' + id)}" alt="" style="left:${PET_SPOTS[i][0]}%;top:${PET_SPOTS[i][1]}%;width:10%;animation-delay:-${i * .5}s">`).join('');
+  const pets = Object.keys(PETS).filter(id => petLv(id) && id !== meta.pet).slice(0, PET_SPOTS.length).map((id, i) => `<img class="d-pet" src="${animUrl(petSprite(id))}" alt="" style="left:${PET_SPOTS[i][0]}%;top:${PET_SPOTS[i][1]}%;width:10%;animation-delay:-${i * .5}s">`).join('');
   return `<div class="district">${facs}${plot('pets', 'bd-pethouse', 'view:pets', '', '寵物小屋', (meta.eggs || []).some(e => !e.left))}${pets}</div>`;
 }
 let townScrollY = null;
@@ -4018,6 +4165,8 @@ function charInfoHtml(id) {
     ${own ? `<div class="bond-row"><b class="hearts">${hearts(id)}</b><small>好感度 Lv ${bondLv(id)}｜${bondPts(id)}${bondLv(id) < 5 ? ' / ' + BOND_LV[bondLv(id) + 1] + '｜下一級：' + BOND_REWARD[bondLv(id) + 1] : '｜最高'}</small>
       ${bondLv(id) < 5 ? `<div class="gifts">${['bone', 'circuit', 'shard', 'essence'].map(m => `<button class="gift" data-v="gift:${id}:${m}" ${(meta.mats[m] || 0) >= (m === 'essence' ? 1 : 3) ? '' : 'disabled'}><img src="${sprUrl('mat-' + m)}" alt="">×${m === 'essence' ? 1 : 3}<small>+${m === 'essence' ? 3 : 1}♥</small></button>`).join('')}</div>` : ''}</div>` : ''}
     ${fitRows}</div>` +
+    (own && meta.char !== id ? `<button class="choice" data-v="partner:${id}">${meta.partner === id ? '取消副手' : '設為副手'}${duoOf(meta.char, id) ? `（與${CHARS[meta.char].name}：${duoOf(meta.char, id).name}）` : ''}</button>` : '') +
+    (own && meta.char === id ? (() => { const ds = DUOS.filter(d => d.a === id || d.b === id); return ds.length ? `<div class="skill-row"><img src="${sprUrl('ui-story')}" alt=""><div><b>雙人羈絆技</b><small>${ds.map(d => { const o = d.a === id ? d.b : d.a; return `與${CHARS[o].name}：${d.name}（${d.desc}）${meta.partner === o ? '｜副手中' : ''}`; }).join('<br>')}</small></div></div>` : ''; })() : '') +
     (own ? `<button class="choice primary" data-v="char:${id}" ${meta.char === id ? 'disabled' : ''}>${meta.char === id ? '出戰中' : '出戰'}</button>` : `<p class="hint">在召喚神殿抽到才能使用</p>`) +
     `<button class="choice back" data-v="view:chars">◀ 返回</button>`;
 }
@@ -4108,9 +4257,10 @@ function hubHtml() {
     ${B('b-quest', 'view:quests', 'quest', '任務板', !dailyDone())}
     ${B('b-library', 'view:codex', 'library', '圖書館')}
     ${B('b-post', 'view:login', 'post', '郵筒', canClaim())}
-    ${charStars(id) >= 5 ? `<img class="town-aura" src="${animUrl('aura-awaken')}" alt="">` : ''}${meta.pet && petLv(meta.pet) ? `<img class="town-pet" src="${animUrl('pet-' + meta.pet)}" alt="">` : ''}<button class="town-hero" id="townHero" data-v="view:chars" aria-label="${CHARS[id].name}：角色與服裝" style="left:50%;top:88%;width:26%"><img src="${animUrl(heroSpr(id))}" alt="">${said ? `<span class="town-say">${said}</span>` : ''}</button>
-  </div>${districtHtml()}</div>${XMAS ? '<img class="town-snow" src="fx/wx-snow.webp" alt="" aria-hidden="true">' : ''}
-  <div class="town-top">${vaultChip()}${gemChip()}${XMAS ? snowChip() : ''}<button class="snd-mini" data-v="view:pets" aria-label="寵物小屋"><img src="${sprUrl((meta.eggs || []).some(e => !e.left) ? 'pet-egg-crack' : 'pet-house')}" alt="" style="width:100%;image-rendering:pixelated"></button><button class="snd-mini" data-v="view:build" aria-label="小鎮發展"><img src="${sprUrl('ui-build')}" alt="" style="width:100%;image-rendering:pixelated"></button><button class="snd-mini" data-v="snd" aria-label="聲音">${sndIcon(sndMode())}</button></div>`;
+    ${charStars(id) >= 5 ? `<img class="town-aura" src="${animUrl('aura-awaken')}" alt="">` : ''}${meta.pet && petLv(meta.pet) ? `<img class="town-pet" src="${animUrl(petSprite(meta.pet))}" alt="">` : ''}<button class="town-hero" id="townHero" data-v="view:chars" aria-label="${CHARS[id].name}：角色與服裝" style="left:50%;top:88%;width:26%"><img src="${animUrl(heroSpr(id))}" alt="">${said ? `<span class="town-say">${said}</span>` : ''}</button>
+  </div>${districtHtml()}</div><div class="daytint"></div>${SNOWY ? '<img class="town-snow" src="fx/wx-snow.webp" alt="" aria-hidden="true">' : SEASON === 'autumn' ? '<div class="town-snow leaves" aria-hidden="true"></div>' : ''}
+  <div class="town-top">${vaultChip()}${gemChip()}${XMAS ? snowChip() : ''}</div>
+  <div class="town-btns"><button class="snd-mini" data-v="snd" aria-label="聲音">${sndIcon(sndMode())}</button><button class="snd-mini" data-v="view:pets" aria-label="寵物小屋"><img src="${sprUrl('pet-house')}" alt="" style="width:100%;image-rendering:pixelated">${(meta.eggs || []).some(e => !e.left) ? '<i class="dot"></i>' : ''}</button><button class="snd-mini" data-v="view:build" aria-label="小鎮發展"><img src="${sprUrl('ui-build')}" alt="" style="width:100%;image-rendering:pixelated">${Object.entries(FACILITIES).some(([id, f]) => facLv(id) < 3 && meta.vault >= f.cost[facLv(id)] && (meta.best || 0) >= (f.floor[facLv(id)] || 0)) ? '<i class="dot"></i>' : ''}</button></div>`;
 }
 
 function upgHtml() {
@@ -4183,17 +4333,18 @@ async function camp() {
   maybeTownTalk();
   activeChallenge = null; RNG = Math.random;
   atCamp = true; updateMusic(); townScrollY = null; heartRisk = 0; $('dangerFrame').style.opacity = 0;
-  let view = canClaim() && meta.runs ? 'login' : 'hub', arg = [], challenge = null, tower = null;   // 今天還沒領就先打開簽到（第一次玩先看主畫面）
+  let view = canClaim() && meta.runs ? 'login' : 'hub', arg = [], challenge = null, tower = null, weekly = false;   // 今天還沒領就先打開簽到（第一次玩先看主畫面）
   for (;;) {
     const html = view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml(arg[0] || 'foe') : view === 'forge' ? forgeHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'daily' ? dailyHtml()
       : view === 'summon' ? poolHtml('chars') : view === 'boutique' ? poolHtml('outfits') : view === 'rates' ? ratesHtml(arg[0]) : view === 'chars' ? charsHtml() : view === 'wardrobe' ? wardrobeHtml() : view === 'quests' ? questsHtml()
       : view === 'xmas' ? xmasHtml(arg[0] || 'quest') : view === 'build' ? buildHtml() : view === 'titles' ? titlesHtml()
-      : view === 'dust' ? dustShopHtml() : view === 'talent' ? talentHtml() : view === 'pets' ? petsHtml() : view === 'tower' ? towerHtml(arg[0])
+      : view === 'weekly' ? weeklyHtml() : view === 'dust' ? dustShopHtml() : view === 'talent' ? talentHtml() : view === 'pets' ? petsHtml() : view === 'tower' ? towerHtml(arg[0])
       : view === 'info' ? (arg[0] === 'gear' ? gearInfoHtml(arg[1]) : arg[0] === 'ach' ? achInfoHtml(arg[1]) : arg[0] === 'char' ? charInfoHtml(arg[1]) : infoHtml(...arg)) : hubHtml();
     $('modal').classList.toggle('campfull', view === 'hub');
     $('modal').classList.toggle('intown', view !== 'hub');
     const shown = modal(`<div class="camp camp-${view}">${html}</div>`);
     if (view === 'hub') { initTownScroll(); townTips(); }
+    if (view === 'weekly') lbFill();
     const v = await shown;
     $('modal').classList.remove('campfull', 'intown');
     const [kind, a, b] = v.split(':');
@@ -4205,12 +4356,14 @@ async function camp() {
       store.set('fd.meta', meta); continue;
     }
     if (kind === 'dust') { dustBuy(a, b); store.set('fd.meta', meta); continue; }
+    if (kind === 'partner') { meta.partner = meta.partner === a ? null : a; sfx.rare(); store.set('fd.meta', meta); continue; }
     if (kind === 'tal') { if (talUsed() < talPts() && talLv(a) < 5) { meta.tal = meta.tal || {}; meta.tal[a] = talLv(a) + 1; sfx.rare(); buzz(20); } store.set('fd.meta', meta); continue; }
     if (kind === 'talreset') { meta.tal = {}; sfx.common(); store.set('fd.meta', meta); continue; }
     if (kind === 'pet') { meta.pet = meta.pet === a ? null : a; sfx.rare(); store.set('fd.meta', meta); continue; }
-    if (kind === 'feed') { const l = petLv(a); if (l && l < PET_MAX && meta.vault >= petFeedCost(l)) { meta.vault -= petFeedCost(l); meta.pets[a] = l + 1; sfx.epic(); toast(`${PETS[a].name} 升到 Lv ${l + 1}！`, 1600); } store.set('fd.meta', meta); continue; }
-    if (kind === 'hatch') { const r = hatchEgg(+a); store.set('fd.meta', meta); if (r) await hatchScene(r); continue; }
+    if (kind === 'feed') { const l = petLv(a); if (l && l < PET_MAX && meta.vault >= petFeedCost(l)) { meta.vault -= petFeedCost(l); meta.pets[a] = l + 1; petFed = a; sfx.epic(); toast(`${PETS[a].name} 吃得好開心！升到 Lv ${l + 1}`, 1600); store.set('fd.meta', meta); if (l + 1 >= PET_MAX) await petEvolve(a); } store.set('fd.meta', meta); continue; }
+    if (kind === 'hatch') { const r = hatchEgg(+a); store.set('fd.meta', meta); if (r) { await hatchScene(r); if (petLv(r.id) >= PET_MAX && !r.isNew) await petEvolve(r.id); } continue; }
     if (kind === 'tower') { if (towerOpen(+a)) { tower = +a; break; } continue; }
+    if (kind === 'weekly') { weekly = true; break; }
     if (kind === 'xbuy') { xbuy(a); store.set('fd.meta', meta); continue; }
     if (kind === 'build') { const f = FACILITIES[a], l = facLv(a); if (f && l < 3 && meta.vault >= f.cost[l] && (meta.best || 0) >= (f.floor[l] || 0)) { meta.vault -= f.cost[l]; meta.fac = meta.fac || {}; meta.fac[a] = l + 1; sfx.bank(); buzz([30, 60, 120]); toast(`${f.name} 升到 Lv ${l + 1}！`, 1800); } store.set('fd.meta', meta); continue; }
     if (kind === 'wish') { doWish(); store.set('fd.meta', meta); if (view !== 'build') view = 'hub'; continue; }
@@ -4223,7 +4376,7 @@ async function camp() {
     if (kind === 'claim') { await claimLogin(); view = 'login'; continue; }
     if (kind === 'pull') { await pullPool(a, +b); view = a === 'chars' ? 'summon' : 'boutique'; continue; }
     if (kind === 'wear') { meta.wear = meta.wear || {}; const f = b || a; meta.wear[a] = wornFit(a) === f ? null : f; sfx.rare(); store.set('fd.meta', meta); continue; }
-    if (kind === 'view') { view = a; arg = [b]; }
+    if (kind === 'view') { view = a; arg = [b]; if (a !== 'pets') petFed = null; }
     else if (kind === 'info') { view = 'info'; arg = [a, b]; }
     else if (kind === 'unlock') {
       const e = EQUIP[a];
@@ -4233,12 +4386,13 @@ async function camp() {
     else if (kind === 'forge') { if (forgeLv(a) < FORGE_MAX && haveFor(forgeCost(a))) { payFor(forgeCost(a)); (meta.forge = meta.forge || {})[a] = forgeLv(a) + 1; sfx.epic(); buzz([30, 40, 80]); } }
     else if (kind === 'up') {
       if (upgReady(a)) { payFor(upgCost(a, lvl(a))); meta.up[a] = lvl(a) + 1; sfx.bank(); buzz(30); }
-    } else if (kind === 'char') { if (ownChar(a)) { meta.char = a; sfx.rare(); } }
+    } else if (kind === 'char') { if (ownChar(a)) { meta.char = a; if (meta.partner === a) meta.partner = null; sfx.rare(); } }
     store.set('fd.meta', meta);
   }
   if (!ownChar(meta.char)) meta.char = 'ronin';
   atCamp = false;
-  newRun(challenge, tower); render();
+  newRun(challenge, tower, weekly); render();
+  if (weekly) { toast(`每週王：${BOSSES[WEEKLY.kind].name}！打倒牠再撤離`, 2200); return; }
   if (tower != null) { const T = TOWER[tower]; await modal(`<div class="info"><img class="big-ic" src="${sprUrl('ui-tower')}" alt=""><h2>挑戰塔第 ${tower + 1} 關：${T.name}</h2><p>${towerRule(T)}</p><p class="hint">★★ ${towerGoal(T, 2)}　★★★ ${towerGoal(T, 3)}</p></div><button class="choice primary" data-v="ok">開始</button>`); await announceMod(); return; }
   await announceZone();
   await announceMod();
@@ -4247,6 +4401,24 @@ async function camp() {
   if (!challenge) await runTips();
 }
 
+// 讀取畫面：先載入小鎮會用到的圖（背景、角色、建築），其他畫面用到才載入；最多等 6 秒
+function preloadTown() {
+  const bgTown = { summer: 'ui/town-summer.webp', autumn: 'ui/town-autumn.webp', xmas: 'ui/town-xmas.webp', winter: 'ui/town-xmas.webp' }[SEASON] || 'ui/town-bg.webp';
+  const bgDist = { summer: 'ui/district-summer.webp', autumn: 'ui/district-autumn.webp', xmas: 'ui/district-xmas.webp', winter: 'ui/district-xmas.webp' }[SEASON] || 'ui/district.webp';
+  const list = [bgTown, bgDist, animUrl(heroSpr(meta.char || 'ronin')), 'ui/c-panel.png', 'fx/badge.webp'];
+  let done = 0; const bar = $('ldBar');
+  const one = src => new Promise(res => { const i = new Image(); i.onload = i.onerror = () => { done++; if (bar) bar.style.width = (done / list.length * 100) + '%'; res(); }; i.src = src; });
+  return Promise.race([Promise.all(list.map(one)), sleep(6000)]).then(() => { const l = $('loader'); if (l) { l.classList.add('done'); setTimeout(() => l.remove(), 600); } });
+}
+preloadTown();
+document.addEventListener('click', e => {                         // 寵物小屋：點寵物摸摸牠
+  const im = e.target.closest('.pet-card img.pat'); if (!im) return;
+  im.classList.remove('pop'); void im.offsetWidth; im.classList.add('pop');
+  tone(880 + Math.random() * 300, .06, 'triangle', .05); setTimeout(() => tone(1100 + Math.random() * 300, .06, 'triangle', .05), 90);
+  const r = im.getBoundingClientRect(), h = document.createElement('img');
+  h.className = 'heart-pop'; h.src = sprUrl('ui-heart'); h.style.left = (r.left + r.width / 2) + 'px'; h.style.top = (r.top) + 'px';
+  document.body.appendChild(h); setTimeout(() => h.remove(), 900);
+});
 // ============ 啟動 ============
 for (const [id, d] of Object.entries(RELICS)) if (!SPRITE[d.icon]) SPRITE[d.icon] = 'relic-' + id;
 $('svg').addEventListener('click', e => { const g = e.target.closest('[data-k]'); if (g) flip(g.dataset.k); });
