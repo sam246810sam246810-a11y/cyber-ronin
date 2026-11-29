@@ -260,15 +260,12 @@ button { font-family: var(--font); }
 .b-post span { bottom: -40%; }
 @keyframes doorbreath { from { opacity: .35; } to { opacity: 1; } }
 .town-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.town-fx .smoke { position: absolute; left: 10%; top: 36%; width: 5%; aspect-ratio: 1; border-radius: 50%; background: rgba(235, 230, 245, .55); animation: smoke 4.4s ease-out infinite; }
-@keyframes smoke { 0% { transform: translate(0, 0) scale(.5); opacity: 0; } 15% { opacity: .8; } 100% { transform: translate(4vw, -9vh) scale(2.2); opacity: 0; } }
-.town-fx .glow { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; mix-blend-mode: screen;
-  background: radial-gradient(circle, rgba(var(--c), .55), rgba(var(--c), .15) 45%, transparent 70%); animation: flicker ease-in-out infinite alternate; }
-@keyframes flicker { 0% { opacity: .55; } 40% { opacity: .9; } 55% { opacity: .7; } 100% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); } }
-.town-fx .petal { position: absolute; top: -3%; width: 1.6%; aspect-ratio: 1.4; border-radius: 70% 0; background: #ffc2dc; opacity: .9; animation: petalfall linear infinite; }
-@keyframes petalfall { 0% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(calc(var(--dx) * .5), 50vh) rotate(260deg); } 100% { transform: translate(var(--dx), 105vh) rotate(540deg); } }
-.town-fx .fly { position: absolute; width: .9%; aspect-ratio: 1; border-radius: 50%; background: #fff4a0; box-shadow: 0 0 6px 2px rgba(255, 240, 120, .8); animation: firefly ease-in-out infinite alternate; }
-@keyframes firefly { 0% { transform: translate(0, 0); opacity: .2; } 50% { opacity: 1; } 100% { transform: translate(3vw, -3vh); opacity: .3; } }
+.town-fx img { position: absolute; image-rendering: pixelated; pointer-events: none; }
+.town-fx .smoke { left: 11%; top: 38%; width: 12%; transform: translate(-50%, -100%); opacity: .7; }
+.town-fx .glow { animation: flicker 1.8s ease-in-out infinite alternate; }
+@keyframes flicker { 0% { opacity: .6; } 45% { opacity: .95; } 60% { opacity: .75; } 100% { opacity: 1; } }
+.town-fx .glow { transform: translate(-50%, -50%); mix-blend-mode: screen; opacity: .85; }
+.town-fx .over { inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .npc { position: absolute; transform: translate(-50%, -100%); animation: npcbreath 2.4s steps(2) infinite; }
 .npc img { display: block; width: 100%; image-rendering: pixelated; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .3)); }
 @keyframes npcbreath { 50% { transform: translate(-50%, calc(-100% - 2px)); } }
@@ -298,8 +295,11 @@ button { font-family: var(--font); }
 .banner.outfits { padding: 8px 4px; box-sizing: border-box; }
 .summon-fx { position: relative; height: 320px; display: flex; align-items: center; justify-content: center; }
 .summon-fx img { width: 120px; image-rendering: pixelated; animation: crank .2s steps(2) infinite; z-index: 1; }
-.summon-fx i { position: absolute; inset: 0 30%; background: linear-gradient(to top, transparent, var(--beam, #aaa), transparent); opacity: .7; animation: beam 1s ease-in-out infinite alternate; }
-.summon-fx.r-rare { --beam: var(--r-rare); } .summon-fx.r-epic { --beam: var(--r-epic); } .summon-fx.r-legend { --beam: var(--r-legend); } .summon-fx.r-mythic { --beam: var(--r-mythic); }
+.summon-fx .pillar { position: absolute; bottom: 0; left: 50%; height: 100%; width: auto; transform: translateX(-50%); z-index: 0; animation: none; filter: drop-shadow(0 0 14px var(--beam, #aaa)); }
+.summon-fx.r-rare .pillar { filter: sepia(1) saturate(5) hue-rotate(170deg) drop-shadow(0 0 14px var(--r-rare)); }
+.summon-fx.r-epic .pillar { filter: sepia(1) saturate(5) hue-rotate(230deg) drop-shadow(0 0 14px var(--r-epic)); }
+.summon-fx.r-legend .pillar { filter: sepia(1) saturate(6) hue-rotate(5deg) drop-shadow(0 0 16px var(--r-legend)); }
+.summon-fx.r-mythic .pillar { filter: sepia(1) saturate(6) hue-rotate(290deg) drop-shadow(0 0 18px var(--r-mythic)); }
 @keyframes beam { from { transform: scaleX(.6); } to { transform: scaleX(1.2); } }
 .splash { width: 100%; max-height: min(300px, 34vh); object-fit: contain; image-rendering: pixelated; flex: none; }
 .char-info .hero-big { width: min(160px, 22vh) !important; height: min(160px, 22vh) !important; flex: none; }
@@ -524,23 +524,16 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 .daily-score b { font-size: 30px; font-weight: normal; color: var(--r-epic); }
 .daily-score small { font-size: 12px; display: inline-flex; align-items: center; gap: 2px; }
 .wx { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
-.wx-rain, .wx-storm { background-image: repeating-linear-gradient(105deg, transparent 0 22px, rgba(170, 205, 255, .35) 22px 23px, transparent 23px 44px); background-size: 88px 88px; animation: wxrain .32s linear infinite; }
-@keyframes wxrain { to { background-position: -22px 88px; } }
-.wx-storm::after { content: ''; position: absolute; inset: 0; background: #fff; opacity: 0; animation: wxflash 6s steps(1) infinite; }
-@keyframes wxflash { 0%, 100% { opacity: 0; } 61% { opacity: .45; } 62% { opacity: 0; } 64% { opacity: .3; } 65% { opacity: 0; } }
+.wx[class*="wx-"]:not(.wx-clear) { background: center / cover no-repeat; }
+.wx-rain { background-image: url(fx/wx-rain.webp) !important; opacity: .8; }
+.wx-storm { background-image: url(fx/wx-storm.webp) !important; opacity: .85; }
+.wx-snow { background-image: url(fx/wx-snow.webp) !important; }
+.wx-mist { background-image: url(fx/wx-mist.webp), url(fx/wx-mist.webp) !important; background-position: bottom, top !important; background-size: 100% auto, 140% auto !important; opacity: .32; }
+.wx-heat { background-image: url(fx/wx-heat.webp) !important; -webkit-mask-image: linear-gradient(#000 78%, transparent 94%); mask-image: linear-gradient(#000 78%, transparent 94%); opacity: .8; }
+.wx-aurora { background-image: url(fx/wx-aurora.webp) !important; background-position: top !important; background-size: 100% auto !important; opacity: .45; }
+.wx-meteor { background-image: url(fx/wx-meteor.webp) !important; }
 .wx.strike { animation: wxstrike .5s steps(2); }
-@keyframes wxstrike { 0% { background-color: rgba(255, 255, 240, .75); } 100% { background-color: transparent; } }
-.wx-snow { background-image: radial-gradient(#fff 2px, transparent 2.5px), radial-gradient(rgba(255, 255, 255, .7) 1.2px, transparent 1.8px); background-size: 64px 64px, 38px 38px; animation: wxsnow 7s linear infinite; }
-@keyframes wxsnow { to { background-position: 40px 640px, -24px 380px; } }
-.wx-mist { background: radial-gradient(ellipse at 25% 35%, rgba(225, 225, 255, .24), transparent 55%), radial-gradient(ellipse at 75% 70%, rgba(225, 225, 255, .2), transparent 50%); animation: wxmist 10s ease-in-out infinite alternate; }
-@keyframes wxmist { to { transform: translateX(10%); } }
-.wx-heat { background: linear-gradient(to top, rgba(255, 90, 20, .22), transparent 70%); animation: wxheat 1.6s ease-in-out infinite alternate; }
-@keyframes wxheat { to { opacity: .45; } }
-.wx-aurora { background: linear-gradient(170deg, rgba(80, 255, 170, .22), rgba(170, 90, 255, .18) 30%, transparent 55%); animation: wxaurora 7s ease-in-out infinite alternate; }
-@keyframes wxaurora { to { filter: hue-rotate(70deg); transform: translateY(4%); } }
-.wx-meteor::before, .wx-meteor::after { content: ''; position: absolute; top: -5%; left: 100%; width: 110px; height: 3px; background: linear-gradient(90deg, #fff, rgba(255, 220, 120, .6), transparent); box-shadow: 0 0 6px #ffe; transform: rotate(-35deg); animation: wxmeteor 3.4s linear infinite; }
-.wx-meteor::after { top: 20%; animation-delay: 1.7s; }
-@keyframes wxmeteor { 0% { transform: translate(0, 0) rotate(-35deg); opacity: 1; } 35% { transform: translate(-520px, 370px) rotate(-35deg); opacity: 0; } 100% { opacity: 0; } }
+@keyframes wxstrike { 0% { box-shadow: inset 0 0 0 100vmax rgba(255, 255, 240, .75); } 100% { box-shadow: none; } }
 /* 5.14 穿越時空 */
 .warp { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; background: #000; animation: warpin .3s steps(3); }
 .warp .vortex { position: absolute; width: 220vmax; height: 220vmax; border-radius: 50%; animation: warpspin 1.1s linear infinite; }
@@ -596,17 +589,12 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 /* 傳說、神話出場演出 */
 .cine { position: fixed; inset: 0; z-index: 90; overflow: hidden; background: #000; display: flex; align-items: center; justify-content: center; cursor: pointer; --c1: #ffd84a; --c2: #ff9a1a; }
 .cine.myth { --c1: #ff7fc4; --c2: #ffd84a; }
-.cine-crack { position: absolute; left: 50%; top: 50%; width: 4px; height: 0; background: #fff; box-shadow: 0 0 12px var(--c1), 0 0 30px var(--c2); transform: translate(-50%, -50%) rotate(18deg);
-  animation: crack .9s steps(6) .3s forwards, crackfade .3s 1.45s forwards; }
-@keyframes crack { to { height: 140vmax; } }
-@keyframes crackfade { to { opacity: 0; } }
 .cine-flash { position: absolute; inset: 0; background: #fff; opacity: 0; animation: flash 1s ease-out 1.35s forwards; pointer-events: none; z-index: 3; }
 @keyframes flash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
-.cine-rays { position: absolute; width: 200vmax; height: 200vmax; left: 50%; top: 50%; margin: -100vmax 0 0 -100vmax; opacity: 0;
-  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--c1) 55%, transparent) 0 6deg, transparent 6deg 18deg), radial-gradient(circle, color-mix(in srgb, var(--c2) 60%, #000) 0, #000 55%);
-  animation: rays-in .4s 1.45s forwards, rays-spin 14s linear 1.45s infinite; }
+.cine-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; animation: rays-in .4s 1.45s forwards; }
+.cine-bg.pre { opacity: 1; animation: none; filter: brightness(.35) blur(1px); }
+.cine-ov { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 3; pointer-events: none; opacity: 0; animation: rays-in .4s 1.8s forwards; }
 @keyframes rays-in { to { opacity: 1; } }
-@keyframes rays-spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
 .cine-art { position: relative; z-index: 2; image-rendering: pixelated; opacity: 0; filter: drop-shadow(0 0 18px var(--c1)); animation: art-in .7s cubic-bezier(.2, 1.4, .4, 1) 1.7s forwards; }
 .cine-art.splash-art { max-height: 62vh; max-width: 88vw; border: 4px solid #fff3c4; outline: 3px solid #000; box-shadow: 0 0 0 7px var(--c2), 0 0 40px var(--c1); }
 .cine-art.sprite-art { width: min(70vw, 300px); }
@@ -619,10 +607,6 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 .cine.myth .cine-name .seal { background: linear-gradient(90deg, #ff6fb5, #ffd84a, #6fe0ff); }
 @keyframes stamp { to { transform: rotate(-8deg) scale(1); opacity: 1; } }
 @keyframes name-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.cine-bits { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-.cine-bits i { position: absolute; top: -20px; width: 6px; height: 6px; background: var(--c1); box-shadow: 0 0 6px var(--c1); opacity: 0; animation: bit-fall linear infinite; }
-.cine.petal .cine-bits i { width: 10px; height: 7px; background: #ffb6d5; border-radius: 70% 0; box-shadow: none; }
-@keyframes bit-fall { 0% { opacity: 0; transform: translate(0, 0) rotate(0); } 10% { opacity: 1; } 100% { opacity: .2; transform: translate(var(--dx), 105vh) rotate(540deg); } }
 .cine-tap { position: absolute; bottom: 3vh; left: 0; right: 0; text-align: center; color: #fff; opacity: 0; font-size: 13px; z-index: 4; }
 .cine.ready .cine-tap { animation: tap-blink 1s steps(2) infinite; }
 @keyframes tap-blink { 50% { opacity: .8; } }
@@ -3487,11 +3471,11 @@ async function revealCinematic(p) {
   const myth = p.rar === 'mythic', chars = p.pool === 'chars';
   const name = chars ? CHARS[p.id].name : OUTFITS[p.id].name, sub = chars ? RARITY_NAME[p.rar] + '角色' : CHARS[p.id].name + '的' + RARITY_NAME[p.rar] + '服裝';
   const art = chars && myth ? `<img class="cine-art splash-art" src="ui/splash-${p.id}.webp" alt="">` : `<img class="cine-art sprite-art" src="${pullImg(p)}" alt="">`;
-  const bits = Array.from({ length: myth ? 36 : 20 }, () => `<i style="left:${Math.random() * 100}%;animation-delay:${(1.6 + Math.random() * 2.4).toFixed(2)}s;animation-duration:${(2.6 + Math.random() * 2).toFixed(2)}s;--dx:${Math.round(Math.random() * 80 - 40)}px"></i>`).join('');
   const el = document.createElement('div');
   el.className = `cine ${myth ? 'myth' : 'legend'} ${chars && p.id === 'sakura' ? 'petal' : ''}`;
-  el.innerHTML = `<div class="cine-rays"></div><div class="cine-crack"></div><div class="cine-flash"></div>${art}
-    <div class="cine-bits">${bits}</div>
+  const bg = `fx/cine-${myth ? 'myth' : 'legend'}.webp`;
+  el.innerHTML = `<img class="cine-bg pre" src="${bg}" alt=""><img class="cine-bg" src="${bg}" alt=""><div class="cine-flash"></div>${art}
+    ${chars && p.id === 'sakura' ? '<img class="cine-ov" src="fx/petals.webp" alt="">' : ''}
     <div class="cine-name"><span class="seal">${RARITY_NAME[p.rar]}</span><b>${name}</b><small>${sub}${p.isNew ? '｜NEW' : p.star ? '｜升到 ' + charStars(p.id) + ' 星' + (charStars(p.id) >= 5 ? '｜覺醒！' : '') : ''}</small></div>
     <small class="cine-tap">點一下繼續</small>`;
   document.body.appendChild(el);
@@ -3512,7 +3496,7 @@ async function pullPool(k, n) {
   const best = [...RAR_ORDER].reverse().find(r => prizes.some(p => p.rar === r));
   // 召喚動畫：光柱的顏色就是這次最高的稀有度
   $('sheet').onclick = null;
-  $('sheet').innerHTML = `<div class="summon-fx ${RAR_CLASS[best] || 'r-common'}"><img src="${sprUrl(k === 'chars' ? 'ui-summon' : 'ui-outfit')}" alt=""><i></i></div>`; $('modal').hidden = false;
+  $('sheet').innerHTML = `<div class="summon-fx ${RAR_CLASS[best] || 'r-common'}"><img src="${sprUrl(k === 'chars' ? 'ui-summon' : 'ui-outfit')}" alt=""><img class="pillar" src="fx/pillar.webp" alt=""></div>`; $('modal').hidden = false;
   for (let i = 0; i < 4; i++) { tone(300 + i * 90, .08, 'square', .05); await sleep(170); }
   await sleep(best === 'mythic' ? 1200 : best === 'legend' ? 900 : 500);
   await fanfare(best === 'mythic' ? 'legend' : best);
@@ -3532,6 +3516,7 @@ async function pullPool(k, n) {
 }
 
 // 小鎮環境動畫：煙囪的煙、熔爐和水晶的光、路燈閃爍、櫻花瓣、螢火蟲、在廣場走動的居民（都不擋點擊）
+const GLOW_TINT = { '190,140,255': 'hue-rotate(220deg)', '255,140,40': 'saturate(1.6) hue-rotate(-12deg)' };
 const TOWN_GLOWS = [
   [30, 48, 16, '255,140,40', 1.1], [24, 28, 20, '190,140,255', 2.4], [79, 58, 9, '255,200,110', 3],
   [5, 72, 7, '255,210,120', 1.7], [95, 72, 7, '255,210,120', 2.1], [7, 86, 8, '255,210,120', 1.9], [93, 86, 8, '255,210,120', 1.5],
@@ -3541,12 +3526,11 @@ const TOWN_NPCS = [   // 圖、x、腳的位置 y、寬度、是否面向左
   ['npc-merchant', 17, 81, 15, false], ['npc-wizard', 84, 81, 16, true], ['npc-kid', 30, 96, 13, false], ['npc-cat', 70, 95, 10, true],
 ];
 function townFx() {
-  const r = (a, b) => (a + Math.random() * (b - a)).toFixed(2);
   return `<div class="town-fx" aria-hidden="true">
-    ${[0, 1, 2, 3].map(i => `<i class="smoke" style="animation-delay:${i * 1.1}s"></i>`).join('')}
-    ${TOWN_GLOWS.map(([x, y, w, c, d]) => `<i class="glow" style="left:${x}%;top:${y}%;width:${w}%;--c:${c};animation-duration:${d}s"></i>`).join('')}
-    ${Array.from({ length: 12 }, () => `<i class="petal" style="left:${r(-5, 95)}%;animation-delay:-${r(0, 12)}s;animation-duration:${r(9, 15)}s;--dx:${r(10, 30)}vw"></i>`).join('')}
-    ${Array.from({ length: 9 }, () => `<i class="fly" style="left:${r(5, 95)}%;top:${r(60, 98)}%;animation-delay:-${r(0, 6)}s;animation-duration:${r(4, 7)}s"></i>`).join('')}
+    <img class="smoke" src="fx/smoke.webp" alt="">
+    ${TOWN_GLOWS.map(([x, y, w, c]) => `<img class="glow" src="fx/glow.webp" alt="" style="left:${x}%;top:${y}%;width:${w * 1.3}%${GLOW_TINT[c] ? ';filter:' + GLOW_TINT[c] : ''}">`).join('')}
+    <img class="over" src="fx/petals.webp" alt="">
+    <img class="over" src="fx/flies.webp" alt="">
     ${TOWN_NPCS.map(([img, x, y, w, left], i) => `<div class="npc" style="left:${x}%;top:${y}%;width:${w}%;z-index:${y > 88 ? 3 : 1};animation-delay:-${i * .4}s"><img src="${sprUrl(img)}" alt=""${left ? ' style="transform:scaleX(-1)"' : ''}></div>`).join('')}
   </div>`;
 }
