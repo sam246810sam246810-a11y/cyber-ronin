@@ -119,7 +119,7 @@ button { font-family: var(--font); }
 @keyframes bob { 50% { transform: translateY(-.08px); } }
 .spr.myth-spr { animation: mythbeat 1.1s steps(4) infinite; }
 @keyframes mythbeat { 0%, 100% { transform: scale(.92); } 25% { transform: scale(1.12); } 50% { transform: scale(.98); } 75% { transform: scale(1.06); } }
-.spr.hero-spr { animation: idle 1.6s steps(2) infinite; }
+.spr.hero-spr { animation: none; }
 @keyframes idle { 50% { transform: translateY(-.04px); } }
 .spr.hero-spr.hop { animation: hop .22s steps(3); }
 @keyframes hop { 50% { transform: translateY(-.18px); } }
@@ -260,7 +260,7 @@ button { font-family: var(--font); }
 .b-post span { bottom: -40%; }
 @keyframes doorbreath { from { opacity: .35; } to { opacity: 1; } }
 .town-hero { position: absolute; left: 50%; top: 88%; width: 26%; padding: 0; border: 0; background: none; cursor: pointer; transform: translate(-50%, -100%); }
-.town-hero img { display: block; width: 100%; image-rendering: pixelated; animation: idle 1.6s steps(2) infinite; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .35)); }
+.town-hero img { display: block; width: 100%; image-rendering: pixelated; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .35)); }
 .town-hero .plate { position: absolute; left: 50%; bottom: -4px; transform: translate(-50%, 100%); padding: 1px 8px; font-weight: normal; font-size: 13px; color: var(--gold); white-space: nowrap; background: rgba(20, 10, 30, .85); box-shadow: inset 0 0 0 2px var(--gold-dk); }
 .town-hero .plate.r-mythic { color: var(--r-mythic); } .town-hero .plate.r-legend { color: var(--r-legend); } .town-hero .plate.r-epic { color: var(--r-epic); } .town-hero .plate.r-rare { color: var(--r-rare); }
 /* 抽獎、角色 */
@@ -558,11 +558,46 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 .tut-bubble { position: fixed; left: 12px; right: 12px; max-width: 420px; margin: 0 auto; display: flex; gap: 10px; align-items: center; padding: 10px 12px; box-sizing: border-box;
   background: #2a1840; box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--gold), 0 4px 0 #000; animation: tutin .25s steps(3); }
 @keyframes tutin { from { transform: translateY(10px); opacity: 0; } }
-.tut-bubble img { width: 64px; height: 64px; flex: none; image-rendering: pixelated; animation: idle 1.6s steps(2) infinite; }
+.tut-bubble img { width: 64px; height: 64px; flex: none; image-rendering: pixelated; }
 .tut-bubble p { margin: 0; flex: 1; font-size: 15px; line-height: 1.55; color: var(--fg); }
 .tut-bubble p .ic { width: 18px; height: 18px; vertical-align: -3px; }
 .tut-bubble small { position: absolute; right: 10px; bottom: -20px; font-size: 12px; color: var(--muted); text-shadow: 1px 1px 0 #000; }
 .tut-skip { position: absolute; left: 8px; bottom: -26px; padding: 2px 8px; border: 0; font-size: 12px; color: var(--muted); background: rgba(20, 10, 30, .9); box-shadow: inset 0 0 0 2px var(--gold-dk); cursor: pointer; }
+/* 傳說、神話出場演出 */
+.cine { position: fixed; inset: 0; z-index: 90; overflow: hidden; background: #000; display: flex; align-items: center; justify-content: center; cursor: pointer; --c1: #ffd84a; --c2: #ff9a1a; }
+.cine.myth { --c1: #ff7fc4; --c2: #ffd84a; }
+.cine-crack { position: absolute; left: 50%; top: 50%; width: 4px; height: 0; background: #fff; box-shadow: 0 0 12px var(--c1), 0 0 30px var(--c2); transform: translate(-50%, -50%) rotate(18deg);
+  animation: crack .9s steps(6) .3s forwards, crackfade .3s 1.45s forwards; }
+@keyframes crack { to { height: 140vmax; } }
+@keyframes crackfade { to { opacity: 0; } }
+.cine-flash { position: absolute; inset: 0; background: #fff; opacity: 0; animation: flash 1s ease-out 1.35s forwards; pointer-events: none; z-index: 3; }
+@keyframes flash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+.cine-rays { position: absolute; width: 200vmax; height: 200vmax; left: 50%; top: 50%; margin: -100vmax 0 0 -100vmax; opacity: 0;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--c1) 55%, transparent) 0 6deg, transparent 6deg 18deg), radial-gradient(circle, color-mix(in srgb, var(--c2) 60%, #000) 0, #000 55%);
+  animation: rays-in .4s 1.45s forwards, rays-spin 14s linear 1.45s infinite; }
+@keyframes rays-in { to { opacity: 1; } }
+@keyframes rays-spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+.cine-art { position: relative; z-index: 2; image-rendering: pixelated; opacity: 0; filter: drop-shadow(0 0 18px var(--c1)); animation: art-in .7s cubic-bezier(.2, 1.4, .4, 1) 1.7s forwards; }
+.cine-art.splash-art { max-height: 62vh; max-width: 88vw; border: 4px solid #fff3c4; outline: 3px solid #000; box-shadow: 0 0 0 7px var(--c2), 0 0 40px var(--c1); }
+.cine-art.sprite-art { width: min(70vw, 300px); }
+@keyframes art-in { from { opacity: 0; transform: translateX(40vw) scale(.8); } to { opacity: 1; transform: none; } }
+.cine-name { position: absolute; left: 0; right: 0; bottom: 9vh; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 4px; text-shadow: 3px 3px 0 #000; }
+.cine-name b { font-weight: normal; font-size: 32px; color: #fff; opacity: 0; animation: name-in .4s steps(4) 2.6s forwards; }
+.cine-name small { font-size: 14px; color: var(--c1); opacity: 0; animation: name-in .4s steps(4) 2.8s forwards; }
+.cine-name .seal { padding: 4px 14px; font-size: 22px; color: #fff; background: var(--c2); box-shadow: inset 0 0 0 3px #fff, 0 0 0 3px #000, 0 0 20px var(--c1); transform: rotate(-8deg) scale(3); opacity: 0;
+  animation: stamp .25s steps(3) 2.4s forwards; }
+.cine.myth .cine-name .seal { background: linear-gradient(90deg, #ff6fb5, #ffd84a, #6fe0ff); }
+@keyframes stamp { to { transform: rotate(-8deg) scale(1); opacity: 1; } }
+@keyframes name-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.cine-bits { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.cine-bits i { position: absolute; top: -20px; width: 6px; height: 6px; background: var(--c1); box-shadow: 0 0 6px var(--c1); opacity: 0; animation: bit-fall linear infinite; }
+.cine.petal .cine-bits i { width: 10px; height: 7px; background: #ffb6d5; border-radius: 70% 0; box-shadow: none; }
+@keyframes bit-fall { 0% { opacity: 0; transform: translate(0, 0) rotate(0); } 10% { opacity: 1; } 100% { opacity: .2; transform: translate(var(--dx), 105vh) rotate(540deg); } }
+.cine-tap { position: absolute; bottom: 3vh; left: 0; right: 0; text-align: center; color: #fff; opacity: 0; font-size: 13px; z-index: 4; }
+.cine.ready .cine-tap { animation: tap-blink 1s steps(2) infinite; }
+@keyframes tap-blink { 50% { opacity: .8; } }
+.cine.out { animation: cine-out .35s steps(3) forwards; }
+@keyframes cine-out { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 
@@ -767,6 +802,7 @@ Object.assign(SPRITE, {
   '🪙': 'ev-wishWell', '🏕️': 'ev-camp', '🏆': 'ui-trophy', '🥤': 'ev-bet', '❤️': 'ui-heart', '⚔️': 'ui-swords', '🏃': 'ui-run', '💥': 'chain', '👑': 'boss-boneKing',
 });
 const sprUrl = name => `sprites/${name}.png`;
+const animUrl = name => `sprites/anim/${name}.webp`;          // 角色待機動畫（動態 WebP）
 // 把文字裡的 emoji 換成像素圖示（對話框、提示用）
 let EMOJI_RE = null;
 function pixify(html) {
@@ -1543,7 +1579,7 @@ function render() {
       art = `<image class="spr${faded}" href="${sprUrl(SPRITE[glyph])}" x="-.6" y="-.6" width="1.2" height="1.2"/>`;
     } else if (glyph && !SPRITE[glyph]) art = `<text class="glyph ${t.open ? '' : 'known'}">${glyph}</text>`;
     const hf = fxAttr('hero');
-    const hero = here ? `<image class="spr hero-spr${hf.cls}" style="${hf.delay}" href="${sprUrl((R.outfit ? 'fit-' : 'hero-') + R.char)}" x="-.62" y="-.78" width="1.24" height="1.24"/>` : '';
+    const hero = here ? `<image class="spr hero-spr${hf.cls}" style="${hf.delay}" href="${animUrl((R.outfit ? 'fit-' : 'hero-') + R.char)}" x="-.62" y="-.78" width="1.24" height="1.24"/>` : '';
     const tf = fxAttr(k), order = ((t.q * 7 + t.r * 13) % 23 + 23) % 23;
     html += `<g class="cell ${can || ((t.fogged || t.again) && !busy) ? 'can' : ''}" data-k="${k}" transform="translate(${x},${y})"><g class="cin${tf.cls}" style="--i:${order};${tf.delay}">` +
       floorImg + `<polygon class="hex skin ${cls}" points="${pts}"/>` + art + hero +
@@ -2184,7 +2220,7 @@ async function tip(id, target, text) {
   ov.className = 'tut';
   ov.innerHTML = `<div class="tut-hole" style="left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + 2 * pad}px;height:${r.height + 2 * pad}px"></div>
     <div class="tut-bubble" style="${below ? `top:${Math.round(r.bottom + 16)}px` : `bottom:${Math.round(H - r.top + 16)}px`}">
-      <img src="${sprUrl(TUT_GUIDE)}" alt="狐狸導遊"><p class="px-text">${pixify(text)}</p>
+      <img src="${animUrl(TUT_GUIDE)}" alt="狐狸導遊"><p class="px-text">${pixify(text)}</p>
       <button class="tut-skip px-text">跳過教學</button><small class="px-text">點一下繼續</small></div>`;
   document.body.appendChild(ov);
   sfx.click(); buzz(10);
@@ -3100,7 +3136,7 @@ function applyPull(p) {                                         // 回傳一行�
   if (!meta.outfits.includes(p.id)) { meta.outfits.push(p.id); p.isNew = true; return `新服裝「${OUTFITS[p.id].name}」（${CHARS[p.id].name}）`; }
   meta.vault += DUP_COIN[p.rar]; p.coin = DUP_COIN[p.rar]; return `服裝「${OUTFITS[p.id].name}」重複 → 金幣 ${p.coin}`;
 }
-const pullImg = p => sprUrl(p.pool === 'chars' ? 'hero-' + p.id : 'fit-' + p.id);
+const pullImg = p => animUrl(p.pool === 'chars' ? 'hero-' + p.id : 'fit-' + p.id);
 const gemChip = () => `<span class="chip"><img src="${sprUrl('ui-gem')}" alt="扭蛋幣">${gachaState().tickets}</span>`;
 const pityLine = k => Object.entries(POOLS[k].pity).map(([r, n]) => `再 ${n - (poolState(k).since[r] || 0)} 抽必出${RARITY_NAME[r]}`).join('，');
 function poolHtml(k) {
@@ -3126,14 +3162,14 @@ function ratesHtml(k) {
 function charsHtml() {
   return `<div class="hub-top"><h2>角色</h2>${gemChip()}</div><div class="grid3 roster">` + Object.entries(CHARS).map(([id, c]) => {
     const own = ownChar(id);
-    return `<button class="tile ${RAR_CLASS[c.r]} ${own ? '' : 'unknown'} ${meta.char === id ? 'worn' : ''}" data-v="info:char:${id}"><img src="${sprUrl(heroSpr(id))}" alt=""><span class="nm">${own ? c.name : '？？？'}</span><small>${own ? '★'.repeat(charStars(id)) : RARITY_NAME[c.r]}</small></button>`;
+    return `<button class="tile ${RAR_CLASS[c.r]} ${own ? '' : 'unknown'} ${meta.char === id ? 'worn' : ''}" data-v="info:char:${id}"><img src="${animUrl(heroSpr(id))}" alt=""><span class="nm">${own ? c.name : '？？？'}</span><small>${own ? '★'.repeat(charStars(id)) : RARITY_NAME[c.r]}</small></button>`;
   }).join('') + `</div><button class="choice back" data-v="view:hub">◀ 返回</button>`;
 }
 function charInfoHtml(id) {
   const c = CHARS[id], own = ownChar(id), fit = OUTFITS[id], hasFit = (meta.outfits || []).includes(id);
-  const art = c.r === 'mythic' ? `<img class="splash" src="ui/splash-${id}.webp" alt="">` : `<img class="big-ic hero-big ${own ? '' : 'sil'}" src="${sprUrl(heroSpr(id))}" alt="">`;
+  const art = c.r === 'mythic' ? `<img class="splash" src="ui/splash-${id}.webp" alt="">` : `<img class="big-ic hero-big ${own ? '' : 'sil'}" src="${animUrl(heroSpr(id))}" alt="">`;
   return `<div class="info char-info">${art}<h2 class="${RAR_CLASS[c.r]}">${own ? c.name : '？？？'}</h2><small class="${RAR_CLASS[c.r]}">${RARITY_NAME[c.r]}${own ? '｜' + '★'.repeat(charStars(id)) : ''}</small><p>${c.desc}</p>
-    <div class="fit-row ${hasFit ? '' : 'locked'}"><img src="${sprUrl('fit-' + id)}" alt=""><div><b class="${RAR_CLASS[fit.r]}">${fit.name}</b><small>${RARITY_NAME[fit.r]}服裝｜${OUTFIT_FX[fit.r].text}</small></div>
+    <div class="fit-row ${hasFit ? '' : 'locked'}"><img src="${animUrl('fit-' + id)}" alt=""><div><b class="${RAR_CLASS[fit.r]}">${fit.name}</b><small>${RARITY_NAME[fit.r]}服裝｜${OUTFIT_FX[fit.r].text}</small></div>
       ${hasFit ? `<button class="choice" data-v="wear:${id}">${wearing(id) ? '換回原本' : '穿上'}</button>` : '<small>服裝抽獎</small>'}</div></div>` +
     (own ? `<button class="choice primary" data-v="char:${id}" ${meta.char === id ? 'disabled' : ''}>${meta.char === id ? '出戰中' : '出戰'}</button>` : `<p class="hint">在召喚神殿抽到才能使用</p>`) +
     `<button class="choice back" data-v="view:chars">◀ 返回</button>`;
@@ -3141,8 +3177,31 @@ function charInfoHtml(id) {
 function wardrobeHtml() {
   const own = meta.outfits || [];
   return `<div class="hub-top"><h2>衣櫃 ${own.length}/${Object.keys(OUTFITS).length}</h2></div><div class="grid3 roster">` + Object.entries(OUTFITS).map(([id, f]) =>
-    `<button class="tile ${RAR_CLASS[f.r]} ${own.includes(id) ? '' : 'unknown'} ${wearing(id) ? 'worn' : ''}" data-v="${own.includes(id) ? 'info:char:' + id : 'view:wardrobe'}"><img src="${sprUrl('fit-' + id)}" alt=""><span class="nm">${own.includes(id) ? f.name : '？？？'}</span><small>${CHARS[id].name}</small></button>`).join('') +
+    `<button class="tile ${RAR_CLASS[f.r]} ${own.includes(id) ? '' : 'unknown'} ${wearing(id) ? 'worn' : ''}" data-v="${own.includes(id) ? 'info:char:' + id : 'view:wardrobe'}"><img src="${animUrl('fit-' + id)}" alt=""><span class="nm">${own.includes(id) ? f.name : '？？？'}</span><small>${CHARS[id].name}</small></button>`).join('') +
     `</div><button class="choice back" data-v="view:boutique">◀ 返回</button>`;
+}
+// 抽到傳說、神話的出場演出：黑幕 → 金色裂縫 → 白光 → 旋轉光芒 → 立繪滑入 → 稀有度印章蓋下去 → 花瓣和光點飄落
+async function revealCinematic(p) {
+  const myth = p.rar === 'mythic', chars = p.pool === 'chars';
+  const name = chars ? CHARS[p.id].name : OUTFITS[p.id].name, sub = chars ? RARITY_NAME[p.rar] + '角色' : CHARS[p.id].name + '的' + RARITY_NAME[p.rar] + '服裝';
+  const art = chars && myth ? `<img class="cine-art splash-art" src="ui/splash-${p.id}.webp" alt="">` : `<img class="cine-art sprite-art" src="${pullImg(p)}" alt="">`;
+  const bits = Array.from({ length: myth ? 36 : 20 }, () => `<i style="left:${Math.random() * 100}%;animation-delay:${(1.6 + Math.random() * 2.4).toFixed(2)}s;animation-duration:${(2.6 + Math.random() * 2).toFixed(2)}s;--dx:${Math.round(Math.random() * 80 - 40)}px"></i>`).join('');
+  const el = document.createElement('div');
+  el.className = `cine ${myth ? 'myth' : 'legend'} ${chars && p.id === 'sakura' ? 'petal' : ''}`;
+  el.innerHTML = `<div class="cine-rays"></div><div class="cine-crack"></div><div class="cine-flash"></div>${art}
+    <div class="cine-bits">${bits}</div>
+    <div class="cine-name"><span class="seal">${RARITY_NAME[p.rar]}</span><b>${name}</b><small>${sub}${p.isNew ? '｜NEW' : p.star ? '｜升星 ★' + charStars(p.id) : ''}</small></div>
+    <small class="cine-tap">點一下繼續</small>`;
+  document.body.appendChild(el);
+  // 音效：低鳴 → 裂開 → 爆光 → 蓋章
+  tone(70, 1.2, 'sawtooth', .06); buzz([30, 30, 30, 30]);
+  await sleep(900); sfx.thunder();
+  await sleep(500); sfx.legend(); buzz([60, 40, 200]);
+  await sleep(1100); tone(110, .25, 'square', .12); kick && play(() => kick(at(), .6)); buzz(80);
+  await sleep(600);
+  el.classList.add('ready');
+  await new Promise(res => el.addEventListener('click', res, { once: true }));
+  el.classList.add('out'); await sleep(350); el.remove();
 }
 async function pullPool(k, n) {
   const G = gachaState(); if (G.tickets < n) return;
@@ -3157,6 +3216,8 @@ async function pullPool(k, n) {
   await fanfare(best === 'mythic' ? 'legend' : best);
   const lines = prizes.map(p => ({ p, text: applyPull(p) }));
   store.set('fd.meta', meta);
+  for (const { p } of lines) if (rarAtLeast(p.rar, 'legend')) await revealCinematic(p);   // 傳說、神話一個一個演
+  if (n === 1 && rarAtLeast(lines[0].p.rar, 'legend')) return;
   if (n === 1) {
     const { p, text } = lines[0];
     const art = p.pool === 'chars' && p.rar === 'mythic' ? `<img class="splash" src="ui/splash-${p.id}.webp" alt="">` : `<img class="big-ic hero-big" src="${pullImg(p)}" alt="">`;
@@ -3183,7 +3244,7 @@ function hubHtml() {
     <button class="bld b-quest" data-v="view:quests" aria-label="任務板">${dot(!dailyDone())}<span>任務</span></button>
     <button class="bld b-library" data-v="view:codex" aria-label="圖書館"><span>圖鑑</span></button>
     <button class="bld b-post" data-v="view:login" aria-label="郵筒">${dot(canClaim())}<span>簽到</span></button>
-    <button class="town-hero" data-v="view:chars" aria-label="角色：${CHARS[id].name}"><img src="${sprUrl(heroSpr(id))}" alt=""><b class="plate ${RAR_CLASS[CHARS[id].r]}">${CHARS[id].name}</b></button>
+    <button class="town-hero" data-v="view:chars" aria-label="角色：${CHARS[id].name}"><img src="${animUrl(heroSpr(id))}" alt=""><b class="plate ${RAR_CLASS[CHARS[id].r]}">${CHARS[id].name}</b></button>
   </div>
   <div class="town-top">${vaultChip()}${gemChip()}<button class="snd-mini" data-v="snd" aria-label="聲音">${sndIcon(sndMode())}</button></div>`;
 }
