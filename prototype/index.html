@@ -277,6 +277,22 @@ button { font-family: var(--font); }
 .town-hero .plate { position: absolute; left: 50%; bottom: -4px; transform: translate(-50%, 100%); padding: 1px 8px; font-weight: normal; font-size: 13px; color: var(--gold); white-space: nowrap; background: rgba(20, 10, 30, .85); box-shadow: inset 0 0 0 2px var(--gold-dk); }
 .town-hero .plate.r-mythic { color: var(--r-mythic); } .town-hero .plate.r-legend { color: var(--r-legend); } .town-hero .plate.r-epic { color: var(--r-epic); } .town-hero .plate.r-rare { color: var(--r-rare); }
 /* 抽獎、角色 */
+.showcase { position: relative; height: max(240px, min(430px, calc(100dvh - 380px))); overflow: hidden; flex: none;
+  background: radial-gradient(ellipse at 50% 45%, #5a2f8c, #1e0d38 72%); box-shadow: inset 0 0 0 2px #12061f, inset 0 0 0 4px #ffd66b, 0 0 14px rgba(255, 111, 181, .35); }
+.sc-slide { position: absolute; inset: 0; display: flex; justify-content: center; opacity: 0; transition: opacity .6s; }
+.sc-slide.on { opacity: 1; }
+.sc-art { height: 100%; width: 100%; object-fit: contain; image-rendering: pixelated; transform: scale(1.14); transition: transform 3.5s linear; }
+.sc-slide.on .sc-art { transform: scale(1.1); }
+.sc-art.sprite { height: 74%; width: auto; margin-top: 18%; transform: none !important; }
+.sc-info { position: absolute; left: 8px; top: 8px; padding: 6px 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; max-width: 60%;
+  background: rgba(14, 4, 30, .72); box-shadow: inset 0 0 0 2px rgba(255, 214, 107, .6); text-shadow: 2px 2px 0 #000; }
+.sc-info b { font-weight: normal; font-size: 16px; color: #fff; }
+.sc-info small { font-size: 12px; color: #e8d8ff !important; }
+.sc-tag { padding: 1px 10px; font-size: 13px; color: #fff; background: linear-gradient(90deg, #ff6fb5, #ffd66b, #6fe0ff); box-shadow: 0 0 0 2px #12061f; text-shadow: 1px 1px 0 #000; }
+.sc-tag.r-legend { background: linear-gradient(90deg, #ffb03a, #ffe27a); color: #3a1a00; text-shadow: none; }
+.sc-dots { position: absolute; left: 0; right: 0; bottom: 5px; display: flex; justify-content: center; gap: 8px; z-index: 2; }
+.sc-dots i { width: 9px; height: 9px; background: rgba(255, 255, 255, .35); box-shadow: 0 0 0 2px #12061f; cursor: pointer; }
+.sc-dots i.on { background: #ffd66b; }
 .banner { display: flex; height: 190px; justify-content: center; gap: 4px; overflow: hidden; background: radial-gradient(ellipse at 50% 60%, #4a2a70, #1a0f28 70%); box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--r-mythic); }
 .banner img { flex: 1 1 0; min-width: 0; height: 100%; object-fit: contain; image-rendering: pixelated; }
 .banner.outfits { padding: 8px 4px; box-sizing: border-box; }
@@ -3343,10 +3359,32 @@ function applyPull(p) {                                         // 回傳一行�
 const pullImg = p => animUrl(p.pool === 'chars' ? 'hero-' + p.id : 'fit-' + p.id);
 const gemChip = () => `<span class="chip"><img src="${sprUrl('ui-gem')}" alt="扭蛋幣">${gachaState().tickets}</span>`;
 const pityLine = k => Object.entries(POOLS[k].pity).map(([r, n]) => `再 ${n - (poolState(k).since[r] || 0)} 抽必出${RARITY_NAME[r]}`).join('，');
+// 抽獎頁上方的輪播看板：一次大大展示一位，自動換下一位，也可以點下面的圓點
+const SHOWCASE = {
+  chars:   ['kitsune', 'witch', 'sakura'],
+  outfits: ['kitsune', 'witch', 'sakura', 'astrologer', 'dragoon'],
+};
+function showcaseHtml(k) {
+  const ids = SHOWCASE[k], chars = k === 'chars';
+  return `<div class="showcase ${chars ? '' : 'fits'}">${ids.map((id, i) => {
+    const art = chars ? `<img class="sc-art" src="ui/splash-${id}.webp" alt="">` : `<img class="sc-art sprite" src="${animUrl('fit-' + id)}" alt="">`;
+    const r = chars ? CHARS[id].r : OUTFITS[id].r;
+    return `<div class="sc-slide ${i ? '' : 'on'}">${art}<div class="sc-info"><span class="sc-tag ${RAR_CLASS[r]}">${RARITY_NAME[r]}</span><b>${chars ? CHARS[id].name : OUTFITS[id].name}</b><small>${chars ? '專屬技能：' + SKILLS[id].name : CHARS[id].name + '的服裝'}</small></div></div>`;
+  }).join('')}<div class="sc-dots">${ids.map((_, i) => `<i class="${i ? '' : 'on'}" data-sc="${i}"></i>`).join('')}</div></div>`;
+}
+function showcaseGo(n) {
+  const el = document.querySelector('.showcase'); if (!el) return;
+  const slides = el.querySelectorAll('.sc-slide'), dots = el.querySelectorAll('.sc-dots i');
+  const cur = [...slides].findIndex(x => x.classList.contains('on'));
+  const nx = n === undefined ? (cur + 1) % slides.length : n;
+  slides.forEach((x, i) => x.classList.toggle('on', i === nx)); dots.forEach((x, i) => x.classList.toggle('on', i === nx));
+}
+let showcaseTouched = 0;
+setInterval(() => { if (!document.hidden && Date.now() - showcaseTouched > 6000) showcaseGo(); }, 3500);
+document.addEventListener('click', e => { const d = e.target.closest('[data-sc]'); if (d) { showcaseTouched = Date.now(); showcaseGo(+d.dataset.sc); } });
 function poolHtml(k) {
   const G = gachaState(), chars = k === 'chars';
-  const stage = chars ? `<div class="banner"><img src="ui/splash-kitsune.webp" alt=""><img src="ui/splash-witch.webp" alt=""><img src="ui/splash-sakura.webp" alt=""></div>`
-    : `<div class="banner outfits">${['witch', 'sakura', 'kitsune'].map(id => `<img src="${animUrl('fit-' + id)}" alt="">`).join('')}</div>`;
+  const stage = showcaseHtml(k);
   return `<div class="hub-top"><h2>${POOLS[k].name}</h2>${gemChip()}</div>${stage}
     <p class="hint">${pityLine(k)}</p>
     <div class="gacha-btns">
