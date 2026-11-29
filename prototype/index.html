@@ -176,8 +176,22 @@ button { font-family: var(--font); }
 .bar { height: 6px; background: rgba(0, 0, 0, .4); } .bar i { display: block; height: 100%; background: #8fd3ff; }
 .snow-chip img, .ic { vertical-align: middle; }
 .town .b-tree { left: 41%; top: 59%; width: 18%; height: 15%; }
-.town .fac { position: absolute; transform: translate(-50%, -100%); width: 15%; z-index: 2; background: none; border: 0; padding: 0; cursor: pointer; }
-.town .fac img { width: 100%; image-rendering: pixelated; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .35)); }
+.town-scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.town-scroll::-webkit-scrollbar { display: none; }
+.town-scroll .town { position: relative; bottom: auto; }
+.district { position: relative; left: 50%; width: max(100%, calc(100dvh * 9 / 16)); aspect-ratio: 9 / 16; transform: translateX(-50%); margin-top: -1px;
+  background: url("ui/district.webp") center / 100% 100% no-repeat; image-rendering: pixelated; }
+html.xmas .district { background-image: url("ui/district-xmas.webp"); }
+.plot { position: absolute; transform: translate(-50%, -100%); padding: 0; border: 0; background: none; cursor: pointer; }
+.plot img { display: block; width: 100%; image-rendering: pixelated; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .3)); }
+.plot.lv2 img { filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .3)) drop-shadow(0 0 6px rgba(255, 214, 107, .7)); }
+.plot.lv3 img { filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .3)) drop-shadow(0 0 10px rgba(255, 214, 107, .9)); }
+.plot.site img { opacity: .92; }
+.plot .dot { position: absolute; top: 4%; right: 10%; width: 12px; height: 12px; background: var(--danger); box-shadow: 0 0 0 2px var(--ink); }
+.plot:active img { filter: brightness(1.2); }
+.d-pet { position: absolute; transform: translate(-50%, -100%); image-rendering: pixelated; pointer-events: none; animation: npcbreath 2.4s steps(2) infinite; }
+.town-more { position: absolute; left: 50%; bottom: .6%; transform: translateX(-50%); z-index: 4; font-size: 22px; color: #ffd66b; text-shadow: 2px 2px 0 #000; pointer-events: none; animation: bob 1.2s steps(3) infinite; transition: opacity .3s; }
+.town-scroll.scrolled .town-more { opacity: 0; }
 .gifts3 { display: flex; justify-content: center; gap: 10px; margin: 14px 0; }
 .gifts3 button { width: 30%; aspect-ratio: 1; background: none; border: 0; padding: 0; cursor: pointer; animation: bob 1.4s steps(4) infinite; }
 .gifts3 button:nth-child(2) { animation-delay: -.45s; } .gifts3 button:nth-child(3) { animation-delay: -.9s; }
@@ -3789,6 +3803,28 @@ function talentHtml() {
     }).join('') + `</div>`).join('') + `</div><p class="hint">每到達 3 層多 1 點（最多 ${TAL_MAX} 點），全部 15 格點不完，要選自己的流派。重置免費。</p>
     <button class="choice" data-v="talreset" ${talUsed() ? '' : 'disabled'}>重置天賦</button><button class="choice back" data-v="view:upg">◀ 返回</button>`;
 }
+// 新開發區：小鎮往下滑就是。五塊地，沒蓋是施工空地，蓋了是建築（Lv3 換成豪華版）；寵物小屋一直都在，孵出的寵物在旁邊
+const PLOTS = { spring: [24, 28.5, 36], tavern: [75, 33.5, 38], well: [22, 50.5, 30], market: [76, 54.5, 38], pets: [48, 89, 44] };   // x、建築底部 y、寬度（%）
+const PET_SPOTS = [[24, 93], [72, 93], [33, 98.5], [63, 98.5], [15, 85], [82, 85]];
+function districtHtml() {
+  const plot = (id, img, v, cls, label, dot) => { const [x, y, w] = PLOTS[id]; return `<button class="plot ${cls}" data-v="${v}" aria-label="${label}" style="left:${x}%;top:${y}%;width:${w}%"><img src="ui/${img}.webp" alt="">${dot ? '<i class="dot"></i>' : ''}</button>`; };
+  const facs = Object.entries(FACILITIES).map(([id, f]) => {
+    const l = facLv(id);
+    if (!l) return plot(id, 'bd-site', 'view:build', 'site', `${f.name}（還沒蓋）`, meta.vault >= f.cost[0]);
+    return plot(id, `bd-${id}${l >= 3 ? 3 : 1}`, id === 'well' && meta.wishDay !== today() ? 'wish' : 'view:build', 'lv' + l, `${f.name} Lv ${l}`, id === 'well' && meta.wishDay !== today());
+  }).join('');
+  const pets = Object.keys(PETS).filter(petLv).slice(0, PET_SPOTS.length).map((id, i) => `<img class="d-pet" src="${animUrl('pet-' + id)}" alt="" style="left:${PET_SPOTS[i][0]}%;top:${PET_SPOTS[i][1]}%;width:10%;animation-delay:-${i * .5}s">`).join('');
+  return `<div class="district">${facs}${plot('pets', 'bd-pethouse', 'view:pets', '', '寵物小屋', (meta.eggs || []).some(e => !e.left))}${pets}</div>`;
+}
+let townScrollY = null;
+function initTownScroll() {
+  const sc = document.querySelector('.town-scroll'); if (!sc) return;
+  const t = sc.querySelector('.town');
+  const home = t.offsetHeight - sc.clientHeight;                  // 一開始跟以前一樣：看到小鎮的下半部（廣場）
+  sc.scrollTop = townScrollY != null ? townScrollY : home;
+  const upd = () => { townScrollY = sc.scrollTop; sc.classList.toggle('scrolled', sc.scrollTop > home + 30); };
+  upd(); sc.addEventListener('scroll', upd, { passive: true });
+}
 // 5.22 小鎮發展：用金庫的金幣蓋設施，每個 3 級；蓋好的設施會出現在小鎮廣場
 const FACILITIES = {
   spring: { icon: 'fac-spring', name: '溫泉',   cost: [3000, 9000, 25000],  floor: [0, 8, 15], fx: l => `下樓回血 +${l}`, x: 14, y: 74 },
@@ -3804,7 +3840,7 @@ function buildHtml() {
     return `<div class="fac-row"><img src="${sprUrl(f.icon)}" alt=""><div><b>${f.name} ${l ? 'Lv ' + l : '（未建造）'}</b><small>${l ? f.fx(l) : f.fx(1)}${max ? '' : `<br>下一級：${f.fx(l + 1)}`}</small></div>
       ${max ? '<small>MAX</small>' : `<button class="choice" data-v="build:${id}" ${gated || meta.vault < cost ? 'disabled' : ''}>${gated ? `B${gate}` : `<img class="ic" src="${sprUrl('ui-coin')}" alt="">${cost}`}</button>`}</div>`;
   }).join('') + (facLv('well') ? `<button class="choice primary" data-v="wish" ${wishOk ? '' : 'disabled'}>${wishOk ? '向許願池許願' : '今天已經許過願了'}</button>` : '') +
-    `<p class="hint">用金庫的金幣捐款建造；蓋好的設施會出現在小鎮廣場</p><button class="choice back" data-v="view:hub">◀ 返回</button>`;
+    `<p class="hint">用金庫的金幣捐款建造；蓋好的設施會出現在小鎮下方的新開發區（往下滑），升到 3 級會變成豪華版</p><button class="choice back" data-v="view:hub">◀ 返回</button>`;
 }
 function doWish() {
   if (!facLv('well') || meta.wishDay === today()) return;
@@ -4059,10 +4095,9 @@ function hubHtml() {
   const canForge = Object.keys(EQUIP).some(k => unlocked(k) ? forgeLv(k) < FORGE_MAX && haveFor(forgeCost(k)) : haveFor(EQUIP[k].unlock));
   const B = (cls, v, spot, label, on) => `<button class="bld ${cls}" data-v="${v}" aria-label="${label}">${dot(on)}</button>`;
   // 冒險者小鎮：點建築直接進去；角色站在廣場，點角色本人進角色頁
-  return `<div class="town">${townFx()}
+  return `<div class="town-scroll"><div class="town">${townFx()}<div class="town-more" aria-hidden="true">▼</div>
     ${B('b-gate', 'go', 'gate', '出發')}
     ${XMAS ? B('b-tree', 'view:xmas:quest', 'tree', '聖誕樹：任務和活動商店', xqToday().ids.some(id => !xqToday().done[id]) || XSHOP.some(xshopOk)) : ''}
-    ${Object.entries(FACILITIES).filter(([id]) => facLv(id)).map(([id, f]) => `<button class="fac" data-v="view:build" aria-label="${f.name}" style="left:${f.x}%;top:${f.y}%"><img src="${sprUrl(f.icon)}" alt=""></button>`).join('')}
     ${B('b-summon', 'view:summon', 'summon', '召喚神殿', G.tickets >= 1)}
     ${B('b-boutique', 'view:boutique', 'boutique', '服裝店', G.tickets >= 1)}
     ${B('b-forge', 'view:forge', 'forge', '鐵匠鋪', canForge)}
@@ -4071,7 +4106,7 @@ function hubHtml() {
     ${B('b-library', 'view:codex', 'library', '圖書館')}
     ${B('b-post', 'view:login', 'post', '郵筒', canClaim())}
     ${charStars(id) >= 5 ? `<img class="town-aura" src="${animUrl('aura-awaken')}" alt="">` : ''}${meta.pet && petLv(meta.pet) ? `<img class="town-pet" src="${animUrl('pet-' + meta.pet)}" alt="">` : ''}<button class="town-hero" id="townHero" data-v="view:chars" aria-label="${CHARS[id].name}：角色與服裝" style="left:50%;top:88%;width:26%"><img src="${animUrl(heroSpr(id))}" alt="">${said ? `<span class="town-say">${said}</span>` : ''}</button>
-  </div>
+  </div>${districtHtml()}</div>
   <div class="town-top">${vaultChip()}${gemChip()}${XMAS ? snowChip() : ''}<button class="snd-mini" data-v="view:pets" aria-label="寵物小屋"><img src="${sprUrl((meta.eggs || []).some(e => !e.left) ? 'pet-egg-crack' : 'pet-house')}" alt="" style="width:100%;image-rendering:pixelated"></button><button class="snd-mini" data-v="view:build" aria-label="小鎮發展"><img src="${sprUrl('ui-build')}" alt="" style="width:100%;image-rendering:pixelated"></button><button class="snd-mini" data-v="snd" aria-label="聲音">${sndIcon(sndMode())}</button></div>`;
 }
 
@@ -4144,7 +4179,7 @@ async function camp() {
   store.del('fd.run');
   maybeTownTalk();
   activeChallenge = null; RNG = Math.random;
-  atCamp = true; updateMusic(); heartRisk = 0; $('dangerFrame').style.opacity = 0;
+  atCamp = true; updateMusic(); townScrollY = null; heartRisk = 0; $('dangerFrame').style.opacity = 0;
   let view = canClaim() && meta.runs ? 'login' : 'hub', arg = [], challenge = null, tower = null;   // 今天還沒領就先打開簽到（第一次玩先看主畫面）
   for (;;) {
     const html = view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml(arg[0] || 'foe') : view === 'forge' ? forgeHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'daily' ? dailyHtml()
@@ -4155,7 +4190,7 @@ async function camp() {
     $('modal').classList.toggle('campfull', view === 'hub');
     $('modal').classList.toggle('intown', view !== 'hub');
     const shown = modal(`<div class="camp camp-${view}">${html}</div>`);
-    if (view === 'hub') townTips();
+    if (view === 'hub') { initTownScroll(); townTips(); }
     const v = await shown;
     $('modal').classList.remove('campfull', 'intown');
     const [kind, a, b] = v.split(':');
@@ -4175,7 +4210,7 @@ async function camp() {
     if (kind === 'tower') { if (towerOpen(+a)) { tower = +a; break; } continue; }
     if (kind === 'xbuy') { xbuy(a); store.set('fd.meta', meta); continue; }
     if (kind === 'build') { const f = FACILITIES[a], l = facLv(a); if (f && l < 3 && meta.vault >= f.cost[l] && (meta.best || 0) >= (f.floor[l] || 0)) { meta.vault -= f.cost[l]; meta.fac = meta.fac || {}; meta.fac[a] = l + 1; sfx.bank(); buzz([30, 60, 120]); toast(`${f.name} 升到 Lv ${l + 1}！`, 1800); } store.set('fd.meta', meta); continue; }
-    if (kind === 'wish') { doWish(); store.set('fd.meta', meta); continue; }
+    if (kind === 'wish') { doWish(); store.set('fd.meta', meta); if (view !== 'build') view = 'hub'; continue; }
     if (kind === 'story') { $('modal').hidden = true; await storyScene(a, +b); continue; }
     if (kind === 'codexrw') { codexClaim(a, b); store.set('fd.meta', meta); continue; }
     if (kind === 'title') { meta.title = a; store.set('fd.meta', meta); continue; }
