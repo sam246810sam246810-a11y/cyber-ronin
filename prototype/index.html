@@ -232,41 +232,40 @@ button { font-family: var(--font); }
 .fl:disabled { opacity: .45; cursor: default; }
 /* 營地：圍著營火的畫面 */
 .modal.campfull { padding: 0; background: #120a1c; }
-.modal.campfull .sheet { max-width: 480px; height: 100%; max-height: 100%; border: 0; border-image: none; padding: 0 14px max(14px, env(safe-area-inset-bottom, 0px));
-  background: #1d1228 url("ui/camp-bg.webp") top center / 100% auto no-repeat; justify-content: flex-start; }
-.camp-hub { gap: 10px; flex: 1; }
-.camp-hub .hub-icons { margin-top: auto; padding-bottom: 6px; }
-.camp-scene { position: relative; aspect-ratio: 2 / 3; margin: 0 -14px -42%; flex: none; }
-.camp-scene .hub-top { position: absolute; top: 10px; left: 14px; right: 14px; }
-.camp-scene .hub-top h2 { text-shadow: 2px 2px 0 #000; }
-.camp-scene .chip { text-shadow: 2px 2px 0 #000; }
-.sitter { position: absolute; width: 25%; padding: 0; border: 0; background: none; cursor: pointer; transform: translate(-50%, -100%); }
+.modal.campfull .sheet { position: relative; max-width: 480px; height: 100%; max-height: 100%; border: 0; border-image: none; padding: 0; overflow: hidden; background: #160d20; }
+.camp-hub { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; padding: 0 10px max(10px, env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
+/* 背景圖 9:16，用 cover 的方式填滿畫面（窄的手機切掉兩邊，寬的切掉天空），角色位置用背景圖的百分比 */
+.camp-scene { position: absolute; left: 50%; bottom: 0; width: max(100%, calc(100dvh * 9 / 16)); aspect-ratio: 9 / 16; transform: translateX(-50%);
+  background: url("ui/camp-bg.webp") center / 100% 100% no-repeat; image-rendering: pixelated; }
+.camp-top { position: absolute; top: 10px; right: 12px; }
+.camp-top .chip { text-shadow: 2px 2px 0 #000; }
+.camp-buy { position: relative; align-self: center; }
+.sitter { position: absolute; width: var(--sit-w, 24%); padding: 0; border: 0; background: none; cursor: pointer; transform: translate(-50%, -100%); }
 .sitter:focus { outline: none; }
-.sitter:focus-visible img { filter: drop-shadow(0 0 3px var(--gold)); }
-.sitter img { display: block; width: 100%; image-rendering: pixelated; filter: brightness(.8); transition: filter .2s; }
-.sitter.on img { filter: none; animation: sitbob 1.6s steps(2) infinite; }
+.sitter img { display: block; width: 100%; image-rendering: pixelated; filter: brightness(.78); transition: filter .2s; }
+.sitter.on img { filter: drop-shadow(0 0 4px rgba(255, 210, 120, .7)); }
 .sitter.locked img { filter: brightness(0) drop-shadow(0 0 2px rgba(255, 200, 120, .5)); opacity: .75; }
-.sitter.s-ronin   { left: 21%; top: 47%; }
-.sitter.s-thief   { left: 52%; top: 40%; }
-.sitter.s-gambler { left: 82%; top: 46%; }
-.sitter .pick { position: absolute; left: 50%; top: -14%; width: 0; height: 0; margin-left: -9px; border: 9px solid transparent; border-top: 12px solid var(--gold); filter: drop-shadow(0 2px 0 #000); animation: pickbob .8s steps(2) infinite; }
-@keyframes sitbob { 50% { transform: translateY(-2px); } }
-@keyframes pickbob { 50% { transform: translateY(-5px); } }
-.fire-glow { position: absolute; left: 46%; top: 42%; width: 46%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, rgba(255, 170, 60, .35), rgba(255, 120, 30, .12) 45%, transparent 70%); mix-blend-mode: screen; animation: fireglow 1.2s steps(3) infinite alternate; }
+.sitter .plate { position: absolute; left: 50%; bottom: 4%; transform: translate(-50%, 50%); padding: 1px 8px; font-weight: normal; font-size: 13px; color: var(--gold); white-space: nowrap;
+  background: rgba(20, 10, 30, .85); box-shadow: inset 0 0 0 2px var(--gold-dk); }
+.fire-glow { position: absolute; width: 42%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 170, 60, .32), rgba(255, 120, 30, .1) 45%, transparent 70%); mix-blend-mode: screen; animation: fireglow 1.2s steps(3) infinite alternate; }
 @keyframes fireglow { 0% { opacity: .7; transform: translate(-50%, -50%) scale(.95); } 100% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } }
-/* 點背景的地城大門出發 */
-.door-go { position: absolute; left: 66%; top: 11%; width: 27%; height: 17%; padding: 0; border: 0; cursor: pointer; border-radius: 45% 45% 6% 6%;
-  background: radial-gradient(ellipse at 50% 70%, rgba(255, 190, 90, .35), transparent 70%); animation: doorglow 1.4s steps(3) infinite alternate; }
-.door-go span { position: absolute; left: 50%; top: -6px; transform: translate(-50%, -100%); padding: 2px 8px; font-size: 15px; color: #fff; white-space: nowrap;
-  background: var(--danger, #c03030); box-shadow: inset 0 0 0 2px var(--ink, #1a0f24), 0 2px 0 #000; animation: pickbob .8s steps(2) infinite; }
-.door-go:disabled { cursor: default; animation: none; background: none; }
-.door-go:disabled span { background: #555; animation: none; }
+/* 大門：門裡透出慢慢呼吸的火光，點了就出發 */
+.door-go { position: absolute; padding: 0; border: 0; cursor: pointer; border-radius: 48% 48% 4% 4%; background: radial-gradient(ellipse at 50% 75%, rgba(255, 190, 100, .55), rgba(255, 140, 40, .15) 55%, transparent 75%);
+  mix-blend-mode: screen; animation: doorbreath 2.6s ease-in-out infinite alternate; }
+.camp-scene { --sit-w: 25%; }
+.sitter.s-ronin   { left: 21%; top: 37.5%; }
+.sitter.s-thief   { left: 51%; top: 32.5%; }
+.sitter.s-gambler { left: 82%; top: 37%; }
+.fire-glow { left: 47.5%; top: 35%; }
+.door-go { left: 64.5%; top: 6%; width: 23%; height: 15%; }
+.door-go:disabled { cursor: default; animation: none; opacity: 0; }
 .door-go:focus { outline: none; }
-@keyframes doorglow { 0% { box-shadow: 0 0 0 0 rgba(255, 190, 90, 0); } 100% { box-shadow: 0 0 18px 4px rgba(255, 190, 90, .45); } }
-.hero-name { position: absolute; left: 14px; right: 14px; top: 60%; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; text-shadow: 2px 2px 0 #000; }
-.hero-name b { font-weight: normal; font-size: 20px; color: var(--gold); }
-.hero-name small { font-size: 12px; color: var(--fg) !important; opacity: .85; }
+.door-go:active { filter: brightness(1.6); }
+@keyframes doorbreath { from { opacity: .35; } to { opacity: 1; } }
+.camp-hub .hub-icons { grid-template-columns: repeat(4, 1fr); padding: 8px 4px 4px; background: rgba(16, 8, 26, .78); box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--gold-dk); position: relative; }
+.camp-hub .hub-btn img, .camp-hub .hub-btn svg { width: 40px !important; height: 40px !important; }
+.camp-hub .hub-btn span { font-size: 11px; }
 .hub-icons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .hub-btn { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; color: var(--fg); font-size: 12px; cursor: pointer; padding: 4px 0; }
 .hub-btn img { width: 48px; height: 48px; }
@@ -2908,18 +2907,16 @@ function hubHtml() {
   const id = meta.char, c = CHARS[id], own = meta.chars.includes(id);
   const got = Object.keys(MYTHS).filter(k => meta.codex[k]).length;
   const canUp = Object.entries(UPGRADES).some(([k, u]) => lvl(k) < u.costs.length && meta.vault >= u.costs[lvl(k)]);
-  // 營火畫面：三個角色圍著火坐，點一下選角色；還沒解鎖的是剪影
+  // 營火畫面：三個角色圍著火坐，點一下選角色；還沒解鎖的是剪影；點背景的大門出發
   let h = `<div class="camp-scene">
-    <div class="hub-top"><h2>營地</h2>${vaultChip()}</div>
     <i class="fire-glow"></i>
-    <button class="door-go" data-v="go" ${own ? '' : 'disabled'} aria-label="出發"><span class="px-text">${own ? '出發' : '先解鎖'}</span></button>
+    <button class="door-go" data-v="go" ${own ? '' : 'disabled'} aria-label="出發"></button>
     ${CHAR_IDS.map(k => { const have = meta.chars.includes(k), on = k === id;
       return `<button class="sitter s-${k} ${on ? 'on' : ''} ${have ? '' : 'locked'}" data-v="${on ? 'info:char' : 'char:' + k}" aria-label="${CHARS[k].name}${have ? '' : '（未解鎖）'}">
-        <img src="${sprUrl('sit-' + k)}" style="${have && on ? 'filter:' + skinFilter() : ''}" alt="">${on ? '<i class="pick"></i>' : ''}</button>`; }).join('')}
-    <div class="hero-name"><b>${c.name}</b><small>${c.desc}</small></div>
-  </div>`;
-  if (!meta.runs) h += `<p class="hint">點後面的大門出發。翻牌賺錢，量表越高越容易崩塌，見好就按 🏃 撤離！</p>`;
-  if (!own) h += `<button class="choice buy" data-v="buychar:${id}" ${meta.vault < c.cost ? 'disabled' : ''}>解鎖 <img class="ic" src="${sprUrl('ui-coin')}" alt="">${c.cost}</button>`;
+        <img src="${sprUrl('sit-' + k)}" style="${have && on ? 'filter:' + skinFilter() : ''}" alt="">${on ? `<b class="plate">${CHARS[k].name}</b>` : ''}</button>`; }).join('')}
+  </div>
+  <div class="camp-top">${vaultChip()}</div>`;
+  if (!own) h += `<button class="choice buy camp-buy" data-v="buychar:${id}" ${meta.vault < c.cost ? 'disabled' : ''}>解鎖${c.name} <img class="ic" src="${sprUrl('ui-coin')}" alt="">${c.cost}</button>`;
   // 功能圖示
   h += `<div class="hub-icons">
     <button class="hub-btn" data-v="view:upg"><img src="${sprUrl('ev-market')}" alt=""><span>升級</span>${canUp ? '<i class="dot"></i>' : ''}</button>
@@ -2928,8 +2925,8 @@ function hubHtml() {
     <button class="hub-btn" data-v="view:login"><img src="${sprUrl('login-calendar')}" alt=""><span>簽到</span>${canClaim() ? '<i class="dot"></i>' : ''}</button>
     <button class="hub-btn" data-v="view:daily"><img src="${sprUrl('ui-daily')}" alt=""><span>挑戰</span>${dailyDone() ? '' : '<i class="dot"></i>'}</button>
     <button class="hub-btn" data-v="view:ach"><img src="${sprUrl('ui-trophy')}" alt=""><span>成就</span></button>
-    <button class="hub-btn snd" data-v="snd">${sndIcon(sndMode())}<span>${{ all: '聲音', sfx: '只有音效', off: '靜音' }[sndMode()]}</span></button>
-    <button class="hub-btn" data-v="view:codex"><img src="${sprUrl('relic-allSeeing')}" alt=""><span>圖鑑 ${got}/${Object.keys(MYTHS).length}</span></button>
+    <button class="hub-btn snd" data-v="snd">${sndIcon(sndMode())}<span>聲音</span></button>
+    <button class="hub-btn" data-v="view:codex"><img src="${sprUrl('relic-allSeeing')}" alt=""><span>圖鑑</span></button>
   </div>`;
   return h;
 }
