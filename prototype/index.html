@@ -60,10 +60,10 @@ button { font-family: var(--font); }
 .meterbox .risk { position: absolute; right: 1%; top: -4%; z-index: 4; font-size: 20px; color: var(--fg); }
 .meterbox .risk.hot { color: var(--danger); }
 .meterbox .mnum { position: absolute; left: 1%; top: -4%; z-index: 4; font-size: 14px; color: var(--muted); }
-.meterbox .burst { position: absolute; right: -3%; top: 25%; width: 16%; aspect-ratio: 1; z-index: 0; pointer-events: none; opacity: 0;
-  background: radial-gradient(circle, rgba(255, 60, 40, .9) 0 18%, rgba(255, 40, 30, .35) 40%, transparent 70%); }
+.meterbox .burst { position: absolute; right: -6%; top: -10%; width: 22%; aspect-ratio: 1; z-index: 0; pointer-events: none; opacity: 0;
+  background: url(fx/v-danger.webp) center / contain no-repeat; }
 .meterbox.danger .burst { animation: burst .9s steps(3) infinite; }
-@keyframes burst { 0%, 100% { opacity: .5; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.15); } }
+@keyframes burst { 0%, 100% { opacity: .8; } 50% { opacity: 1; } }
 
 /* ---- 狀態列（只用圖示和數字） ---- */
 .stats .combo { color: var(--r-legend, #f0c040); }
@@ -133,7 +133,12 @@ button { font-family: var(--font); }
 
 /* ---- 開獎卡 ---- */
 .reveal { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 5; }
-.reveal .card { text-align: center; min-width: 170px; max-width: 86%; padding: 2px 6px; transform: scale(.4); opacity: 0; transition: transform .16s steps(3), opacity .16s steps(3); }
+/* 9.x 地城特效：Higgsfield 動態圖，蓋在格子／盤面上，不擋點擊 */
+.vfx { position: fixed; z-index: 6; pointer-events: none; transform: translate(-50%, -50%); image-rendering: pixelated; }
+.vfx.board-wide { transform: none; object-fit: cover; }
+.reveal .rv-glow { position: absolute; left: 50%; top: 50%; width: min(120vw, 520px); transform: translate(-50%, -50%) scale(.4); opacity: 0; pointer-events: none; image-rendering: pixelated; transition: transform .25s steps(4), opacity .2s steps(3); }
+.reveal.show .rv-glow { transform: translate(-50%, -50%) scale(1); opacity: .9; }
+.reveal .card { position: relative; text-align: center; min-width: 170px; max-width: 86%; padding: 2px 6px; transform: scale(.4); opacity: 0; transition: transform .16s steps(3), opacity .16s steps(3); }
 .reveal.show .card { transform: scale(1); opacity: 1; }
 .reveal .icon { min-height: 64px; }
 .reveal .icon img { width: 72px; height: 72px; display: block; margin: 0 auto; }
@@ -1288,11 +1293,28 @@ function rollMat(chance, id) {                                    // 機率掉�
 let R, F, busy = false, peekMode = false, tileMult = 1, gainMult = 1, hist = [];
 // 8.14 動畫：記住哪一格正在播哪個動畫，畫面重繪時接著播
 const fx = {};
-function fxSet(k, name, dur) { fx[k] = { name, start: performance.now(), dur }; setTimeout(() => { if (fx[k] && fx[k].name === name) delete fx[k]; }, dur); }
+function fxSet(k, name, dur) { if (name === 'hit') setTimeout(() => vfxAt('hit', k === 'hero' ? 'hero' : k, 1.4), 30); fx[k] = { name, start: performance.now(), dur }; setTimeout(() => { if (fx[k] && fx[k].name === name) delete fx[k]; }, dur); }
 function fxAttr(k) {
   const f = fx[k]; if (!f) return { cls: '', delay: '' };
   return { cls: ' ' + f.name, delay: `animation-delay:${-Math.round(performance.now() - f.start)}ms;` };
 }
+// 地城特效：在某一格（或主角、整個盤面）上播一次 Higgsfield 的動態圖
+const VFX_MS = { common: 480, rare: 480, epic: 480, legend: 560, mythic: 560, hit: 480, heal: 640, coin: 560, boom: 640, collapse: 720, portal: 1100 };
+let vfxN = 0;
+function vfxAt(name, where, size = 1.6) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const board = $('board'); if (!board) return;
+  let el = where === 'board' ? board : where === 'hero' ? board.querySelector('.hero-spr') : board.querySelector(`[data-k="${where}"] .hex`);
+  if (!el) return;
+  const r = el.getBoundingClientRect(), img = document.createElement('img');
+  img.className = 'vfx' + (where === 'board' ? ' board-wide' : '');
+  img.src = `fx/v-${name}.webp?${++vfxN}`; img.alt = '';
+  if (where === 'board') Object.assign(img.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+  else { const w = Math.max(r.width, r.height) * size; Object.assign(img.style, { left: r.left + r.width / 2 + 'px', top: r.top + r.height / 2 + 'px', width: w + 'px' }); }
+  document.body.appendChild(img);
+  setTimeout(() => img.remove(), VFX_MS[name] || 600);
+}
+let lastTile = null, busyHealSkip = false;
 async function boardFx(name, ms) { const b = $('board'); b.classList.add(name); await sleep(ms); }
 let meta = Object.assign({ vault: 0, best: 0, runs: 0, up: {}, chars: ['ronin'], char: 'ronin', bossBeat: 0, shortcuts: [1], startFloor: 1, flags: {}, codex: {}, mats: {}, blueprints: [] }, store.get('fd.meta') || {});
 
@@ -1306,6 +1328,7 @@ function newRun(challenge = null) {
   const maxHp = D && D.def.hpCap ? D.def.hpCap : MAX_HP + lvl('hp') + (ch0 === 'paladin' ? (star0 >= 3 ? 6 : 4) : 0) + (wear0 ? (OUTFIT_FX[OUTFITS[ch0].r].maxHp || 0) : 0);
   R = { challenge, floor: 1, hp: maxHp, maxHp, char: ch0, outfit: wear0, stars: star0, skillUses: 0, carried: 0, bag: [], relics: {}, legend: null, eventBonus: 0, banked: 0, mythics: [], events: 0, hourglassUsed: false, heartUsed: false, valor: 0, mats: {}, gear: {} };
   for (let i = 0; i < Math.floor((lvl('supply') + 2) / 3); i++) R.bag.push(randomItem());
+  window._lastHp = null; lastTile = null;
   newFloor();
 }
 function newFloor() {
@@ -1724,6 +1747,8 @@ function render() {
   const Z = ZONES[zoneOf(f)];
   document.documentElement.dataset.zone = zoneOf(f);
   $('floorTag').textContent = `${Z.icon} ${Z.name}` + (f > 1 ? `｜寶物 +${Math.round(FLOOR_MULT * (f - 1) * 100)}%` : '');
+  if (window._lastHp != null && R.hp > window._lastHp && !busyHealSkip) setTimeout(() => vfxAt('heal', 'hero', 1.5), 40);
+  window._lastHp = R.hp;
   $('hp').textContent = R.hp;
   $('hpMax').textContent = R.maxHp;
   $('matImg').src = sprUrl('mat-' + ZONE_MAT[zoneOf(R.floor)]);
@@ -1812,6 +1837,13 @@ function toast(msg, ms = 1800) {
 async function showReveal(icon, label, sub, cls, ms) {
   const el = $('reveal'), card = el.querySelector('.card');
   card.className = 'card pxpanel ' + (cls || '');
+  const tier = { '': 'common', rare: 'rare', epic: 'epic', legend: 'legend', mythic: 'mythic' }[cls || ''];
+  if (tier && lastTile) vfxAt(tier, lastTile, tier === 'legend' || tier === 'mythic' ? 2.6 : 2);
+  if (/[+＋]\s*\d/.test(label) && tier) setTimeout(() => lastTile && vfxAt('coin', lastTile, 1.6), 120);
+  let glow = el.querySelector('.rv-glow');
+  if (!glow) { glow = document.createElement('img'); glow.className = 'rv-glow'; glow.alt = ''; el.insertBefore(glow, card); }
+  glow.hidden = !(cls === 'epic' || cls === 'legend' || cls === 'mythic');
+  if (!glow.hidden) glow.src = `fx/v-${cls}.webp?${++vfxN}`;
   card.querySelector('.icon').innerHTML = iconHtml(icon);
   card.querySelector('.label').textContent = label;
   card.querySelector('.sub').textContent = sub || '';
@@ -2598,7 +2630,7 @@ async function flip(k) {
 // 翻開一格並結算。回傳 false 表示這局已經結束（崩塌或倒下）。
 async function openTile(t, primary) {
   const before = F.meter, type0 = t.type;
-  t.open = true; F.flips++;
+  t.open = true; F.flips++; lastTile = key(t.q, t.r);
   fxSet(key(t.q, t.r), 'flipin', 450); render(); await sleep(primary ? 260 : 200);   // 翻牌動畫，停一下再開獎
   if (t.type === 'mythic') {
     await gainMyth(t);
@@ -3135,6 +3167,7 @@ async function fightBoss(t, k) {
   if (!won) return collapse('你倒在王的面前');
   stat('bosses', 1); unlockAch(F.boss.kind || 'boneKing'); if (R.hp >= hpBefore) unlockAch('flawless');
   fxSet(k, 'hit', 500); render(); sfx.epic(); buzz([80, 60, 200]);
+  vfxAt('boom', k, 3.2); await sleep(380);
   await showReveal(B.icon, `擊敗${B.name}！`, '', 'legend', 1200);
   F.boss.dead = true; F.boss.strength = 0;
   meta.bossBeat = Math.max(meta.bossBeat, R.floor);
@@ -3182,6 +3215,7 @@ async function collapse(reason) {
     await showReveal('🫀', '崩塌之心', `${reason}……你帶著全部戰利品掉到了第 ${R.floor} 層`, 'mythic', 2200);
     newFloor(); tileMult = 1; busy = false; render(); return;
   }
+  vfxAt('collapse', 'board');
   await boardFx('crumble', 700);                                  // 崩塌：格子一塊一塊掉下去
   const heartEnd = hasM('heart') && R.heartUsed;
   const keptFloor = heartEnd ? 0 : Math.round(F.loot * keepFloor()), keptCarried = heartEnd ? 0 : Math.round(R.carried * KEEP_CARRIED);
@@ -3274,7 +3308,8 @@ async function descend() {
     else for (const x of shuffle(Object.values(F.tiles).filter(t => !t.open && !t.known && t.type !== 'mythic')).slice(0, 6)) x.known = true;
     render(); await timeWarpScene(warp);
   }
-  busy = false; $('board').classList.add('enter'); render();
+  busyHealSkip = true; busy = false; $('board').classList.add('enter'); render(); busyHealSkip = false;
+  vfxAt('portal', 'hero', 2.6);
   setTimeout(() => $('board').classList.remove('enter'), 900);
   const notes = {
     4: '從這層起要先找到 🗝️ 鑰匙；有些格子會蓋著 🌫️ 迷霧。',
