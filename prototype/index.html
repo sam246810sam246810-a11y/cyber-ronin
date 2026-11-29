@@ -199,7 +199,11 @@ html[data-zone="neon"] .board .mist { filter: hue-rotate(260deg) saturate(2); op
 .hud[data-eyes="1"] .skull-eyes { opacity: .85; filter: hue-rotate(-18deg) saturate(1.6); }
 .hud[data-eyes="2"] .skull-eyes { opacity: 1; filter: hue-rotate(-42deg) saturate(3.2) brightness(1.15) drop-shadow(0 0 6px #ff2a1a); animation: eyepulse 1.8s ease-in-out infinite; }
 @keyframes eyepulse { 50% { transform: translate(-50%, -50%) scale(1.12); } }
-.skill-btn.bust img#skillImg { transition: none; }
+.skill-btn.bust .bust-frame { position: absolute; left: 0; bottom: 0; width: 100%; overflow: hidden; display: block; filter: drop-shadow(0 0 10px rgba(255, 214, 107, .45)) drop-shadow(0 4px 6px rgba(0, 0, 0, .6)); }
+.skill-btn.bust .bust-frame img#skillImg { position: static; display: block; width: 400%; max-width: none; height: auto; filter: none; transition: none; }
+.skill-btn.bust.awake .bust-frame { filter: drop-shadow(0 0 12px #ffb03a) drop-shadow(0 4px 6px rgba(0, 0, 0, .6)); }
+.skill-btn.bust.arm .bust-frame { filter: drop-shadow(0 0 12px #ffd66b) drop-shadow(0 4px 6px rgba(0, 0, 0, .6)); }
+.skill-btn.bust.used .bust-frame, .skill-btn.bust:disabled .bust-frame { filter: grayscale(.85) brightness(.6) drop-shadow(0 4px 6px rgba(0, 0, 0, .6)); }
 .skill-btn.bust .emo { position: absolute; left: 58%; top: -2%; width: 24%; height: auto; opacity: 0; transform: scale(.4); transition: opacity .2s, transform .25s cubic-bezier(.2, 1.6, .4, 1); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); }
 .skill-btn.bust .emo.on { opacity: 1; transform: scale(1); }
 .spr.pet-spr { transform-box: fill-box; transform-origin: center bottom; }
@@ -937,7 +941,6 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
   <div class="meterbox" id="meterbox">
     <div class="burst"></div>
     <div class="mtrack"><div class="safe" id="safeBar"></div><div class="fill" id="fill"></div><div class="greed" id="greedMark"></div></div>
-    <img class="mframe" src="ui/meter.png" alt="">
     <span class="mnum px-text"><b id="meterNo">0</b>%</span>
     <span id="risk" class="risk px-text">0%</span><img class="risk-ic" src="sprites/boss-boneKing.png" alt="崩塌機率">
   </div>
@@ -969,7 +972,7 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
     <div class="reveal" id="reveal"><div class="card pxpanel"><div class="icon"></div><div class="label px-text"></div><div class="sub"></div></div></div>
   </div>
   <div class="tray">
-    <button class="skill-btn bust" id="btnSkill" aria-label="專屬技能"><img id="skillImg" src="ui/bust-ronin.webp" alt=""><img class="emo" id="emoIc" alt="" aria-hidden="true"><small class="px-text">技能</small></button>
+    <button class="skill-btn bust" id="btnSkill" aria-label="專屬技能"><span class="bust-frame" id="bustFrame"><img id="skillImg" src="ui/bustx-ronin.webp" alt=""></span><img class="emo" id="emoIc" alt="" aria-hidden="true"><small class="px-text">技能</small></button>
     <button class="relics" id="relics" aria-label="查看遺物"></button>
     <div class="bag" id="bag"></div>
   </div>
@@ -3034,11 +3037,13 @@ async function skillCutin(id) {
 let exprNow = null, exprT = 0, altarStage = 0;
 function setExpr(kind) { exprNow = kind; clearTimeout(exprT); exprT = setTimeout(() => { exprNow = null; if (R && F) updateBust(shownChance()); }, 1400); if (R && F) updateBust(shownChance()); }
 function updateBust(risk) {
-  const k = exprNow || (risk >= .2 ? 'nervous' : ''), src = 'ui/bust-' + R.char + (k ? '-' + k : '') + '.webp', im = $('skillImg');
+  // 每個角色一張 4 格的圖：平常／受傷／開心／緊張，只顯示其中一格
+  const k = exprNow || (risk >= .2 ? 'nervous' : ''), src = 'ui/bustx-' + R.char + '.webp', im = $('skillImg');
   if (!im.src.endsWith(src)) im.src = src;
+  im.style.transform = `translateX(${-25 * ['', 'hurt', 'happy', 'nervous'].indexOf(k)}%)`;
   const e = $('emoIc'); if (k) { if (!e.src.endsWith('emo-' + k + '.webp')) e.src = 'ui/emo-' + k + '.webp'; e.classList.add('on'); } else e.classList.remove('on');
 }
-function preloadBusts() { for (const k of ['', '-hurt', '-happy', '-nervous']) new Image().src = 'ui/bust-' + R.char + k + '.webp'; }
+function preloadBusts() { new Image().src = 'ui/bustx-' + R.char + '.webp'; }
 // 2A 量表很高時，祭壇邊緣一直掉小碎石
 setInterval(() => {
   if (altarStage < 2 || atCamp || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
