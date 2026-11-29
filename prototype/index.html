@@ -269,24 +269,25 @@ button { font-family: var(--font); }
 @keyframes petalfall { 0% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(calc(var(--dx) * .5), 50vh) rotate(260deg); } 100% { transform: translate(var(--dx), 105vh) rotate(540deg); } }
 .town-fx .fly { position: absolute; width: .9%; aspect-ratio: 1; border-radius: 50%; background: #fff4a0; box-shadow: 0 0 6px 2px rgba(255, 240, 120, .8); animation: firefly ease-in-out infinite alternate; }
 @keyframes firefly { 0% { transform: translate(0, 0); opacity: .2; } 50% { opacity: 1; } 100% { transform: translate(3vw, -3vh); opacity: .3; } }
-.npc { position: absolute; left: 14%; transform: translate(-50%, -100%); animation: npcwalk linear infinite; }
-.npc img { display: block; width: 100%; image-rendering: pixelated; animation: npcflip linear infinite; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .3)); }
-@keyframes npcwalk { 0% { left: 14%; } 50% { left: 86%; } 100% { left: 14%; } }
-@keyframes npcflip { 0%, 49.9% { transform: scaleX(1); } 50%, 100% { transform: scaleX(-1); } }
-.town-hero { position: absolute; left: 50%; top: 88%; width: 26%; z-index: 2; padding: 0; border: 0; background: none; cursor: pointer; transform: translate(-50%, -100%); }
+.npc { position: absolute; transform: translate(-50%, -100%); animation: npcbreath 2.4s steps(2) infinite; }
+.npc img { display: block; width: 100%; image-rendering: pixelated; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .3)); }
+@keyframes npcbreath { 50% { transform: translate(-50%, calc(-100% - 2px)); } }
+.town-hero.walking img { animation: hop .28s steps(2) infinite; }
+.town-hero { position: absolute; z-index: 2; padding: 0; border: 0; background: none; cursor: pointer; transform: translate(-50%, -100%); }
 .town-hero img { display: block; width: 100%; image-rendering: pixelated; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .35)); }
 .town-hero .plate { position: absolute; left: 50%; bottom: -4px; transform: translate(-50%, 100%); padding: 1px 8px; font-weight: normal; font-size: 13px; color: var(--gold); white-space: nowrap; background: rgba(20, 10, 30, .85); box-shadow: inset 0 0 0 2px var(--gold-dk); }
 .town-hero .plate.r-mythic { color: var(--r-mythic); } .town-hero .plate.r-legend { color: var(--r-legend); } .town-hero .plate.r-epic { color: var(--r-epic); } .town-hero .plate.r-rare { color: var(--r-rare); }
 /* 抽獎、角色 */
 .banner { display: flex; height: 190px; justify-content: center; gap: 4px; overflow: hidden; background: radial-gradient(ellipse at 50% 60%, #4a2a70, #1a0f28 70%); box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--r-mythic); }
-.banner img { height: 100%; width: auto; object-fit: cover; image-rendering: pixelated; }
-.banner.outfits img { height: 70%; align-self: center; }
+.banner img { flex: 1 1 0; min-width: 0; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.banner.outfits { padding: 8px 4px; box-sizing: border-box; }
 .summon-fx { position: relative; height: 320px; display: flex; align-items: center; justify-content: center; }
 .summon-fx img { width: 120px; image-rendering: pixelated; animation: crank .2s steps(2) infinite; z-index: 1; }
 .summon-fx i { position: absolute; inset: 0 30%; background: linear-gradient(to top, transparent, var(--beam, #aaa), transparent); opacity: .7; animation: beam 1s ease-in-out infinite alternate; }
 .summon-fx.r-rare { --beam: var(--r-rare); } .summon-fx.r-epic { --beam: var(--r-epic); } .summon-fx.r-legend { --beam: var(--r-legend); } .summon-fx.r-mythic { --beam: var(--r-mythic); }
 @keyframes beam { from { transform: scaleX(.6); } to { transform: scaleX(1.2); } }
-.splash { width: 100%; max-height: 300px; object-fit: contain; image-rendering: pixelated; }
+.splash { width: 100%; max-height: min(300px, 34vh); object-fit: contain; image-rendering: pixelated; flex: none; }
+.char-info .hero-big { width: min(160px, 22vh) !important; height: min(160px, 22vh) !important; flex: none; }
 .hero-big { width: 160px !important; height: 160px !important; image-rendering: pixelated; }
 .char-info { align-items: center; text-align: center; }
 .fit-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px; box-sizing: border-box; background: #2e1c42; box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--gold-dk); text-align: left; }
@@ -621,9 +622,6 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 .town-say { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); width: max-content; max-width: 220px; padding: 6px 10px; font-size: 13px; color: #2a1840; background: #fff8e8;
   box-shadow: 0 0 0 2px #2a1840, 0 3px 0 2px #2a1840; animation: tutin .25s steps(3); white-space: normal; }
 .town-say::after { content: ''; position: absolute; left: 50%; top: 100%; margin-left: -6px; border: 6px solid transparent; border-top-color: #fff8e8; }
-.town-plate { position: absolute; z-index: 4; left: 64%; top: 80%; width: 44px; height: 44px; padding: 4px; border: 0; border-radius: 50%; background: rgba(20, 10, 30, .8); box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--gold-dk); cursor: pointer; }
-.town-plate img { width: 100%; height: 100%; image-rendering: pixelated; }
-.town-plate small { color: #ff7fa8; font-size: 11px; }
 .skill-btn { position: relative; width: 46px; height: 46px; flex: none; padding: 0; border: 0; border-radius: 50%; overflow: hidden; cursor: pointer; background: #2a1840;
   box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--gold), 0 0 12px rgba(255, 210, 90, .6); animation: skillglow 1.4s ease-in-out infinite alternate; }
 .skill-btn img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; image-rendering: pixelated; }
@@ -1773,8 +1771,13 @@ async function showReveal(icon, label, sub, cls, ms) {
 function modal(html) {
   $('sheet').innerHTML = pixify(html); $('modal').hidden = false;
   return new Promise(res => {
-    $('sheet').onclick = e => { const b = e.target.closest('[data-v]'); if (b && !b.disabled) { $('modal').hidden = true; res(b.dataset.v); } };
-    setTimeout(() => { const b = $('sheet').querySelector('[data-v]'); b && b.focus(); }, 30);
+    $('sheet').onclick = async e => {
+      const b = e.target.closest('[data-v]'); if (!b || b.disabled || townWalking) return;
+      if (b.dataset.walk) await heroWalkTo(b.dataset.walk);
+      $('modal').hidden = true; res(b.dataset.v);
+    };
+    $('sheet').scrollTop = 0;
+    setTimeout(() => { const b = $('sheet').querySelector('[data-v]'); b && b.focus({ preventScroll: true }); }, 30);
   });
 }
 function shakeBoard() { const b = $('board'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
@@ -2443,11 +2446,10 @@ async function runTips() {
 async function townTips() {
   if ((meta.tut || {}).off) return;
   await sleep(250);
-  if (!meta.runs) return tip('gate', '.b-gate', '歡迎來到冒險者小鎮！點最上面的傳送門就能進地城。');
+  if (!meta.runs) return tip('gate', '.b-gate', '歡迎來到冒險者小鎮！點哪棟建築，角色就會走過去。點最上面的傳送門就能進地城。');
   await tip('summon', '.b-summon', '地城裡撿到的 💜 扭蛋幣，可以在召喚神殿抽新角色。');
   await tip('dojo', '.b-dojo', '帶回來的金幣拿去訓練所升級。爬得越深，能練得越高。');
-  await tip('hero', '.town-hero', '點你的角色可以聊天，每天第一次聊會增加好感度。');
-  await tip('plate', '.town-plate', '點衣架可以換角色、換服裝、送禮物。');
+  await tip('hero', '.town-hero', '點你的角色可以換角色、換服裝、送禮物。');
 }
 
 // ============ 翻牌 ============
@@ -3349,7 +3351,7 @@ const pityLine = k => Object.entries(POOLS[k].pity).map(([r, n]) => `再 ${n - (
 function poolHtml(k) {
   const G = gachaState(), chars = k === 'chars';
   const stage = chars ? `<div class="banner"><img src="ui/splash-kitsune.webp" alt=""><img src="ui/splash-witch.webp" alt=""><img src="ui/splash-sakura.webp" alt=""></div>`
-    : `<div class="banner outfits">${['kitsune', 'witch', 'sakura', 'astrologer', 'dragoon'].map(id => `<img src="${sprUrl('fit-' + id)}" alt="">`).join('')}</div>`;
+    : `<div class="banner outfits">${['witch', 'sakura', 'kitsune'].map(id => `<img src="${animUrl('fit-' + id)}" alt="">`).join('')}</div>`;
   return `<div class="hub-top"><h2>${POOLS[k].name}</h2>${gemChip()}</div>${stage}
     <p class="hint">${pityLine(k)}</p>
     <div class="gacha-btns">
@@ -3445,8 +3447,8 @@ const TOWN_GLOWS = [
   [5, 72, 7, '255,210,120', 1.7], [95, 72, 7, '255,210,120', 2.1], [7, 86, 8, '255,210,120', 1.9], [93, 86, 8, '255,210,120', 1.5],
   [41, 17, 5, '255,170,60', .9], [50, 16, 5, '255,170,60', 1.2], [64, 16, 5, '255,170,60', 1], [73, 17, 5, '255,170,60', 1.3],
 ];
-const TOWN_NPCS = [   // 圖、走路的高度（腳的位置）、走完一趟的秒數、起始延遲、大小
-  ['npc-merchant', 81, 26, 0, 17], ['npc-kid', 96, 19, -7, 15], ['npc-wizard', 83, 34, -20, 18], ['npc-cat', 93, 15, -4, 10],
+const TOWN_NPCS = [   // 圖、x、腳的位置 y、寬度、是否面向左
+  ['npc-merchant', 17, 81, 15, false], ['npc-wizard', 84, 81, 16, true], ['npc-kid', 30, 96, 13, false], ['npc-cat', 70, 95, 10, true],
 ];
 function townFx() {
   const r = (a, b) => (a + Math.random() * (b - a)).toFixed(2);
@@ -3455,7 +3457,7 @@ function townFx() {
     ${TOWN_GLOWS.map(([x, y, w, c, d]) => `<i class="glow" style="left:${x}%;top:${y}%;width:${w}%;--c:${c};animation-duration:${d}s"></i>`).join('')}
     ${Array.from({ length: 12 }, () => `<i class="petal" style="left:${r(-5, 95)}%;animation-delay:-${r(0, 12)}s;animation-duration:${r(9, 15)}s;--dx:${r(10, 30)}vw"></i>`).join('')}
     ${Array.from({ length: 9 }, () => `<i class="fly" style="left:${r(5, 95)}%;top:${r(60, 98)}%;animation-delay:-${r(0, 6)}s;animation-duration:${r(4, 7)}s"></i>`).join('')}
-    ${TOWN_NPCS.map(([img, y, dur, delay, w]) => `<div class="npc" style="top:${y}%;width:${w}%;z-index:${y > 88 ? 3 : 1};animation-duration:${dur}s;animation-delay:${delay}s"><img src="${animUrl(img)}" alt="" style="animation-duration:${dur}s;animation-delay:${delay}s"></div>`).join('')}
+    ${TOWN_NPCS.map(([img, x, y, w, left], i) => `<div class="npc" style="left:${x}%;top:${y}%;width:${w}%;z-index:${y > 88 ? 3 : 1};animation-delay:-${i * .4}s"><img src="${sprUrl(img)}" alt=""${left ? ' style="transform:scaleX(-1)"' : ''}></div>`).join('')}
   </div>`;
 }
 let talkLine = '';
@@ -3465,21 +3467,63 @@ function hubHtml() {
   const dot = on => on ? '<i class="dot"></i>' : '';
   const canUp = Object.keys(UPGRADES).some(upgReady);
   const canForge = Object.keys(EQUIP).some(k => unlocked(k) ? forgeLv(k) < FORGE_MAX && haveFor(forgeCost(k)) : haveFor(EQUIP[k].unlock));
-  // 冒險者小鎮：每棟建築就是一個功能，點一下進去；角色站在廣場；最上面的傳送門出發
+  const B = (cls, v, spot, label, on) => `<button class="bld ${cls}" data-v="${v}" data-walk="${spot}" aria-label="${label}">${dot(on)}</button>`;
+  const P = TOWN_SPOTS[townPos] || TOWN_SPOTS.plaza;
+  // 冒險者小鎮：點建築，角色會沿著廣場和樓梯走到門口再進去；點角色本人進角色頁
   return `<div class="town">${townFx()}
-    <button class="bld b-gate" data-v="go" aria-label="出發"></button>
-    <button class="bld b-summon" data-v="view:summon" aria-label="召喚神殿">${dot(G.tickets >= 1)}</button>
-    <button class="bld b-boutique" data-v="view:boutique" aria-label="服裝店">${dot(G.tickets >= 1)}</button>
-    <button class="bld b-forge" data-v="view:forge" aria-label="鐵匠鋪">${dot(canForge)}</button>
-    <button class="bld b-dojo" data-v="view:upg" aria-label="訓練所">${dot(canUp)}</button>
-    <button class="bld b-quest" data-v="view:quests" aria-label="任務板">${dot(!dailyDone())}</button>
-    <button class="bld b-library" data-v="view:codex" aria-label="圖書館"></button>
-    <button class="bld b-post" data-v="view:login" aria-label="郵筒">${dot(canClaim())}</button>
-    <button class="town-hero" data-v="talk" aria-label="和${CHARS[id].name}說話"><img src="${animUrl(heroSpr(id))}" alt="">${said ? `<span class="town-say">${said}</span>` : ''}</button>
-    <button class="town-plate" data-v="view:chars" aria-label="角色與服裝"><img src="${sprUrl('ui-outfit')}" alt=""></button>
+    ${B('b-gate', 'go', 'gate', '出發')}
+    ${B('b-summon', 'view:summon', 'summon', '召喚神殿', G.tickets >= 1)}
+    ${B('b-boutique', 'view:boutique', 'boutique', '服裝店', G.tickets >= 1)}
+    ${B('b-forge', 'view:forge', 'forge', '鐵匠鋪', canForge)}
+    ${B('b-dojo', 'view:upg', 'dojo', '訓練所', canUp)}
+    ${B('b-quest', 'view:quests', 'quest', '任務板', !dailyDone())}
+    ${B('b-library', 'view:codex', 'library', '圖書館')}
+    ${B('b-post', 'view:login', 'post', '郵筒', canClaim())}
+    <button class="town-hero" id="townHero" data-v="view:chars" aria-label="${CHARS[id].name}：角色與服裝" style="left:${P[0]}%;top:${P[1]}%;width:${heroW(P[1])}%"><img src="${animUrl(heroSpr(id))}" alt="">${said ? `<span class="town-say">${said}</span>` : ''}</button>
   </div>
   <div class="town-top">${vaultChip()}${gemChip()}<button class="snd-mini" data-v="snd" aria-label="聲音">${sndIcon(sndMode())}</button></div>`;
 }
+// 小鎮的走路地圖：每個地點的腳底位置（背景圖的百分比）；中間的樓梯在 x=50%
+const TOWN_SPOTS = {
+  plaza: [50, 88], quest: [23, 70], library: [74, 70], post: [88, 71], forge: [26, 55], dojo: [71, 55],
+  summon: [27, 37], boutique: [75, 37], gate: [53, 21],
+};
+const STAIR_X = 50;
+let townPos = 'plaza', townWalking = false;
+const heroW = y => (14 + 12 * (y - 21) / (88 - 21)).toFixed(1);     // 越上面越小，看起來比較遠
+function townPath(from, to) {                                       // 先走到樓梯，沿樓梯上下，再走到門口
+  const a = TOWN_SPOTS[from] || TOWN_SPOTS.plaza, b = TOWN_SPOTS[to];
+  const pts = [a];
+  if (Math.abs(a[1] - b[1]) > 3) {
+    if (Math.abs(a[0] - STAIR_X) > 2) pts.push([STAIR_X, a[1]]);
+    pts.push([STAIR_X, b[1]]);
+  }
+  pts.push(b);
+  return pts;
+}
+async function heroWalkTo(spot) {
+  const el = $('townHero');
+  if (!el || townWalking) return;
+  if (spot === townPos || matchMedia('(prefers-reduced-motion: reduce)').matches) { townPos = spot; return; }
+  townWalking = true;
+  const pts = townPath(townPos, spot), img = el.querySelector('img'), say = el.querySelector('.town-say');
+  if (say) say.remove();
+  el.classList.add('walking');
+  for (let k = 1; k < pts.length; k++) {
+    const [x0, y0] = pts[k - 1], [x1, y1] = pts[k];
+    const dist = Math.hypot((x1 - x0) * .9, (y1 - y0) * 1.6), ms = Math.max(180, dist * 28);
+    if (x1 !== x0) img.style.transform = x1 < x0 ? 'scaleX(-1)' : '';
+    const anim = el.animate([{ left: x0 + '%', top: y0 + '%', width: heroW(y0) + '%' }, { left: x1 + '%', top: y1 + '%', width: heroW(y1) + '%' }], { duration: ms, easing: 'linear', fill: 'forwards' });
+    tone(260 + Math.random() * 60, .04, 'square', .02);
+    await anim.finished;
+    Object.assign(el.style, { left: x1 + '%', top: y1 + '%', width: heroW(y1) + '%' });
+    anim.cancel();
+  }
+  el.classList.remove('walking'); img.style.transform = '';
+  townPos = spot; townWalking = false;
+  await sleep(120);
+}
+
 function upgHtml() {
   return `<div class="hub-top"><h2>訓練所</h2>${vaultChip()}</div><div class="grid3">` + Object.entries(UPGRADES).map(([id, u]) => {
     const l = lvl(id), max = upgMax(id);
@@ -3509,8 +3553,16 @@ function infoHtml(kind, id) {
     (known ? `<p>${d.desc}</p><p class="cost">代價：${d.cost}</p>` : `<p class="hint">出現條件：${d.cond}</p>`) +
     `</div><button class="choice back" data-v="view:codex">◀ 返回</button>`;
 }
+function maybeTownTalk() {                                       // 回到小鎮時角色偶爾說一句；每天第一次 +1 好感度
+  const id = meta.char; meta.talked = meta.talked || {};
+  if (meta.talked[id] !== today()) {
+    meta.talked[id] = today(); talkLine = townLine(id);
+    const up = addBond(id, 1); toast(up ? '♥ ' + up : `♥ ${CHARS[id].name}的好感度 +1`, 1800);
+  } else if (Math.random() < .3) talkLine = townLine(id);
+}
 async function camp() {
   store.del('fd.run');
+  townPos = 'plaza'; maybeTownTalk();
   activeChallenge = null; RNG = Math.random;
   atCamp = true; updateMusic();
   let view = canClaim() && meta.runs ? 'login' : 'hub', arg = [], challenge = null;   // 今天還沒領就先打開簽到（第一次玩先看主畫面）
@@ -3526,12 +3578,7 @@ async function camp() {
     $('modal').classList.remove('campfull', 'intown');
     const [kind, a, b] = v.split(':');
     if (kind === 'snd') { cycleSnd(); continue; }
-    if (kind === 'talk') {
-      const id = meta.char; talkLine = townLine(id); tone(700 + Math.random() * 300, .05, 'square', .04);
-      meta.talked = meta.talked || {};
-      if (meta.talked[id] !== today()) { meta.talked[id] = today(); const up = addBond(id, 1); toast(up ? '♥ ' + up : `♥ ${CHARS[id].name}的好感度 +1`, 1800); }
-      view = 'hub'; continue;
-    }
+    if (kind === 'view' && a === 'hub') maybeTownTalk();
     if (kind === 'gift') {
       const [id, m] = [a, b], cost = m === 'essence' ? 1 : 3, pts = m === 'essence' ? 3 : 1;
       if ((meta.mats[m] || 0) >= cost && bondPts(id) < BOND_LV[5]) { meta.mats[m] -= cost; const up = addBond(id, pts); sfx.rare(); toast(up ? '♥ ' + up : `♥ 好感度 +${pts}`, 1800); }
