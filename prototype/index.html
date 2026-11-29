@@ -354,6 +354,30 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 .modchip img { width: 24px; height: 24px; }
 .mod-card .good { color: var(--safe) !important; font-size: 16px !important; }
 .mod-card .cost { font-size: 16px !important; }
+.price { text-align: center; font-size: 20px !important; color: var(--gold) !important; display: flex; justify-content: center; align-items: center; gap: 4px; }
+.price .ic { width: 28px; height: 28px; }
+.pray-bar { position: relative; height: 24px; margin: 6px 8px; background: #6e1a28; box-shadow: 0 0 0 3px var(--ink), 0 0 0 5px var(--gold-dk); }
+.pray-bar .zone { position: absolute; left: 32.5%; width: 35%; top: 0; bottom: 0; background: #2f8a4a; }
+.pray-bar .zone::after { content: ""; position: absolute; left: 42.8%; width: 14.3%; top: 0; bottom: 0; background: #7fe39a; }
+.pray-bar .needle { position: absolute; top: -6px; bottom: -6px; width: 6px; margin-left: -3px; left: 0; background: var(--fg); box-shadow: 0 0 0 2px var(--ink); }
+.choice.hold { touch-action: none; user-select: none; -webkit-user-select: none; }
+.bundles .bundle { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; }
+.bundles .bundle img { width: 52px; height: 52px; }
+.bundles .bundle small { font-size: 11px; }
+.bundles .bundle.picked { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--gold); background: #4a3064; }
+.big-ic.fire-1 { filter: brightness(1.15); } .big-ic.fire-2 { filter: brightness(1.3) drop-shadow(0 0 6px #ff9a3a); } .big-ic.fire-3 { filter: brightness(1.45) drop-shadow(0 0 12px #ff7a1a); }
+.pcard.tarot { border: 0; cursor: pointer; padding: 0; }
+.tarot-face b { font-size: 28px; }
+.tarot-face small { font-size: 11px; text-align: center; padding: 0 4px; }
+.offer { display: flex; justify-content: center; gap: 6px; }
+.offer i { width: 22px; height: 22px; background: #3a2550; box-shadow: 0 0 0 2px var(--ink), inset 0 0 0 2px var(--gold-dk); }
+.offer i.on { background: #e05ad0; box-shadow: 0 0 0 2px var(--ink), 0 0 8px #e05ad0; }
+.cups { position: relative; height: 110px; margin: 8px 12px; }
+.cup { position: absolute; top: 20px; width: 33%; height: 80px; border: 0; background: none; padding: 0; transition: left .3s steps(4); cursor: pointer; }
+.cup i { position: absolute; left: 50%; bottom: 0; width: 56px; height: 64px; margin-left: -28px; background: #b0482a; box-shadow: inset -8px 0 0 #7c2e18, inset 0 6px 0 #d86a44, 0 0 0 3px var(--ink); clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%); transition: transform .3s steps(3); z-index: 2; }
+.cup .ball { position: absolute; left: 50%; bottom: 2px; width: 22px; height: 22px; margin-left: -11px; background: #f4d14a; box-shadow: 0 0 0 3px var(--ink), inset -4px -4px 0 #c79a1a; z-index: 1; }
+.cup:not(.down) i { transform: translateY(-46px); }
+.cup:disabled { cursor: default; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 
@@ -504,7 +528,7 @@ Object.assign(SPRITE, {
   '👁️‍🗨️': 'item-myth-eye', '⏳': 'item-myth-hourglass', '🌀': 'item-myth-rift', '♛': 'item-myth-crown', '🫀': 'item-myth-heart',
   '🎲': 'ev-bet', '🧳': 'ev-merchant', '🕯️': 'ev-altar', '⛲': 'ev-spring', '🎒': 'ev-relic', '🧰': 'ev-cursedChest', '🙏': 'ev-trapped',
   '🪞': 'ev-mirror', '🎡': 'ev-wheel', '🏪': 'ev-market', '🔥': 'ev-campfire', '🧙': 'ev-seer', '🎴': 'ev-highLow', '💎': 'ev-greedShrine',
-  '🪙': 'ev-wishWell', '🏕️': 'ev-camp', '❤️': 'ui-heart', '⚔️': 'ui-swords', '🏃': 'ui-run', '💥': 'chain', '👑': 'boss-boneKing',
+  '🪙': 'ev-wishWell', '🏕️': 'ev-camp', '🥤': 'ev-bet', '❤️': 'ui-heart', '⚔️': 'ui-swords', '🏃': 'ui-run', '💥': 'chain', '👑': 'boss-boneKing',
 });
 const sprUrl = name => `sprites/${name}.png`;
 // 把文字裡的 emoji 換成像素圖示（對話框、提示用）
@@ -1165,7 +1189,7 @@ function showRelicList() {
 // 3.6 事件（權重越高越常出現）
 const EVENT_WEIGHTS = {
   bet: 2, merchant: 1.5, altar: 1.5, spring: 1, relic: 1.5,
-  cursedChest: 1.2, trapped: 1, mirror: 1, wheel: 1.2, market: 1, campfire: 1, seer: 1, highLow: 1.2, greedShrine: .8, wishWell: 1,
+  cursedChest: 1.2, trapped: 1, mirror: 1, wheel: 1.2, market: 1, campfire: 1, seer: 1, highLow: 1.2, greedShrine: .8, wishWell: 1, shell: 1.2,
 };
 const choiceBtns = (opts) => opts.map(([v, label, dis], i) => `<button class="choice${i === 0 ? ' primary' : ''}" data-v="${v}" ${dis ? 'disabled' : ''}>${label}</button>`).join('');
 function randomRelic(rarity) { const pool = relicPool(rarity); return pool.length ? pickOne(pool) : null; }
@@ -1311,8 +1335,169 @@ async function chestGame() {
   else { const val = treasureValue('epic', F.meter); F.loot += val; const ms = await fanfare('epic'); await showReveal('🧰', `詛咒的財寶 +${val}`, '這層的量表漲得更快了', 'epic', ms); }
 }
 
+// 🧳 流浪商人：可以殺價，殺太兇他會走人
+async function merchantGame() {
+  const it = randomItem();
+  let price = lvl('contacts') ? 1 : 2, tries = 0;
+  for (;;) {
+    const angry = [.35, .55, .75][tries] ?? .9;
+    scene(`<h2>🧳 流浪商人</h2><div class="info"><img class="big-ic" src="${sprUrl('item-' + it)}" alt=""><b>${ITEMS[it].name}</b><p class="hint">${ITEMS[it].desc}</p></div>
+      <p class="price">${price ? `<img class="ic" src="${sprUrl('ui-heart')}" alt="">×${price}` : '免費！'}</p>
+      <button class="choice primary" data-v="buy" ${R.hp <= price ? 'disabled' : ''}>${price ? `付 ${price} 血` : '收下'}</button>
+      ${price ? `<button class="choice" data-v="haggle">殺價（${Math.round(angry * 100)}% 他會走人）</button>` : ''}<button class="choice" data-v="n">不要</button>`);
+    const v = await waitTap();
+    if (v === 'n') return closeScene();
+    if (v === 'buy') { R.hp -= price; closeScene(); return gainItem(it); }
+    tries++;
+    if (rnd() < angry) { sfx.bad(); closeScene(); return showReveal('🧳', '「不賣了！」', '商人氣得走了', 'bad', 900); }
+    price--; sfx.rare(); buzz(30);
+  }
+}
+
+// 🕯️ 古老祭壇：按住祈禱，指針在綠色區放開就成功
+async function altarGame() {
+  scene(`<h2>🕯️ 古老祭壇</h2><div class="info"><img class="big-ic" src="${sprUrl('ev-altar')}" alt=""></div>
+    <div class="pray-bar"><div class="zone"></div><div class="needle" id="needle"></div></div>
+    <p class="hint">按住祈禱，指針在綠色區放開：量表 −15%（正中間 −25%）<br>放錯地方：量表 +15%</p>
+    <button class="choice primary hold" id="holdBtn">按住祈禱</button><button class="choice" data-v="n">離開</button>`);
+  const btn = $('holdBtn'), needle = $('needle');
+  const leave = waitTap();
+  const pressed = new Promise(res => { btn.addEventListener('pointerdown', e => { e.preventDefault(); res('hold'); }, { once: true }); });
+  if (await Promise.race([leave, pressed]) === 'n') return closeScene();
+  $('sheet').onclick = null;
+  btn.textContent = '……放開！';
+  let pos = 0, dir = 1, raf, last = performance.now();
+  const speed = 1.4 + rnd() * .6;                                  // 每秒跑過的比例
+  const tick = now => { pos += dir * speed * (now - last) / 1000; last = now; if (pos > 1) { pos = 1; dir = -1; } if (pos < 0) { pos = 0; dir = 1; } needle.style.left = (pos * 100) + '%'; raf = requestAnimationFrame(tick); };
+  raf = requestAnimationFrame(tick);
+  const hum = setInterval(() => tone(220 + pos * 220, .05, 'sine', .04), 120);
+  await new Promise(res => { const up = () => { window.removeEventListener('pointerup', up); res(); }; window.addEventListener('pointerup', up); });
+  cancelAnimationFrame(raf); clearInterval(hum); lockScene();
+  const d = Math.abs(pos - .5);
+  await sleep(300); closeScene();
+  if (d < .05) { reduceMeter(25, floorStart(R.floor)); sfx.epic(); buzz([40, 60, 120]); return showReveal('🕯️', '虔誠！', '量表 −25%', 'epic', 1000); }
+  if (d < .175) { reduceMeter(15, floorStart(R.floor)); sfx.rare(); return showReveal('🕯️', '祭壇回應了', '量表 −15%', 'rare', 900); }
+  F.meter += 15; sfx.bad(); buzz(80); return showReveal('🕯️', '祭壇發怒', '量表 +15%', 'bad', 900);
+}
+
+// ⛲ 湧泉：一口一口喝，每口回 1 血，但泉水隨時可能變渾
+async function springGame() {
+  let sips = 0, healed = 0;
+  for (;;) {
+    const risk = [0, .2, .35, .5, .65][sips] ?? .8;
+    scene(`<h2>⛲ 湧泉</h2><div class="info"><img class="big-ic" src="${sprUrl('ev-spring')}" alt=""></div>
+      <p class="hint">${healed ? `已經回了 ${healed} 血。` : ''}再喝一口回 1 血${risk ? `，但有 ${Math.round(risk * 100)}% 泉水變渾（量表 +6%，不能再喝）` : ''}</p>
+      <button class="choice primary" data-v="sip" ${R.hp >= R.maxHp ? 'disabled' : ''}>喝一口</button><button class="choice" data-v="n">${healed ? '夠了' : '離開'}</button>`);
+    if (await waitTap() === 'n') return closeScene();
+    sips++;
+    if (rnd() < risk) { F.meter += 6; sfx.bad(); closeScene(); return showReveal('⛲', '泉水變渾了', `回了 ${healed} 血｜量表 +6%`, 'bad', 900); }
+    R.hp = Math.min(R.maxHp, R.hp + 1); healed++; tone(500 + healed * 80, .1, 'sine', .07); render();
+    if (R.hp >= R.maxHp) { closeScene(); return showReveal('⛲', '喝飽了', `回了 ${healed} 血`, 'rare', 800); }
+  }
+}
+
+// 🎒 旅人的遺物：三個包袱選一個
+async function bundleGame() {
+  const items = [randomItem(), randomItem(), randomItem()];
+  scene(`<h2>🎒 旅人的遺物</h2><p class="hint">三個包袱，只能帶走一個</p><div class="row3 bundles">${items.map((_, i) =>
+    `<button class="choice bundle" data-v="${i}"><img src="${sprUrl('ev-relic')}" alt=""></button>`).join('')}</div>`);
+  const i = +await waitTap(); lockScene();
+  $('sheet').querySelectorAll('.bundle').forEach((b, j) => { b.innerHTML = `<img src="${sprUrl('item-' + items[j])}" alt=""><small>${ITEMS[items[j]].name}</small>`; b.classList.toggle('picked', j === i); });
+  sfx.rare(); await sleep(1100); closeScene();
+  return gainItem(items[i]);
+}
+
+// 🔥 營火：一根一根加柴，柴越多回越多血，但待越久量表越高
+async function campfireGame() {
+  let logs = 0;
+  for (;;) {
+    const heal = logs * 2, meter = logs * 4;
+    scene(`<h2>🔥 營火</h2><div class="info"><img class="big-ic fire-${Math.min(logs, 3)}" src="${sprUrl('ev-campfire')}" alt=""></div>
+      <p class="hint">${logs ? `${logs} 根柴：回 ${heal} 血、量表 +${meter}%` : '每加一根柴：回 2 血、量表 +4%'}</p>
+      <button class="choice primary" data-v="log" ${logs >= 3 ? 'disabled' : ''}>加一根柴</button>
+      <button class="choice" data-v="rest" ${logs ? '' : 'disabled'}>休息</button><button class="choice" data-v="n">離開</button>`);
+    const v = await waitTap();
+    if (v === 'n') return closeScene();
+    if (v === 'log') { logs++; tone(200 + logs * 60, .15, 'sawtooth', .05); continue; }
+    const h = Math.min(heal, R.maxHp - R.hp); R.hp += h; F.meter += meter; sfx.common(); closeScene();
+    return showReveal('🔥', `回復 ${h} 血`, `量表 +${meter}%`, '', 900);
+  }
+}
+
+// 🧙 占卜師：付 1 血，抽一張牌決定看見什麼
+const TAROT = [
+  { name: '塔', text: '周圍 2 圈和下樓口', pick: (x, here) => hexDist(x, here) <= 2 || x.type === 'stairs' },
+  { name: '星', text: '這層所有寶物', pick: x => x.type === 'treasure' },
+  { name: '月', text: '這層所有陷阱和敵人', pick: x => x.type === 'trap' || x.type === 'enemy' || x.type === 'gate' },
+];
+async function seerGame() {
+  scene(`<h2>🧙 占卜師</h2><p class="hint">付 1 血，抽一張牌，她會讓你看見牌上寫的東西</p>
+    <div class="cards">${TAROT.map((_, i) => `<button class="pcard back tarot" data-v="${i}" ${R.hp <= 1 ? 'disabled' : ''}></button>`).join('')}</div>
+    <button class="choice" data-v="n">不用了</button>`);
+  const v = await waitTap(); if (v === 'n') return closeScene();
+  lockScene(); R.hp -= 1;
+  const card = shuffle(TAROT)[0], here = F.tiles[F.player];
+  const el = $('sheet').querySelectorAll('.tarot')[+v];
+  el.classList.add('flip'); tone(600, .08, 'square', .05); await sleep(260);
+  el.outerHTML = `<div class="pcard flipin tarot-face"><b>${card.name}</b><small>${card.text}</small></div>`;
+  let n = 0;
+  for (const x of Object.values(F.tiles)) if (!x.open && !x.known && x.type !== 'mythic' && card.pick(x, here)) { x.known = true; n++; }
+  sfx.rare(); await sleep(1200); closeScene();
+  return showReveal('🧙', `「${card.name}」`, `看穿了 ${n} 格`, 'rare', 900);
+}
+
+// 💎 貪婪神龕：自己決定獻上多少冷靜
+async function shrineGame() {
+  let n = 0;
+  for (;;) {
+    scene(`<h2>💎 貪婪神龕</h2><div class="info"><img class="big-ic" src="${sprUrl('ev-greedShrine')}" alt=""></div>
+      <p class="price">量表 +${n * 5}%　→　這局寶物 +${n * 5}%</p>
+      <div class="offer">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(6 - n)}</div>
+      <button class="choice primary" data-v="add" ${n >= 6 || F.meter + (n + 1) * 5 >= 100 ? 'disabled' : ''}>再獻上 5%</button>
+      <button class="choice" data-v="ok" ${n ? '' : 'disabled'}>就這樣</button><button class="choice" data-v="n">離開</button>`);
+    const v = await waitTap();
+    if (v === 'n') return closeScene();
+    if (v === 'add') { n++; tone(400 + n * 70, .08, 'triangle', .06); continue; }
+    F.meter += n * 5; R.eventBonus = Math.round((R.eventBonus + n * .05) * 100) / 100; sfx.epic(); closeScene();
+    return showReveal('💎', '貪婪加身', `這局寶物 +${Math.round(R.eventBonus * 100)}%｜量表 +${n * 5}%`, 'epic', 1100);
+  }
+}
+
+// 🥤 三杯遊戲：看球藏在哪個杯子下，杯子洗牌之後猜一個
+async function shellGame() {
+  const stake = Math.round(F.loot / 3);
+  if (stake < 5) { F.loot += 5; return showReveal('🎲', '空蕩的攤位', '戰利品 +5', '', 700); }
+  scene(`<h2>🥤 三杯遊戲</h2><div class="cups" id="cups">${[0, 1, 2].map(i => `<button class="cup" data-v="c${i}" disabled style="left:${i * 33.3}%"><i></i>${i === 1 ? '<b class="ball"></b>' : ''}</button>`).join('')}</div>
+    <p class="hint">押這層 ⅓ 的戰利品（${stake}），猜中拿回 2.5 倍。球一開始在中間。</p>
+    <button class="choice primary" data-v="go">開始</button><button class="choice" data-v="n">不玩</button>`);
+  if (await waitTap() === 'n') return closeScene();
+  $('sheet').querySelector('[data-v="go"]').disabled = true;
+  const cups = [...$('sheet').querySelectorAll('.cup')];
+  cups.forEach(c => c.classList.add('down'));
+  await sleep(400);
+  let order = [0, 1, 2];                                           // order[位置] = 第幾個杯子
+  for (let i = 0; i < 6; i++) {
+    const a = Math.floor(rnd() * 3), b = (a + 1 + Math.floor(rnd() * 2)) % 3;
+    [order[a], order[b]] = [order[b], order[a]];
+    order.forEach((cup, p) => { cups[cup].style.left = (p * 33.3) + '%'; });
+    tone(300 + i * 40, .05, 'square', .04); await sleep(330);
+  }
+  cups.forEach(c => c.disabled = false);
+  const pick = +(await waitTap()).slice(1); lockScene();
+  cups.forEach(c => c.classList.remove('down'));
+  await sleep(600);
+  closeScene();
+  if (pick === 1) { const g = Math.round(stake * 1.5); F.loot += g; sfx.epic(); return showReveal('🥤', '猜中了！', `戰利品 +${g}`, 'rare', 1000); }
+  F.loot -= stake; sfx.bad(); return showReveal('🥤', '是空的……', `−${stake}`, 'bad', 900);
+}
+
 const EXTRA_EVENTS = {
   bet: m => diceGame(m),
+  merchant: () => merchantGame(),
+  altar: () => altarGame(),
+  spring: () => springGame(),
+  relic: () => bundleGame(),
+  shell: () => shellGame(),
   async cursedChest(m) { return chestGame(); },
   async trapped(m) {
     const loot = Math.round(RARITY_VALUE.rare * 2 * m);
@@ -1345,51 +1530,16 @@ const EXTRA_EVENTS = {
     if (v === 'n' || !RELICS[v] || F.loot < price(v)) return;
     F.loot -= price(v); await grantRelic(v);
   },
-  async campfire(m) {
-    const v = await modal(`<h2>🔥 營火</h2><p>休息一下可以回 4 血，但待在原地讓量表 +8%。</p>` + choiceBtns([['y', '休息', R.hp >= R.maxHp], ['n', '繼續走']]));
-    if (v !== 'y') return;
-    const h = Math.min(4, R.maxHp - R.hp); R.hp += h; F.meter += 8; sfx.common();
-    await showReveal('🔥', `回復 ${h} 血`, '量表 +8%', '', 900);
-  },
-  async seer(m) {
-    const v = await modal(`<h2>🧙 占卜師</h2><p>付 1 血，她會告訴你周圍 2 圈每一格是什麼，還會指出下樓口在哪裡。</p>` + choiceBtns([['y', '付 1 血', R.hp <= 1], ['n', '不用了']]));
-    if (v !== 'y' || R.hp <= 1) return;
-    R.hp -= 1; const here = F.tiles[F.player]; let n = 0;
-    for (const x of Object.values(F.tiles)) if (!x.open && !x.known && x.type !== 'mythic' && (hexDist(x, here) <= 2 || x.type === 'stairs')) { x.known = true; n++; }
-    sfx.rare(); await showReveal('🧙', '命運顯現', `看穿了 ${n} 格`, 'rare', 900);
-  },
+  async campfire(m) { return campfireGame(); },
+  async seer(m) { return seerGame(); },
   async highLow(m) { return highLowGame(); },
-  async greedShrine(m) {
-    const v = await modal(`<h2>💎 貪婪神龕</h2><p>獻上你的冷靜：量表 +20%，換這一局所有寶物價值 +20%。</p>` + choiceBtns([['y', '獻上'], ['n', '離開']]));
-    if (v !== 'y') return;
-    F.meter += 20; R.eventBonus = Math.round((R.eventBonus + .2) * 100) / 100; sfx.epic();
-    await showReveal('💎', '貪婪加身', `這局寶物 +${Math.round(R.eventBonus * 100)}%｜量表 +20%`, 'epic', 1100);
-  },
+  async greedShrine(m) { return shrineGame(); },
   async wishWell(m) { return wishGame(); },
 };
 async function runEvent() {
   const kind = pickW(EVENT_WEIGHTS);
   const m = floorMult();
   if (EXTRA_EVENTS[kind]) { await EXTRA_EVENTS[kind](m); }
-  else if (kind === 'merchant') {
-    const it = randomItem();
-    const price = lvl('contacts') ? 1 : 2;
-    const v = await modal(`<h2>🧳 流浪商人</h2><p>「${price} 點血換一個 ${ITEMS[it].icon} ${ITEMS[it].name}，要不要？」<br>${ITEMS[it].desc}。</p><button class="choice primary" data-v="y" ${R.hp <= price ? 'disabled' : ''}>付 ${price} 血交換</button><button class="choice" data-v="n">不要</button>`);
-    if (v === 'y' && R.hp > price) { R.hp -= price; await gainItem(it); }
-  } else if (kind === 'altar') {
-    const v = await modal(`<h2>🕯️ 古老祭壇</h2><p>祈禱的話，量表會 −15% 或 +15%，各一半機率。</p><button class="choice primary" data-v="y">祈禱</button><button class="choice" data-v="n">離開</button>`);
-    if (v === 'y') {
-      if (rnd() < .5) { reduceMeter(15, floorStart(R.floor)); sfx.rare(); await showReveal('🕯️', '祭壇回應了', '量表 −15%', 'rare', 900); }
-      else { F.meter += 15; sfx.bad(); buzz(80); await showReveal('🕯️', '祭壇發怒', '量表 +15%', 'bad', 900); }
-    }
-  } else if (kind === 'spring') {
-    const heal = Math.min(3, R.maxHp - R.hp); R.hp += heal;
-    sfx.common(); await showReveal('⛲', '湧泉', heal ? `回復 ${heal} 血` : '血量已滿', '', 800);
-  } else {
-    const it = randomItem();
-    sfx.rare(); await showReveal(ITEMS[it].icon, '旅人的遺物', ITEMS[it].name, ITEMS[it].rarity, 800);
-    await gainItem(it);
-  }
   if (R.char === 'gambler') R.eventBonus = Math.round((R.eventBonus + .05) * 100) / 100;
   if (has('gamblerKing')) {
     R.eventBonus = Math.round((R.eventBonus + .1) * 10) / 10;
