@@ -176,6 +176,7 @@ button { font-family: var(--font); }
 .skill-btn.bust small { left: 12%; right: 12%; bottom: 4px; padding: 1px 0; font-size: 12px; background: rgba(40, 14, 60, .85); box-shadow: 0 0 0 2px #b8862e; }
 .skill-btn.bust.arm small { background: #b8862e; color: #fff; text-shadow: 0 1px 0 #5a3a0a; box-shadow: 0 0 0 2px #ffd66b, 0 0 10px #ffd66b; }
 .skill-btn.bust.arm img { filter: drop-shadow(0 0 12px #ffd66b) drop-shadow(0 4px 6px rgba(0, 0, 0, .6)); }
+.tray .relics img.relic-none { width: 32px; height: 32px; opacity: .6; filter: grayscale(1) brightness(1.1); }   /* 還沒有遺物：灰掉的遺物圖示 */
 /* 只有「技能」牌子能按：大立繪本身不吃點擊，避免移動時誤觸 */
 .skill-btn.bust { pointer-events: none; }
 .skill-btn.bust small { pointer-events: auto; cursor: pointer; left: 14%; right: 14%; bottom: 0; padding: 6px 0; font-size: 14px; }
@@ -2155,7 +2156,7 @@ function render() {
   const myths = R.mythics.map(id => `<img class="myth" src="${sprUrl('item-myth-' + id)}" alt="${MYTHS[id].name}" title="${MYTHS[id].name}">`).join('');
   const gearIcons = Object.values(R.gear || {}).filter(Boolean).map(g => `<img class="gear ${RAR_CLASS[g.rar]}" src="${sprUrl('gear-' + g.base)}" alt="${EQUIP[g.base].name}" title="${EQUIP[g.base].name}">`).join('');
   $('relics').innerHTML = gearIcons + myths + ids.map(id => `<img src="${sprUrl('relic-' + id)}" alt="${RELICS[id].name}" title="${RELICS[id].name}">${R.relics[id] > 1 ? `<span class="stk px-text">${R.relics[id]}</span>` : ''}`).join('')
-    || '<span class="none px-text">遺物：還沒有</span>';
+    || `<img class="relic-none" src="${sprUrl('ui-relic')}" alt="還沒有遺物" title="還沒有遺物">`;
   // 背包
   let slots = '';
   for (let i = 0; i < bagSize(); i++) {
