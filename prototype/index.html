@@ -270,6 +270,15 @@ html[data-zone="neon"] .board .mist { filter: hue-rotate(260deg) saturate(2); op
 .tile.locked { opacity: .55; filter: grayscale(.8); }
 .tile.locked .lock-tag { display: flex; align-items: center; justify-content: center; gap: 3px; }
 .tile.locked .lock-tag img { width: 18px; height: 18px; image-rendering: pixelated; }
+/* 每局委託、首勝、連續登入 */
+.hud .stats .quest-chip { background: rgba(40, 14, 60, .7); border: 0; box-shadow: 0 0 0 2px #8a6a2e; border-radius: 6px; padding: 0 5px; color: var(--fg); font: inherit; display: inline-flex; align-items: center; gap: 3px; cursor: pointer; }
+.hud .stats .quest-chip.done { box-shadow: 0 0 0 2px #ffd66b, 0 0 8px #ffd66b; color: #ffd66b; }
+.quest-row { display: flex; align-items: center; gap: 6px; justify-content: center; margin: 6px 0; font-size: 15px; }
+.quest-row img { width: 26px; height: 26px; image-rendering: pixelated; }
+.quest-row .ic, .streak .ic { width: 18px; height: 18px; }
+.quest-row.ok, .quest-row.fw { color: #ffd66b; } .quest-row.lost { color: var(--muted); }
+.streak { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; font-size: 14px; color: #ffb45a; margin: 8px 0; }
+.streak > img { width: 22px; height: 22px; image-rendering: pixelated; }
 /* 只有「技能」牌子能按：大立繪本身不吃點擊，避免移動時誤觸 */
 .skill-btn.bust { pointer-events: none; }
 .skill-btn.bust small { pointer-events: auto; cursor: pointer; left: 14%; right: 14%; bottom: 0; padding: 6px 0; font-size: 14px; }
@@ -983,6 +992,7 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
     <span class="st" id="valor" title="戰意" hidden><img data-spr="ui-swords" alt="戰意"><b id="valorNo">0</b></span>
     <button class="modchip" id="modChip" hidden aria-label="樓層修飾"><img id="modImg" data-spr="fog" alt=""></button>
     <button class="modchip" id="wxChip" hidden aria-label="天氣"><img id="wxImg" data-spr="w-clear" alt=""></button>
+    <button class="st quest-chip" id="questChip" hidden aria-label="這趟的委託"><img id="questImg" alt=""><b id="questNo"></b></button>
     <span class="goal" id="goal"></span>
     <button class="sndbtn" id="btnSnd" aria-label="聲音"></button>
   </div>
@@ -1387,6 +1397,7 @@ async function settleCombo(lootBefore, neutral) {
     return;
   }
   if (neutral) return;                                           // 第一次點迷霧格：不加也不斷
+  statMax('maxCombo', R.combo || 0);
   const bonus = comboBonus(R.combo || 0) * (isChar('sakura') ? (s3('sakura') ? 2.5 : 2) : 1), got = F.loot - lootBefore;
   if (bonus && got > 0) { const extra = Math.round(got * bonus); F.loot += extra; if (extra) toast(`連翻 +${extra}`, 900); }
   R.combo = (R.combo || 0) + 1;
@@ -1721,6 +1732,41 @@ function newRun(challenge = null, tower = null, weekly = false) {
   R.pet = !D && meta.pet && petLv(meta.pet) ? { id: meta.pet, lv: petLv(meta.pet) } : null;
   R.partner = !D && meta.partner && meta.partner !== R.char && ownChar(meta.partner) ? meta.partner : null;
   newFloor(); noelGift(); petFloorStart();
+  R.quest = pickRunQuest();
+  if (R.quest && !SIM) setTimeout(() => toast(`📜 委託：${RQ[R.quest.id].txt(R.quest.n)}　→ ${questReward(R.quest)}`, 2600), 1200);
+}
+// ===== 每局小委託：普通的一趟開始時抽 1 個小目標（依最深紀錄調整），成功撤離才領獎 =====
+const RQ = {
+  kill:     { icon: 'ui-swords',     n: b => Math.min(6, 2 + Math.floor(b / 4)), txt: n => `打倒 ${n} 隻怪物`,   cur: s => s.kills || 0 },
+  treasure: { icon: 'treasure',      n: b => Math.min(8, 3 + Math.floor(b / 3)), txt: n => `撿到 ${n} 個寶物`,   cur: s => s.treasures || 0 },
+  combo:    { icon: 'ui-combo',      n: b => Math.min(10, 4 + Math.floor(b / 5)), txt: n => `連翻 ${n} 格`,     cur: s => s.maxCombo || 0 },
+  depth:    { icon: 'ui-stairs',     n: b => Math.max(3, b), txt: n => `到達第 ${n} 層`,                        cur: () => R.floor, hard: b => b >= 5 },
+  nohurt:   { icon: 'ui-heart',      n: b => Math.min(5, Math.max(3, b - 1)), txt: n => `不受傷到達第 ${n} 層`, cur: () => R.hurt ? 0 : R.floor, min: 3, hard: () => true },
+  boss:     { icon: 'boss-boneKing', n: () => 1, txt: () => '打倒一個王',                                       cur: s => s.bosses || 0, min: 5, hard: () => true },
+  risk:     { icon: 'trap',          n: () => 15, txt: n => `在崩塌率 ${n}% 以上時翻牌`,                         cur: s => Math.round((s.maxRisk || 0) * 100), min: 2 },
+  haul:     { icon: 'ui-coin',       n: b => 300 + b * 120, txt: n => `一趟帶回 ${n} 金幣`,                      cur: () => Math.round(F.loot + R.carried), min: 1, atEvac: true },
+};
+function pickRunQuest() {
+  if (R.challenge || R.tower || R.weekly) return null;
+  const b = meta.best || 0, ids = Object.keys(RQ).filter(id => b >= (RQ[id].min || 0));
+  const id = ids[Math.floor(Math.random() * ids.length)], q = RQ[id], n = q.n(b), hard = !!(q.hard && q.hard(b));
+  return { id, n, done: false, coin: Math.round((120 + 40 * b) * (hard ? 1.5 : 1)), ticket: hard ? 1 : 0 };
+}
+function checkRunQuest(atEvac) {
+  const Q = R && R.quest; if (!Q || Q.done) return;
+  const q = RQ[Q.id]; if (q.atEvac && !atEvac) return;
+  if (q.cur(R.stats || {}) >= Q.n) {
+    Q.done = true;
+    if (!atEvac && !SIM) { sfx.rare(); buzz([30, 30, 60]); toast(`📜 委託達成！成功撤離就能領獎`, 1800); }
+  }
+}
+const questReward = Q => `<img class="ic" src="${sprUrl('ui-coin')}" alt="">${Q.coin}${Q.ticket ? ` <img class="ic" src="${sprUrl('ui-gem')}" alt="">${Q.ticket}` : ''}`;
+function questRow(kind) {   // 結算畫面用
+  const Q = R.quest; if (!Q) return '';
+  const q = RQ[Q.id], name = q.txt(Q.n);
+  if (Q.done && kind === 'evac') return `<p class="quest-row ok"><img src="${sprUrl(q.icon)}" alt="">委託達成：${name}｜${questReward(Q)}</p>`;
+  if (Q.done) return `<p class="quest-row lost"><img src="${sprUrl(q.icon)}" alt="">委託達成了，但沒撤離……獎勵沒拿到</p>`;
+  return `<p class="quest-row"><img src="${sprUrl(q.icon)}" alt="">委託沒完成：${name}</p>`;
 }
 function petFloorStart() {                                      // 寵物：每層開局的效果
   if (!R.pet || R.tower) return;
@@ -2237,7 +2283,8 @@ function render() {
   $('floorTag').textContent = `${Z.icon} ${Z.name}` + (f > 1 ? `｜寶物 +${Math.round(FLOOR_MULT * (f - 1) * 100)}%` : '');
   updateDanger();
   if (window._lastHp != null && R.hp > window._lastHp && !busyHealSkip) setTimeout(() => vfxAt('heal', 'hero', 1.5), 40);
-  if (window._lastHp != null && R.hp < window._lastHp) setExpr('hurt');
+  if (window._lastHp != null && R.hp < window._lastHp) { setExpr('hurt'); R.hurt = true; }
+  checkRunQuest(false);
   if (window._lastLoot != null && F.loot > window._lastLoot + 0) { setExpr('happy'); fxSet('pet', 'cheer', 900); }
   window._lastLoot = F.loot;
   window._lastHp = R.hp;
@@ -2257,6 +2304,8 @@ function render() {
   const wxc = 'wx wx-' + (F.weather || 'clear'); if (!$('wx').className.startsWith(wxc)) $('wx').className = wxc;
   if (F.mod) { $('modImg').src = sprUrl(modDef(F.mod).icon); $('modChip').title = `${modDef(F.mod).name}：${modDef(F.mod).good}／${modDef(F.mod).bad}`; }
   $('matNo').textContent = Object.values(R.mats || {}).reduce((a, b) => a + b, 0);
+  const Q = R.quest; $('questChip').hidden = !Q || atCamp;
+  if (Q) { const q = RQ[Q.id]; $('questImg').src = sprUrl(q.icon); $('questNo').textContent = Q.done ? '✓' : q.atEvac ? '' : `${Math.min(q.cur(R.stats || {}), Q.n)}/${Q.n}`; $('questChip').classList.toggle('done', Q.done); }
   const cb = R.combo || 0;
   $('combo').hidden = cb < 2;
   $('comboNo').textContent = cb;
@@ -3312,6 +3361,7 @@ async function openTile(t, primary) {
     await showReveal('👺', `擊敗守門者｜史詩戰利品 +${v}`, `受傷 −${dmg} 血｜⚔️ 戰意 +2`, 'epic', 1200);
     if (rnd() < GEAR_FROM_GATE) await gainGear(rnd() < .3 ? 'epic' : 'rare');
   } else if (t.type === 'treasure') {
+    stat('treasures', 1);
     await openTreasure(before);
   } else if (t.type === 'enemy') {
     if (!await fightFoe(t, before)) return false;
@@ -3959,10 +4009,12 @@ async function collapse(reason) {
   if (R.floor === 1) unlockAch('oops');
   R.lastKind = 'collapse';
   const dailyRow = finishDaily(total) + xmasFinish('collapse') + towerFinish('collapse', 0) + weeklyFinish('collapse', 0);
-  await modal(summaryHtml('collapse', reason, total, dailyRow + `<table><tr><td>這一層（留 ${Math.round(keepFloor() * 100)}%）</td><td>${Math.round(F.loot)} → ${keptFloor}</td></tr>
+  await modal(summaryHtml('collapse', reason, total, questRow('collapse') + dailyRow + `<table><tr><td>這一層（留 ${Math.round(keepFloor() * 100)}%）</td><td>${Math.round(F.loot)} → ${keptFloor}</td></tr>
     <tr><td>背在身上（留 ${heartEnd ? 0 : 50}%）</td><td>${Math.round(R.carried)} → ${keptCarried}</td></tr>${bankedRow()}</table>${matsRow(false)}`));
   busy = false; peekMode = false; await camp();
 }
+const FW_COIN = b => 200 + 25 * (b || 0), FW_TICKET = 1;    // 每日首勝獎勵
+const fwReady = () => meta.runs > 0 && meta.fwDay !== today();
 async function evacuate() {
   if (busy || has('blade')) return;
   if (hasM('crown') && F.meter < 60) { toast('♛ 貪婪王冠：量表 60% 以上才能撤離'); return; }
@@ -3978,16 +4030,24 @@ async function evacuate() {
   busy = true; render();
   if (!await walk(F.exit, '回程途中崩塌了')) return;
   if (m0 >= 85) meta.flags.evac85 = true;
+  checkRunQuest(true);
   const loot = Math.round((F.loot + R.carried) * (1 + gfx('evacBonus')));
   for (const [k, n] of Object.entries(R.mats || {})) meta.mats[k] = (meta.mats[k] || 0) + n;   // 5.6 素材撤離才入袋
   const sell = R.bag.reduce((s, it) => s + ITEM_SELL[ITEMS[it].rarity], 0);
   meta.vault += loot + sell; meta.runs++; meta.best = Math.max(meta.best, R.floor);
+  // 委託獎勵、每日首勝（每天第一次成功撤離）
+  let bonusRow = questRow('evac');
+  if (R.quest && R.quest.done) { meta.vault += R.quest.coin; gachaState().tickets += R.quest.ticket; stat('questDone', 1); }
+  if (!R.tower && !R.weekly && meta.fwDay !== today()) {
+    meta.fwDay = today(); const fc = FW_COIN(meta.best); meta.vault += fc; gachaState().tickets += FW_TICKET;
+    bonusRow += `<p class="quest-row fw"><img src="${sprUrl('ui-trophy')}" alt="">每日首勝｜<img class="ic" src="${sprUrl('ui-coin')}" alt="">${fc} <img class="ic" src="${sprUrl('ui-gem')}" alt="">${FW_TICKET}</p>`;
+  }
   store.del('fd.run'); store.set('fd.meta', meta);
   sfx.bank(); buzz([30, 30, 60]);
   R.stats = R.stats || {}; R.stats.evacRisk = riskAtEvac;
   unlockAch('firstEvac'); if (riskAtEvac >= .3) unlockAch('coolHead'); if (loot + sell >= 1000) unlockAch('rich');
   R.lastKind = 'evac';
-  const dailyRow = finishDaily(loot + sell) + xmasFinish('evac') + towerFinish('evac', loot) + weeklyFinish('evac', loot);
+  const dailyRow = bonusRow + finishDaily(loot + sell) + xmasFinish('evac') + towerFinish('evac', loot) + weeklyFinish('evac', loot);
   await modal(summaryHtml('evac', '', loot + sell, dailyRow + `<table><tr><td>戰利品</td><td>${loot}</td></tr>${sell ? `<tr><td>剩下的道具</td><td>${sell}</td></tr>` : ''}${bankedRow()}</table>${matsRow(true)}`));
   busy = false; peekMode = false; await camp();
 }
@@ -4396,6 +4456,7 @@ const LOGIN_REWARDS = [
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const loginState = () => (meta.login = meta.login || { next: 0, last: '' });
 const canClaim = () => loginState().last !== today();
+const streakBonus = n => ({ coin: 40 * Math.min(n, 10), ticket: n % 7 === 0 ? 1 : 0 });
 const rewardIcons = r => Object.entries(r).filter(([k]) => k !== 'grand').map(([k, v]) =>
   `<span class="rw"><img src="${sprUrl(k === 'coin' ? 'ui-coin' : k === 'ticket' ? 'ui-gem' : 'mat-' + k)}" alt="${k === 'coin' ? '金幣' : k === 'ticket' ? '扭蛋幣' : MATS[k].name}">${v}</span>`).join('');
 function loginHtml() {
@@ -4405,6 +4466,7 @@ function loginHtml() {
     return `<div class="day ${done ? 'done' : ''} ${now ? 'now' : ''} ${r.grand ? 'grand' : ''}">
       <small>第 ${i + 1} 天</small><img class="box" src="${sprUrl(r.grand ? 'login-grand' : 'login-gift')}" alt="">${rewardIcons(r)}${done ? '<b class="check">✓</b>' : ''}</div>`;
   }).join('') + `</div>` +
+    `<p class="streak"><img src="${sprUrl('ui-combo')}" alt="">連續 ${L.streak || 0} 天｜每天 +${40 * Math.min((L.streak || 0) + (claim ? 1 : 0), 10)} 金幣，每滿 7 天 +1 扭蛋幣，斷掉就從頭算</p>` +
     (claim ? `<button class="choice primary" data-v="claim">領取</button>` : `<p class="hint">今天已經領過了，明天再來！</p>`) +
     `<button class="choice back" data-v="view:hub">◀ 返回</button>`;
 }
@@ -4415,10 +4477,16 @@ async function claimLogin() {
     if (k === 'grand') continue;
     if (k === 'coin') meta.vault += v; else if (k === 'ticket') gachaState().tickets += v; else meta.mats[k] = (meta.mats[k] || 0) + v;
   }
+  // 連續登入：昨天也有領就 +1，斷掉從 1 重來；每天多給金幣，每滿 7 天多 1 扭蛋幣
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const yd = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
+  L.streak = L.last === yd ? (L.streak || 1) + 1 : 1;
+  const sb = streakBonus(L.streak); meta.vault += sb.coin; gachaState().tickets += sb.ticket;
   L.last = today(); L.next = (L.next + 1) % LOGIN_REWARDS.length;
   store.set('fd.meta', meta);
   r.grand ? sfx.legend() : sfx.epic(); buzz([40, 60, 120]);
-  await modal(`<div class="info"><img class="big-ic" src="${sprUrl(r.grand ? 'login-grand' : 'login-gift')}" alt=""><h2>獲得</h2><div class="rw-big">${rewardIcons(r)}</div></div><button class="choice primary" data-v="ok">好</button>`);
+  await modal(`<div class="info"><img class="big-ic" src="${sprUrl(r.grand ? 'login-grand' : 'login-gift')}" alt=""><h2>獲得</h2><div class="rw-big">${rewardIcons(r)}</div>
+    <p class="streak"><img src="${sprUrl('ui-combo')}" alt="">連續 ${L.streak} 天　${rewardIcons({ coin: sb.coin, ...(sb.ticket ? { ticket: sb.ticket } : {}) })}</p></div><button class="choice primary" data-v="ok">好</button>`);
 }
 
 // ============ 5.8 抽獎：角色池、外觀池，只能用扭蛋幣（金幣不能抽） ============
@@ -4607,7 +4675,7 @@ function hubHtml() {
     : `<button class="bld ${cls}" data-v="${v}" aria-label="${label}">${dot(on)}</button>`;
   // 冒險者小鎮：點建築直接進去；角色站在廣場，點角色本人進角色頁
   return `<div class="town-scroll"><div class="town">${townFx()}<div class="town-more" aria-hidden="true">▼</div>
-    ${B('b-gate', 'go', 'gate', '出發')}
+    ${B('b-gate', 'go', 'gate', '出發', fwReady())}
     ${XMAS ? B('b-tree', 'view:xmas:quest', 'tree', '聖誕樹：任務和活動商店', xqToday().ids.some(id => !xqToday().done[id]) || XSHOP.some(xshopOk)) : ''}
     ${B('b-summon', 'view:summon', 'summon', '召喚神殿', G.tickets >= 1)}
     ${B('b-boutique', 'view:boutique', 'boutique', '服裝店', G.tickets >= 1, 'boutique')}
@@ -4813,6 +4881,7 @@ document.addEventListener('click', e => {                         // 寵物小�
 for (const [id, d] of Object.entries(RELICS)) if (!SPRITE[d.icon]) SPRITE[d.icon] = 'relic-' + id;
 $('svg').addEventListener('click', e => { const g = e.target.closest('[data-k]'); if (g) flip(g.dataset.k); });
 $('btnExit').onclick = evacuate;
+$('questChip').onclick = () => { const Q = R && R.quest; if (Q) toast(`📜 ${RQ[Q.id].txt(Q.n)}${Q.done ? '（已達成）' : ''}　→ ${questReward(Q)}｜成功撤離才算`, 2400); };
 $('btnSkill').onclick = () => {   // 點兩下才放：第一下亮起「再點一次」，2 秒內再點才施放
   const b = $('btnSkill'), t = b.querySelector('small');
   if (b.classList.contains('arm')) { b.classList.remove('arm'); t.textContent = '技能'; clearTimeout(b._t); return useSkill(); }
