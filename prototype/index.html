@@ -3819,7 +3819,8 @@ function districtHtml() {
     if (!l) return plot(id, 'bd-site', 'view:build', 'site', `${f.name}（還沒蓋）`, meta.vault >= f.cost[0]);
     return plot(id, `bd-${id}${l >= 3 ? 3 : 1}`, id === 'well' && meta.wishDay !== today() ? 'wish' : 'view:build', 'lv' + l, `${f.name} Lv ${l}`, id === 'well' && meta.wishDay !== today());
   }).join('');
-  const pets = Object.keys(PETS).filter(petLv).slice(0, PET_SPOTS.length).map((id, i) => `<img class="d-pet" src="${animUrl('pet-' + id)}" alt="" style="left:${PET_SPOTS[i][0]}%;top:${PET_SPOTS[i][1]}%;width:10%;animation-delay:-${i * .5}s">`).join('');
+  // 出戰中的那隻跟在角色旁邊，不會同時出現在小屋
+  const pets = Object.keys(PETS).filter(id => petLv(id) && id !== meta.pet).slice(0, PET_SPOTS.length).map((id, i) => `<img class="d-pet" src="${animUrl('pet-' + id)}" alt="" style="left:${PET_SPOTS[i][0]}%;top:${PET_SPOTS[i][1]}%;width:10%;animation-delay:-${i * .5}s">`).join('');
   return `<div class="district">${facs}${plot('pets', 'bd-pethouse', 'view:pets', '', '寵物小屋', (meta.eggs || []).some(e => !e.left))}${pets}</div>`;
 }
 let townScrollY = null;
