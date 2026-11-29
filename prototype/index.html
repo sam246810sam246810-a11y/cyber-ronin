@@ -151,6 +151,34 @@ button { font-family: var(--font); }
 .cutin.duo .duo-r { left: auto; right: -6%; top: 34%; transform: scaleX(-1); animation-name: artslide-r; }
 @keyframes artslide-r { 0% { transform: translateX(60vw) scaleX(-1); } 22%, 85% { transform: scaleX(-1); } 100% { transform: translateX(-5vw) scaleX(-1); } }
 .cutin.duo .cutin-text { right: auto; left: 50%; top: 74%; transform: translateX(-50%); align-items: center; animation: none; }
+/* ===== 地城畫面 A3：場景、祭壇、華麗面板、左下大立繪 ===== */
+#app { position: relative; }
+.hud { position: relative; flex: none; padding: 8.2% 5% 2.2%; background: url("ui/dg-hud.webp") center / 100% 100% no-repeat; }
+.hud .meterbox { aspect-ratio: 1 / .13; }
+.hud .meterbox .mframe { display: none; }
+.hud .meterbox .mtrack { left: 1%; right: 1%; top: 46%; bottom: 6%; background: #12081c; box-shadow: inset 0 0 0 2px #2a1640, 0 0 0 2px #b8862e; }
+.hud .meterbox .risk { right: 2%; top: -6%; font-size: 19px; }
+.hud .meterbox .risk-ic { position: absolute; right: calc(2% + 4.6em); top: -2%; width: 20px; height: 20px; z-index: 4; image-rendering: pixelated; }
+.hud .meterbox .mnum { left: 2%; top: -4%; }
+.hud .stats { gap: 8px; min-height: 26px; font-size: 15px; justify-content: space-between; padding: 0 1%; }
+.hud .stats .st img { width: 20px; height: 20px; }
+.board .altar { position: absolute; z-index: 0; pointer-events: none; image-rendering: pixelated; opacity: 0; transition: opacity .3s; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .7)); }
+.board .altar.on { opacity: 1; }
+.board svg { position: relative; z-index: 1; }
+.tray { position: relative; min-height: 64px; padding: 8px 10px 8px 34%; box-sizing: border-box; background: url("ui/dg-deck.webp") center / 100% 100% no-repeat; }
+.tray .relics { min-height: 30px; }
+.skill-btn.bust, .skill-btn.bust.used, .skill-btn.bust.awake { animation: none !important; box-shadow: none !important; outline: none; }
+.skill-btn.bust { position: absolute; left: -6px; bottom: 2px; width: 36%; height: auto; aspect-ratio: 1; border-radius: 0; overflow: visible; background: none; box-shadow: none; z-index: 5; }
+.skill-btn.bust img { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; object-fit: contain; image-rendering: auto; filter: drop-shadow(0 0 10px rgba(255, 214, 107, .45)) drop-shadow(0 4px 6px rgba(0, 0, 0, .6)); }
+.skill-btn.bust small { left: 12%; right: 12%; bottom: 4px; padding: 1px 0; font-size: 12px; background: rgba(40, 14, 60, .85); box-shadow: 0 0 0 2px #b8862e; }
+.skill-btn.bust.awake { box-shadow: none; } .skill-btn.bust.awake img { filter: drop-shadow(0 0 12px #ffb03a) drop-shadow(0 4px 6px rgba(0, 0, 0, .6)); }
+.skill-btn.bust.used, .skill-btn.bust:disabled { box-shadow: none; filter: none; } .skill-btn.bust.used img, .skill-btn.bust:disabled img { filter: grayscale(.85) brightness(.6) drop-shadow(0 4px 6px rgba(0, 0, 0, .6)); }
+.actions .btn { height: auto; aspect-ratio: 3.4; background: url("ui/dg-btn-exit.webp") center / 100% 100% no-repeat; position: relative; }
+.actions .btn.down { background-image: url("ui/dg-btn-down.webp"); }
+.actions .btn > img { display: none; }
+.actions .btn small { position: absolute; right: 9%; bottom: 14%; font-size: 13px; }
+.actions .btn:disabled { background-image: url("ui/dg-btn-down.webp"); filter: grayscale(1) brightness(.6); }
+.actions .btn:disabled img { opacity: 1; }
 /* 寵物互動 */
 .pet-card img.pat { cursor: pointer; }
 .pet-card img.pat.pop { animation: petpop .5s steps(4); }
@@ -836,12 +864,13 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 </style>
 
 <div id="app">
+  <div class="hud">
   <div class="meterbox" id="meterbox">
     <div class="burst"></div>
     <div class="mtrack"><div class="safe" id="safeBar"></div><div class="fill" id="fill"></div><div class="greed" id="greedMark"></div></div>
     <img class="mframe" src="ui/meter.png" alt="">
     <span class="mnum px-text"><b id="meterNo">0</b>%</span>
-    <span id="risk" class="risk px-text">0%</span>
+    <span id="risk" class="risk px-text">0%</span><img class="risk-ic" src="sprites/boss-boneKing.png" alt="崩塌機率">
   </div>
   <div class="stats px-text">
     <span class="st" title="樓層"><img src="sprites/ui-stairs.png" alt="樓層">B<b id="floorNo">1</b></span>
@@ -856,16 +885,18 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
     <span class="goal" id="goal"></span>
     <button class="sndbtn" id="btnSnd" aria-label="聲音"></button>
   </div>
+  </div>
   <div class="hidden-stats"><span id="floorTag"></span><span id="vault"></span><span id="greed"></span><span id="returnCost"></span></div>
   <div id="loader" aria-hidden="true"><img src="ui/loading.webp" alt=""><div class="ld-bar"><i id="ldBar"></i></div></div>
   <img id="dangerFrame" src="fx/danger-frame.webp" alt="" aria-hidden="true">
   <div class="board" id="board">
+    <img class="altar" id="altar" src="ui/altar-crypt.webp" alt="" aria-hidden="true">
     <svg id="svg" aria-label="地圖"></svg>
     <div class="wx" id="wx" aria-hidden="true"></div>
     <div class="reveal" id="reveal"><div class="card pxpanel"><div class="icon"></div><div class="label px-text"></div><div class="sub"></div></div></div>
   </div>
   <div class="tray">
-    <button class="skill-btn" id="btnSkill" aria-label="專屬技能"><img id="skillImg" src="sprites/face-ronin.png" alt=""><small class="px-text">技能</small></button>
+    <button class="skill-btn bust" id="btnSkill" aria-label="專屬技能"><img id="skillImg" src="sprites/skill-ronin.png" alt=""><small class="px-text">技能</small></button>
     <button class="relics" id="relics" aria-label="查看遺物"></button>
     <div class="bag" id="bag"></div>
   </div>
@@ -1669,6 +1700,20 @@ function newFloor() {
   RNG = runRNG;
   save();
 }
+// 祭壇：依盤面實際大小擺在格子底下（格子落在祭壇的上表面）
+function placeAltar() {
+  const a = $('altar'), b = $('board'), cells = $('svg').querySelectorAll('.cell'); if (!a || !cells.length) return;
+  const zone = zoneOf(R.floor), src = `ui/altar-${zone}.webp`;
+  if (!a.src.endsWith(src)) { a.classList.remove('on'); a.src = src; a.onload = () => { placeAltar(); }; return; }
+  if (!a.naturalWidth) return;
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const c of cells) { const r = c.querySelector('.hex') ? c.querySelector('.hex').getBoundingClientRect() : c.getBoundingClientRect(); x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); }
+  const br = b.getBoundingClientRect(), w = (x1 - x0) * 1.26, h = w * a.naturalHeight / a.naturalWidth;
+  const cx = (x0 + x1) / 2 - br.left, cy = (y0 + y1) / 2 - br.top;
+  Object.assign(a.style, { width: w + 'px', left: cx - w / 2 + 'px', top: cy - h * .36 + 'px' });
+  a.classList.add('on');
+}
+addEventListener('resize', () => { if (R && F) placeAltar(); });
 function save() { store.set('fd.run', { R, F }); store.set('fd.meta', meta); }
 
 // ============ 地圖 ============
@@ -2004,7 +2049,7 @@ function render() {
       art = `<image class="spr${faded}" href="${sprUrl(SPRITE[glyph])}" x="-.6" y="-.6" width="1.2" height="1.2"/>`;
     } else if (glyph && !SPRITE[glyph]) art = `<text class="glyph ${t.open ? '' : 'known'}">${glyph}</text>`;
     const hf = fxAttr('hero');
-    const hero = here ? `<image class="spr hero-spr${hf.cls}" style="${hf.delay}" href="${animUrl(runSpr())}" x="-.62" y="-.78" width="1.24" height="1.24"/>` + (R.pet ? `<image class="spr pet-spr" href="${animUrl(petSprite(R.pet.id, R.pet.lv))}" x=".12" y="-.08" width=".62" height=".62"/>` : '') : '';
+    const hero = here ? `<image class="spr pedestal" href="sprites/pedestal.png" x="-.9" y="-.2" width="1.8" height="1.39"/>` + (R.pet ? `<image class="spr pet-spr" href="${animUrl(petSprite(R.pet.id, R.pet.lv))}" x=".3" y="-.62" width="1" height="1"/>` : '') + `<image class="spr hero-spr${hf.cls}" style="${hf.delay}" href="${animUrl(runSpr())}" x="-1.25" y="-2.15" width="2.5" height="2.5"/>` : '';
     const tf = fxAttr(k), order = ((t.q * 7 + t.r * 13) % 23 + 23) % 23;
     html += `<g class="cell ${can || ((t.fogged || t.again) && !busy) ? 'can' : ''}" data-k="${k}" transform="translate(${x},${y})"><g class="cin${tf.cls}" style="--i:${order};${tf.delay}">` +
       floorImg + `<polygon class="hex skin ${cls}" points="${pts}"/>` + art + hero +
@@ -2013,6 +2058,8 @@ function render() {
       (here ? `<polygon class="player" points="${pts}" transform="scale(.94)"/>` : '') + '</g></g>';
   }
   svg.innerHTML = html;
+  const me = svg.querySelector(`[data-k="${F.player}"]`); if (me) svg.appendChild(me);   // 立體棋子會超出格子，放到最上層
+  placeAltar();
 
   const f = R.floor;
   $('floorNo').textContent = f;
@@ -2028,7 +2075,7 @@ function render() {
   $('modChip').hidden = !F.mod;
   if (R && SKILLS[R.char]) {
     const left = skillMax() - (R.skillUses || 0);
-    $('skillImg').src = sprUrl('face-' + R.char); $('btnSkill').disabled = left <= 0 || busy; $('btnSkill').classList.toggle('used', left <= 0);
+    if (!$('skillImg').src.endsWith('skill-' + R.char + '.png')) $('skillImg').src = sprUrl('skill-' + R.char); $('btnSkill').disabled = left <= 0 || busy; $('btnSkill').classList.toggle('used', left <= 0);
     $('btnSkill').classList.toggle('awake', myStar() >= 5);
     $('btnSkill').querySelector('small').textContent = skillMax() > 1 ? `技能 ${Math.max(0, left)}` : '技能';
     $('btnSkill').title = `${SKILLS[R.char].name}：${SKILLS[R.char].desc}（這局還能用 ${Math.max(0, left)} 次）`;
