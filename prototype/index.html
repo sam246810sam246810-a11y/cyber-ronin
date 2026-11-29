@@ -641,19 +641,23 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
   box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--gold), 0 0 12px rgba(255, 210, 90, .6); animation: skillglow 1.4s ease-in-out infinite alternate; }
 .skill-btn img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; image-rendering: pixelated; }
 .skill-btn small { position: absolute; left: 0; right: 0; bottom: 0; font-size: 10px; color: #fff; background: rgba(0, 0, 0, .6); text-align: center; }
+.skill-btn.awake { box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px #ffd66b, 0 0 16px #ffb03a; }
 .skill-btn.used, .skill-btn:disabled { animation: none; filter: grayscale(1) brightness(.6); box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px #555; }
 @keyframes skillglow { to { box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px #fff3b0, 0 0 20px rgba(255, 210, 90, .9); } }
-.cutin { position: fixed; inset: 0; z-index: 85; pointer-events: none; overflow: hidden; --c: var(--r-epic); background: rgba(0, 0, 0, .55); animation: warpin .2s steps(2); }
-.cutin.r-legend { --c: var(--r-legend); } .cutin.r-mythic { --c: var(--r-mythic); } .cutin.r-rare { --c: var(--r-rare); }
-.cutin-band { position: absolute; left: -20%; right: -20%; top: 32%; height: 36%; transform: skewY(-8deg); background: linear-gradient(90deg, transparent, var(--c) 20%, #1a0f28 50%, var(--c) 80%, transparent);
-  box-shadow: 0 -4px 0 #fff, 0 4px 0 #fff; animation: bandin .25s steps(3); }
-@keyframes bandin { from { transform: skewY(-8deg) scaleY(0); } }
-.cutin-art { position: absolute; left: 4%; top: 26%; height: 48%; image-rendering: pixelated; filter: drop-shadow(0 0 10px var(--c)); animation: artslide 1.3s cubic-bezier(.2, .9, .3, 1); }
-@keyframes artslide { 0% { transform: translateX(-60vw); } 25%, 80% { transform: translateX(0); } 100% { transform: translateX(6vw); } }
-.cutin-text { position: absolute; right: 6%; top: 42%; display: flex; flex-direction: column; align-items: flex-end; animation: textslide 1.3s cubic-bezier(.2, .9, .3, 1); }
-.cutin-text b { font-size: 40px; font-weight: normal; color: #fff; text-shadow: 3px 3px 0 #000, 0 0 16px var(--c); }
-.cutin-text small { font-size: 15px; color: var(--c); text-shadow: 2px 2px 0 #000; }
-@keyframes textslide { 0% { transform: translateX(60vw); } 25%, 80% { transform: translateX(0); } 100% { transform: translateX(-6vw); } }
+.cutin { position: fixed; inset: 0; z-index: 85; pointer-events: none; overflow: hidden; background: rgba(0, 0, 0, .6); animation: warpin .2s steps(2); }
+.cutin-band { position: absolute; left: -12%; right: -12%; top: 26%; height: 48%; transform: skewY(-7deg); overflow: hidden; box-shadow: 0 -4px 0 #fff, 0 4px 0 #fff, 0 0 30px rgba(255, 255, 255, .4); animation: bandin .25s steps(3); }
+.cutin.r-legend .cutin-band, .cutin.r-mythic .cutin-band, .cutin.awake .cutin-band { box-shadow: 0 -5px 0 #ffd66b, 0 5px 0 #ffd66b, 0 0 40px rgba(255, 214, 107, .6); }
+.cutin-band img { width: 100%; height: 100%; object-fit: cover; transform: skewY(7deg) scale(1.15); image-rendering: pixelated; }
+@keyframes bandin { from { transform: skewY(-7deg) scaleY(0); } }
+.cutin-art { position: absolute; left: 2%; top: 22%; height: 56%; image-rendering: pixelated; filter: drop-shadow(0 0 10px rgba(0, 0, 0, .8)); animation: artslide 1.6s cubic-bezier(.2, .9, .3, 1) forwards; }
+@keyframes artslide { 0% { transform: translateX(-60vw); } 22%, 85% { transform: translateX(0); } 100% { transform: translateX(5vw); } }
+.cutin-text { position: absolute; right: 5%; top: 42%; display: flex; flex-direction: column; align-items: flex-end; animation: textslide 1.6s cubic-bezier(.2, .9, .3, 1) forwards; }
+.cutin-text b { font-size: 38px; font-weight: normal; color: #fff; text-shadow: 3px 3px 0 #000, 0 0 14px rgba(255, 255, 255, .6); }
+.cutin.r-legend .cutin-text b, .cutin.r-mythic .cutin-text b, .cutin.awake .cutin-text b { color: #fff4c0; text-shadow: 3px 3px 0 #000, 0 0 18px #ffb03a; font-size: 44px; }
+.cutin-text small { font-size: 15px; color: #fff; text-shadow: 2px 2px 0 #000; }
+@keyframes textslide { 0% { transform: translateX(60vw); } 22%, 85% { transform: translateX(0); } 100% { transform: translateX(-5vw); } }
+.cutin.r-legend, .cutin.r-mythic, .cutin.awake { animation: warpin .2s steps(2), cutshake .4s steps(4) .2s; }
+@keyframes cutshake { 25% { transform: translate(-6px, 3px); } 50% { transform: translate(6px, -3px); } 75% { transform: translate(-3px, 2px); } }
 .cutin.out { animation: cine-out .3s steps(3) forwards; }
 .skill-row, .bond-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px; box-sizing: border-box; background: #2e1c42; box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--gold-dk); text-align: left; }
 .skill-row img { width: 48px; height: 48px; object-fit: cover; object-position: 50% 30%; border-radius: 50%; image-rendering: pixelated; }
@@ -696,6 +700,22 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 .sheet .gift { background: linear-gradient(#4a2a76, #2c1452); }
 .sheet .mats-bar { background: rgba(20, 8, 40, .6); box-shadow: inset 0 0 0 2px #b8862c; }
 .reveal .card.pxpanel { color: var(--fg); }
+/* 5.19 升星 */
+.star-ic { width: 12px; height: 12px; image-rendering: pixelated; vertical-align: middle; }
+.tile img.star-ic, .roster .tile img.star-ic { width: 12px; height: 12px; }
+.stars { display: inline-flex; gap: 1px; justify-content: center; }
+.stars.big .star-ic { width: 22px; height: 22px; }
+.star-road { display: flex; flex-direction: column; gap: 3px; width: 100%; }
+.star-road > div { display: flex; align-items: center; gap: 8px; padding: 3px 6px; opacity: .55; background: rgba(20, 8, 40, .5); text-align: left; }
+.star-road > div.got { opacity: 1; box-shadow: inset 0 0 0 2px #b8862c; }
+.star-road span { flex: none; width: 64px; display: inline-flex; gap: 1px; }
+.star-road .star-ic { width: 12px; height: 12px; }
+.art-wrap { position: relative; display: flex; justify-content: center; }
+.art-wrap .aura { position: absolute; left: 50%; bottom: -14%; width: 150%; max-width: 260px; transform: translateX(-50%); image-rendering: pixelated; pointer-events: none; }
+.art-wrap .hero-big { position: relative; }
+.art-wrap.awake .splash { filter: drop-shadow(0 0 10px #ffd66b); }
+.crown-ic { width: 24px; height: 24px; vertical-align: middle; image-rendering: pixelated; }
+.town-aura { position: absolute; left: 50%; top: 88%; width: 36%; transform: translate(-50%, -78%); z-index: 1; pointer-events: none; image-rendering: pixelated; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 
@@ -818,6 +838,29 @@ const CHARS = {
 };
 const isChar = id => R && R.char === id;
 const charStars = id => (meta.stars && meta.stars[id]) || 1;
+// 5.19 升星：2 星技能強化、3 星被動強化、4 星技能每局 2 次、5 星覺醒（寶物 +10%、金色光環、金色技能特寫）
+const myStar = () => (R && R.stars) || 1;
+const s2 = id => isChar(id) && myStar() >= 2, s3 = id => isChar(id) && myStar() >= 3;
+const skillMax = () => myStar() >= 4 ? 2 : 1;
+const STAR_UP = {
+  ronin:      ['見切範圍變成兩圈', '被動：寶物 +5%'],
+  miner:      ['探礦找出 4 個寶物', '被動：陷阱量表 −4%'],
+  apprentice: ['火花術量表 −12%', '被動：開局看穿 2 格'],
+  thief:      ['順手牽羊 +35%', '被動：開局再多看穿 1 格'],
+  gambler:    ['孤注一擲擲出 3 以上就贏', '被動：每個事件寶物 +8%'],
+  hunter:     ['鷹眼也看穿所有陷阱', '被動：敵人戰利品 +40%'],
+  ninja:      ['煙遁：接下來 2 翻都不會崩塌', '被動：每層前 2 個陷阱都不漲量表'],
+  paladin:    ['聖光回滿血，最大血量再 +1', '被動：最大血量 +6'],
+  alchemist:  ['鍊成量表 −22%', '被動：起始量表 −8%'],
+  astrologer: ['星象看穿 10 格', '被動：開局看穿 5 格'],
+  dragoon:    ['龍之怒戰意 +8', '被動：王的戰力 −10'],
+  kitsune:    ['狐火照明範圍變成三圈', '被動：寶物 +25%'],
+  witch:      ['時停讓量表比這層起點再低 5%', '被動：穿越時空機率 ×5'],
+  sakura:     ['千本櫻持續 8 翻', '被動：連翻加成 ×2.5'],
+};
+const starRoad = id => [[2, '技能強化：' + STAR_UP[id][0]], [3, STAR_UP[id][1].replace('被動：', '被動強化：')], [4, '專屬技能每局可以用 2 次'], [5, '覺醒：寶物 +10%、金色光環、金色技能特寫']];
+const starIcons = (n, max = 5) => Array.from({ length: max }, (_, i) => `<img class="star-ic" src="${sprUrl(i < n ? 'ui-star' : 'ui-star-empty')}" alt="">`).join('');
+const DUP_GEMS = { common: 1, rare: 2, epic: 4, legend: 8, mythic: 20 };
 // 5.16 服裝：每個角色一套替換服裝，分稀有度，穿上有小加成
 const OUTFITS = {
   ronin:      { r: 'rare',   name: '月下武者' },
@@ -937,7 +980,7 @@ let activeChallenge = null;                                     // 進行中的�
 const lvl = id => activeChallenge ? 0 : (meta.up && meta.up[id]) || 0;   // 每日挑戰時永久升級不生效
 const safeLimit = f => startMeter(f) + SAFE_ZONE + lvl('safe') + zoneFx(f, 'safe'); // 4.4（遺物不影響安全區；永久升級會）
 const keepFloor = () => KEEP_FLOOR + .03 * lvl('vaultBox');
-const floorStart = f => Math.max(0, startMeter(f) - 3 * has('amulet') + gfx('startMeter') + zoneFx(f, 'startMeter') + outfitFx('startMeter') - (isChar('alchemist') ? 5 : 0)) + 5 * has('pouch');
+const floorStart = f => Math.max(0, startMeter(f) - 3 * has('amulet') + gfx('startMeter') + zoneFx(f, 'startMeter') + outfitFx('startMeter') - (isChar('alchemist') ? (s3('alchemist') ? 8 : 5) : 0)) + 5 * has('pouch');
 const bagSize = () => BAG_SIZE + has('pouch');
 function collapseChance(m, f) {
   const s = safeLimit(f);
@@ -968,7 +1011,7 @@ function rollRarity(m, noLegend) {
 function baseGain(type, t) {
   if (type === 'enemy' || type === 'gate') return has('warGod') ? -3 : Math.round(((t && t.foe ? FOES[t.foe].gain + (t.elite ? 2 : 0) : GAIN[type]) + (has('bloodPact') ? 3 : 0)) * (modv('enemyGainHalf') ? .5 : 1));
   if (type === 'event') return has('gamblerKing') ? 8 : GAIN.event;
-  if (type === 'trap') return Math.max(0, Math.round((GAIN.trap - gfx('trapCut') - (isChar('miner') ? 2 : 0)) * modv('trapMult', 1) * zfx('trapMult', 1) * wv('trapMult', 1)));
+  if (type === 'trap') return Math.max(0, Math.round((GAIN.trap - gfx('trapCut') - (isChar('miner') ? (s3('miner') ? 4 : 2) : 0)) * modv('trapMult', 1) * zfx('trapMult', 1) * wv('trapMult', 1)));
   return GAIN[type] || 0;
 }
 function gainFor(type, t) {
@@ -1000,7 +1043,7 @@ async function settleCombo(lootBefore, neutral) {
     return;
   }
   if (neutral) return;                                           // 第一次點迷霧格：不加也不斷
-  const bonus = comboBonus(R.combo || 0) * (isChar('sakura') ? 2 : 1), got = F.loot - lootBefore;
+  const bonus = comboBonus(R.combo || 0) * (isChar('sakura') ? (s3('sakura') ? 2.5 : 2) : 1), got = F.loot - lootBefore;
   if (bonus && got > 0) { const extra = Math.round(got * bonus); F.loot += extra; if (extra) toast(`連翻 +${extra}`, 900); }
   R.combo = (R.combo || 0) + 1;
   statMax('maxCombo', R.combo);
@@ -1018,7 +1061,7 @@ function reduceMeter(amt, min) {                                  // 逆轉沙�
 }
 const floorMult = () => 1 + FLOOR_MULT * (R.floor - 1);
 function treasureValue(rar, before) {
-  let v = RARITY_VALUE[rar] * floorMult() * (1 + .1 * has('coin')) * (1 + R.eventBonus) * (1 + zfx('treasure')) * (F && F.timeWarp === 'past' ? 2 : 1) * (1 + gfx('treasure') + modv('treasure') + wv('treasure') + outfitFx('treasure') + (isChar('kitsune') ? .15 : 0) + .03 * (charStars(R.char) - 1) + bondTreasure(R.char)) * modv('treasureMult', 1);
+  let v = RARITY_VALUE[rar] * floorMult() * (1 + .1 * has('coin')) * (1 + R.eventBonus) * (1 + zfx('treasure')) * (F && F.timeWarp === 'past' ? 2 : 1) * (1 + gfx('treasure') + modv('treasure') + wv('treasure') + outfitFx('treasure') + (isChar('kitsune') ? .15 : 0) + (myStar() >= 5 ? .1 : 0) + (s3('ronin') ? .05 : 0) + (isChar('kitsune') && s3('kitsune') ? .1 : 0) + bondTreasure(R.char)) * modv('treasureMult', 1);
   if (has('blade')) v *= 2;
   if (has('greedHeart')) v *= Math.max(.2, before / 50);
   if (before >= greedLine() && !has('calmHeart')) v *= 2;
@@ -1273,8 +1316,9 @@ function newRun(challenge = null) {
   const D = challenge ? dailyInfo(challenge) : null;
   RNG = challenge ? mulberry32(hashStr(challenge + ':run')) : Math.random;
   const ch0 = D ? D.char : (meta.char || 'ronin'), wear0 = !D && wearing(ch0);
-  const maxHp = D && D.def.hpCap ? D.def.hpCap : MAX_HP + lvl('hp') + (ch0 === 'paladin' ? 4 : 0) + (wear0 ? (OUTFIT_FX[OUTFITS[ch0].r].maxHp || 0) : 0);
-  R = { challenge, floor: 1, hp: maxHp, maxHp, char: ch0, outfit: wear0, carried: 0, bag: [], relics: {}, legend: null, eventBonus: 0, banked: 0, mythics: [], events: 0, hourglassUsed: false, heartUsed: false, valor: 0, mats: {}, gear: {} };
+  const star0 = D ? 1 : charStars(ch0);
+  const maxHp = D && D.def.hpCap ? D.def.hpCap : MAX_HP + lvl('hp') + (ch0 === 'paladin' ? (star0 >= 3 ? 6 : 4) : 0) + (wear0 ? (OUTFIT_FX[OUTFITS[ch0].r].maxHp || 0) : 0);
+  R = { challenge, floor: 1, hp: maxHp, maxHp, char: ch0, outfit: wear0, stars: star0, skillUses: 0, carried: 0, bag: [], relics: {}, legend: null, eventBonus: 0, banked: 0, mythics: [], events: 0, hourglassUsed: false, heartUsed: false, valor: 0, mats: {}, gear: {} };
   for (let i = 0; i < Math.floor((lvl('supply') + 2) / 3); i++) R.bag.push(randomItem());
   newFloor();
 }
@@ -1337,11 +1381,11 @@ function newFloor() {
   // 6.5：蓋著的格子不顯示稀有度，稀有度在翻開的瞬間才決定
   if (R.char === 'thief') for (const t of rest) if (t.type === 'trap') t.known = true;
   if (R.char === 'astrologer') for (const t of rest) if (t.type === 'stairs') t.known = true;
-  for (let i = 0; i < has('oldMap') + Math.floor(lvl('memory') / 3) + gfx('reveal') + (MF.reveal || 0) + ({ apprentice: 1, astrologer: 3 }[R.char] || 0); i++) {
+  for (let i = 0; i < has('oldMap') + Math.floor(lvl('memory') / 3) + gfx('reveal') + (MF.reveal || 0) + ({ apprentice: s3('apprentice') ? 2 : 1, astrologer: s3('astrologer') ? 5 : 3, thief: s3('thief') ? 1 : 0 }[R.char] || 0); i++) {
     const c = rest.filter(t => !t.known); if (c.length) pickOne(c).known = true;
   }
   F = { tiles, mod, weather, meter: Math.max(0, floorStart(f) + (MF.startMeter || 0) + (WF.startMeter || 0)), loot: 0, player: startK, exit: exitK, keyFound: false, stairsFound: false, flips: 0, need, gateDone: false,
-        boss: boss ? { kind: ZONES[zoneOf(f)].boss, broken: 0, strength: Math.max(0, bossPower(f) - VALOR_CUT * (R.valor || 0) - gfx('bossCut') - (R.char === 'dragoon' ? 5 : 0)), max: bossPower(f), valorCut: VALOR_CUT * (R.valor || 0), dead: false } : null, echoUsed: false, rerollUsed: false,
+        boss: boss ? { kind: ZONES[zoneOf(f)].boss, broken: 0, strength: Math.max(0, bossPower(f) - VALOR_CUT * (R.valor || 0) - gfx('bossCut') - (R.char === 'dragoon' ? (myStar() >= 3 ? 10 : 5) : 0)), max: bossPower(f), valorCut: VALOR_CUT * (R.valor || 0), dead: false } : null, echoUsed: false, rerollUsed: false,
         clues: 0, greedStreak: 0, myth: null, cluesDead: false, flash: false };
   if (valorUsed) R.valor = 0;                                     // 戰意在王層用掉
   hist = [];
@@ -1698,7 +1742,13 @@ function render() {
   $('hpMax').textContent = R.maxHp;
   $('matImg').src = sprUrl('mat-' + ZONE_MAT[zoneOf(R.floor)]);
   $('modChip').hidden = !F.mod;
-  if (R && SKILLS[R.char]) { $('skillImg').src = sprUrl('face-' + R.char); $('btnSkill').disabled = !!R.skillUsed || busy; $('btnSkill').classList.toggle('used', !!R.skillUsed); $('btnSkill').title = `${SKILLS[R.char].name}：${SKILLS[R.char].desc}${R.skillUsed ? '（這局用過了）' : '（每局一次）'}`; }
+  if (R && SKILLS[R.char]) {
+    const left = skillMax() - (R.skillUses || 0);
+    $('skillImg').src = sprUrl('face-' + R.char); $('btnSkill').disabled = left <= 0 || busy; $('btnSkill').classList.toggle('used', left <= 0);
+    $('btnSkill').classList.toggle('awake', myStar() >= 5);
+    $('btnSkill').querySelector('small').textContent = skillMax() > 1 ? `技能 ${Math.max(0, left)}` : '技能';
+    $('btnSkill').title = `${SKILLS[R.char].name}：${SKILLS[R.char].desc}（這局還能用 ${Math.max(0, left)} 次）`;
+  }
   const WX = WEATHERS[F.weather || 'clear'];
   $('wxChip').hidden = atCamp; $('wxImg').src = sprUrl(WX.icon); $('wxChip').title = `${WX.name}：${WX.desc}`;
   const wxc = 'wx wx-' + (F.weather || 'clear'); if (!$('wx').className.startsWith(wxc)) $('wx').className = wxc;
@@ -2301,7 +2351,7 @@ async function runEvent() {
   const m = floorMult();
   if (EXTRA_EVENTS[kind]) { await EXTRA_EVENTS[kind](m); }
   stat('events', 1);
-  if (R.char === 'gambler') R.eventBonus = Math.round((R.eventBonus + .05) * 100) / 100;
+  if (R.char === 'gambler') R.eventBonus = Math.round((R.eventBonus + (s3('gambler') ? .08 : .05)) * 100) / 100;
   if (has('gamblerKing')) {
     R.eventBonus = Math.round((R.eventBonus + .1) * 10) / 10;
     toast(`🃏 賭徒之王：寶物價值 +${Math.round(R.eventBonus * 100)}%`);
@@ -2378,35 +2428,39 @@ function say(key) {
 const revealWhere = (pred, n = 99) => { const c = shuffle(Object.values(F.tiles).filter(t => !t.open && t.type !== 'mythic' && t.type !== 'boss' && (!t.known || t.fog) && pred(t))).slice(0, n); c.forEach(t => { t.known = true; t.fog = false; }); return c.length; };
 const nearMe = d => t => hexDist(t, F.tiles[F.player]) <= d;
 const SKILLS = {
-  ronin:      { name: '見切',     desc: '看穿身邊一圈的格子',               act: () => `看穿了 ${revealWhere(nearMe(1))} 格` },
-  miner:      { name: '探礦',     desc: '找出 2 個寶物的位置',              act: () => `找到 ${revealWhere(t => t.type === 'treasure', 2)} 個寶物` },
-  apprentice: { name: '火花術',   desc: '量表 −8%',                         act: () => { reduceMeter(8, floorStart(R.floor)); return '量表 −8%'; } },
-  thief:      { name: '順手牽羊', desc: '這層的戰利品 +20%',                act: () => { const g = Math.max(Math.round(20 * floorMult()), Math.round(F.loot * .2)); F.loot += g; return `戰利品 +${g}`; } },
-  gambler:    { name: '孤注一擲', desc: '擲骰：4–6 這層戰利品 ×1.5；1–3 量表 +10%', act: () => { const d = 1 + Math.floor(rnd() * 6); if (d >= 4) { const g = Math.round(F.loot * .5); F.loot += g; return `擲出 ${d}！戰利品 +${g}`; } F.meter += 10; return `擲出 ${d}……量表 +10%`; } },
-  hunter:     { name: '鷹眼',     desc: '看穿這層所有敵人',                 act: () => `看穿 ${revealWhere(t => t.type === 'enemy' || t.type === 'gate')} 個敵人` },
-  ninja:      { name: '煙遁之術', desc: '下一翻不會崩塌',                   act: () => { F.safeFlip = true; return '下一翻不會崩塌'; } },
-  paladin:    { name: '聖光',     desc: '血量回滿',                         act: () => { const h = R.maxHp - R.hp; R.hp = R.maxHp; return `回復 ${h} 血`; } },
-  alchemist:  { name: '鍊成',     desc: '量表 −15%',                        act: () => { reduceMeter(15, floorStart(R.floor)); return '量表 −15%'; } },
-  astrologer: { name: '星象',     desc: '看穿 6 格',                        act: () => `看穿了 ${revealWhere(() => true, 6)} 格` },
-  dragoon:    { name: '龍之怒',   desc: '戰意 +5（下一個王的戰力 −10）',    act: () => { R.valor = Math.min(VALOR_MAX, R.valor + 5); return '戰意 +5'; } },
-  kitsune:    { name: '狐火照明', desc: '看穿身邊兩圈，吹散迷霧',           act: () => `看穿了 ${revealWhere(nearMe(2))} 格` },
-  witch:      { name: '時停',     desc: '量表回到這一層的起點',             act: () => { const m = F.meter; F.meter = Math.min(F.meter, floorStart(R.floor)); return `量表 ${Math.round(m)}% → ${Math.round(F.meter)}%`; } },
-  sakura:     { name: '千本櫻',   desc: '接下來 5 翻的戰利品 ×2',           act: () => { F.sakuraBoost = 5; return '接下來 5 翻戰利品 ×2'; } },
+  ronin:      { name: '見切',     desc: '看穿身邊一圈的格子',               act: () => `看穿了 ${revealWhere(nearMe(s2('ronin') ? 2 : 1))} 格` },
+  miner:      { name: '探礦',     desc: '找出 2 個寶物的位置',              act: () => `找到 ${revealWhere(t => t.type === 'treasure', s2('miner') ? 4 : 2)} 個寶物` },
+  apprentice: { name: '火花術',   desc: '量表 −8%',                         act: () => { const n = s2('apprentice') ? 12 : 8; reduceMeter(n, floorStart(R.floor)); return `量表 −${n}%`; } },
+  thief:      { name: '順手牽羊', desc: '這層的戰利品 +20%',                act: () => { const r = s2('thief') ? .35 : .2, g = Math.max(Math.round(20 * floorMult()), Math.round(F.loot * r)); F.loot += g; return `戰利品 +${g}`; } },
+  gambler:    { name: '孤注一擲', desc: '擲骰：4–6 這層戰利品 ×1.5；1–3 量表 +10%', act: () => { const d = 1 + Math.floor(rnd() * 6); if (d >= (s2('gambler') ? 3 : 4)) { const g = Math.round(F.loot * .5); F.loot += g; return `擲出 ${d}！戰利品 +${g}`; } F.meter += 10; return `擲出 ${d}……量表 +10%`; } },
+  hunter:     { name: '鷹眼',     desc: '看穿這層所有敵人',                 act: () => `看穿 ${revealWhere(t => t.type === 'enemy' || t.type === 'gate' || (s2('hunter') && t.type === 'trap'))} 格` },
+  ninja:      { name: '煙遁之術', desc: '下一翻不會崩塌',                   act: () => { const n = s2('ninja') ? 2 : 1; F.safeFlips = (F.safeFlips || 0) + n; return `接下來 ${n} 翻不會崩塌`; } },
+  paladin:    { name: '聖光',     desc: '血量回滿',                         act: () => { if (s2('paladin')) R.maxHp += 1; const h = R.maxHp - R.hp; R.hp = R.maxHp; return `回復 ${h} 血${s2('paladin') ? '，最大血量 +1' : ''}`; } },
+  alchemist:  { name: '鍊成',     desc: '量表 −15%',                        act: () => { const n = s2('alchemist') ? 22 : 15; reduceMeter(n, floorStart(R.floor)); return `量表 −${n}%`; } },
+  astrologer: { name: '星象',     desc: '看穿 6 格',                        act: () => `看穿了 ${revealWhere(() => true, s2('astrologer') ? 10 : 6)} 格` },
+  dragoon:    { name: '龍之怒',   desc: '戰意 +5（下一個王的戰力 −10）',    act: () => { const n = s2('dragoon') ? 8 : 5; R.valor = Math.min(VALOR_MAX, R.valor + n); return `戰意 +${n}`; } },
+  kitsune:    { name: '狐火照明', desc: '看穿身邊兩圈，吹散迷霧',           act: () => `看穿了 ${revealWhere(nearMe(s2('kitsune') ? 3 : 2))} 格` },
+  witch:      { name: '時停',     desc: '量表回到這一層的起點',             act: () => { const m = F.meter; F.meter = Math.max(0, Math.min(F.meter, floorStart(R.floor) - (s2('witch') ? 5 : 0))); return `量表 ${Math.round(m)}% → ${Math.round(F.meter)}%`; } },
+  sakura:     { name: '千本櫻',   desc: '接下來 5 翻的戰利品 ×2',           act: () => { const n = s2('sakura') ? 8 : 5; F.sakuraBoost = n; return `接下來 ${n} 翻戰利品 ×2`; } },
 };
+const CUTIN_BG = { common: 'cut-common', rare: 'cut-rare', epic: 'cut-epic', legend: 'cut-legend', kitsune: 'cut-kitsune', witch: 'cut-witch', sakura: 'cut-sakura', awaken: 'cut-awaken' };
+const CUTIN_TIME = { common: 1000, rare: 1200, epic: 1450, legend: 1700, mythic: 2000 };
 async function skillCutin(id) {
-  const S = SKILLS[id], myth = CHARS[id].r === 'mythic';
+  const S = SKILLS[id], r = CHARS[id].r, myth = r === 'mythic', awake = myStar() >= 5;
+  const bg = myth ? CUTIN_BG[id] : awake ? CUTIN_BG.awaken : CUTIN_BG[r];
   const el = document.createElement('div');
-  el.className = `cutin r-${CHARS[id].r}`;
-  el.innerHTML = `<div class="cutin-band"></div><img class="cutin-art" src="${myth ? `ui/splash-${id}.webp` : sprUrl('face-' + id)}" alt="">
-    <div class="cutin-text"><b class="px-text">${S.name}</b><small class="px-text">${CHARS[id].name}</small></div>`;
+  el.className = `cutin r-${r} ${awake ? 'awake' : ''}`;
+  el.innerHTML = `<div class="cutin-band"><img src="ui/${bg}.webp" alt=""></div>
+    <img class="cutin-art" src="${sprUrl('skill-' + id)}" alt="">
+    <div class="cutin-text"><b class="px-text">${S.name}</b><small class="px-text">${CHARS[id].name}${awake ? '｜覺醒' : ''}</small></div>`;
   document.body.appendChild(el);
-  sfx.epic(); buzz([30, 30, 60]);
-  await sleep(1300);
+  if (r === 'legend' || myth || awake) { sfx.legend(); buzz([40, 40, 40, 120]); } else if (r === 'epic') { sfx.epic(); buzz([30, 30, 60]); } else { sfx.rare(); buzz(30); }
+  await sleep(CUTIN_TIME[r] + (awake ? 300 : 0));
   el.classList.add('out'); await sleep(300); el.remove();
 }
 async function useSkill() {
-  if (busy || !R || R.skillUsed || atCamp || !SKILLS[R.char]) return;
-  busy = true; R.skillUsed = true; render();
+  if (busy || !R || (R.skillUses || 0) >= skillMax() || atCamp || !SKILLS[R.char]) return;
+  busy = true; R.skillUses = (R.skillUses || 0) + 1; render();
   await skillCutin(R.char);
   const msg = SKILLS[R.char].act();
   stat('skills', 1);
@@ -2487,7 +2541,7 @@ async function flip(k) {
 
   // 4.4 翻牌前用目前量表判定崩塌
   const riskNow = shownChance();
-  const safeFlip = F.safeFlip; F.safeFlip = false;
+  const safeFlip = (F.safeFlips || 0) > 0; if (safeFlip) F.safeFlips--;
   if (!safeFlip && rnd() < riskAt(F.meter)) {
     if (useDecoy()) { sfx.rare(); buzz([30, 30, 30]); await showReveal('🎭', '替身擋下了崩塌', '這一翻安全', 'epic', 1100); }
     else if (isChar('kitsune') && !F.foxGuard) { F.foxGuard = true; sfx.epic(); buzz([30, 30, 30]); await showReveal('🦊', '九尾替身', '狐火擋下了崩塌', 'legend', 1200); }
@@ -2580,8 +2634,8 @@ async function openTile(t, primary) {
   } else if (t.type === 'enemy') {
     if (!await fightFoe(t, before)) return false;
   } else if (t.type === 'trap') {
-    const ninjaDodge = isChar('ninja') && !F.ninjaUsed;
-    if (ninjaDodge) { F.ninjaUsed = true; t.ninja = true; await showReveal('🥷', '忍術：替身木', '這個陷阱不漲量表', 'rare', 700); }
+    const ninjaDodge = isChar('ninja') && (F.ninjaUsed || 0) < (s3('ninja') ? 2 : 1);
+    if (ninjaDodge) { F.ninjaUsed = (F.ninjaUsed || 0) + 1; t.ninja = true; await showReveal('🥷', '忍術：替身木', '這個陷阱不漲量表', 'rare', 700); }
     else comboBroken = true;
     sfx.trap(); buzz([80, 40, 80]); shakeBoard();
     await showReveal(t.chain ? '💀' : '⚠️', t.chain ? '連鎖陷阱！' : '陷阱！', `量表 +${gainFor('trap')}%`, 'bad', 800);
@@ -2714,7 +2768,7 @@ async function fightFoe(t, before) {
   if (t.foe === 'mimic') rar = 'epic';
   if (elite) rar = RAR_UP[rar];
   if (d.rarUp) rar = RAR_UP[rar];
-  let mult = (1 + .15 * has('knife') + gfx('enemyLoot') + (isChar('hunter') ? .25 : 0)) * (has('bloodPact') ? 2 : 1) * tileMult * modv('enemyLootMult', 1) * (d.lootMult || 1);
+  let mult = (1 + .15 * has('knife') + gfx('enemyLoot') + (isChar('hunter') ? (s3('hunter') ? .4 : .25) : 0)) * (has('bloodPact') ? 2 : 1) * tileMult * modv('enemyLootMult', 1) * (d.lootMult || 1);
   if (t.foe === 'mimic') mult *= 1.5;
   if (t.revived) mult *= 2;
   const v = Math.round(treasureValue(rar, before) * mult);
@@ -3221,7 +3275,7 @@ async function descend() {
   }
   R.floor++;
   let warp = null;
-  if (!R.challenge && R.floor >= TIME_FROM && rnd() < TIME_RATE * (R.char === 'witch' ? 3 : 1)) warp = R.floor >= 6 && rnd() < .5 ? 'past' : 'future';
+  if (!R.challenge && R.floor >= TIME_FROM && rnd() < TIME_RATE * (R.char === 'witch' ? (myStar() >= 3 ? 5 : 3) : 1)) warp = R.floor >= 6 && rnd() < .5 ? 'past' : 'future';
   if (warp === 'past') { R.floor = Math.max(1, R.floor - 3); if (isBossFloor(R.floor)) R.floor--; }
   if (warp === 'future') { R.floor += 2; if (isBossFloor(R.floor)) R.floor++; }
   if (R.floor >= 5) unlockAch('depth5'); if (R.floor >= 10) unlockAch('depth10'); if (R.floor >= 15) unlockAch('depth15'); if (R.floor >= 31) unlockAch('depth30');
@@ -3350,7 +3404,7 @@ function applyPull(p) {                                         // 回傳一行�
     meta.chars = meta.chars || ['ronin']; meta.stars = meta.stars || {};
     if (!meta.chars.includes(p.id)) { meta.chars.push(p.id); meta.stars[p.id] = 1; p.isNew = true; return `新角色「${CHARS[p.id].name}」`; }
     if (charStars(p.id) < 5) { meta.stars[p.id] = charStars(p.id) + 1; p.star = true; return `「${CHARS[p.id].name}」升到 ${charStars(p.id)} 星`; }
-    meta.vault += DUP_COIN[p.rar]; p.coin = DUP_COIN[p.rar]; return `「${CHARS[p.id].name}」已滿星 → 金幣 ${p.coin}`;
+    const g = DUP_GEMS[p.rar]; gachaState().tickets += g; p.gems = g; return `「${CHARS[p.id].name}」已滿星 → 退還扭蛋幣 ${g}`;
   }
   meta.outfits = meta.outfits || [];
   if (!meta.outfits.includes(p.id)) { meta.outfits.push(p.id); p.isNew = true; return `新服裝「${OUTFITS[p.id].name}」（${CHARS[p.id].name}）`; }
@@ -3404,14 +3458,17 @@ function ratesHtml(k) {
 function charsHtml() {
   return `<div class="hub-top"><h2>角色</h2>${gemChip()}</div><div class="grid3 roster">` + Object.entries(CHARS).map(([id, c]) => {
     const own = ownChar(id);
-    return `<button class="tile ${RAR_CLASS[c.r]} ${own ? '' : 'unknown'} ${meta.char === id ? 'worn' : ''}" data-v="info:char:${id}"><img src="${animUrl(heroSpr(id))}" alt=""><span class="nm">${own ? c.name : '？？？'}</span><small>${own ? '★'.repeat(charStars(id)) : RARITY_NAME[c.r]}</small></button>`;
+    return `<button class="tile ${RAR_CLASS[c.r]} ${own ? '' : 'unknown'} ${meta.char === id ? 'worn' : ''}" data-v="info:char:${id}"><img src="${animUrl(heroSpr(id))}" alt=""><span class="nm">${own ? c.name : '？？？'}</span><small class="stars">${own ? starIcons(charStars(id)) : RARITY_NAME[c.r]}</small></button>`;
   }).join('') + `</div><button class="choice back" data-v="view:hub">◀ 返回</button>`;
 }
 function charInfoHtml(id) {
   const c = CHARS[id], own = ownChar(id), fit = OUTFITS[id], hasFit = (meta.outfits || []).includes(id);
-  const art = c.r === 'mythic' ? `<img class="splash" src="ui/splash-${id}.webp" alt="">` : `<img class="big-ic hero-big ${own ? '' : 'sil'}" src="${animUrl(heroSpr(id))}" alt="">`;
-  return `<div class="info char-info">${art}<h2 class="${RAR_CLASS[c.r]}">${own ? c.name : '？？？'}</h2><small class="${RAR_CLASS[c.r]}">${RARITY_NAME[c.r]}${own ? '｜' + '★'.repeat(charStars(id)) : ''}</small><p>${c.desc}</p>
-    <div class="skill-row"><img src="${sprUrl('face-' + id)}" alt=""><div><b>專屬技能：${SKILLS[id].name}</b><small>${SKILLS[id].desc}（每局一次）</small></div></div>
+  const st = own ? charStars(id) : 0, awake = st >= 5;
+  const art = c.r === 'mythic' ? `<div class="art-wrap ${awake ? 'awake' : ''}"><img class="splash" src="ui/splash-${id}.webp" alt=""></div>`
+    : `<div class="art-wrap ${awake ? 'awake' : ''}">${awake ? `<img class="aura" src="${animUrl('aura-awaken')}" alt="">` : ''}<img class="big-ic hero-big ${own ? '' : 'sil'}" src="${animUrl(heroSpr(id))}" alt=""></div>`;
+  return `<div class="info char-info">${art}<h2 class="${RAR_CLASS[c.r]}">${own ? c.name : '？？？'}${awake ? ' <img class="crown-ic" src="' + sprUrl('ui-awaken') + '" alt="覺醒">' : ''}</h2><small class="${RAR_CLASS[c.r]}">${RARITY_NAME[c.r]}</small>${own ? `<div class="stars big">${starIcons(st)}</div>` : ''}<p>${c.desc}</p>
+    <div class="star-road">${starRoad(id).map(([n, t]) => `<div class="${st >= n ? 'got' : ''}"><span>${starIcons(n, n)}</span><small>${t}</small></div>`).join('')}</div>
+    <div class="skill-row"><img src="${sprUrl('skill-' + id)}" alt=""><div><b>專屬技能：${SKILLS[id].name}</b><small>${SKILLS[id].desc}（每局 ${st >= 4 ? 2 : 1} 次）</small></div></div>
     ${own ? `<div class="bond-row"><b class="hearts">${hearts(id)}</b><small>好感度 Lv ${bondLv(id)}｜${bondPts(id)}${bondLv(id) < 5 ? ' / ' + BOND_LV[bondLv(id) + 1] + '｜下一級：' + BOND_REWARD[bondLv(id) + 1] : '｜最高'}</small>
       ${bondLv(id) < 5 ? `<div class="gifts">${['bone', 'circuit', 'shard', 'essence'].map(m => `<button class="gift" data-v="gift:${id}:${m}" ${(meta.mats[m] || 0) >= (m === 'essence' ? 1 : 3) ? '' : 'disabled'}><img src="${sprUrl('mat-' + m)}" alt="">×${m === 'essence' ? 1 : 3}<small>+${m === 'essence' ? 3 : 1}♥</small></button>`).join('')}</div>` : ''}</div>` : ''}
     <div class="fit-row ${hasFit ? '' : 'locked'}"><img src="${animUrl('fit-' + id)}" alt=""><div><b class="${RAR_CLASS[fit.r]}">${fit.name}</b><small>${RARITY_NAME[fit.r]}服裝｜${OUTFIT_FX[fit.r].text}</small></div>
@@ -3435,7 +3492,7 @@ async function revealCinematic(p) {
   el.className = `cine ${myth ? 'myth' : 'legend'} ${chars && p.id === 'sakura' ? 'petal' : ''}`;
   el.innerHTML = `<div class="cine-rays"></div><div class="cine-crack"></div><div class="cine-flash"></div>${art}
     <div class="cine-bits">${bits}</div>
-    <div class="cine-name"><span class="seal">${RARITY_NAME[p.rar]}</span><b>${name}</b><small>${sub}${p.isNew ? '｜NEW' : p.star ? '｜升星 ★' + charStars(p.id) : ''}</small></div>
+    <div class="cine-name"><span class="seal">${RARITY_NAME[p.rar]}</span><b>${name}</b><small>${sub}${p.isNew ? '｜NEW' : p.star ? '｜升到 ' + charStars(p.id) + ' 星' + (charStars(p.id) >= 5 ? '｜覺醒！' : '') : ''}</small></div>
     <small class="cine-tap">點一下繼續</small>`;
   document.body.appendChild(el);
   // 音效：低鳴 → 裂開 → 爆光 → 蓋章
@@ -3469,7 +3526,7 @@ async function pullPool(k, n) {
     await modal(`<div class="info">${art}<h2 class="${RAR_CLASS[p.rar]}">${RARITY_NAME[p.rar]}${p.isNew ? '｜NEW' : ''}</h2><p>${text}</p></div><button class="choice primary" data-v="ok">好</button>`);
   } else {
     await modal(`<div class="hub-top"><h2>10 連抽</h2></div><div class="grid5">` + lines.map(({ p, text }) =>
-      `<div class="prize ${RAR_CLASS[p.rar]}" title="${text}"><img src="${pullImg(p)}" alt=""><small>${p.isNew ? 'NEW' : p.star ? '★+1' : '金幣'}</small></div>`).join('') +
+      `<div class="prize ${RAR_CLASS[p.rar]}" title="${text}"><img src="${pullImg(p)}" alt=""><small>${p.isNew ? 'NEW' : p.star ? '★+1' : p.gems ? '💜+' + p.gems : '金幣'}</small></div>`).join('') +
       `</div><button class="choice primary" data-v="ok">好</button>`);
   }
 }
@@ -3511,7 +3568,7 @@ function hubHtml() {
     ${B('b-quest', 'view:quests', 'quest', '任務板', !dailyDone())}
     ${B('b-library', 'view:codex', 'library', '圖書館')}
     ${B('b-post', 'view:login', 'post', '郵筒', canClaim())}
-    <button class="town-hero" id="townHero" data-v="view:chars" aria-label="${CHARS[id].name}：角色與服裝" style="left:50%;top:88%;width:26%"><img src="${animUrl(heroSpr(id))}" alt="">${said ? `<span class="town-say">${said}</span>` : ''}</button>
+    ${charStars(id) >= 5 ? `<img class="town-aura" src="${animUrl('aura-awaken')}" alt="">` : ''}<button class="town-hero" id="townHero" data-v="view:chars" aria-label="${CHARS[id].name}：角色與服裝" style="left:50%;top:88%;width:26%"><img src="${animUrl(heroSpr(id))}" alt="">${said ? `<span class="town-say">${said}</span>` : ''}</button>
   </div>
   <div class="town-top">${vaultChip()}${gemChip()}<button class="snd-mini" data-v="snd" aria-label="聲音">${sndIcon(sndMode())}</button></div>`;
 }
