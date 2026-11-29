@@ -165,7 +165,7 @@ button { font-family: var(--font); }
 .hud .meterbox .greed { width: 2px; background: #ffd66b; box-shadow: 0 0 4px #ffd66b; opacity: .9; }
 .hud .stats { gap: 4px 8px; height: 64px; min-height: 0; flex-wrap: wrap; align-content: space-around; overflow: hidden; font-size: 15px; justify-content: space-between; padding: 0 1%; box-sizing: border-box; }   /* 固定兩行高，連翻出現時不會把盤面擠動 */
 .hud .stats .st img { width: 20px; height: 20px; }
-.board .altar { position: absolute; z-index: 0; pointer-events: none; image-rendering: pixelated; opacity: 0; transition: opacity .3s; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .7)); }
+.board .altar { position: absolute; z-index: 0; max-width: none; max-height: none; pointer-events: none; image-rendering: pixelated; opacity: 0; transition: opacity .3s; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .7)); }
 .board .altar.on { opacity: 1; }
 .board svg { position: relative; z-index: 1; }
 .tray { position: relative; min-height: 64px; padding: 8px 10px 8px 34%; box-sizing: border-box; background: url("ui/dg-deck.webp") center / 100% 100% no-repeat; }
@@ -1709,6 +1709,10 @@ function newFloor() {
   save();
 }
 // 祭壇：依盤面實際大小擺在格子底下（格子落在祭壇的上表面）
+const ALTAR_FACE = {   // 各區祭壇上表面內框的範圍（原圖像素 x0, y0, x1, y1）
+  crypt: [35, 65, 605, 360], neon: [20, 80, 620, 430], abyss: [35, 40, 605, 370],
+  frost: [28, 62, 612, 345], lava: [22, 52, 618, 370], sky: [30, 45, 612, 410],
+};
 function placeAltar() {
   const a = $('altar'), b = $('board'), cells = $('svg').querySelectorAll('.cell'); if (!a || !cells.length) return;
   const zone = zoneOf(R.floor), src = `ui/altar-${zone}.webp`;
@@ -1718,9 +1722,10 @@ function placeAltar() {
   const svg = $('svg'), vb = svg.viewBox.baseVal, sr = svg.getBoundingClientRect(), [bx0, by0, bx1, by1] = svg._bounds || [vb.x, vb.y, vb.x + vb.width, vb.y + vb.height];
   const k = Math.min(sr.width / vb.width, sr.height / vb.height), ox = sr.left + (sr.width - vb.width * k) / 2, oy = sr.top + (sr.height - vb.height * k) / 2;
   const x0 = ox + (bx0 - vb.x) * k, x1 = ox + (bx1 - vb.x) * k, y0 = oy + (by0 - vb.y) * k, y1 = oy + (by1 - vb.y) * k;
-  const br = b.getBoundingClientRect(), w = (x1 - x0) * 1.26, h = w * a.naturalHeight / a.naturalWidth;
-  const cx = Math.round((x0 + x1) / 2 - br.left), cy = Math.round((y0 + y1) / 2 - br.top);
-  Object.assign(a.style, { width: w + 'px', left: cx - w / 2 + 'px', top: cy - h * .36 + 'px' });
+  // 把祭壇上表面（內框）的四邊對齊盤面：橫向、縱向分開縮放
+  const [fx0, fy0, fx1, fy1] = ALTAR_FACE[zone] || ALTAR_FACE.crypt, mx = (x1 - x0) * .03, my = (y1 - y0) * .04;
+  const sx = (x1 - x0 + mx * 2) / (fx1 - fx0), sy = (y1 - y0 + my * 2) / (fy1 - fy0), br = b.getBoundingClientRect();
+  Object.assign(a.style, { width: a.naturalWidth * sx + 'px', height: a.naturalHeight * sy + 'px', left: Math.round(x0 - mx - fx0 * sx - br.left) + 'px', top: Math.round(y0 - my - fy0 * sy - br.top) + 'px' });
   a.classList.add('on');
 }
 addEventListener('resize', () => { if (R && F) placeAltar(); });
