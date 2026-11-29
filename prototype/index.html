@@ -238,6 +238,9 @@ button { font-family: var(--font); }
 .fl:disabled { opacity: .45; cursor: default; }
 /* 主頁：冒險者小鎮 */
 .modal.intown { background: linear-gradient(rgba(10, 5, 18, .72), rgba(10, 5, 18, .72)), url("ui/town-bg.webp") center / cover; }
+html.xmas .modal.intown { background: linear-gradient(rgba(6, 10, 24, .72), rgba(6, 10, 24, .72)), url("ui/town-xmas.webp") center / cover; }
+html.xmas .town { background-image: url("ui/town-xmas.webp"); }
+.town-fx .snow { inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .85; }
 .modal.campfull { padding: 0; background: #120a1c; }
 .modal.campfull .sheet { position: relative; max-width: 480px; height: 100%; max-height: 100%; border: 0; border-image: none; padding: 0; overflow: hidden; background: #160d20; }
 .camp-hub { position: relative; height: 100%; }
@@ -811,6 +814,10 @@ const upgFloor = l => l < 2 ? 0 : 3 * l - 1;                      // 升到 l+1 
 const upgMax = id => lvl(id) >= UPGRADES[id].max;
 const upgReady = id => !upgMax(id) && (meta.best || 0) >= upgFloor(lvl(id)) && haveFor(upgCost(id, lvl(id)));
 // 5.15 角色：分 5 種稀有度，只有浪人免費，其他都要在召喚神殿抽
+// 聖誕活動：11/20 到隔年 1/7。期間小鎮換成聖誕版，限定角色和限定服裝可以抽
+const XMAS_ON = (() => { const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); return (m === 11 && day >= 20) || m === 12 || (m === 1 && day <= 7); })();
+const XMAS = XMAS_ON;
+if (XMAS) document.documentElement.classList.add('xmas');
 const CHARS = {
   ronin:      { r: 'common', name: '浪人',       desc: '初始角色。沒有特殊能力，最純粹的見好就收。' },
   miner:      { r: 'common', name: '礦工',       desc: '陷阱的量表 −2%。' },
@@ -826,7 +833,9 @@ const CHARS = {
   kitsune:    { r: 'mythic', name: '九尾狐巫女', desc: '每層第一次崩塌由九尾替身擋下；寶物價值 +15%。' },
   witch:      { r: 'mythic', name: '時之魔女',   desc: '每局一次：崩塌時回到 3 步之前；穿越時空的機率 ×3。' },
   sakura:     { r: 'mythic', name: '櫻花劍姬',   desc: '連翻加成 ×2；每層第一次被敵人攻擊不受傷。' },
+  noel:       { r: 'mythic', name: '星夜聖誕姬', desc: '聖誕限定。每層開局收到一份禮物（戰利品）；寶物價值 +10%。', limited: 'xmas' },
 };
+const inPool = id => !CHARS[id].limited || XMAS;
 const isChar = id => R && R.char === id;
 const charStars = id => (meta.stars && meta.stars[id]) || 1;
 // 5.19 升星：2 星技能強化、3 星被動強化、4 星技能每局 2 次、5 星覺醒（寶物 +10%、金色光環、金色技能特寫）
@@ -848,11 +857,13 @@ const STAR_UP = {
   kitsune:    ['狐火照明範圍變成三圈', '被動：寶物 +25%'],
   witch:      ['時停讓量表比這層起點再低 5%', '被動：穿越時空機率 ×5'],
   sakura:     ['千本櫻持續 8 翻', '被動：連翻加成 ×2.5'],
+  noel:       ['聖誕奇蹟看穿 8 格、量表 −15%', '被動：每層禮物 ×1.5、寶物 +15%'],
 };
 const starRoad = id => [[2, '技能強化：' + STAR_UP[id][0]], [3, STAR_UP[id][1].replace('被動：', '被動強化：')], [4, '專屬技能每局可以用 2 次'], [5, '覺醒：寶物 +10%、金色光環、金色技能特寫']];
 const starIcons = (n, max = 5) => Array.from({ length: max }, (_, i) => `<img class="star-ic" src="${sprUrl(i < n ? 'ui-star' : 'ui-star-empty')}" alt="">`).join('');
 const DUP_GEMS = { common: 1, rare: 2, epic: 4, legend: 8, mythic: 20 };
 // 5.16 服裝：每個角色一套替換服裝，分稀有度，穿上有小加成
+// 服裝：c 是哪個角色的；同一個角色可以有很多套。limited 只在活動期間抽得到
 const OUTFITS = {
   ronin:      { r: 'rare',   name: '月下武者' },
   miner:      { r: 'rare',   name: '黃金礦工' },
@@ -868,15 +879,27 @@ const OUTFITS = {
   kitsune:    { r: 'legend', name: '花嫁九尾' },
   witch:      { r: 'legend', name: '永夜女王' },
   sakura:     { r: 'legend', name: '夏日祭' },
+  xronin:     { r: 'epic',   name: '雪夜浪人',   c: 'ronin',   limited: 'xmas' },
+  xwitch:     { r: 'legend', name: '冬至魔女',   c: 'witch',   limited: 'xmas' },
+  xkitsune:   { r: 'mythic', name: '聖夜雪狐',   c: 'kitsune', limited: 'xmas' },
+  xsakura:    { r: 'mythic', name: '聖夜櫻',     c: 'sakura',  limited: 'xmas' },
 };
+for (const [id, f] of Object.entries(OUTFITS)) f.c = f.c || id;
+const fitOwner = fid => OUTFITS[fid].c;
+const fitsOf = cid => Object.keys(OUTFITS).filter(f => OUTFITS[f].c === cid);
+const fitInPool = fid => !OUTFITS[fid].limited || XMAS;
 const OUTFIT_FX = {
   rare:   { treasure: .03, text: '寶物 +3%' },
   epic:   { treasure: .05, maxHp: 1, text: '寶物 +5%、最大血量 +1' },
   legend: { treasure: .08, maxHp: 2, startMeter: -2, text: '寶物 +8%、最大血量 +2、起始量表 −2%' },
+  mythic: { treasure: .12, maxHp: 3, startMeter: -4, text: '寶物 +12%、最大血量 +3、起始量表 −4%' },
 };
-const wearing = id => !!(meta.wear && meta.wear[id] && (meta.outfits || []).includes(id));
-const heroSpr = id => (wearing(id) ? 'fit-' : 'hero-') + id;
-const outfitFx = (k, d = 0) => { if (!R || !R.outfit) return d; const v = OUTFIT_FX[OUTFITS[R.char].r][k]; return v === undefined ? d : v; };
+// meta.wear[角色] = 正在穿的服裝 id（舊存檔是 true，代表穿那個角色的第一套）
+const wornFit = id => { const w = meta.wear && meta.wear[id], f = w === true ? id : w; return f && OUTFITS[f] && (meta.outfits || []).includes(f) ? f : null; };
+const wearing = id => !!wornFit(id);
+const heroSpr = id => wornFit(id) ? 'fit-' + wornFit(id) : 'hero-' + id;
+const runSpr = () => R.outfit ? 'fit-' + R.outfit : 'hero-' + R.char;
+const outfitFx = (k, d = 0) => { if (!R || !R.outfit || !OUTFITS[R.outfit]) return d; const v = OUTFIT_FX[OUTFITS[R.outfit].r][k]; return v === undefined ? d : v; };
 const ownChar = id => (meta.chars || []).includes(id);
 
 // 8.10 遺物
@@ -1052,7 +1075,7 @@ function reduceMeter(amt, min) {                                  // 逆轉沙�
 }
 const floorMult = () => 1 + FLOOR_MULT * (R.floor - 1);
 function treasureValue(rar, before) {
-  let v = RARITY_VALUE[rar] * floorMult() * (1 + .1 * has('coin')) * (1 + R.eventBonus) * (1 + zfx('treasure')) * (F && F.timeWarp === 'past' ? 2 : 1) * (1 + gfx('treasure') + modv('treasure') + wv('treasure') + outfitFx('treasure') + (isChar('kitsune') ? .15 : 0) + (myStar() >= 5 ? .1 : 0) + (s3('ronin') ? .05 : 0) + (isChar('kitsune') && s3('kitsune') ? .1 : 0) + bondTreasure(R.char)) * modv('treasureMult', 1);
+  let v = RARITY_VALUE[rar] * floorMult() * (1 + .1 * has('coin')) * (1 + R.eventBonus) * (1 + zfx('treasure')) * (F && F.timeWarp === 'past' ? 2 : 1) * (1 + gfx('treasure') + modv('treasure') + wv('treasure') + outfitFx('treasure') + (isChar('kitsune') ? .15 : 0) + (isChar('noel') ? (s3('noel') ? .15 : .1) : 0) + (myStar() >= 5 ? .1 : 0) + (s3('ronin') ? .05 : 0) + (isChar('kitsune') && s3('kitsune') ? .1 : 0) + bondTreasure(R.char)) * modv('treasureMult', 1);
   if (has('blade')) v *= 2;
   if (has('greedHeart')) v *= Math.max(.2, before / 50);
   if (before >= greedLine() && !has('calmHeart')) v *= 2;
@@ -1323,13 +1346,18 @@ function newRun(challenge = null) {
   activeChallenge = challenge;
   const D = challenge ? dailyInfo(challenge) : null;
   RNG = challenge ? mulberry32(hashStr(challenge + ':run')) : Math.random;
-  const ch0 = D ? D.char : (meta.char || 'ronin'), wear0 = !D && wearing(ch0);
+  const ch0 = D ? D.char : (meta.char || 'ronin'), wear0 = D ? null : wornFit(ch0);
   const star0 = D ? 1 : charStars(ch0);
-  const maxHp = D && D.def.hpCap ? D.def.hpCap : MAX_HP + lvl('hp') + (ch0 === 'paladin' ? (star0 >= 3 ? 6 : 4) : 0) + (wear0 ? (OUTFIT_FX[OUTFITS[ch0].r].maxHp || 0) : 0);
+  const maxHp = D && D.def.hpCap ? D.def.hpCap : MAX_HP + lvl('hp') + (ch0 === 'paladin' ? (star0 >= 3 ? 6 : 4) : 0) + (wear0 ? (OUTFIT_FX[OUTFITS[wear0].r].maxHp || 0) : 0);
   R = { challenge, floor: 1, hp: maxHp, maxHp, char: ch0, outfit: wear0, stars: star0, skillUses: 0, carried: 0, bag: [], relics: {}, legend: null, eventBonus: 0, banked: 0, mythics: [], events: 0, hourglassUsed: false, heartUsed: false, valor: 0, mats: {}, gear: {} };
   for (let i = 0; i < Math.floor((lvl('supply') + 2) / 3); i++) R.bag.push(randomItem());
   window._lastHp = null; lastTile = null;
-  newFloor();
+  newFloor(); noelGift();
+}
+function noelGift() {                                           // 星夜聖誕姬：每層開局收到一份禮物
+  if (!isChar('noel')) return;
+  const g = Math.round(treasureValue('rare', 0) * (s3('noel') ? 1.5 : 1));
+  F.loot += g; setTimeout(() => toast(`🎁 聖誕禮物：戰利品 +${g}`, 1600), 400);
 }
 function newFloor() {
   const f = R.floor, tiles = {};
@@ -1732,7 +1760,7 @@ function render() {
       art = `<image class="spr${faded}" href="${sprUrl(SPRITE[glyph])}" x="-.6" y="-.6" width="1.2" height="1.2"/>`;
     } else if (glyph && !SPRITE[glyph]) art = `<text class="glyph ${t.open ? '' : 'known'}">${glyph}</text>`;
     const hf = fxAttr('hero');
-    const hero = here ? `<image class="spr hero-spr${hf.cls}" style="${hf.delay}" href="${animUrl((R.outfit ? 'fit-' : 'hero-') + R.char)}" x="-.62" y="-.78" width="1.24" height="1.24"/>` : '';
+    const hero = here ? `<image class="spr hero-spr${hf.cls}" style="${hf.delay}" href="${animUrl(runSpr())}" x="-.62" y="-.78" width="1.24" height="1.24"/>` : '';
     const tf = fxAttr(k), order = ((t.q * 7 + t.r * 13) % 23 + 23) % 23;
     html += `<g class="cell ${can || ((t.fogged || t.again) && !busy) ? 'can' : ''}" data-k="${k}" transform="translate(${x},${y})"><g class="cin${tf.cls}" style="--i:${order};${tf.delay}">` +
       floorImg + `<polygon class="hex skin ${cls}" points="${pts}"/>` + art + hero +
@@ -2408,6 +2436,8 @@ const LINES = {
                 start: '時間開始流動。', loot: '這一刻，值得記住。', hurt: '時間……慢一點……', collapse: '重來一次吧。', evac: '完美的時間點。' },
   sakura:     { town: ['今天的櫻花開得好漂亮！', '要不要一起去看花？', '劍和花，都是我的最愛！'], bond: ['和你一起看的櫻花，最美了。', '這把劍，從今以後也為你而揮！'],
                 start: '櫻花，綻放吧！', loot: '好耶！', hurt: '花瓣……散了……', collapse: '嗚哇，櫻花雨變成土石流了！', evac: '今天也是美好的一天！' },
+  noel:       { town: ['聖誕快樂！今天也有禮物喔～', '雪下得好漂亮，要不要一起堆雪人？', '星星在為我們閃閃發亮！'], bond: ['你是我今年收到最棒的禮物。', '明年、後年的聖誕節，也要一起過喔！'],
+                start: '叮叮噹～出發囉！', loot: '是禮物耶！', hurt: '好冷……', collapse: '雪崩啦——！', evac: '平安夜，平安回家！' },
 };
 // 好感度：一起冒險（撤離 +2、崩塌 +1）、每天第一次聊天 +1、送禮
 const BOND_LV = [0, 5, 15, 30, 50, 80];
@@ -2438,7 +2468,7 @@ function say(key) {
   const text = LINES[R.char][key]; if (!text) return;
   let el = $('sayBox');
   if (!el) { el = document.createElement('div'); el.id = 'sayBox'; el.className = 'say'; $('board').appendChild(el); }
-  el.innerHTML = `<img src="${animUrl((R.outfit ? 'fit-' : 'hero-') + R.char)}" alt=""><span class="px-text">${text}</span>`;
+  el.innerHTML = `<img src="${animUrl(runSpr())}" alt=""><span class="px-text">${text}</span>`;
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
   clearTimeout(sayTimer); sayTimer = setTimeout(() => el.classList.remove('show'), 2400);
 }
@@ -2459,9 +2489,10 @@ const SKILLS = {
   dragoon:    { name: '龍之怒',   desc: '戰意 +5（下一個王的戰力 −10）',    act: () => { const n = s2('dragoon') ? 8 : 5; R.valor = Math.min(VALOR_MAX, R.valor + n); return `戰意 +${n}`; } },
   kitsune:    { name: '狐火照明', desc: '看穿身邊兩圈，吹散迷霧',           act: () => `看穿了 ${revealWhere(nearMe(s2('kitsune') ? 3 : 2))} 格` },
   witch:      { name: '時停',     desc: '量表回到這一層的起點',             act: () => { const m = F.meter; F.meter = Math.max(0, Math.min(F.meter, floorStart(R.floor) - (s2('witch') ? 5 : 0))); return `量表 ${Math.round(m)}% → ${Math.round(F.meter)}%`; } },
+  noel:       { name: '聖誕奇蹟', desc: '看穿 5 格，量表 −10%',             act: () => { const two = s2('noel'), n = revealWhere(() => true, two ? 8 : 5), m = two ? 15 : 10; reduceMeter(m, floorStart(R.floor)); return `看穿了 ${n} 格，量表 −${m}%`; } },
   sakura:     { name: '千本櫻',   desc: '接下來 5 翻的戰利品 ×2',           act: () => { const n = s2('sakura') ? 8 : 5; F.sakuraBoost = n; return `接下來 ${n} 翻戰利品 ×2`; } },
 };
-const CUTIN_BG = { common: 'cut-common', rare: 'cut-rare', epic: 'cut-epic', legend: 'cut-legend', kitsune: 'cut-kitsune', witch: 'cut-witch', sakura: 'cut-sakura', awaken: 'cut-awaken' };
+const CUTIN_BG = { common: 'cut-common', rare: 'cut-rare', epic: 'cut-epic', legend: 'cut-legend', kitsune: 'cut-kitsune', witch: 'cut-witch', sakura: 'cut-sakura', noel: 'cut-noel', awaken: 'cut-awaken' };
 const CUTIN_TIME = { common: 1000, rare: 1200, epic: 1450, legend: 1700, mythic: 2000 };
 async function skillCutin(id) {
   const S = SKILLS[id], r = CHARS[id].r, myth = r === 'mythic', awake = myStar() >= 5;
@@ -3070,7 +3101,7 @@ function summaryHtml(kind, reason, total, rows) {
   const line = (LINES[R.char] || {})[kind === 'evac' ? 'evac' : 'collapse'];
   return `<div class="summary ${kind}"><h2>${kind === 'evac' ? '🚪 成功撤離' : '💥 ' + reason}</h2>
     <p class="run-title">「${runTitle(kind)}」</p>
-    ${line ? `<div class="sum-say"><img src="${animUrl((R.outfit ? 'fit-' : 'hero-') + R.char)}" alt=""><span>${line}</span></div>` : ''}
+    ${line ? `<div class="sum-say"><img src="${animUrl(runSpr())}" alt=""><span>${line}</span></div>` : ''}
     ${bondUp ? `<p class="bond-up">♥ ${bondUp}</p>` : ''}
     <div class="big">+${total}</div>
     <div class="sum-grid">${cells.map(([ic, v, l]) => `<div><img src="${sprUrl(ic)}" alt=""><b>${v}</b><small>${l}</small></div>`).join('')}</div>
@@ -3213,7 +3244,7 @@ async function collapse(reason) {
   if (hasM('heart') && !R.heartUsed) {
     R.heartUsed = true; R.carried += F.loot; R.hp = Math.max(1, R.hp); R.floor++;
     await showReveal('🫀', '崩塌之心', `${reason}……你帶著全部戰利品掉到了第 ${R.floor} 層`, 'mythic', 2200);
-    newFloor(); tileMult = 1; busy = false; render(); return;
+    newFloor(); noelGift(); tileMult = 1; busy = false; render(); return;
   }
   vfxAt('collapse', 'board');
   await boardFx('crumble', 700);                                  // 崩塌：格子一塊一塊掉下去
@@ -3301,7 +3332,7 @@ async function descend() {
   if (R.floor >= 5) unlockAch('depth5'); if (R.floor >= 10) unlockAch('depth10'); if (R.floor >= 15) unlockAch('depth15'); if (R.floor >= 31) unlockAch('depth30');
   const healed = zfx('noHeal') ? 0 : Math.min(DESCEND_HEAL + gfx('heal'), R.maxHp - R.hp); R.hp += healed;
   buzz(40); sfx.descend(); if (healed) setTimeout(sfx.heal, 700);
-  newFloor();
+  newFloor(); noelGift();
   if (warp) {
     F.timeWarp = warp;
     if (warp === 'past') F.meter = 0;
@@ -3404,7 +3435,7 @@ async function claimLogin() {
 const gachaState = () => (meta.gacha = meta.gacha || { tickets: 0, pulls: 0 });
 const POOLS = {
   chars:   { name: '角色召喚', rates: { common: .45, rare: .35, epic: .15, legend: .044, mythic: .006 }, pity: { legend: 50, mythic: 90 } },
-  outfits: { name: '服裝抽獎', rates: { rare: .65, epic: .28, legend: .07 },                          pity: { legend: 30 } },
+  outfits: { name: '服裝抽獎', rates: { rare: .63, epic: .28, legend: .08, mythic: .01 },           pity: { legend: 30, mythic: 80 } },
 };
 const RAR_ORDER = ['common', 'rare', 'epic', 'legend', 'mythic'];
 const rarAtLeast = (r, min) => RAR_ORDER.indexOf(r) >= RAR_ORDER.indexOf(min);
@@ -3416,8 +3447,10 @@ function poolRoll(k) {
     if ((S.since[r] || 0) + 1 >= n && !rarAtLeast(rar, r)) { rar = r; break; }
   S.pulls++;
   for (const r of Object.keys(P.pity)) S.since[r] = rarAtLeast(rar, r) ? 0 : (S.since[r] || 0) + 1;
-  const src = k === 'chars' ? CHARS : OUTFITS;
-  return { pool: k, rar, id: pickOne(Object.keys(src).filter(id => src[id].r === rar)) };
+  const ok = k === 'chars' ? inPool : fitInPool, src = k === 'chars' ? CHARS : OUTFITS;
+  const ids = Object.keys(src).filter(id => src[id].r === rar && ok(id));
+  const lim = ids.filter(id => src[id].limited);                    // 活動限定：抽到這個稀有度時一半機率是限定
+  return { pool: k, rar, id: lim.length && rnd() < .5 ? pickOne(lim) : pickOne(ids) };
 }
 const DUP_COIN = { common: 100, rare: 200, epic: 500, legend: 1200, mythic: 3000 };
 function applyPull(p) {                                         // 回傳一行說明；新角色、升星、或換成金幣
@@ -3428,7 +3461,7 @@ function applyPull(p) {                                         // 回傳一行�
     const g = DUP_GEMS[p.rar]; gachaState().tickets += g; p.gems = g; return `「${CHARS[p.id].name}」已滿星 → 退還扭蛋幣 ${g}`;
   }
   meta.outfits = meta.outfits || [];
-  if (!meta.outfits.includes(p.id)) { meta.outfits.push(p.id); p.isNew = true; return `新服裝「${OUTFITS[p.id].name}」（${CHARS[p.id].name}）`; }
+  if (!meta.outfits.includes(p.id)) { meta.outfits.push(p.id); p.isNew = true; return `新服裝「${OUTFITS[p.id].name}」（${CHARS[fitOwner(p.id)].name}）`; }
   meta.vault += DUP_COIN[p.rar]; p.coin = DUP_COIN[p.rar]; return `服裝「${OUTFITS[p.id].name}」重複 → 金幣 ${p.coin}`;
 }
 const pullImg = p => animUrl(p.pool === 'chars' ? 'hero-' + p.id : 'fit-' + p.id);
@@ -3436,15 +3469,15 @@ const gemChip = () => `<span class="chip"><img src="${sprUrl('ui-gem')}" alt="�
 const pityLine = k => Object.entries(POOLS[k].pity).map(([r, n]) => `再 ${n - (poolState(k).since[r] || 0)} 抽必出${RARITY_NAME[r]}`).join('，');
 // 抽獎頁上方的輪播看板：一次大大展示一位，自動換下一位，也可以點下面的圓點
 const SHOWCASE = {
-  chars:   ['kitsune', 'witch', 'sakura'],
-  outfits: ['kitsune', 'witch', 'sakura', 'astrologer', 'dragoon'],
+  get chars() { return XMAS ? ['noel', 'kitsune', 'witch', 'sakura'] : ['kitsune', 'witch', 'sakura']; },
+  get outfits() { return XMAS ? ['xkitsune', 'xsakura', 'xwitch', 'xronin', 'kitsune', 'witch'] : ['kitsune', 'witch', 'sakura', 'astrologer', 'dragoon']; },
 };
 function showcaseHtml(k) {
   const ids = SHOWCASE[k], chars = k === 'chars';
   return `<div class="showcase ${chars ? '' : 'fits'}">${ids.map((id, i) => {
     const art = chars ? `<img class="sc-art" src="ui/splash-${id}.webp" alt="">` : `<img class="sc-art sprite" src="${animUrl('fit-' + id)}" alt="">`;
     const r = chars ? CHARS[id].r : OUTFITS[id].r;
-    return `<div class="sc-slide ${i ? '' : 'on'}">${art}<div class="sc-info"><span class="sc-tag ${RAR_CLASS[r]}">${RARITY_NAME[r]}</span><b>${chars ? CHARS[id].name : OUTFITS[id].name}</b><small>${chars ? '專屬技能：' + SKILLS[id].name : CHARS[id].name + '的服裝'}</small></div></div>`;
+    return `<div class="sc-slide ${i ? '' : 'on'}">${art}<div class="sc-info"><span class="sc-tag ${RAR_CLASS[r]}">${RARITY_NAME[r]}</span><b>${chars ? CHARS[id].name : OUTFITS[id].name}</b><small>${(chars ? CHARS[id] : OUTFITS[id]).limited ? '🎄 聖誕限定｜' : ''}${chars ? '專屬技能：' + SKILLS[id].name : CHARS[fitOwner(id)].name + '的服裝'}</small></div></div>`;
   }).join('')}<div class="sc-dots">${ids.map((_, i) => `<i class="${i ? '' : 'on'}" data-sc="${i}"></i>`).join('')}</div></div>`;
 }
 function showcaseGo(n) {
@@ -3472,18 +3505,23 @@ function poolHtml(k) {
 function ratesHtml(k) {
   const src = k === 'chars' ? CHARS : OUTFITS;
   return `<div class="hub-top"><h2>機率</h2></div><table class="rates">` +
-    Object.entries(POOLS[k].rates).map(([r, p]) => `<tr><td class="${RAR_CLASS[r]}">${RARITY_NAME[r]}</td><td>${Math.round(p * 1000) / 10}%</td><td><small>${Object.keys(src).filter(id => src[id].r === r).map(id => k === 'chars' ? CHARS[id].name : OUTFITS[id].name).join('、')}</small></td></tr>`).join('') +
+    Object.entries(POOLS[k].rates).map(([r, p]) => `<tr><td class="${RAR_CLASS[r]}">${RARITY_NAME[r]}</td><td>${Math.round(p * 1000) / 10}%</td><td><small>${Object.keys(src).filter(id => src[id].r === r && (k === 'chars' ? inPool : fitInPool)(id)).map(id => (src[id].limited ? '🎄' : '') + (k === 'chars' ? CHARS[id].name : OUTFITS[id].name)).join('、')}</small></td></tr>`).join('') +
     `</table><p class="hint">保底：${Object.entries(POOLS[k].pity).map(([r, n]) => `${n} 抽內必出${RARITY_NAME[r]}以上`).join('；')}。${k === 'chars' ? '重複的角色會升星（最多 5 星，每星寶物 +3%），滿星換成金幣。' : '重複的服裝換成金幣。'}扭蛋幣只能在地城裡撿、登入和成就拿，金幣不能抽。</p>
     <button class="choice back" data-v="view:${k === 'chars' ? 'summon' : 'boutique'}">◀ 返回</button>`;
 }
 function charsHtml() {
-  return `<div class="hub-top"><h2>角色</h2>${gemChip()}</div><div class="grid3 roster">` + Object.entries(CHARS).map(([id, c]) => {
+  return `<div class="hub-top"><h2>角色</h2>${gemChip()}</div><div class="grid3 roster">` + Object.entries(CHARS).filter(([id]) => inPool(id) || ownChar(id)).map(([id, c]) => {
     const own = ownChar(id);
     return `<button class="tile ${RAR_CLASS[c.r]} ${own ? '' : 'unknown'} ${meta.char === id ? 'worn' : ''}" data-v="info:char:${id}"><img src="${animUrl(heroSpr(id))}" alt=""><span class="nm">${own ? c.name : '？？？'}</span><small class="stars">${own ? starIcons(charStars(id)) : RARITY_NAME[c.r]}</small></button>`;
   }).join('') + `</div><button class="choice back" data-v="view:hub">◀ 返回</button>`;
 }
 function charInfoHtml(id) {
-  const c = CHARS[id], own = ownChar(id), fit = OUTFITS[id], hasFit = (meta.outfits || []).includes(id);
+  const c = CHARS[id], own = ownChar(id), worn = wornFit(id);
+  const fitRows = fitsOf(id).filter(f => fitInPool(f) || (meta.outfits || []).includes(f)).map(f => {
+    const F2 = OUTFITS[f], has = (meta.outfits || []).includes(f);
+    return `<div class="fit-row ${has ? '' : 'locked'}"><img src="${animUrl('fit-' + f)}" alt=""><div><b class="${RAR_CLASS[F2.r]}">${F2.limited ? '🎄' : ''}${F2.name}</b><small>${RARITY_NAME[F2.r]}服裝｜${OUTFIT_FX[F2.r].text}</small></div>
+      ${has ? `<button class="choice" data-v="wear:${id}:${f}">${worn === f ? '換回原本' : '穿上'}</button>` : '<small>服裝抽獎</small>'}</div>`;
+  }).join('');
   const st = own ? charStars(id) : 0, awake = st >= 5;
   const art = c.r === 'mythic' ? `<div class="art-wrap ${awake ? 'awake' : ''}"><img class="splash" src="ui/splash-${id}.webp" alt=""></div>`
     : `<div class="art-wrap ${awake ? 'awake' : ''}">${awake ? `<img class="aura" src="${animUrl('aura-awaken')}" alt="">` : ''}<img class="big-ic hero-big ${own ? '' : 'sil'}" src="${animUrl(heroSpr(id))}" alt=""></div>`;
@@ -3492,21 +3530,20 @@ function charInfoHtml(id) {
     <div class="skill-row"><img src="${sprUrl('skill-' + id)}" alt=""><div><b>專屬技能：${SKILLS[id].name}</b><small>${SKILLS[id].desc}（每局 ${st >= 4 ? 2 : 1} 次）</small></div></div>
     ${own ? `<div class="bond-row"><b class="hearts">${hearts(id)}</b><small>好感度 Lv ${bondLv(id)}｜${bondPts(id)}${bondLv(id) < 5 ? ' / ' + BOND_LV[bondLv(id) + 1] + '｜下一級：' + BOND_REWARD[bondLv(id) + 1] : '｜最高'}</small>
       ${bondLv(id) < 5 ? `<div class="gifts">${['bone', 'circuit', 'shard', 'essence'].map(m => `<button class="gift" data-v="gift:${id}:${m}" ${(meta.mats[m] || 0) >= (m === 'essence' ? 1 : 3) ? '' : 'disabled'}><img src="${sprUrl('mat-' + m)}" alt="">×${m === 'essence' ? 1 : 3}<small>+${m === 'essence' ? 3 : 1}♥</small></button>`).join('')}</div>` : ''}</div>` : ''}
-    <div class="fit-row ${hasFit ? '' : 'locked'}"><img src="${animUrl('fit-' + id)}" alt=""><div><b class="${RAR_CLASS[fit.r]}">${fit.name}</b><small>${RARITY_NAME[fit.r]}服裝｜${OUTFIT_FX[fit.r].text}</small></div>
-      ${hasFit ? `<button class="choice" data-v="wear:${id}">${wearing(id) ? '換回原本' : '穿上'}</button>` : '<small>服裝抽獎</small>'}</div></div>` +
+    ${fitRows}</div>` +
     (own ? `<button class="choice primary" data-v="char:${id}" ${meta.char === id ? 'disabled' : ''}>${meta.char === id ? '出戰中' : '出戰'}</button>` : `<p class="hint">在召喚神殿抽到才能使用</p>`) +
     `<button class="choice back" data-v="view:chars">◀ 返回</button>`;
 }
 function wardrobeHtml() {
-  const own = meta.outfits || [];
-  return `<div class="hub-top"><h2>衣櫃 ${own.length}/${Object.keys(OUTFITS).length}</h2></div><div class="grid3 roster">` + Object.entries(OUTFITS).map(([id, f]) =>
-    `<button class="tile ${RAR_CLASS[f.r]} ${own.includes(id) ? '' : 'unknown'} ${wearing(id) ? 'worn' : ''}" data-v="${own.includes(id) ? 'info:char:' + id : 'view:wardrobe'}"><img src="${animUrl('fit-' + id)}" alt=""><span class="nm">${own.includes(id) ? f.name : '？？？'}</span><small>${CHARS[id].name}</small></button>`).join('') +
+  const own = meta.outfits || [], list = Object.entries(OUTFITS).filter(([id]) => fitInPool(id) || own.includes(id));
+  return `<div class="hub-top"><h2>衣櫃 ${own.length}/${list.length}</h2></div><div class="grid3 roster">` + list.map(([id, f]) =>
+    `<button class="tile ${RAR_CLASS[f.r]} ${own.includes(id) ? '' : 'unknown'} ${wornFit(f.c) === id ? 'worn' : ''}" data-v="${own.includes(id) ? 'info:char:' + f.c : 'view:wardrobe'}"><img src="${animUrl('fit-' + id)}" alt=""><span class="nm">${own.includes(id) ? (f.limited ? '🎄' : '') + f.name : '？？？'}</span><small>${CHARS[f.c].name}</small></button>`).join('') +
     `</div><button class="choice back" data-v="view:boutique">◀ 返回</button>`;
 }
 // 抽到傳說、神話的出場演出：黑幕 → 金色裂縫 → 白光 → 旋轉光芒 → 立繪滑入 → 稀有度印章蓋下去 → 花瓣和光點飄落
 async function revealCinematic(p) {
   const myth = p.rar === 'mythic', chars = p.pool === 'chars';
-  const name = chars ? CHARS[p.id].name : OUTFITS[p.id].name, sub = chars ? RARITY_NAME[p.rar] + '角色' : CHARS[p.id].name + '的' + RARITY_NAME[p.rar] + '服裝';
+  const name = chars ? CHARS[p.id].name : OUTFITS[p.id].name, sub = chars ? RARITY_NAME[p.rar] + '角色' : CHARS[fitOwner(p.id)].name + '的' + RARITY_NAME[p.rar] + '服裝';
   const art = chars && myth ? `<img class="cine-art myth-art" src="fx/cut-${p.id}.png" alt="">` : `<img class="cine-art sprite-art" src="${pullImg(p)}" alt="">`;
   const el = document.createElement('div');
   el.className = `cine ${myth ? 'myth' : 'legend'} ${chars && p.id === 'sakura' ? 'petal' : ''}`;
@@ -3566,8 +3603,7 @@ function townFx() {
   return `<div class="town-fx" aria-hidden="true">
     <img class="smoke" src="fx/smoke.webp" alt="">
     ${TOWN_GLOWS.map(([x, y, w, c]) => `<img class="glow" src="fx/glow.webp" alt="" style="left:${x}%;top:${y}%;width:${w * 1.3}%${GLOW_TINT[c] ? ';filter:' + GLOW_TINT[c] : ''}">`).join('')}
-    <img class="over" src="fx/petals.webp" alt="">
-    <img class="over" src="fx/flies.webp" alt="">
+    ${XMAS ? '<img class="over snow" src="fx/wx-snow.webp" alt="">' : ''}
     ${TOWN_NPCS.map(([img, x, y, w, left], i) => `<div class="npc" style="left:${x}%;top:${y}%;width:${w}%;z-index:${y > 88 ? 3 : 1};animation-delay:-${i * .4}s"><img src="${sprUrl(img)}" alt=""${left ? ' style="transform:scaleX(-1)"' : ''}></div>`).join('')}
   </div>`;
 }
@@ -3659,7 +3695,7 @@ async function camp() {
     if (kind === 'daily') { if (!dailyDone()) { challenge = today(); break; } continue; }
     if (kind === 'claim') { await claimLogin(); view = 'login'; continue; }
     if (kind === 'pull') { await pullPool(a, +b); view = a === 'chars' ? 'summon' : 'boutique'; continue; }
-    if (kind === 'wear') { meta.wear = meta.wear || {}; meta.wear[a] = !meta.wear[a]; sfx.rare(); store.set('fd.meta', meta); continue; }
+    if (kind === 'wear') { meta.wear = meta.wear || {}; const f = b || a; meta.wear[a] = wornFit(a) === f ? null : f; sfx.rare(); store.set('fd.meta', meta); continue; }
     if (kind === 'view') { view = a; arg = [b]; }
     else if (kind === 'info') { view = 'info'; arg = [a, b]; }
     else if (kind === 'unlock') {
