@@ -413,6 +413,15 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 .badge img { width: 36px; height: 36px; }
 .badge small { font-size: 11px; color: var(--r-legend); }
 .tile.ach small { font-size: 11px; }
+/* ---- 每日挑戰（5.12） ---- */
+.daily-card, .daily-hero { display: flex; gap: 10px; align-items: center; padding: 8px; background: #2e1c42; box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--gold-dk); }
+.daily-card img, .daily-hero img { width: 52px; height: 52px; flex: none; }
+.daily-card b, .daily-hero b { display: block; font-weight: normal; font-size: 16px; color: var(--gold); }
+.daily-card small { display: block; font-size: 13px; }
+.daily-card .good, .daily-score .good { color: var(--safe); }
+.daily-score { display: flex; flex-direction: column; align-items: center; padding: 8px; background: #3a2050; box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--r-epic); }
+.daily-score b { font-size: 30px; font-weight: normal; color: var(--r-epic); }
+.daily-score small { font-size: 12px; display: inline-flex; align-items: center; gap: 2px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 
@@ -577,7 +586,8 @@ const iconHtml = icon => SPRITE[icon] ? `<img src="${sprUrl(SPRITE[icon])}" alt=
 
 // ============ 工具 ============
 const $ = id => document.getElementById(id);
-const rnd = () => Math.random();
+let RNG = Math.random;                                          // 5.12 每日挑戰會換成固定種子的亂數
+const rnd = () => RNG();
 const pickW = (obj, wkey) => { const ks = Object.keys(obj); let t = ks.reduce((s, k) => s + (wkey ? obj[k][wkey] : obj[k]), 0), r = rnd() * t; for (const k of ks) { r -= wkey ? obj[k][wkey] : obj[k]; if (r < 0) return k; } return ks[ks.length - 1]; };
 const pickOne = arr => arr[Math.floor(rnd() * arr.length)];
 const shuffle = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -596,7 +606,8 @@ const has = id => (R && R.relics && R.relics[id]) || 0;
 const hasM = id => !!(R && R.mythics && R.mythics.includes(id));
 const greedLine = () => hasM('crown') ? 30 : modv('greed', GREED);
 const startMeter = f => Math.min(35, (f - 1) * 3);               // 4.2
-const lvl = id => (meta.up && meta.up[id]) || 0;
+let activeChallenge = null;                                     // 進行中的每日挑戰（日期）
+const lvl = id => activeChallenge ? 0 : (meta.up && meta.up[id]) || 0;   // 每日挑戰時永久升級不生效
 const safeLimit = f => startMeter(f) + SAFE_ZONE + 3 * lvl('safe'); // 4.4（遺物不影響安全區；永久升級會）
 const keepFloor = () => KEEP_FLOOR + .1 * lvl('vaultBox');
 const floorStart = f => Math.max(0, startMeter(f) - 3 * has('amulet') + gfx('startMeter')) + 5 * has('pouch');
@@ -726,10 +737,11 @@ const MODS = {
   bounty:  { icon: 'mat-shard',       name: '豐收',     good: '素材掉率 ×2',          bad: '起始量表 +5%',        fx: { matMult: 2, startMeter: 5 } },
   nest:    { icon: 'grunt',           name: '巢穴',     good: '打敵人只漲一半量表',   bad: '敵人多一倍',          fx: { mixEnemy: 2, enemyGainHalf: 1 } },
 };
-const modv = (k, d = 0) => (F && F.mod && MODS[F.mod].fx[k] !== undefined) ? MODS[F.mod].fx[k] : d;
+const modDef = id => MODS[id] || DAILY_EXTRA[id];
+const modv = (k, d = 0) => (F && F.mod && modDef(F.mod).fx[k] !== undefined) ? modDef(F.mod).fx[k] : d;
 async function announceMod() {
   if (!F.mod) return;
-  const M = MODS[F.mod];
+  const M = modDef(F.mod);
   sfx.rare();
   await modal(`<div class="info mod-card"><img class="big-ic" src="${sprUrl(M.icon)}" alt=""><h2>${M.name}</h2>
     <p class="good">▲ ${M.good}</p><p class="cost">▼ ${M.bad}</p></div><button class="choice primary" data-v="ok">好</button>`);
@@ -836,15 +848,20 @@ function fxAttr(k) {
 async function boardFx(name, ms) { const b = $('board'); b.classList.add(name); await sleep(ms); }
 let meta = Object.assign({ vault: 0, best: 0, runs: 0, up: {}, chars: ['ronin'], char: 'ronin', bossBeat: 0, shortcuts: [1], startFloor: 1, flags: {}, codex: {}, mats: {}, blueprints: [] }, store.get('fd.meta') || {});
 
-function newRun() {
+function newRun(challenge = null) {
   $('board').classList.remove('crumble', 'enter');
-  const maxHp = MAX_HP + 2 * lvl('hp');
-  R = { floor: meta.startFloor || 1, hp: maxHp, maxHp, char: meta.char || 'ronin', carried: 0, bag: [], relics: {}, legend: null, eventBonus: 0, banked: 0, mythics: [], events: 0, hourglassUsed: false, heartUsed: false, valor: 0, mats: {}, gear: {} };
+  activeChallenge = challenge;
+  const D = challenge ? dailyInfo(challenge) : null;
+  RNG = challenge ? mulberry32(hashStr(challenge + ':run')) : Math.random;
+  const maxHp = D && D.def.hpCap ? D.def.hpCap : MAX_HP + 2 * lvl('hp');
+  R = { challenge, floor: challenge ? 1 : (meta.startFloor || 1), hp: maxHp, maxHp, char: D ? D.char : (meta.char || 'ronin'), carried: 0, bag: [], relics: {}, legend: null, eventBonus: 0, banked: 0, mythics: [], events: 0, hourglassUsed: false, heartUsed: false, valor: 0, mats: {}, gear: {} };
   for (let i = 0; i < lvl('supply'); i++) R.bag.push(randomItem());
   newFloor();
 }
 function newFloor() {
   const f = R.floor, tiles = {};
+  const runRNG = RNG;
+  if (R.challenge) RNG = mulberry32(hashStr(R.challenge + ':floor:' + f));   // 同一天同一層的地圖一模一樣
   const valorUsed = isBossFloor(f);
   for (let q = -RADIUS; q <= RADIUS; q++)
     for (let r = Math.max(-RADIUS, -q - RADIUS); r <= Math.min(RADIUS, -q + RADIUS); r++)
@@ -877,8 +894,9 @@ function newFloor() {
     if (c.length) { const t = pickOne(c); t.type = ZONES[zoneOf(f)].special; t.known = true; }
   }
   // 遺物會改變格子比例
-  const mod = !boss && f >= MOD_FROM && rnd() < MOD_RATE ? pickOne(Object.keys(MODS)) : null;
-  const MF = mod ? MODS[mod].fx : {};
+  const daily = R.challenge ? dailyInfo(R.challenge) : null;
+  const mod = daily ? (boss ? null : daily.rule) : !boss && f >= MOD_FROM && rnd() < MOD_RATE ? pickOne(Object.keys(MODS)) : null;
+  const MF = mod ? (MODS[mod] || DAILY_EXTRA[mod]).fx : {};
   const mix = Object.fromEntries(TILES.map(t => [t.type, t.p]));
   if (MF.mixTreasure) mix.treasure *= MF.mixTreasure;
   if (MF.noClue) mix.clue = 0;
@@ -904,6 +922,7 @@ function newFloor() {
         clues: 0, greedStreak: 0, myth: null, cluesDead: false, flash: false };
   if (valorUsed) R.valor = 0;                                     // 戰意在王層用掉
   hist = [];
+  RNG = runRNG;
   save();
 }
 function save() { store.set('fd.run', { R, F }); store.set('fd.meta', meta); }
@@ -1061,7 +1080,7 @@ function render() {
   $('hpMax').textContent = R.maxHp;
   $('matImg').src = sprUrl('mat-' + ZONE_MAT[zoneOf(R.floor)]);
   $('modChip').hidden = !F.mod;
-  if (F.mod) { $('modImg').src = sprUrl(MODS[F.mod].icon); $('modChip').title = `${MODS[F.mod].name}：${MODS[F.mod].good}／${MODS[F.mod].bad}`; }
+  if (F.mod) { $('modImg').src = sprUrl(modDef(F.mod).icon); $('modChip').title = `${modDef(F.mod).name}：${modDef(F.mod).good}／${modDef(F.mod).bad}`; }
   $('matNo').textContent = Object.values(R.mats || {}).reduce((a, b) => a + b, 0);
   $('valor').hidden = !R.valor;
   $('valorNo').textContent = R.valor || 0;
@@ -2083,6 +2102,47 @@ function achInfoHtml(id) {
     <p>${a.desc}</p><p class="price">${rewardText(a.reward)}</p>${done ? `<p class="hint">${done} 達成</p>` : ''}</div><button class="choice back" data-v="view:ach">◀ 返回</button>`;
 }
 
+// ============ 5.12 每日挑戰：同一天大家玩同一張地圖、同一個規則 ============
+// 地圖用「日期＋樓層」當種子產生；同一天的地城長得一模一樣。每天只算一次。
+function hashStr(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } return (h >>> 0) || 1; }
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// 每日規則：從樓層修飾裡挑一個「整局都套用」，另外兩個是挑戰限定
+const DAILY_EXTRA = {
+  glass: { icon: 'ui-heart', name: '玻璃大砲', good: '敵人戰利品 ×2、寶物 +30%', bad: '最大血量只有 6', fx: { enemyLootMult: 2, treasure: .3 }, hpCap: 6 },
+  rush:  { icon: 'ui-run',   name: '限時搶劫', good: '寶物 ×1.6',                bad: '每一層起始量表 +15%',    fx: { treasureMult: 1.6, startMeter: 15 } },
+};
+const DAILY_RULES = ['gold', 'fog', 'blood', 'frenzy', 'vault', 'nest', 'glass', 'rush'];
+function dailyInfo(date = today()) {
+  const g = mulberry32(hashStr(date + ':daily'));
+  const rule = DAILY_RULES[Math.floor(g() * DAILY_RULES.length)];
+  const ch = Object.keys(CHARS)[Math.floor(g() * Object.keys(CHARS).length)];
+  return { date, rule, char: ch, def: MODS[rule] || DAILY_EXTRA[rule] };
+}
+const dailyDone = () => (meta.daily || {})[today()];
+const dailyScore = (total, floor) => Math.round(total + floor * 100);
+function dailyHtml() {
+  const D = dailyInfo(), done = dailyDone(), hist = Object.entries(meta.daily || {}).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 7);
+  const best = Math.max(0, ...Object.values(meta.daily || {}).map(x => x.score));
+  return `<div class="hub-top"><h2>每日挑戰</h2><small class="hint">${D.date}</small></div>
+    <div class="daily-card"><img src="${sprUrl(D.def.icon)}" alt=""><div><b>${D.def.name}</b><small class="good">▲ ${D.def.good}</small><small class="cost">▼ ${D.def.bad}</small></div></div>
+    <div class="daily-hero"><img src="${sprUrl(HERO_SPRITE[D.char])}" alt=""><div><b>今天的角色：${CHARS[D.char].name}</b><small class="hint">永久升級不生效，大家起跑點一樣</small></div></div>
+    <p class="hint">分數 ＝ 帶回的戰利品 ＋ 到達樓層 × 100｜每天只能挑戰一次</p>
+    ${done ? `<p class="price">今天：${done.score} 分（B${done.floor}）</p>` : `<button class="choice primary" data-v="daily">開始挑戰</button>`}
+    ${hist.length ? `<h3>最近的紀錄｜最高 ${best}</h3><table class="rates">${hist.map(([d, x]) => `<tr><td>${d.slice(5)}｜B${x.floor}｜${x.title}</td><td>${x.score}${x.score === best ? ' 👑' : ''}</td></tr>`).join('')}</table>` : ''}
+    <button class="choice back" data-v="view:hub">◀ 返回</button>`;
+}
+function finishDaily(total) {
+  if (!R.challenge) return '';
+  const score = dailyScore(total, R.floor), title = runTitle(R.lastKind || 'evac');
+  meta.daily = meta.daily || {};
+  const prevBest = Math.max(0, ...Object.values(meta.daily).map(x => x.score));
+  meta.daily[R.challenge] = { score, floor: R.floor, title };
+  const tickets = 1 + (score >= 800 ? 1 : 0) + (score >= 2000 ? 1 : 0);
+  gachaState().tickets += tickets;
+  store.set('fd.meta', meta);
+  return `<div class="daily-score"><small>每日挑戰分數</small><b>${score}</b>${score > prevBest && prevBest ? '<small class="good">新紀錄！</small>' : ''}<small>獎勵 <img class="ic" src="${sprUrl('gacha-ticket')}" alt="">×${tickets}</small></div>`;
+}
+
 // ============ 王 ============
 async function fightBoss(t, k) {
   if (busy || F.boss.dead) return;
@@ -2163,7 +2223,9 @@ async function collapse(reason) {
   store.del('fd.run'); store.set('fd.meta', meta);
   await sleep(500);
   if (R.floor === 1) unlockAch('oops');
-  await modal(summaryHtml('collapse', reason, total, `<table><tr><td>這一層（留 ${Math.round(keepFloor() * 100)}%）</td><td>${Math.round(F.loot)} → ${keptFloor}</td></tr>
+  R.lastKind = 'collapse';
+  const dailyRow = finishDaily(total);
+  await modal(summaryHtml('collapse', reason, total, dailyRow + `<table><tr><td>這一層（留 ${Math.round(keepFloor() * 100)}%）</td><td>${Math.round(F.loot)} → ${keptFloor}</td></tr>
     <tr><td>背在身上（留 ${heartEnd ? 0 : 50}%）</td><td>${Math.round(R.carried)} → ${keptCarried}</td></tr>${bankedRow()}</table>${matsRow(false)}`));
   busy = false; peekMode = false; await camp();
 }
@@ -2189,7 +2251,9 @@ async function evacuate() {
   sfx.bank(); buzz([30, 30, 60]);
   R.stats = R.stats || {}; R.stats.evacRisk = riskAtEvac;
   unlockAch('firstEvac'); if (riskAtEvac >= .3) unlockAch('coolHead'); if (loot + sell >= 1000) unlockAch('rich');
-  await modal(summaryHtml('evac', '', loot + sell, `<table><tr><td>戰利品</td><td>${loot}</td></tr>${sell ? `<tr><td>剩下的道具</td><td>${sell}</td></tr>` : ''}${bankedRow()}</table>${matsRow(true)}`));
+  R.lastKind = 'evac';
+  const dailyRow = finishDaily(loot + sell);
+  await modal(summaryHtml('evac', '', loot + sell, dailyRow + `<table><tr><td>戰利品</td><td>${loot}</td></tr>${sell ? `<tr><td>剩下的道具</td><td>${sell}</td></tr>` : ''}${bankedRow()}</table>${matsRow(true)}`));
   busy = false; peekMode = false; await camp();
 }
 async function descend() {
@@ -2425,6 +2489,7 @@ function hubHtml() {
     <button class="hub-btn" data-v="view:forge"><img src="${sprUrl('forge')}" alt=""><span>工坊</span>${Object.keys(EQUIP).some(k => !unlocked(k) && haveFor(EQUIP[k].unlock)) ? '<i class="dot"></i>' : ''}</button>
     <button class="hub-btn" data-v="view:gacha"><img src="${sprUrl('gacha-machine')}" alt=""><span>扭蛋</span>${gachaState().tickets ? '<i class="dot"></i>' : ''}</button>
     <button class="hub-btn" data-v="view:login"><img src="${sprUrl('login-calendar')}" alt=""><span>簽到</span>${canClaim() ? '<i class="dot"></i>' : ''}</button>
+    <button class="hub-btn" data-v="view:daily"><img src="${sprUrl('item-myth-dice')}" alt=""><span>挑戰</span>${dailyDone() ? '' : '<i class="dot"></i>'}</button>
     <button class="hub-btn" data-v="view:ach"><img src="${sprUrl('item-myth-crown')}" alt=""><span>成就</span></button>
     <button class="hub-btn" data-v="view:codex"><img src="${sprUrl('relic-allSeeing')}" alt=""><span>圖鑑 ${got}/${Object.keys(MYTHS).length}</span></button>
   </div>`;
@@ -2462,13 +2527,15 @@ function infoHtml(kind, id) {
 }
 async function camp() {
   store.del('fd.run');
-  let view = canClaim() && meta.runs ? 'login' : 'hub', arg = [];   // 今天還沒領就先打開簽到（第一次玩先看主畫面）
+  activeChallenge = null; RNG = Math.random;
+  let view = canClaim() && meta.runs ? 'login' : 'hub', arg = [], challenge = null;   // 今天還沒領就先打開簽到（第一次玩先看主畫面）
   for (;;) {
-    const html = view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml() : view === 'forge' ? forgeHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'gacha' ? gachaHtml() : view === 'rates' ? ratesHtml() : view === 'skins' ? skinsHtml()
+    const html = view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml() : view === 'forge' ? forgeHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'daily' ? dailyHtml() : view === 'gacha' ? gachaHtml() : view === 'rates' ? ratesHtml() : view === 'skins' ? skinsHtml()
       : view === 'info' ? (arg[0] === 'gear' ? gearInfoHtml(arg[1]) : arg[0] === 'ach' ? achInfoHtml(arg[1]) : infoHtml(...arg)) : hubHtml();
     const v = await modal(`<div class="camp camp-${view}">${html}</div>`);
     const [kind, a, b] = v.split(':');
     if (kind === 'go') break;
+    if (kind === 'daily') { if (!dailyDone()) { challenge = today(); break; } continue; }
     if (kind === 'claim') { await claimLogin(); view = 'login'; continue; }
     if (kind === 'pull') { await pullGacha(+a); view = 'gacha'; continue; }
     if (kind === 'buyticket') { if (meta.vault >= TICKET_PRICE) { meta.vault -= TICKET_PRICE; gachaState().tickets++; sfx.bank(); } store.set('fd.meta', meta); continue; }
@@ -2494,10 +2561,11 @@ async function camp() {
     store.set('fd.meta', meta);
   }
   if (!meta.chars.includes(meta.char)) meta.char = 'ronin';
-  newRun(); render();
+  newRun(challenge); render();
   await announceZone();
   await announceMod();
-  if (R.floor > 1) toast(`捷徑：從 B${R.floor} 出發`, 2000);
+  if (challenge) toast('每日挑戰開始！只有這一次機會', 2200);
+  else if (R.floor > 1) toast(`捷徑：從 B${R.floor} 出發`, 2000);
 }
 
 // ============ 啟動 ============
@@ -2507,12 +2575,14 @@ $('btnExit').onclick = evacuate;
 $('btnDown').onclick = descend;
 $('bag').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) useItem(+b.dataset.i); });
 $('relics').addEventListener('click', showRelicList);
-$('modChip').addEventListener('click', () => { if (F.mod && !busy) { const M = MODS[F.mod]; toast(`${M.name}｜▲ ${M.good}｜▼ ${M.bad}`, 2600); } });
+$('modChip').addEventListener('click', () => { if (F.mod && !busy) { const M = modDef(F.mod); toast(`${M.name}｜▲ ${M.good}｜▼ ${M.bad}`, 2600); } });
 
 const saved = store.get('fd.run');
 if (saved && saved.R && saved.F) {
   R = Object.assign({ relics: {}, legend: null, eventBonus: 0, banked: 0, maxHp: MAX_HP, char: 'ronin', mythics: [], events: 0, hourglassUsed: false, heartUsed: false, valor: 0, mats: {}, gear: {} }, saved.R);
   F = saved.F;
+  activeChallenge = R.challenge || null;
+  if (R.challenge) RNG = mulberry32(hashStr(R.challenge + ':resume:' + R.floor + ':' + (F.flips || 0)));
   R.bag = R.bag.filter(it => ITEMS[it]);                         // 舊存檔裡已移除的道具
   if (!F.need) { F.need = floorNeeds(R.floor); F.gateDone = false; }
   render();
