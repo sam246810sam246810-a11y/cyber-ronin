@@ -1599,6 +1599,8 @@ const SCALES = { maj: [0, 2, 4, 5, 7, 9, 11], min: [0, 2, 3, 5, 7, 8, 10], hmin:
 const TRACKS = {
   camp:  { bpm: 84,  root: 60, scale: 'maj',  prog: [0, 5, 3, 4, 0, 5, 1, 4], lead: 'triangle', bass: 'triangle', drums: 0, arp: 0, density: .5 },
   xmas:  { bpm: 100, root: 67, scale: 'maj',  prog: [0, 3, 4, 0, 5, 3, 1, 4], lead: 'sine',     bass: 'triangle', drums: 1, arp: 1, density: .55 },
+  'xmas-dungeon': { bpm: 120, root: 62, scale: 'min', prog: [0, 5, 3, 4, 0, 5, 6, 4], lead: 'triangle', bass: 'triangle', drums: 2, arp: 1, density: .55 },
+  'xmas-boss':    { bpm: 150, root: 57, scale: 'min', prog: [0, 6, 5, 4, 0, 6, 5, 4], lead: 'square',   bass: 'sawtooth', drums: 3, arp: 1, density: .65 },
   crypt: { bpm: 96,  root: 57, scale: 'hmin', prog: [0, 5, 3, 4, 0, 5, 3, 4], lead: 'square',   bass: 'triangle', drums: 1, arp: 0, density: .55 },
   neon:  { bpm: 120, root: 52, scale: 'dor',  prog: [0, 6, 5, 6, 0, 6, 3, 4], lead: 'square',   bass: 'sawtooth', drums: 2, arp: 1, density: .6 },
   abyss: { bpm: 72,  root: 50, scale: 'phr',  prog: [0, 1, 0, 6, 0, 1, 5, 4], lead: 'sine',     bass: 'sine',     drums: 1, arp: 0, density: .4, drone: 1 },
@@ -1707,7 +1709,8 @@ function musicHold(sec) {
 let atCamp = false;
 function updateMusic(force) {
   if (!actx) return;
-  const name = atCamp || !R || !F ? (XMAS ? 'xmas' : 'camp') : F.boss && !F.boss.dead ? 'boss' : zoneOf(R.floor);
+  const boss = F && F.boss && !F.boss.dead;
+  const name = atCamp || !R || !F ? (XMAS ? 'xmas' : 'camp') : XMAS ? (boss ? 'xmas-boss' : 'xmas-dungeon') : boss ? 'boss' : zoneOf(R.floor);
   MUS.intensity = atCamp || !F ? 0 : Math.min(1, shownChance() / .4);
   musicFilter.frequency.setTargetAtTime(MUS.fileMode !== false ? 20000 : 2200 + MUS.intensity * 6000, actx.currentTime, .5);
   setMusic(name, force);
