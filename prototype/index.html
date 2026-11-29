@@ -398,6 +398,21 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 .acts .choice b { font-weight: normal; font-size: 15px; }
 .acts .choice small { font-size: 10px; color: var(--muted); text-align: center; }
 .sheet.shake { animation: shake .3s steps(3); }
+/* ---- 結算與成就（5.11） ---- */
+.summary { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.summary .run-title { text-align: center; color: var(--gold) !important; font-size: 18px !important; }
+.summary .big { text-align: center; }
+.summary.collapse .big { color: var(--muted); }
+.sum-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.sum-grid div { display: flex; flex-direction: column; align-items: center; padding: 6px 0 4px; background: #2e1c42; box-shadow: inset 0 0 0 2px var(--ink); }
+.sum-grid img { width: 28px; height: 28px; }
+.sum-grid b { font-weight: normal; font-size: 16px; }
+.sum-grid small { font-size: 11px; color: var(--muted); }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.badge { display: flex; flex-direction: column; align-items: center; padding: 6px; background: #4a3418; box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--r-legend); animation: iconpop .4s steps(5) both; }
+.badge img { width: 36px; height: 36px; }
+.badge small { font-size: 11px; color: var(--r-legend); }
+.tile.ach small { font-size: 11px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 
@@ -548,7 +563,7 @@ Object.assign(SPRITE, {
   '👁️‍🗨️': 'item-myth-eye', '⏳': 'item-myth-hourglass', '🌀': 'item-myth-rift', '♛': 'item-myth-crown', '🫀': 'item-myth-heart',
   '🎲': 'ev-bet', '🧳': 'ev-merchant', '🕯️': 'ev-altar', '⛲': 'ev-spring', '🎒': 'ev-relic', '🧰': 'ev-cursedChest', '🙏': 'ev-trapped',
   '🪞': 'ev-mirror', '🎡': 'ev-wheel', '🏪': 'ev-market', '🔥': 'ev-campfire', '🧙': 'ev-seer', '🎴': 'ev-highLow', '💎': 'ev-greedShrine',
-  '🪙': 'ev-wishWell', '🏕️': 'ev-camp', '🥤': 'ev-bet', '❤️': 'ui-heart', '⚔️': 'ui-swords', '🏃': 'ui-run', '💥': 'chain', '👑': 'boss-boneKing',
+  '🪙': 'ev-wishWell', '🏕️': 'ev-camp', '🏆': 'item-myth-crown', '🥤': 'ev-bet', '❤️': 'ui-heart', '⚔️': 'ui-swords', '🏃': 'ui-run', '💥': 'chain', '👑': 'boss-boneKing',
 });
 const sprUrl = name => `sprites/${name}.png`;
 // 把文字裡的 emoji 換成像素圖示（對話框、提示用）
@@ -779,6 +794,7 @@ const gearLines = g => [EQUIP[g.base].text, ...g.affixes.map(a => AFFIXES[a.k].t
 const gearCard = g => `<div class="gcard ${RAR_CLASS[g.rar]}"><img src="${sprUrl('gear-' + g.base)}" alt=""><b>${EQUIP[g.base].name}</b><small>${RARITY_NAME[g.rar]}｜${SLOTS[EQUIP[g.base].slot]}</small>` +
   gearLines(g).map(t => `<span>${t}</span>`).join('') + (EQUIP[g.base].minus ? `<span class="cost">${EQUIP[g.base].minus}</span>` : '') + `</div>`;
 function equipGear(g) {
+  if (g.rar === 'legend') unlockAch('legendGear');
   const slot = EQUIP[g.base].slot, before = gfx('maxHp');
   R.gear[slot] = g;
   const diff = gfx('maxHp') - before;                             // 血量上限跟著換
@@ -1178,6 +1194,7 @@ function relicText(id) {
 async function grantRelic(id) {
   const d = RELICS[id];
   R.relics[id] = has(id) + 1;
+  if (Object.keys(R.relics).length >= 5) unlockAch('collector');
   if (d.r === 'legend') R.legend = id;
   const ms = await fanfare(d.r);
   await showReveal(d.icon, `${RARITY_NAME[d.r]}遺物：${d.name}`, relicText(id), d.r, ms + 600);
@@ -1275,6 +1292,7 @@ async function diceGame(m) {
     await sleep(500);
     if (win) {
       const g = pick === 'seven' ? stake * 4 : stake; F.loot += g; sfx.epic(); buzz([40, 60, 120]);
+      if (pick === 'seven') unlockAch('seven');
       closeScene(); return showReveal('🎲', `${sum}！贏了`, `戰利品 +${g}`, pick === 'seven' ? 'legend' : 'rare', 1100);
     }
     if (reroll) {
@@ -1312,7 +1330,7 @@ async function highLowGame() {
     const win = v === 'hi' ? next > cur : next < cur;
     if (!win) { F.meter += 12; sfx.bad(); buzz(80); closeScene(); return showReveal('🎴', `${CARD_FACE(next)}……猜錯了`, streak ? `獎金 ${pot} 沒了｜量表 +12%` : '量表 +12%', 'bad', 1100); }
     streak++; sfx.rare(); buzz(30);
-    if (streak >= STEPS.length) { const g = Math.round(base * STEPS[streak - 1]); F.loot += g; closeScene(); return showReveal('🎴', '四連勝！', `戰利品 +${g}`, 'legend', 1300); }
+    if (streak >= STEPS.length) { unlockAch('streak4'); const g = Math.round(base * STEPS[streak - 1]); F.loot += g; closeScene(); return showReveal('🎴', '四連勝！', `戰利品 +${g}`, 'legend', 1300); }
     cur = next;
   }
 }
@@ -1394,7 +1412,7 @@ async function altarGame() {
   cancelAnimationFrame(raf); clearInterval(hum); lockScene();
   const d = Math.abs(pos - .5);
   await sleep(300); closeScene();
-  if (d < .05) { reduceMeter(25, floorStart(R.floor)); sfx.epic(); buzz([40, 60, 120]); return showReveal('🕯️', '虔誠！', '量表 −25%', 'epic', 1000); }
+  if (d < .05) { unlockAch('devout'); reduceMeter(25, floorStart(R.floor)); sfx.epic(); buzz([40, 60, 120]); return showReveal('🕯️', '虔誠！', '量表 −25%', 'epic', 1000); }
   if (d < .175) { reduceMeter(15, floorStart(R.floor)); sfx.rare(); return showReveal('🕯️', '祭壇回應了', '量表 −15%', 'rare', 900); }
   F.meter += 15; sfx.bad(); buzz(80); return showReveal('🕯️', '祭壇發怒', '量表 +15%', 'bad', 900);
 }
@@ -1559,6 +1577,7 @@ async function runEvent() {
   const kind = pickW(EVENT_WEIGHTS);
   const m = floorMult();
   if (EXTRA_EVENTS[kind]) { await EXTRA_EVENTS[kind](m); }
+  stat('events', 1);
   if (R.char === 'gambler') R.eventBonus = Math.round((R.eventBonus + .05) * 100) / 100;
   if (has('gamblerKing')) {
     R.eventBonus = Math.round((R.eventBonus + .1) * 10) / 10;
@@ -1589,6 +1608,7 @@ async function flip(k) {
   if (hasM('hourglass') && !R.hourglassUsed) { hist.push(JSON.stringify({ R, F })); if (hist.length > 4) hist.shift(); }
 
   // 4.4 翻牌前用目前量表判定崩塌
+  const riskNow = shownChance();
   if (rnd() < riskAt(F.meter)) {
     if (useDecoy()) { sfx.rare(); buzz([30, 30, 30]); await showReveal('🎭', '替身擋下了崩塌', '這一翻安全', 'epic', 1100); }
     else return collapse('地城崩塌了');
@@ -1606,6 +1626,9 @@ async function flip(k) {
     if (d === 6) tileMult = 6;
   }
   F.player = k;
+  statMax('maxRisk', riskNow); stat('flips', 1);
+  if (riskNow >= .4) unlockAch('edge');
+  const lootBefore = F.loot;
   let ok;
   if (t.fog && !fogTap) {
     // 第一次點迷霧格：只會掀開迷霧，還要再點一次
@@ -1628,6 +1651,7 @@ async function flip(k) {
   }
   tileMult = 1; gainMult = 1;
   if (!ok) return;
+  statMax('biggest', F.loot - lootBefore);
   F.greedStreak = before >= GREED ? F.greedStreak + 1 : 0;
 
   if (has('allSeeing') && F.flips % 3 === 0) {
@@ -1797,6 +1821,7 @@ async function fightFoe(t, before) {
   const valorGain = (elite ? 2 : 1) + (t.revived ? 1 : 0) + gfx('valorBonus');
   const before0 = R.valor;
   R.valor = Math.min(VALOR_MAX, R.valor + valorGain);
+  stat('kills', 1); meta.kills = (meta.kills || 0) + 1; if (meta.kills >= 100) unlockAch('hundred');
   if (R.valor > before0) notes.push(`⚔️ 戰意 ${R.valor}（下一個王 −${VALOR_CUT * R.valor}）`);
   if (rar !== 'common') { await sleep(150); sfx[rar](); }
   await showReveal(d.icon, `擊敗${name}｜${RARITY_NAME[rar]}戰利品 +${v}`, notes.join('｜'), rar === 'common' ? 'bad' : rar, rar === 'epic' ? 1100 : 850);
@@ -1883,6 +1908,7 @@ async function gainMyth(t) {
   [65, 98, 131, 196, 262].forEach((f, i) => tone(f, 1.4, 'sawtooth', .07, i * .15));
   await showReveal(d.icon, `神話：${d.name}`, d.desc, 'mythic', 2600);
   R.mythics.push(id);
+  unlockAch('mythHunter');
   const first = !meta.codex[id];
   meta.codex[id] = true; store.set('fd.meta', meta);
   await modal(`<h2 style="color:var(--danger)">${d.icon} ${d.name}</h2><p>${d.desc}</p><p class="cost">代價：${d.cost}</p>${first ? '<p>📕 已記入神話圖鑑。</p>' : ''}<button class="choice primary" data-v="ok">收下</button>`);
@@ -1974,6 +2000,89 @@ async function bossDuel(B, kind) {
   }
 }
 
+// ============ 5.11 成就與結算 ============
+const ACH = {
+  firstEvac:  { icon: 'ui-run',           name: '平安回家',   desc: '第一次成功撤離',                          reward: { coin: 100 } },
+  coolHead:   { icon: 'item-stabilizer',  name: '見好就收',   desc: '下一翻崩塌機率 30% 以上時撤離成功',      reward: { ticket: 1 } },
+  edge:       { icon: 'trap',             name: '刀口舔血',   desc: '在崩塌機率 40% 以上翻牌，而且活下來',    reward: { ticket: 1 } },
+  depth5:     { icon: 'ui-stairs',        name: '深入地下',   desc: '到達第 5 層',                            reward: { coin: 200 } },
+  depth10:    { icon: 'ui-stairs',        name: '霓虹盡頭',   desc: '到達第 10 層',                           reward: { coin: 500 } },
+  depth15:    { icon: 'ui-stairs',        name: '深淵行者',   desc: '到達第 15 層',                           reward: { coin: 1000 } },
+  boneKing:   { icon: 'boss-boneKing',    name: '碎骨',       desc: '擊敗骸骨王',                             reward: { ticket: 1 } },
+  mainframe:  { icon: 'boss-mainframe',   name: '斷電',       desc: '擊敗機械主腦',                           reward: { ticket: 2 } },
+  abyssLord:  { icon: 'boss-abyssLord',   name: '弒神',       desc: '擊敗深淵之主',                           reward: { ticket: 3 } },
+  flawless:   { icon: 'relic-armor',      name: '毫髮無傷',   desc: '擊敗王的對決中完全沒受傷',               reward: { ticket: 2 } },
+  rich:       { icon: 'ui-vault',         name: '一夜致富',   desc: '單局帶回 1000 以上',                     reward: { ticket: 2 } },
+  seven:      { icon: 'ev-bet',           name: '幸運七',     desc: '在地底賭桌押「七」並且贏了',              reward: { ticket: 1 } },
+  streak4:    { icon: 'ev-highLow',       name: '四連勝',     desc: '比大小連續猜對 4 次',                    reward: { ticket: 1 } },
+  devout:     { icon: 'ev-altar',         name: '虔誠',       desc: '在祭壇的正中間放開',                     reward: { coin: 150 } },
+  collector:  { icon: 'ui-relic',         name: '收藏家',     desc: '一局拿到 5 件遺物',                      reward: { ticket: 1 } },
+  mythHunter: { icon: 'myth',             name: '神話獵人',   desc: '第一次拿到神話',                          reward: { ticket: 2 } },
+  legendGear: { icon: 'gear-zanshin',     name: '天選之人',   desc: '撿到傳說裝備',                            reward: { ticket: 1 } },
+  hundred:    { icon: 'ui-swords',        name: '百戰',       desc: '累計擊敗 100 個敵人',                     reward: { coin: 300 } },
+  oops:       { icon: 'chain',            name: '出師未捷',   desc: '在第 1 層就崩塌',                         reward: { coin: 50 } },
+};
+const rewardText = r => Object.entries(r).map(([k, v]) => `<img class="ic" src="${sprUrl(k === 'coin' ? 'ui-coin' : 'gacha-ticket')}" alt="">${v}`).join(' ');
+function unlockAch(id) {
+  meta.ach = meta.ach || {};
+  if (meta.ach[id]) return;
+  meta.ach[id] = today();
+  const a = ACH[id];
+  for (const [k, v] of Object.entries(a.reward)) { if (k === 'coin') meta.vault += v; else gachaState().tickets += v; }
+  store.set('fd.meta', meta);
+  if (R) (R.newAch = R.newAch || []).push(id);
+  sfx.legend(); buzz([30, 30, 30, 120]);
+  toast(`🏆 成就：${a.name}｜${rewardText(a.reward)}`, 2600);
+}
+const stat = (k, v) => { R.stats = R.stats || {}; R.stats[k] = (R.stats[k] || 0) + v; };
+const statMax = (k, v) => { R.stats = R.stats || {}; R.stats[k] = Math.max(R.stats[k] || 0, v); };
+// 依這局的表現給一個稱號
+function runTitle(kind) {
+  const s = R.stats || {};
+  if (kind === 'evac' && (s.evacRisk || 0) >= .3) return '刀口上的收手';
+  if (kind === 'evac' && (s.maxRisk || 0) >= .4) return '亡命之徒';
+  if ((s.bosses || 0) >= 2) return '屠王者';
+  if (kind === 'evac' && R.floor >= 10) return '深淵歸來';
+  if (kind === 'collapse' && R.floor === 1 && (s.flips || 0) <= 4) return '出師未捷';
+  if (kind === 'collapse' && (s.maxRisk || 0) >= .5) return '貪心的代價';
+  if ((s.kills || 0) >= 10) return '戰鬥狂';
+  if ((s.events || 0) >= 4) return '愛湊熱鬧';
+  if (kind === 'evac' && (s.flips || 0) <= 6) return '謹慎的浪人';
+  return kind === 'evac' ? '平安歸來' : '被地城吞沒';
+}
+function summaryHtml(kind, reason, total, rows) {
+  const s = R.stats || {};
+  const cells = [
+    ['ui-stairs', `B${R.floor}`, '到達'],
+    ['trap', `${Math.round((s.maxRisk || 0) * 100)}%`, '最險一翻'],
+    ['ui-coin', `+${Math.round(s.biggest || 0)}`, '最大一筆'],
+    ['ui-swords', `${s.kills || 0}`, '擊敗敵人'],
+    ['boss-boneKing', `${s.bosses || 0}`, '擊敗王'],
+    ['event', `${s.flips || 0}`, '翻牌'],
+  ];
+  const newAch = (R.newAch || []).map(id => `<span class="badge"><img src="${sprUrl(ACH[id].icon)}" alt=""><small>${ACH[id].name}</small></span>`).join('');
+  return `<div class="summary ${kind}"><h2>${kind === 'evac' ? '🚪 成功撤離' : '💥 ' + reason}</h2>
+    <p class="run-title">「${runTitle(kind)}」</p>
+    <div class="big">+${total}</div>
+    <div class="sum-grid">${cells.map(([ic, v, l]) => `<div><img src="${sprUrl(ic)}" alt=""><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+    ${rows}
+    ${newAch ? `<h3>新成就</h3><div class="badges">${newAch}</div>` : ''}
+    <p class="hint">金庫 ${Math.round(meta.vault)}｜最深紀錄 B${meta.best}</p></div>
+    <button class="choice primary" data-v="new">回營地</button>`;
+}
+function achHtml() {
+  meta.ach = meta.ach || {};
+  const got = Object.keys(ACH).filter(id => meta.ach[id]).length;
+  return `<div class="hub-top"><h2>成就 ${got}/${Object.keys(ACH).length}</h2></div><div class="grid4">` + Object.entries(ACH).map(([id, a]) =>
+    `<button class="tile ach ${meta.ach[id] ? 'r-legend' : 'unknown'}" data-v="info:ach:${id}"><img src="${sprUrl(a.icon)}" alt=""><small>${meta.ach[id] ? a.name : '？？？'}</small></button>`).join('') +
+    `</div><button class="choice back" data-v="view:hub">◀ 返回</button>`;
+}
+function achInfoHtml(id) {
+  const a = ACH[id], done = (meta.ach || {})[id];
+  return `<div class="info"><img class="big-ic ${done ? '' : 'sil'}" src="${sprUrl(a.icon)}" alt=""><h2>${done ? a.name : '？？？'}</h2>
+    <p>${a.desc}</p><p class="price">${rewardText(a.reward)}</p>${done ? `<p class="hint">${done} 達成</p>` : ''}</div><button class="choice back" data-v="view:ach">◀ 返回</button>`;
+}
+
 // ============ 王 ============
 async function fightBoss(t, k) {
   if (busy || F.boss.dead) return;
@@ -1994,9 +2103,11 @@ async function fightBoss(t, k) {
   }
   sfx.bad(); buzz([60, 40, 60, 40, 120]); shakeBoard();
   fxSet(k, 'hit', 500); render();
+  const hpBefore = R.hp;
   const won = await bossDuel(B, F.boss.kind || 'boneKing');
   if (won === null) return;                                        // 對決中量表爆了（已經結算崩塌）
   if (!won) return collapse('你倒在王的面前');
+  stat('bosses', 1); unlockAch(F.boss.kind || 'boneKing'); if (R.hp >= hpBefore) unlockAch('flawless');
   fxSet(k, 'hit', 500); render(); sfx.epic(); buzz([80, 60, 200]);
   await showReveal(B.icon, `擊敗${B.name}！`, '', 'legend', 1200);
   F.boss.dead = true; F.boss.strength = 0;
@@ -2051,17 +2162,15 @@ async function collapse(reason) {
   meta.vault += total; meta.runs++; meta.best = Math.max(meta.best, R.floor);
   store.del('fd.run'); store.set('fd.meta', meta);
   await sleep(500);
-  await modal(`<h2>💥 ${reason}</h2><p>第 ${R.floor} 層。${heartEnd ? '🫀 崩塌之心的代價：沒入袋的戰利品全部消失。' : '沒入袋的戰利品掉了大半。'}</p>
-    <table><tr><td>這一層（保留 ${Math.round(keepFloor() * 100)}%）</td><td>${Math.round(F.loot)} → ${keptFloor}</td></tr>
-    <tr><td>背在身上的（保留 50%）</td><td>${Math.round(R.carried)} → ${keptCarried}</td></tr>${bankedRow()}</table>${matsRow(false)}
-    <div class="big">+${total}</div><p>金庫 ${Math.round(meta.vault)}｜最深紀錄 第 ${meta.best} 層</p>
-    <button class="choice primary" data-v="new">回營地</button>`);
+  if (R.floor === 1) unlockAch('oops');
+  await modal(summaryHtml('collapse', reason, total, `<table><tr><td>這一層（留 ${Math.round(keepFloor() * 100)}%）</td><td>${Math.round(F.loot)} → ${keptFloor}</td></tr>
+    <tr><td>背在身上（留 ${heartEnd ? 0 : 50}%）</td><td>${Math.round(R.carried)} → ${keptCarried}</td></tr>${bankedRow()}</table>${matsRow(false)}`));
   busy = false; peekMode = false; await camp();
 }
 async function evacuate() {
   if (busy || has('blade')) return;
   if (hasM('crown') && F.meter < 60) { toast('♛ 貪婪王冠：量表 60% 以上才能撤離'); return; }
-  const rc = returnCost(), m0 = F.meter, odds = walkOdds(walkPlan(F.exit));
+  const rc = returnCost(), m0 = F.meter, odds = walkOdds(walkPlan(F.exit)), riskAtEvac = shownChance();
   if (F.meter + rc >= 100 && !R.bag.includes('decoy')) {
     const v = await modal(`<h2>回程會爆表</h2><p>量表 ${Math.round(F.meter)}% + 回程 ${rc}% 會超過 100%，走回去就會崩塌。</p><button class="choice" data-v="y">還是要走</button><button class="choice primary" data-v="n">留下來想辦法</button>`);
     if (v !== 'y') return;
@@ -2078,10 +2187,9 @@ async function evacuate() {
   meta.vault += loot + sell; meta.runs++; meta.best = Math.max(meta.best, R.floor);
   store.del('fd.run'); store.set('fd.meta', meta);
   sfx.bank(); buzz([30, 30, 60]);
-  await modal(`<h2>🚪 成功撤離</h2><p>從第 ${R.floor} 層帶著全部戰利品回家了。</p>
-    <table><tr><td>戰利品</td><td>${loot}</td></tr><tr><td>剩下的道具換成資源</td><td>${sell}</td></tr>${bankedRow()}</table>${matsRow(true)}
-    <div class="big">+${loot + sell}</div><p>金庫 ${Math.round(meta.vault)}｜最深紀錄 第 ${meta.best} 層</p>
-    <button class="choice primary" data-v="new">回營地</button>`);
+  R.stats = R.stats || {}; R.stats.evacRisk = riskAtEvac;
+  unlockAch('firstEvac'); if (riskAtEvac >= .3) unlockAch('coolHead'); if (loot + sell >= 1000) unlockAch('rich');
+  await modal(summaryHtml('evac', '', loot + sell, `<table><tr><td>戰利品</td><td>${loot}</td></tr>${sell ? `<tr><td>剩下的道具</td><td>${sell}</td></tr>` : ''}${bankedRow()}</table>${matsRow(true)}`));
   busy = false; peekMode = false; await camp();
 }
 async function descend() {
@@ -2097,6 +2205,7 @@ async function descend() {
     R.carried -= bankedNow; R.banked += bankedNow; meta.vault += bankedNow;
   }
   R.floor++;
+  if (R.floor >= 5) unlockAch('depth5'); if (R.floor >= 10) unlockAch('depth10'); if (R.floor >= 15) unlockAch('depth15');
   const healed = Math.min(DESCEND_HEAL + gfx('heal'), R.maxHp - R.hp); R.hp += healed;
   buzz(40); tone(220, .3, 'sine', .08); tone(165, .4, 'sine', .08, .2);
   newFloor();
@@ -2316,6 +2425,7 @@ function hubHtml() {
     <button class="hub-btn" data-v="view:forge"><img src="${sprUrl('forge')}" alt=""><span>工坊</span>${Object.keys(EQUIP).some(k => !unlocked(k) && haveFor(EQUIP[k].unlock)) ? '<i class="dot"></i>' : ''}</button>
     <button class="hub-btn" data-v="view:gacha"><img src="${sprUrl('gacha-machine')}" alt=""><span>扭蛋</span>${gachaState().tickets ? '<i class="dot"></i>' : ''}</button>
     <button class="hub-btn" data-v="view:login"><img src="${sprUrl('login-calendar')}" alt=""><span>簽到</span>${canClaim() ? '<i class="dot"></i>' : ''}</button>
+    <button class="hub-btn" data-v="view:ach"><img src="${sprUrl('item-myth-crown')}" alt=""><span>成就</span></button>
     <button class="hub-btn" data-v="view:codex"><img src="${sprUrl('relic-allSeeing')}" alt=""><span>圖鑑 ${got}/${Object.keys(MYTHS).length}</span></button>
   </div>`;
   h += `<button class="choice primary go" data-v="go" ${own ? '' : 'disabled'}>出發</button>`;
@@ -2354,8 +2464,8 @@ async function camp() {
   store.del('fd.run');
   let view = canClaim() && meta.runs ? 'login' : 'hub', arg = [];   // 今天還沒領就先打開簽到（第一次玩先看主畫面）
   for (;;) {
-    const html = view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml() : view === 'forge' ? forgeHtml() : view === 'login' ? loginHtml() : view === 'gacha' ? gachaHtml() : view === 'rates' ? ratesHtml() : view === 'skins' ? skinsHtml()
-      : view === 'info' ? (arg[0] === 'gear' ? gearInfoHtml(arg[1]) : infoHtml(...arg)) : hubHtml();
+    const html = view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml() : view === 'forge' ? forgeHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'gacha' ? gachaHtml() : view === 'rates' ? ratesHtml() : view === 'skins' ? skinsHtml()
+      : view === 'info' ? (arg[0] === 'gear' ? gearInfoHtml(arg[1]) : arg[0] === 'ach' ? achInfoHtml(arg[1]) : infoHtml(...arg)) : hubHtml();
     const v = await modal(`<div class="camp camp-${view}">${html}</div>`);
     const [kind, a, b] = v.split(':');
     if (kind === 'go') break;
