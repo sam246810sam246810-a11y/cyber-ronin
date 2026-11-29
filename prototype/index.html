@@ -62,6 +62,11 @@ button { font-family: var(--font); }
 @keyframes burst { 0%, 100% { opacity: .5; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.15); } }
 
 /* ---- 狀態列（只用圖示和數字） ---- */
+.stats .combo { color: var(--r-legend, #f0c040); }
+.stats .combo small { font-size: 12px; margin-left: 2px; color: var(--safe); }
+.stats .combo.pop { animation: combopop .35s steps(3); }
+.stats .combo.lost { color: var(--danger); animation: shake .3s steps(3); }
+@keyframes combopop { 50% { transform: scale(1.35); } }
 .stats { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 28px; font-size: 16px; }
 .st { display: inline-flex; align-items: center; gap: 3px; }
 .st img { width: 24px; height: 24px; }
@@ -439,6 +444,7 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
     <span class="st" title="這一層的戰利品"><img src="sprites/ui-coin.png" alt="這一層"><b id="lootFloor">0</b></span>
     <span class="st" title="背在身上的戰利品"><img src="sprites/ui-bag.png" alt="背在身上"><b id="lootCarried">0</b></span>
     <span class="st" title="這局撿到的素材（撤離才算數）"><img id="matImg" src="sprites/mat-bone.png" alt="素材"><b id="matNo">0</b></span>
+    <span class="st combo" id="combo" title="連翻" hidden><img src="sprites/ui-run.png" alt="連翻">×<b id="comboNo">0</b><small id="comboPct"></small></span>
     <span class="st" id="valor" title="戰意" hidden><img src="sprites/ui-swords.png" alt="戰意"><b id="valorNo">0</b></span>
     <button class="modchip" id="modChip" hidden aria-label="樓層修飾"><img id="modImg" src="sprites/fog.png" alt=""></button>
     <span class="goal" id="goal"></span>
@@ -568,7 +574,7 @@ const SPRITE = {
   '☠️': 'boss-boneKing', '🖥️': 'boss-mainframe', '🐙': 'boss-abyssLord',
 };
 Object.assign(SPRITE, {
-  '👁️': 'item-peek', '🧪': 'item-stabilizer', '🎭': 'item-decoy', '♠️': 'item-raise', '🔑': 'item-sealKey',
+  '⚡': 'ui-run', '👁️': 'item-peek', '🧪': 'item-stabilizer', '🎭': 'item-decoy', '♠️': 'item-raise', '🔑': 'item-sealKey',
   '👁️‍🗨️': 'item-myth-eye', '⏳': 'item-myth-hourglass', '🌀': 'item-myth-rift', '♛': 'item-myth-crown', '🫀': 'item-myth-heart',
   '🎲': 'ev-bet', '🧳': 'ev-merchant', '🕯️': 'ev-altar', '⛲': 'ev-spring', '🎒': 'ev-relic', '🧰': 'ev-cursedChest', '🙏': 'ev-trapped',
   '🪞': 'ev-mirror', '🎡': 'ev-wheel', '🏪': 'ev-market', '🔥': 'ev-campfire', '🧙': 'ev-seer', '🎴': 'ev-highLow', '💎': 'ev-greedShrine',
@@ -649,6 +655,31 @@ function gainFor(type, t) {
   if (hasM('rift') && g > 0) out = Math.round(out * 1.5);           // 裂隙之門：量表多漲 50%
   if (F && F.curse && g > 0) out = Math.round(out * 1.5);           // 詛咒寶箱：這層量表多漲 50%
   return out;
+}
+// 3.8 連翻獎勵：連續翻牌沒踩到陷阱，戰利品加成越來越高；每 5 連翻量表 −5%
+const COMBO_TIERS = [[12, .5], [8, .35], [5, .2], [3, .1]];
+const COMBO_STEP = 5, COMBO_CALM = 5;
+const comboBonus = n => (COMBO_TIERS.find(([c]) => n >= c) || [0, 0])[1];
+let comboBroken = false;
+function comboFx(cls) { const el = $('combo'); if (!el) return; el.classList.remove('pop', 'lost'); void el.offsetWidth; el.classList.add(cls); }
+async function settleCombo(lootBefore, neutral) {
+  if (comboBroken) {
+    const lost = R.combo || 0; R.combo = 0; comboBroken = false;
+    if (lost >= 3) { render(); $('combo').hidden = false; $('comboNo').textContent = lost; comboFx('lost'); toast(`連翻中斷（${lost}）`); }
+    return;
+  }
+  if (neutral) return;                                           // 第一次點迷霧格：不加也不斷
+  const bonus = comboBonus(R.combo || 0), got = F.loot - lootBefore;
+  if (bonus && got > 0) { const extra = Math.round(got * bonus); F.loot += extra; if (extra) toast(`連翻 +${extra}`, 900); }
+  R.combo = (R.combo || 0) + 1;
+  statMax('maxCombo', R.combo);
+  render(); comboFx('pop');
+  if (R.combo % COMBO_STEP === 0) {
+    reduceMeter(COMBO_CALM, 0); sfx.rare(); buzz([20, 20, 40]);
+    await showReveal('⚡', `${R.combo} 連翻！`, `量表 −${COMBO_CALM}%｜戰利品 +${Math.round(comboBonus(R.combo) * 100)}%`, R.combo >= 10 ? 'epic' : 'rare', 800);
+  }
+  if (R.combo >= 10) unlockAch('combo10');
+  if (R.combo >= 20) unlockAch('combo20');
 }
 function reduceMeter(amt, min) {                                  // 逆轉沙漏：量表最低只能降到 50%
   const lim = Math.max(min, hasM('hourglass') ? 50 : 0);
@@ -1082,6 +1113,11 @@ function render() {
   $('modChip').hidden = !F.mod;
   if (F.mod) { $('modImg').src = sprUrl(modDef(F.mod).icon); $('modChip').title = `${modDef(F.mod).name}：${modDef(F.mod).good}／${modDef(F.mod).bad}`; }
   $('matNo').textContent = Object.values(R.mats || {}).reduce((a, b) => a + b, 0);
+  const cb = R.combo || 0;
+  $('combo').hidden = cb < 2;
+  $('comboNo').textContent = cb;
+  $('comboPct').textContent = comboBonus(cb) ? `+${Math.round(comboBonus(cb) * 100)}%` : '';
+  $('combo').title = `連翻 ${cb}：戰利品 +${Math.round(comboBonus(cb) * 100)}%｜下一個里程碑 ${COMBO_STEP * (Math.floor(cb / COMBO_STEP) + 1)} 連翻（量表 −${COMBO_CALM}%）｜踩到陷阱就中斷`;
   $('valor').hidden = !R.valor;
   $('valorNo').textContent = R.valor || 0;
   $('valor').title = `戰意：下一個王戰力 −${VALOR_CUT * (R.valor || 0)}`;
@@ -1648,6 +1684,8 @@ async function flip(k) {
   statMax('maxRisk', riskNow); stat('flips', 1);
   if (riskNow >= .4) unlockAch('edge');
   const lootBefore = F.loot;
+  comboBroken = false;
+  const fogFirst = !!(t.fog && !fogTap);
   let ok;
   if (t.fog && !fogTap) {
     // 第一次點迷霧格：只會掀開迷霧，還要再點一次
@@ -1670,6 +1708,7 @@ async function flip(k) {
   }
   tileMult = 1; gainMult = 1;
   if (!ok) return;
+  await settleCombo(lootBefore, fogFirst);
   statMax('biggest', F.loot - lootBefore);
   F.greedStreak = before >= GREED ? F.greedStreak + 1 : 0;
 
@@ -1706,6 +1745,7 @@ async function openTile(t, primary) {
   } else if (t.type === 'enemy') {
     if (!await fightFoe(t, before)) return false;
   } else if (t.type === 'trap') {
+    comboBroken = true;
     sfx.bad(); buzz([80, 40, 80]); shakeBoard();
     await showReveal(t.chain ? '💀' : '⚠️', t.chain ? '連鎖陷阱！' : '陷阱！', `量表 +${gainFor('trap')}%`, 'bad', 800);
     if (t.chain) {
@@ -2039,6 +2079,8 @@ const ACH = {
   mythHunter: { icon: 'myth',             name: '神話獵人',   desc: '第一次拿到神話',                          reward: { ticket: 2 } },
   legendGear: { icon: 'gear-zanshin',     name: '天選之人',   desc: '撿到傳說裝備',                            reward: { ticket: 1 } },
   hundred:    { icon: 'ui-swords',        name: '百戰',       desc: '累計擊敗 100 個敵人',                     reward: { coin: 300 } },
+  combo10:    { icon: 'ui-run',           name: '手感正熱',   desc: '連翻 10 次沒踩到陷阱',                    reward: { ticket: 1 } },
+  combo20:    { icon: 'ui-run',           name: '神之手',     desc: '連翻 20 次沒踩到陷阱',                    reward: { ticket: 2 } },
   oops:       { icon: 'chain',            name: '出師未捷',   desc: '在第 1 層就崩塌',                         reward: { coin: 50 } },
 };
 const rewardText = r => Object.entries(r).map(([k, v]) => `<img class="ic" src="${sprUrl(k === 'coin' ? 'ui-coin' : 'gacha-ticket')}" alt="">${v}`).join(' ');
