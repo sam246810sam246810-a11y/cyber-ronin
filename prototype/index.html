@@ -160,7 +160,10 @@ button { font-family: var(--font); }
 .hud .meterbox .risk { right: 2%; top: -6%; font-size: 19px; }
 .hud .meterbox .risk-ic { position: absolute; right: calc(2% + 4.6em); top: -2%; width: 20px; height: 20px; z-index: 4; image-rendering: pixelated; }
 .hud .meterbox .mnum { left: 2%; top: -4%; }
-.hud .stats { gap: 8px; min-height: 26px; font-size: 15px; justify-content: space-between; padding: 0 1%; }
+.hud .meterbox .fill { background: url("ui/dg-fill.webp") left center / var(--full, 100%) 100% no-repeat; -webkit-mask: none; mask: none; transition: width .35s ease-out; filter: drop-shadow(0 0 4px rgba(255, 120, 200, .6)); }
+.hud .meterbox .safe { display: none; }
+.hud .meterbox .greed { width: 2px; background: #ffd66b; box-shadow: 0 0 4px #ffd66b; opacity: .9; }
+.hud .stats { gap: 4px 8px; height: 64px; min-height: 0; flex-wrap: wrap; align-content: space-around; overflow: hidden; font-size: 15px; justify-content: space-between; padding: 0 1%; box-sizing: border-box; }   /* 固定兩行高，連翻出現時不會把盤面擠動 */
 .hud .stats .st img { width: 20px; height: 20px; }
 .board .altar { position: absolute; z-index: 0; pointer-events: none; image-rendering: pixelated; opacity: 0; transition: opacity .3s; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .7)); }
 .board .altar.on { opacity: 1; }
@@ -171,6 +174,11 @@ button { font-family: var(--font); }
 .skill-btn.bust { position: absolute; left: -6px; bottom: 2px; width: 36%; height: auto; aspect-ratio: 1; border-radius: 0; overflow: visible; background: none; box-shadow: none; z-index: 5; }
 .skill-btn.bust img { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; object-fit: contain; image-rendering: auto; filter: drop-shadow(0 0 10px rgba(255, 214, 107, .45)) drop-shadow(0 4px 6px rgba(0, 0, 0, .6)); }
 .skill-btn.bust small { left: 12%; right: 12%; bottom: 4px; padding: 1px 0; font-size: 12px; background: rgba(40, 14, 60, .85); box-shadow: 0 0 0 2px #b8862e; }
+.skill-btn.bust.arm small { background: #b8862e; color: #fff; text-shadow: 0 1px 0 #5a3a0a; box-shadow: 0 0 0 2px #ffd66b, 0 0 10px #ffd66b; }
+.skill-btn.bust.arm img { filter: drop-shadow(0 0 12px #ffd66b) drop-shadow(0 4px 6px rgba(0, 0, 0, .6)); }
+/* 只有「技能」牌子能按：大立繪本身不吃點擊，避免移動時誤觸 */
+.skill-btn.bust { pointer-events: none; }
+.skill-btn.bust small { pointer-events: auto; cursor: pointer; left: 14%; right: 14%; bottom: 0; padding: 6px 0; font-size: 14px; }
 .skill-btn.bust.awake { box-shadow: none; } .skill-btn.bust.awake img { filter: drop-shadow(0 0 12px #ffb03a) drop-shadow(0 4px 6px rgba(0, 0, 0, .6)); }
 .skill-btn.bust.used, .skill-btn.bust:disabled { box-shadow: none; filter: none; } .skill-btn.bust.used img, .skill-btn.bust:disabled img { filter: grayscale(.85) brightness(.6) drop-shadow(0 4px 6px rgba(0, 0, 0, .6)); }
 .actions .btn { height: auto; aspect-ratio: 3.4; background: url("ui/dg-btn-exit.webp") center / 100% 100% no-repeat; position: relative; }
@@ -896,7 +904,7 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
     <div class="reveal" id="reveal"><div class="card pxpanel"><div class="icon"></div><div class="label px-text"></div><div class="sub"></div></div></div>
   </div>
   <div class="tray">
-    <button class="skill-btn bust" id="btnSkill" aria-label="專屬技能"><img id="skillImg" src="sprites/skill-ronin.png" alt=""><small class="px-text">技能</small></button>
+    <button class="skill-btn bust" id="btnSkill" aria-label="專屬技能"><img id="skillImg" src="ui/bust-ronin.webp" alt=""><small class="px-text">技能</small></button>
     <button class="relics" id="relics" aria-label="查看遺物"></button>
     <div class="bag" id="bag"></div>
   </div>
@@ -1706,10 +1714,12 @@ function placeAltar() {
   const zone = zoneOf(R.floor), src = `ui/altar-${zone}.webp`;
   if (!a.src.endsWith(src)) { a.classList.remove('on'); a.src = src; a.onload = () => { placeAltar(); }; return; }
   if (!a.naturalWidth) return;
-  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-  for (const c of cells) { const r = c.querySelector('.hex') ? c.querySelector('.hex').getBoundingClientRect() : c.getBoundingClientRect(); x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); }
+  // 用地圖本身的座標換算（不用格子的畫面位置，否則走路、翻牌動畫時祭壇會跟著晃）
+  const svg = $('svg'), vb = svg.viewBox.baseVal, sr = svg.getBoundingClientRect(), [bx0, by0, bx1, by1] = svg._bounds || [vb.x, vb.y, vb.x + vb.width, vb.y + vb.height];
+  const k = Math.min(sr.width / vb.width, sr.height / vb.height), ox = sr.left + (sr.width - vb.width * k) / 2, oy = sr.top + (sr.height - vb.height * k) / 2;
+  const x0 = ox + (bx0 - vb.x) * k, x1 = ox + (bx1 - vb.x) * k, y0 = oy + (by0 - vb.y) * k, y1 = oy + (by1 - vb.y) * k;
   const br = b.getBoundingClientRect(), w = (x1 - x0) * 1.26, h = w * a.naturalHeight / a.naturalWidth;
-  const cx = (x0 + x1) / 2 - br.left, cy = (y0 + y1) / 2 - br.top;
+  const cx = Math.round((x0 + x1) / 2 - br.left), cy = Math.round((y0 + y1) / 2 - br.top);
   Object.assign(a.style, { width: w + 'px', left: cx - w / 2 + 'px', top: cy - h * .36 + 'px' });
   a.classList.add('on');
 }
@@ -2024,6 +2034,7 @@ function render() {
   const xs = tiles.map(t => pos(t)[0]), ys = tiles.map(t => pos(t)[1]);
   const pad = 1.1, minX = Math.min(...xs) - pad, minY = Math.min(...ys) - pad;
   svg.setAttribute('viewBox', `${minX} ${minY} ${Math.max(...xs) - minX + pad} ${Math.max(...ys) - minY + pad}`);
+  svg._bounds = [Math.min(...xs) - W * .47, Math.min(...ys) - .94, Math.max(...xs) + W * .47, Math.max(...ys) + .94];   // 祭壇定位用，不受動畫影響
   const pts = [...Array(6)].map((_, i) => { const a = Math.PI / 180 * (60 * i - 30); return `${(.94 * Math.cos(a)).toFixed(3)},${(.94 * Math.sin(a)).toFixed(3)}`; }).join(' ');
   let html = '';
   for (const t of tiles) {
@@ -2052,10 +2063,10 @@ function render() {
     const hero = here ? `<image class="spr pedestal" href="sprites/pedestal.png" x="-.9" y="-.2" width="1.8" height="1.39"/>` + (R.pet ? `<image class="spr pet-spr" href="${animUrl(petSprite(R.pet.id, R.pet.lv))}" x=".3" y="-.62" width="1" height="1"/>` : '') + `<image class="spr hero-spr${hf.cls}" style="${hf.delay}" href="${animUrl(runSpr())}" x="-1.25" y="-2.15" width="2.5" height="2.5"/>` : '';
     const tf = fxAttr(k), order = ((t.q * 7 + t.r * 13) % 23 + 23) % 23;
     html += `<g class="cell ${can || ((t.fogged || t.again) && !busy) ? 'can' : ''}" data-k="${k}" transform="translate(${x},${y})"><g class="cin${tf.cls}" style="--i:${order};${tf.delay}">` +
-      floorImg + `<polygon class="hex skin ${cls}" points="${pts}"/>` + art + hero +
+      floorImg + `<polygon class="hex skin ${cls}" points="${pts}"/>` + (here ? `<polygon class="player" points="${pts}" transform="scale(.94)"/>` : '') + art + hero +
       (t.type === 'boss' && !t.open ? `<text class="power" y=".62">${F.boss.strength}</text>` : '') +
       (t.open && t.elite ? `<text class="power" x=".45" y="-.45">⭐</text>` : '') +
-      (here ? `<polygon class="player" points="${pts}" transform="scale(.94)"/>` : '') + '</g></g>';
+      '</g></g>';
   }
   svg.innerHTML = html;
   const me = svg.querySelector(`[data-k="${F.player}"]`); if (me) svg.appendChild(me);   // 立體棋子會超出格子，放到最上層
@@ -2075,7 +2086,7 @@ function render() {
   $('modChip').hidden = !F.mod;
   if (R && SKILLS[R.char]) {
     const left = skillMax() - (R.skillUses || 0);
-    if (!$('skillImg').src.endsWith('skill-' + R.char + '.png')) $('skillImg').src = sprUrl('skill-' + R.char); $('btnSkill').disabled = left <= 0 || busy; $('btnSkill').classList.toggle('used', left <= 0);
+    if (!$('skillImg').src.endsWith('bust-' + R.char + '.webp')) $('skillImg').src = 'ui/bust-' + R.char + '.webp'; $('btnSkill').disabled = left <= 0 || busy; $('btnSkill').classList.toggle('used', left <= 0);
     $('btnSkill').classList.toggle('awake', myStar() >= 5);
     $('btnSkill').querySelector('small').textContent = skillMax() > 1 ? `技能 ${Math.max(0, left)}` : '技能';
     $('btnSkill').title = `${SKILLS[R.char].name}：${SKILLS[R.char].desc}（這局還能用 ${Math.max(0, left)} 次）`;
@@ -4485,7 +4496,12 @@ document.addEventListener('click', e => {                         // 寵物小�
 for (const [id, d] of Object.entries(RELICS)) if (!SPRITE[d.icon]) SPRITE[d.icon] = 'relic-' + id;
 $('svg').addEventListener('click', e => { const g = e.target.closest('[data-k]'); if (g) flip(g.dataset.k); });
 $('btnExit').onclick = evacuate;
-$('btnSkill').onclick = useSkill;
+$('btnSkill').onclick = () => {   // 點兩下才放：第一下亮起「再點一次」，2 秒內再點才施放
+  const b = $('btnSkill'), t = b.querySelector('small');
+  if (b.classList.contains('arm')) { b.classList.remove('arm'); t.textContent = '技能'; clearTimeout(b._t); return useSkill(); }
+  b.classList.add('arm'); t.textContent = '再點一次'; buzz(10);
+  clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove('arm'); t.textContent = '技能'; }, 2000);
+};
 $('btnSnd').onclick = cycleSnd;
 $('btnSnd').innerHTML = sndIcon(sndMode()); $('btnSnd').title = SND_NAME[sndMode()];
 $('btnDown').onclick = descend;
