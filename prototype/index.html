@@ -621,7 +621,8 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 .town-say { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); width: max-content; max-width: 220px; padding: 6px 10px; font-size: 13px; color: #2a1840; background: #fff8e8;
   box-shadow: 0 0 0 2px #2a1840, 0 3px 0 2px #2a1840; animation: tutin .25s steps(3); white-space: normal; }
 .town-say::after { content: ''; position: absolute; left: 50%; top: 100%; margin-left: -6px; border: 6px solid transparent; border-top-color: #fff8e8; }
-.town-plate { position: absolute; z-index: 4; left: 50%; top: 89%; transform: translateX(-50%); padding: 2px 10px; border: 0; font-size: 14px; color: var(--gold); background: rgba(20, 10, 30, .85); box-shadow: inset 0 0 0 2px var(--gold-dk); cursor: pointer; white-space: nowrap; }
+.town-plate { position: absolute; z-index: 4; left: 64%; top: 80%; width: 44px; height: 44px; padding: 4px; border: 0; border-radius: 50%; background: rgba(20, 10, 30, .8); box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--gold-dk); cursor: pointer; }
+.town-plate img { width: 100%; height: 100%; image-rendering: pixelated; }
 .town-plate small { color: #ff7fa8; font-size: 11px; }
 .skill-btn { position: relative; width: 46px; height: 46px; flex: none; padding: 0; border: 0; border-radius: 50%; overflow: hidden; cursor: pointer; background: #2a1840;
   box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--gold), 0 0 12px rgba(255, 210, 90, .6); animation: skillglow 1.4s ease-in-out infinite alternate; }
@@ -2419,7 +2420,7 @@ async function townTips() {
   await tip('summon', '.b-summon', '地城裡撿到的 💜 扭蛋幣，可以在召喚神殿抽新角色。');
   await tip('dojo', '.b-dojo', '帶回來的金幣拿去訓練所升級。爬得越深，能練得越高。');
   await tip('hero', '.town-hero', '點你的角色可以聊天，每天第一次聊會增加好感度。');
-  await tip('plate', '.town-plate', '點名牌可以換角色、換服裝、送禮物。');
+  await tip('plate', '.town-plate', '點衣架可以換角色、換服裝、送禮物。');
 }
 
 // ============ 翻牌 ============
@@ -3440,15 +3441,15 @@ function hubHtml() {
   // 冒險者小鎮：每棟建築就是一個功能，點一下進去；角色站在廣場；最上面的傳送門出發
   return `<div class="town">${townFx()}
     <button class="bld b-gate" data-v="go" aria-label="出發"></button>
-    <button class="bld b-summon" data-v="view:summon" aria-label="召喚神殿">${dot(G.tickets >= 1)}<span>召喚</span></button>
-    <button class="bld b-boutique" data-v="view:boutique" aria-label="服裝店">${dot(G.tickets >= 1)}<span>服裝</span></button>
-    <button class="bld b-forge" data-v="view:forge" aria-label="鐵匠鋪">${dot(canForge)}<span>鐵匠</span></button>
-    <button class="bld b-dojo" data-v="view:upg" aria-label="訓練所">${dot(canUp)}<span>訓練</span></button>
-    <button class="bld b-quest" data-v="view:quests" aria-label="任務板">${dot(!dailyDone())}<span>任務</span></button>
-    <button class="bld b-library" data-v="view:codex" aria-label="圖書館"><span>圖鑑</span></button>
-    <button class="bld b-post" data-v="view:login" aria-label="郵筒">${dot(canClaim())}<span>簽到</span></button>
+    <button class="bld b-summon" data-v="view:summon" aria-label="召喚神殿">${dot(G.tickets >= 1)}</button>
+    <button class="bld b-boutique" data-v="view:boutique" aria-label="服裝店">${dot(G.tickets >= 1)}</button>
+    <button class="bld b-forge" data-v="view:forge" aria-label="鐵匠鋪">${dot(canForge)}</button>
+    <button class="bld b-dojo" data-v="view:upg" aria-label="訓練所">${dot(canUp)}</button>
+    <button class="bld b-quest" data-v="view:quests" aria-label="任務板">${dot(!dailyDone())}</button>
+    <button class="bld b-library" data-v="view:codex" aria-label="圖書館"></button>
+    <button class="bld b-post" data-v="view:login" aria-label="郵筒">${dot(canClaim())}</button>
     <button class="town-hero" data-v="talk" aria-label="和${CHARS[id].name}說話"><img src="${animUrl(heroSpr(id))}" alt="">${said ? `<span class="town-say">${said}</span>` : ''}</button>
-    <button class="town-plate plate ${RAR_CLASS[CHARS[id].r]}" data-v="view:chars" aria-label="角色一覽">${CHARS[id].name} <small>${hearts(id)}</small></button>
+    <button class="town-plate" data-v="view:chars" aria-label="角色與服裝"><img src="${sprUrl('ui-outfit')}" alt=""></button>
   </div>
   <div class="town-top">${vaultChip()}${gemChip()}<button class="snd-mini" data-v="snd" aria-label="聲音">${sndIcon(sndMode())}</button></div>`;
 }
