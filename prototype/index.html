@@ -378,6 +378,26 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 .cup .ball { position: absolute; left: 50%; bottom: 2px; width: 22px; height: 22px; margin-left: -11px; background: #f4d14a; box-shadow: 0 0 0 3px var(--ink), inset -4px -4px 0 #c79a1a; z-index: 1; }
 .cup:not(.down) i { transform: translateY(-46px); }
 .cup:disabled { cursor: default; }
+/* ---- 王戰（5.10） ---- */
+.duel { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.boss-big { width: 120px; height: 120px; animation: bob 2.4s steps(4) infinite; }
+.boss-big.hit { animation: hit .38s steps(4); filter: brightness(2) sepia(1) hue-rotate(-40deg) saturate(5); }
+.bhp { position: relative; width: 100%; height: 18px; background: #2a0f18; box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--gold-dk); }
+.bhp i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(#ff5a5a, #b3122a); transition: width .3s steps(4); }
+.bhp span { position: absolute; inset: 0; text-align: center; font-size: 12px; line-height: 18px; text-shadow: 1px 1px var(--ink); }
+.intent { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; box-sizing: border-box; background: #3a1530; box-shadow: inset 0 0 0 2px var(--danger); }
+.intent img { width: 34px; height: 34px; flex: none; }
+.intent b { display: block; font-weight: normal; color: var(--danger); font-size: 15px; }
+.intent small { color: var(--fg); font-size: 12px; }
+.intent.charged { animation: glow .8s steps(2) infinite; background: #5a1020; }
+.me { display: flex; gap: 16px; font-size: 14px; }
+.me span { display: inline-flex; align-items: center; gap: 2px; }
+.log { min-height: 2.6em; text-align: center; font-size: 13px !important; color: var(--muted) !important; }
+.acts .choice { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; }
+.acts .choice img { width: 30px; height: 30px; }
+.acts .choice b { font-weight: normal; font-size: 15px; }
+.acts .choice small { font-size: 10px; color: var(--muted); text-align: center; }
+.sheet.shake { animation: shake .3s steps(3); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 
@@ -635,7 +655,6 @@ function randomItem() {
 // 5.1 王層
 const BOSS_BASE = 30, BOSS_STEP = 8;     // 第 5 層王戰力 30，之後每個王層 +8
 const bossPower = f => BOSS_BASE + BOSS_STEP * (f / 5 - 1);
-const bossDamage = () => Math.ceil(F.boss.strength / 3);         // 擊敗王時受的傷
 // 3.2 打怪的回饋
 const ENEMY_ITEM = .15;                 // 擊敗敵人有 15% 掉道具
 // 3.5 敵人種類（翻到 👹 敵人格時決定是哪一種）
@@ -1054,7 +1073,7 @@ function render() {
   const gi = (img, done, tip) => `<img class="${done ? '' : 'todo'}" src="${sprUrl(img)}" alt="${tip}" title="${tip}">${done ? '<span class="ok-mark">✓</span>' : ''}`;
   const NEED_IMG = { key: 'key', gate: 'gate' };
   $('goal').innerHTML = F.boss
-    ? `<img src="${sprUrl(SPRITE[BOSSES[F.boss.kind || 'boneKing'].icon])}" alt="王" title="王的戰力">${F.boss.dead ? '<span class="ok-mark">✓</span>' : `<b>${F.boss.strength}</b><span class="tag">⚔${bossDamage()}</span>`}`
+    ? `<img src="${sprUrl(SPRITE[BOSSES[F.boss.kind || 'boneKing'].icon])}" alt="王" title="王的戰力">${F.boss.dead ? '<span class="ok-mark">✓</span>' : `<b>${F.boss.strength}</b>`}`
     : need.map(n => n === 'door' ? `<span class="tag ${needDone(n) ? 'ok' : ''}" title="量表要到 ${DOOR_METER}%">≥${DOOR_METER}%</span>` : gi(NEED_IMG[n], needDone(n), NEED_LABEL[n])).join('') + gi('stairs', F.stairsFound, '下樓口');
 
   const down = $('btnDown'), ok = canDescend();
@@ -1879,6 +1898,82 @@ async function gainMyth(t) {
   }
 }
 
+// ============ 5.10 王戰：回合制對決，王會先亮出下一招 ============
+const ZONE_IDX = { crypt: 0, neon: 1, abyss: 2 };
+const BOSS_MOVES = {
+  slash:  { name: '重擊',   icon: 'ui-swords', dmg: z => [3, 3, 4][z], hits: 1, w: 4, tip: '一次大傷害' },
+  combo:  { name: '連擊',   icon: 'chain',     dmg: z => [1, 2, 2][z], hits: 2, w: 3, tip: '打兩下' },
+  charge: { name: '蓄力',   icon: 'ev-campfire', dmg: () => 0, hits: 0, w: 2, tip: '這回合不攻擊，下一擊傷害 ×2' },
+  special:{ name: '絕招',   icon: 'myth',      dmg: z => [2, 2, 3][z], hits: 1, w: 2, tip: '' },
+};
+// 各區的王有自己的絕招
+const BOSS_SPECIAL = {
+  boneKing:  { name: '召喚骸骨', tip: '王回復 4 點戰力，並打你一下', heal: 4 },
+  mainframe: { name: '鎖定',     tip: '這回合閃避的量表代價 ×2，並打你一下', lock: true },
+  abyssLord: { name: '深淵凝視', tip: '量表 +10%（閃避不掉），並打你一下', gaze: 10 },
+};
+const DUEL = { slashMin: 5, slashMax: 7, block: 2, dodgeMeter: 6 };
+function pickIntent(last) {
+  if (last === 'charge') return 'slash';                          // 蓄力之後一定是重擊（×2）
+  return pickW(Object.fromEntries(Object.entries(BOSS_MOVES).map(([k, m]) => [k, m.w])));
+}
+function intentHtml(intent, z, charged, kind) {
+  const M = BOSS_MOVES[intent], S = BOSS_SPECIAL[kind];
+  const name = intent === 'special' ? S.name : M.name;
+  const dmg = M.dmg(z) * (charged ? 2 : 1);
+  const tip = intent === 'special' ? S.tip : M.tip;
+  return `<div class="intent ${charged ? 'charged' : ''}"><img src="${sprUrl(M.icon)}" alt=""><div><b>下一招：${name}${charged ? '（蓄力 ×2）' : ''}</b>
+    <small>${dmg ? `${M.hits > 1 ? `${dmg} × ${M.hits}` : dmg} 傷害` : '不攻擊'}${tip ? '｜' + tip : ''}</small></div></div>`;
+}
+async function bossDuel(B, kind) {
+  const z = ZONE_IDX[zoneOf(R.floor)];
+  const max = Math.max(F.boss.strength, 1);
+  let hp = F.boss.strength, intent = pickIntent(null), charged = false, log = '王擋住了下樓的路。看清楚它的下一招再出手。';
+  const draw = () => scene(`<h2>${B.icon} ${B.name}</h2><div class="duel">
+      <img class="boss-big" id="bossImg" src="${sprUrl(SPRITE[B.icon])}" alt="">
+      <div class="bhp"><i style="width:${Math.max(0, hp) / max * 100}%"></i><span>${Math.max(0, hp)} / ${max}</span></div>
+      ${intentHtml(intent, z, charged, kind)}
+      <div class="me"><span><img class="ic" src="${sprUrl('ui-heart')}" alt="">${R.hp}/${R.maxHp}</span><span>量表 ${Math.round(F.meter)}%</span></div>
+      <p class="log" id="duelLog">${log}</p></div>
+    <div class="row3 acts">
+      <button class="choice" data-v="slash"><img src="${sprUrl('ui-swords')}" alt=""><b>斬擊</b><small>${DUEL.slashMin}–${DUEL.slashMax} 傷害</small></button>
+      <button class="choice" data-v="block"><img src="${sprUrl('relic-armor')}" alt=""><b>格擋</b><small>傷害減半｜反擊 ${DUEL.block}</small></button>
+      <button class="choice" data-v="dodge"><img src="${sprUrl('ui-run')}" alt=""><b>閃避</b><small>不受傷｜量表 +${DUEL.dodgeMeter * (intent === 'special' && BOSS_SPECIAL[kind].lock ? 2 : 1)}%</small></button>
+    </div>`);
+  for (;;) {
+    draw();
+    const act = await waitTap(); lockScene();
+    const M = BOSS_MOVES[intent], S = BOSS_SPECIAL[kind];
+    const bossImg = $('bossImg'), sheet = $('sheet');
+    // 你的行動
+    let dealt = act === 'slash' ? DUEL.slashMin + Math.floor(rnd() * (DUEL.slashMax - DUEL.slashMin + 1)) : act === 'block' ? DUEL.block : 0;
+    if (dealt) { hp -= dealt; bossImg.classList.add('hit'); tone(700, .08, 'square', .07); buzz(30); await sleep(380); bossImg.classList.remove('hit'); }
+    if (hp <= 0) { closeScene(); return true; }
+    // 王的行動
+    let taken = 0, notes = [];
+    const perHit = M.dmg(z) * (charged ? 2 : 1);
+    if (intent === 'charge') { notes.push('王在蓄力'); }
+    else if (act === 'dodge') {
+      const cost = DUEL.dodgeMeter * (intent === 'special' && S.lock ? 2 : 1);
+      F.meter += cost; notes.push(`閃開了（量表 +${cost}%）`); tone(900, .06, 'sine', .05);
+    } else {
+      for (let i = 0; i < M.hits; i++) taken += act === 'block' ? Math.ceil(perHit / 2) : perHit;
+      taken = Math.max(0, taken - (has('armor') + gfx('dmgCut')) * M.hits);   // 厚皮護甲、電漿刀每一下都減傷
+    }
+    if (intent === 'special') {
+      if (S.heal) { hp = Math.min(max, hp + S.heal); notes.push(`王回復 ${S.heal}`); }
+      if (S.gaze) { F.meter += S.gaze; notes.push(`深淵凝視：量表 +${S.gaze}%`); }
+    }
+    if (taken) { R.hp -= taken; sheet.classList.remove('shake'); void sheet.offsetWidth; sheet.classList.add('shake'); sfx.bad(); buzz([60, 40, 80]); notes.unshift(`你受傷 −${taken}`); }
+    log = (dealt ? `你打了 ${dealt}。` : '') + notes.join('，') + '。';
+    if (R.hp <= 0) { R.hp = 0; draw(); lockScene(); await sleep(700); closeScene(); return false; }
+    if (F.meter >= 100) { closeScene(); if (!await checkOverflow()) return null; }
+    charged = intent === 'charge';
+    intent = pickIntent(intent);
+    await sleep(450);
+  }
+}
+
 // ============ 王 ============
 async function fightBoss(t, k) {
   if (busy || F.boss.dead) return;
@@ -1886,11 +1981,10 @@ async function fightBoss(t, k) {
   if (!flippable(t)) { toast(`先翻開${B.name}旁邊的格子，才能挑戰`); return; }
   if (peekMode) { toast('透視看不穿王'); return; }
   if (B.shield && (F.boss.broken || 0) < B.shield) { toast(`🛡️ ${B.name}的護盾還在：先破壞 ${B.shield} 個${B.pillarName}`); return; }
-  const dmg = bossDamage();
-  const v = await modal(`<h2>${B.icon} 挑戰${B.name}</h2><p>戰力 ${F.boss.strength}。打贏它你會受傷 <b>${dmg}</b> 血（你有 ${R.hp} 血），量表 +${GAIN.boss}%。</p>
-    ${dmg >= R.hp ? '<p style="color:var(--danger)">你的血不夠，挑戰就會倒下。</p>' : ''}
-    <p>翻開更多格子可以削弱王，但量表也會更高。</p>
-    <button class="choice primary" data-v="y">挑戰</button><button class="choice" data-v="n">再想想</button>`);
+  const v = await modal(`<h2>${B.icon} 挑戰${B.name}</h2><div class="info"><img class="big-ic" src="${sprUrl(SPRITE[B.icon])}" alt=""></div>
+    <p class="hint">戰力 ${F.boss.strength}（就是它的血量）。王每回合會先亮出下一招，你選斬擊、格擋或閃避。</p>
+    <p class="hint">翻開更多${B.pillarName}可以削弱王，但量表也會更高。</p>
+    <button class="choice primary" data-v="y">迎戰</button><button class="choice" data-v="n">再想想</button>`);
   if (v !== 'y') return;
   busy = true; render();
   const before = F.meter;
@@ -1900,9 +1994,11 @@ async function fightBoss(t, k) {
   }
   sfx.bad(); buzz([60, 40, 60, 40, 120]); shakeBoard();
   fxSet(k, 'hit', 500); render();
-  await showReveal('👑', '與王決戰', `受傷 −${dmg} 血`, 'bad', 900);
-  R.hp -= dmg;
-  if (R.hp <= 0) { R.hp = 0; return collapse('你倒在王的面前'); }
+  const won = await bossDuel(B, F.boss.kind || 'boneKing');
+  if (won === null) return;                                        // 對決中量表爆了（已經結算崩塌）
+  if (!won) return collapse('你倒在王的面前');
+  fxSet(k, 'hit', 500); render(); sfx.epic(); buzz([80, 60, 200]);
+  await showReveal(B.icon, `擊敗${B.name}！`, '', 'legend', 1200);
   F.boss.dead = true; F.boss.strength = 0;
   meta.bossBeat = Math.max(meta.bossBeat, R.floor);
   t.type = 'stairs'; t.open = true; F.player = k; F.stairsFound = true;
