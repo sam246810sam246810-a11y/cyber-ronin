@@ -285,6 +285,76 @@ html[data-zone="neon"] .board .mist { filter: hue-rotate(260deg) saturate(2); op
 .restore-btn { position: fixed; z-index: 120; top: 10px; right: 10px; display: flex; align-items: center; gap: 4px; padding: 6px 10px; font-size: 14px; color: #ffd66b; background: rgba(30, 10, 46, .92); border: 0; box-shadow: 0 0 0 2px #b8862e; border-radius: 10px; cursor: pointer; }
 .restore-btn img { width: 22px; height: 22px; image-rendering: pixelated; }
 .cloud-ask .save-code { margin: 8px 0; }
+/* ===== A3 建築室內場景：背景是房間，選單變成場景裡的物件 ===== */
+#modal[data-room="dojo"] { background: #120a1c url("ui/room-dojo.webp") center / cover no-repeat; }
+#modal[data-room="forge"] { background: #120a1c url("ui/room-forge.webp") center / cover no-repeat; }
+#modal[data-room="board"] { background: #120a1c url("ui/room-board.webp") center / cover no-repeat; }
+#modal[data-room="library"] { background: #120a1c url("ui/room-library.webp") center / cover no-repeat; }
+#modal[data-room="temple"] { background: #120a1c url("ui/room-temple.webp") center / cover no-repeat; }
+#modal[data-room="boutique"] { background: #120a1c url("ui/room-boutique.webp") center / cover no-repeat; }
+#modal[data-room="post"] { background: #120a1c url("ui/room-post.webp") center / cover no-repeat; }
+#modal[data-room="pets"] { background: #120a1c url("ui/room-pets.webp") center / cover no-repeat; }
+#modal[data-room="build"] { background: #120a1c url("ui/room-build.webp") center / cover no-repeat; }
+#modal[data-room="talent"] { background: #120a1c url("ui/room-talent.webp") center / cover no-repeat; }
+#modal[data-room="win"] { background: #120a1c url("ui/stage-win.webp") center top / cover no-repeat; }
+#modal[data-room="lose"] { background: #0a0d14 url("ui/stage-lose.webp") center top / cover no-repeat; }
+#modal[data-room]:not([data-room=""]) .sheet { border: 0; border-image: none; background: transparent; padding: 10px 8px 16px; box-shadow: none; max-height: 96%; }
+#modal[data-room]:not([data-room=""]):not([data-room="win"]):not([data-room="lose"]) .sheet .hub-top { background: url("ui/obj-sign.webp") center / 100% 100% no-repeat; padding: 26px 22px 14px; min-height: 70px; box-sizing: border-box; }
+#modal[data-room]:not([data-room=""]) .sheet .hub-top h2 { color: #ffe9b0; text-shadow: 2px 0 #3a1e08, -2px 0 #3a1e08, 0 2px #3a1e08, 0 -2px #3a1e08; font-size: 19px; }
+#modal[data-room]:not([data-room=""]) .sheet .hint, #modal[data-room]:not([data-room=""]) .sheet .info > p, #modal[data-room]:not([data-room=""]) .sheet > .camp > p { background: rgba(14, 7, 22, .72); padding: 6px 10px; border-radius: 8px; }
+/* 物件：訓練所＝掛軸、鐵匠鋪＝木牌、任務板＝釘住的便條、圖書館＝書、郵局＝信封、寵物小屋＝木牌、建築師事務所＝藍圖 */
+#modal[data-room="dojo"] .tile { background: url("ui/obj-scroll.webp") center / 100% 100% no-repeat; box-shadow: none; padding: 22% 8px 20%; color: #3a2410; }
+#modal[data-room="forge"] .tile { background: url("ui/obj-plaque.webp") center / 100% 100% no-repeat; box-shadow: none; padding: 20% 8px 14%; }
+#modal[data-room="board"] .tile { background: url("ui/obj-note.webp") center / 100% 100% no-repeat; box-shadow: none; padding: 20% 8px 12%; color: #3a2410; }
+#modal[data-room="library"] .tile { background: url("ui/obj-book.webp") center / 100% 100% no-repeat; box-shadow: none; padding: 16% 10px 16%; color: #ffe9b0; }
+#modal[data-room="post"] .day { background: url("ui/obj-letter.webp") center / 100% 100% no-repeat; box-shadow: none; border: 0; color: #3a2410; }
+#modal[data-room="pets"] .pet-card { background: url("ui/obj-crate.webp") center / 100% 100% no-repeat; border: 0; padding: 14px 16px; color: #3a2410; }
+#modal[data-room="build"] .fac-row { background: url("ui/obj-blueprint.webp") center / 100% 100% no-repeat; border: 0; box-shadow: none; padding: 12px 16px; }
+#modal[data-room="dojo"] .tile .nm, #modal[data-room="board"] .tile .nm, #modal[data-room="post"] .day small, #modal[data-room="pets"] .pet-card b { color: #3a2410; text-shadow: none; }
+#modal[data-room="dojo"] .tile small, #modal[data-room="board"] .tile small, #modal[data-room="pets"] .pet-card small { color: #6b3f12; }
+#modal[data-room] .tile.locked { filter: grayscale(.7) brightness(.8); opacity: .7; }
+/* ===== B2 塔羅稀有度卡 ===== */
+.reveal .card.tarot { width: 168px; min-width: 0; aspect-ratio: 344 / 512; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 0; box-shadow: 0 10px 24px rgba(0, 0, 0, .6); background-color: transparent; background-position: center; background-size: 100% 100%; background-repeat: no-repeat; }
+.reveal .card.tarot .icon { margin-top: 18%; }
+.reveal .card.tarot .icon img { width: 84px; height: 84px; filter: drop-shadow(0 0 10px rgba(255, 255, 255, .7)); }
+.reveal .card.tarot .label { margin: 10px 8px 0; padding: 4px 8px; background: rgba(10, 5, 18, .78); border-radius: 6px; font-size: 15px; }
+.reveal .card.tarot .sub { margin: 4px 10px 0; padding: 2px 6px; background: rgba(10, 5, 18, .6); border-radius: 6px; font-size: 12px; color: #e8dcff; }
+.tarot.t-common, .sheet .prize.tarot.t-common { background-image: url("ui/card-common.webp"); } .tarot.t-rare, .sheet .prize.tarot.t-rare { background-image: url("ui/card-rare.webp"); }
+.tarot.t-epic, .sheet .prize.tarot.t-epic { background-image: url("ui/card-epic.webp"); } .tarot.t-legend, .sheet .prize.tarot.t-legend { background-image: url("ui/card-legend.webp"); } .tarot.t-mythic, .sheet .prize.tarot.t-mythic { background-image: url("ui/card-mythic.webp"); }
+.reveal .card.tarot.t-legend, .reveal .card.tarot.t-mythic { box-shadow: 0 0 26px rgba(255, 214, 107, .7), 0 10px 24px rgba(0, 0, 0, .6); }
+.sheet .prize.tarot { background-size: 100% 100%; background-repeat: no-repeat; aspect-ratio: 344 / 512; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px; }
+.sheet .prize.tarot img { filter: drop-shadow(0 0 6px rgba(255, 255, 255, .6)); }
+.sheet .prize.tarot small { background: rgba(10, 5, 18, .75); padding: 0 4px; border-radius: 4px; }
+/* ===== C3 天賦：三條六角路線 ===== */
+.tal-paths { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0; }
+.tal-path { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; padding-bottom: 4px; }
+.tal-path::before { content: ""; position: absolute; top: 64px; bottom: 30px; left: 50%; width: 4px; transform: translateX(-50%); background: linear-gradient(#ffd66b, #8a6a2e); opacity: .55; border-radius: 2px; }
+.tal-head { display: flex; flex-direction: column; align-items: center; gap: 2px; z-index: 1; } .tal-head img { width: 38px; height: 38px; image-rendering: pixelated; }
+.tal-head b { font-size: 15px; color: #ffe9b0; font-weight: normal; }
+.hexn { position: relative; z-index: 1; width: 60px; aspect-ratio: 138 / 160; border: 0; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  background: center / 100% 100% no-repeat; }
+.hexn::before { content: ""; position: absolute; inset: 9%; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: #1a0f26; z-index: -1; }
+.hexn.locked { background-image: url("ui/hex-locked.webp"); } .hexn.locked img { filter: grayscale(1) brightness(.55); }
+.hexn.avail { background-image: url("ui/hex-avail.webp"); animation: hexpulse 1.6s ease-in-out infinite; }
+.hexn.got { background-image: url("ui/hex-got.webp"); } .hexn.got::before { background: #3a2508; }
+@keyframes hexpulse { 50% { filter: brightness(1.3) drop-shadow(0 0 6px #6be4ff); } }
+.hexn img { width: 52%; height: auto; image-rendering: pixelated; }
+.hexn.sel { transform: scale(1.12); filter: drop-shadow(0 0 8px #fff3c4); }
+.tal-detail { display: flex; align-items: center; gap: 10px; padding: 10px; background: rgba(14, 7, 22, .82); border-radius: 10px; box-shadow: 0 0 0 2px #b8862e; }
+.tal-detail .hexn { width: 54px; flex: none; cursor: default; animation: none; }
+.tal-detail > div { flex: 1; display: flex; flex-direction: column; gap: 2px; } .tal-detail b { font-size: 16px; color: #ffe9b0; font-weight: normal; }
+.tal-detail .choice { flex: none; min-width: 74px; }
+/* ===== D3 勝利舞台結算 ===== */
+.stage-hero { position: relative; z-index: 1; height: 36vh; flex: none; pointer-events: none; }
+.stage-hero .sh-hero { position: absolute; left: 50%; bottom: 0; width: min(40vw, 190px); transform: translateX(-50%); image-rendering: pixelated; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .7)); animation: herorise .6s cubic-bezier(.2, 1.4, .4, 1) both; }
+.stage-hero.collapse .sh-hero { filter: grayscale(.5) brightness(.75) drop-shadow(0 6px 8px rgba(0, 0, 0, .7)); }
+@keyframes herorise { from { transform: translate(-50%, 30%); opacity: 0; } }
+.stage-hero .sh-rank { position: absolute; left: calc(50% + min(16vw, 80px)); bottom: 30px; width: min(30vw, 140px); animation: rankstamp .5s .55s cubic-bezier(.3, 1.6, .5, 1) both; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .7)); }
+@keyframes rankstamp { from { transform: scale(2.6) rotate(-18deg); opacity: 0; } }
+#modal[data-room="win"] .sheet, #modal[data-room="lose"] .sheet { padding-top: 0 !important; }
+#modal[data-room="win"] .summary, #modal[data-room="lose"] .summary { position: relative; z-index: 2; background: rgba(14, 7, 22, .84); border-radius: 12px; box-shadow: 0 0 0 2px #b8862e; padding: 10px; }
+#modal[data-room="win"] .summary .big { font-size: 46px; text-shadow: 0 0 12px rgba(255, 214, 107, .8); animation: bigpop .5s .3s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes bigpop { from { transform: scale(.3); opacity: 0; } }
 /* 只有「技能」牌子能按：大立繪本身不吃點擊，避免移動時誤觸 */
 .skill-btn.bust { pointer-events: none; }
 .skill-btn.bust small { pointer-events: auto; cursor: pointer; left: 14%; right: 14%; bottom: 0; padding: 6px 0; font-size: 14px; }
@@ -2397,8 +2467,8 @@ async function showReveal(icon, label, sub, cls, ms) {
     tone(220, .5, 'sawtooth', .04); setTimeout(() => tone(440, .35, 'triangle', .05), 260); buzz([20, 40, 20, 40]);
     await sleep(620); b.classList.remove('slowmo');
   }
-  card.className = 'card pxpanel ' + (cls || '');
   const tier = { '': 'common', rare: 'rare', epic: 'epic', legend: 'legend', mythic: 'mythic' }[cls || ''];
+  card.className = tier ? 'card tarot t-' + tier : 'card pxpanel ' + (cls || '');   // B2：依稀有度換塔羅卡
   if (tier && lastTile) vfxAt(tier, lastTile, tier === 'legend' || tier === 'mythic' ? 2.6 : 2);
   if (/[+＋]\s*\d/.test(label) && tier) setTimeout(() => lastTile && vfxAt('coin', lastTile, 1.6), 120);
   let glow = el.querySelector('.rv-glow');
@@ -3786,8 +3856,13 @@ function runTitle(kind) {
   if (kind === 'evac' && (s.flips || 0) <= 6) return '謹慎的' + CHARS[R.char].name;
   return kind === 'evac' ? '平安歸來' : '被地城吞沒';
 }
+// D3：結算評價（這趟帶回的錢和到達的樓層比）
+function runRank(total) { const r = total / (180 * R.floor + 120); return r >= 4 ? 'S' : r >= 2.5 ? 'A' : r >= 1.4 ? 'B' : 'C'; }
 function summaryHtml(kind, reason, total, rows) {
   const s = R.stats || {};
+  $('modal').dataset.room = kind === 'evac' ? 'win' : 'lose';
+  const rank = kind === 'evac' ? runRank(total) : '';
+  if (rank) (R.stats = R.stats || {}).rank = rank;
   const cells = [
     ['ui-stairs', `B${R.floor}`, '到達'],
     ['trap', `${Math.round((s.maxRisk || 0) * 100)}%`, '最險一翻'],
@@ -3799,7 +3874,8 @@ function summaryHtml(kind, reason, total, rows) {
   const newAch = (R.newAch || []).map(id => `<span class="badge"><img src="${sprUrl(ACH[id].icon)}" alt=""><small>${ACH[id].name}</small></span>`).join('');
   const bondUp = addBond(R.char, kind === 'evac' ? 2 : 1);
   const line = (LINES[R.char] || {})[kind === 'evac' ? 'evac' : 'collapse'];
-  return `<div class="summary ${kind}"><h2>${kind === 'evac' ? '🚪 成功撤離' : '💥 ' + reason}</h2>
+  return `<div class="stage-hero ${kind}"><img class="sh-hero" src="${animUrl(runSpr())}" alt="">${rank ? `<img class="sh-rank" src="ui/rank-${rank}.webp" alt="評價 ${rank}">` : ''}</div>
+    <div class="summary ${kind}"><h2>${kind === 'evac' ? '🚪 成功撤離' : '💥 ' + reason}</h2>
     <p class="run-title">「${runTitle(kind)}」</p>
     ${line ? `<div class="sum-say"><img src="${animUrl(runSpr())}" alt=""><span>${line}</span></div>` : ''}
     ${bondUp ? `<p class="bond-up">♥ ${bondUp}</p>` : ''}
@@ -3810,6 +3886,9 @@ function summaryHtml(kind, reason, total, rows) {
     <p class="hint">金庫 ${Math.round(meta.vault)}｜最深紀錄 B${meta.best}</p></div>
     <button class="choice primary" data-v="new">回小鎮</button>`;
 }
+// A3：建築選單的室內場景（背景）和場景裡的物件（卷軸、便條、書…）
+const ROOM = { upg: 'dojo', talent: 'talent', forge: 'forge', quests: 'board', ach: 'board', titles: 'board', daily: 'board', tower: 'board', weekly: 'board',
+  codex: 'library', summon: 'temple', rates: 'temple', boutique: 'boutique', wardrobe: 'boutique', login: 'post', pets: 'pets', build: 'build' };
 const qt = (k, v, img, nm, dot) => isOpen(k) ? `<button class="tile" data-v="${v}"><img src="${img}" alt=""><span class="nm">${nm}</span>${dot ? '<i class="dot"></i>' : ''}</button>`
   : `<button class="tile locked" data-v="locked:${k}"><img src="${img}" alt=""><span class="nm lock-tag">${lockHint(k)}</span></button>`;
 function questsHtml() {
@@ -4401,13 +4480,21 @@ function talFx(key) {
   for (const [b, T] of Object.entries(TALENTS)) for (let i = 0; i < talLv(b); i++) sum += T.nodes[i].fx[key] || 0;
   return sum;
 }
-function talentHtml() {
+const TAL_IC = { treasure: 'treasure', greedHigh: 'ui-coin', evacBonus: 'ui-run', startMeter: 'ui-stairs', trapCut: 'trap', keep: 'ui-vault', heal: 'ui-heart', firstTrapFree: 'trap',
+  enemyLoot: 'ui-swords', valorBonus: 'ui-swords', dmgCut: 'slot-armor', bossCut: 'boss-boneKing', eliteHeal: 'ui-heart' };
+let talSel = null;
+function talentHtml() {   // C3：三條直的六角路線；點節點在下面看說明，下一格可以學
   const left = talPts() - talUsed();
-  return `<div class="hub-top"><h2>天賦　剩 ${left} 點</h2>${vaultChip()}</div><div class="tal-cols">` + Object.entries(TALENTS).map(([b, T]) =>
-    `<div class="tal-col"><img src="${sprUrl(T.icon)}" alt=""><b>${T.name}</b>` + T.nodes.map((n, i) => {
-      const got = i < talLv(b), next = i === talLv(b);
-      return `<button class="tal-node ${got ? 'got' : ''} ${next && left > 0 ? 'next' : ''}" data-v="tal:${b}" ${next && left > 0 ? '' : 'disabled'}>${n.t}</button>`;
-    }).join('') + `</div>`).join('') + `</div><p class="hint">每到達 3 層多 1 點（最多 ${TAL_MAX} 點），全部 15 格點不完，要選自己的流派。重置免費。</p>
+  if (!talSel) { const b = Object.keys(TALENTS).find(b => talLv(b) < 5) || 'greed'; talSel = [b, Math.min(4, talLv(b))]; }
+  const [sb, si] = talSel, sn = TALENTS[sb].nodes[si], sGot = si < talLv(sb), sNext = si === talLv(sb);
+  const cols = Object.entries(TALENTS).map(([b, T]) => `<div class="tal-path t-${b}"><div class="tal-head"><img src="${sprUrl(T.icon)}" alt=""><b class="px-text">${T.name}</b></div>` +
+    T.nodes.map((n, i) => { const st = i < talLv(b) ? 'got' : i === talLv(b) && left > 0 ? 'avail' : 'locked';
+      return `<button class="hexn ${st} ${b === sb && i === si ? 'sel' : ''}" data-v="talsel:${b}:${i}" aria-label="${n.t}"><img src="${sprUrl(TAL_IC[Object.keys(n.fx)[0]] || T.icon)}" alt=""></button>`; }).join('') + `</div>`).join('');
+  return `<div class="hub-top"><h2>天賦　剩 ${left} 點</h2>${vaultChip()}</div><div class="tal-paths">${cols}</div>
+    <div class="tal-detail"><span class="hexn ${sGot ? 'got' : sNext && left > 0 ? 'avail' : 'locked'}"><img src="${sprUrl(TAL_IC[Object.keys(sn.fx)[0]] || TALENTS[sb].icon)}" alt=""></span>
+      <div><small>${TALENTS[sb].name}・第 ${si + 1} 格</small><b>${sn.t}</b><small>${sGot ? '已學會' : sNext ? (left > 0 ? '可以學' : '天賦點不夠：每到達 3 層多 1 點') : '要先學前面的格子'}</small></div>
+      ${sNext && left > 0 ? `<button class="choice primary" data-v="tal:${sb}">學習</button>` : ''}</div>
+    <p class="hint">最多 ${TAL_MAX} 點，15 格點不完，要選自己的流派。重置免費。</p>
     <button class="choice" data-v="talreset" ${talUsed() ? '' : 'disabled'}>重置天賦</button><button class="choice back" data-v="view:upg">◀ 返回</button>`;
 }
 // 新開發區：小鎮往下滑就是。五塊地，沒蓋是施工空地，蓋了是建築（Lv3 換成豪華版）；寵物小屋一直都在，孵出的寵物在旁邊
@@ -4687,7 +4774,7 @@ async function pullPool(k, n) {
     await modal(`<div class="info">${art}<h2 class="${RAR_CLASS[p.rar]}">${RARITY_NAME[p.rar]}${p.isNew ? '｜NEW' : ''}</h2><p>${text}</p></div><button class="choice primary" data-v="ok">好</button>`);
   } else {
     await modal(`<div class="hub-top"><h2>10 連抽</h2></div><div class="grid5">` + lines.map(({ p, text }) =>
-      `<div class="prize ${RAR_CLASS[p.rar]}" title="${text}"><img src="${pullImg(p)}" alt=""><small>${p.isNew ? 'NEW' : p.star ? '★+1' : p.dust ? '星輝+' + p.dust : '金幣'}</small></div>`).join('') +
+      `<div class="prize tarot t-${p.rar} ${RAR_CLASS[p.rar]}" title="${text}"><img src="${pullImg(p)}" alt=""><small>${p.isNew ? 'NEW' : p.star ? '★+1' : p.dust ? '星輝+' + p.dust : '金幣'}</small></div>`).join('') +
       `</div><button class="choice primary" data-v="ok">好</button>`);
   }
 }
@@ -4809,13 +4896,14 @@ async function camp() {
       : view === 'xmas' ? xmasHtml(arg[0] || 'quest') : view === 'build' ? buildHtml() : view === 'titles' ? titlesHtml()
       : view === 'weekly' ? weeklyHtml() : view === 'dust' ? dustShopHtml() : view === 'talent' ? talentHtml() : view === 'pets' ? petsHtml() : view === 'tower' ? towerHtml(arg[0])
       : view === 'info' ? (arg[0] === 'gear' ? gearInfoHtml(arg[1]) : arg[0] === 'ach' ? achInfoHtml(arg[1]) : arg[0] === 'char' ? charInfoHtml(arg[1]) : infoHtml(...arg)) : hubHtml();
+    $('modal').dataset.room = ROOM[view] || '';   // A3：每棟建築自己的室內場景
     $('modal').classList.toggle('campfull', view === 'hub');
     $('modal').classList.toggle('intown', view !== 'hub');
     const shown = modal(`<div class="camp camp-${view}">${html}</div>`);
     if (view === 'hub') { initTownScroll(); townTips(); }
     if (view === 'weekly') lbFill();
     const v = await shown;
-    $('modal').classList.remove('campfull', 'intown');
+    $('modal').classList.remove('campfull', 'intown'); $('modal').dataset.room = '';
     const [kind, a, b] = v.split(':');
     if (kind === 'snd') { cycleSnd(); continue; }
     if (kind === 'view' && a === 'hub') maybeTownTalk();
@@ -4872,6 +4960,7 @@ async function camp() {
     }
     if (kind === 'tutreset') { meta.tut = {}; store.set('fd.meta', meta); toast('教學會在遇到時重新出現', 1600); view = 'hub'; continue; }
     if (kind === 'go') break;
+    if (kind === 'talsel') { talSel = [a, +b]; sfx.click && sfx.click(); continue; }
     if (kind === 'locked') { sfx.click && sfx.click(); toast(lockMsg(a), 1800); continue; }
     if (kind === 'daily') { if (!dailyDone()) { challenge = today(); break; } continue; }
     if (kind === 'claim') { await claimLogin(); view = 'login'; continue; }
