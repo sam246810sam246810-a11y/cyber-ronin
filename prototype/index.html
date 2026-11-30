@@ -301,7 +301,7 @@ html[data-zone="neon"] .board .mist { filter: hue-rotate(260deg) saturate(2); op
 #modal[data-room]:not([data-room=""]) .sheet { border: 0; border-image: none; background: transparent; padding: 10px 8px 16px; box-shadow: none; max-height: 96%; }
 #modal[data-room]:not([data-room=""]):not([data-room="win"]):not([data-room="lose"]) .sheet .hub-top { background: url("ui/obj-sign.webp") center / 100% 100% no-repeat; padding: 26px 22px 14px; min-height: 70px; box-sizing: border-box; }
 #modal[data-room]:not([data-room=""]) .sheet .hub-top h2 { color: #ffe9b0; text-shadow: 2px 0 #3a1e08, -2px 0 #3a1e08, 0 2px #3a1e08, 0 -2px #3a1e08; font-size: 19px; }
-#modal[data-room]:not([data-room=""]) .sheet .hint, #modal[data-room]:not([data-room=""]) .sheet .info > p, #modal[data-room]:not([data-room=""]) .sheet > .camp > p { background: rgba(14, 7, 22, .72); padding: 6px 10px; border-radius: 8px; }
+#modal[data-room]:not([data-room=""]) .sheet .hint, #modal[data-room]:not([data-room=""]) .sheet .info > p, #modal[data-room]:not([data-room=""]) .sheet .camp > p { background: rgba(14, 7, 22, .72); padding: 6px 10px; border-radius: 8px; }
 /* 物件：訓練所＝掛軸、鐵匠鋪＝木牌、任務板＝釘住的便條、圖書館＝書、郵局＝信封、寵物小屋＝木牌、建築師事務所＝藍圖 */
 #modal[data-room="dojo"] .tile { background: url("ui/obj-scroll.webp") center / 100% 100% no-repeat; box-shadow: none; padding: 22% 8px 20%; color: #3a2410; }
 #modal[data-room="forge"] .tile { background: url("ui/obj-plaque.webp") center / 100% 100% no-repeat; box-shadow: none; padding: 20% 8px 14%; }
@@ -345,7 +345,7 @@ html[data-zone="neon"] .board .mist { filter: hue-rotate(260deg) saturate(2); op
 .tal-detail > div { flex: 1; display: flex; flex-direction: column; gap: 2px; } .tal-detail b { font-size: 16px; color: #ffe9b0; font-weight: normal; }
 .tal-detail .choice { flex: none; min-width: 74px; }
 /* ===== D3 勝利舞台結算 ===== */
-.stage-hero { position: relative; z-index: 1; height: 36vh; flex: none; pointer-events: none; }
+.stage-hero { position: relative; z-index: 1; height: 30vh; flex: none; pointer-events: none; }
 .stage-hero .sh-hero { position: absolute; left: 50%; bottom: 0; width: min(40vw, 190px); transform: translateX(-50%); image-rendering: pixelated; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .7)); animation: herorise .6s cubic-bezier(.2, 1.4, .4, 1) both; }
 .stage-hero.collapse .sh-hero { filter: grayscale(.5) brightness(.75) drop-shadow(0 6px 8px rgba(0, 0, 0, .7)); }
 @keyframes herorise { from { transform: translate(-50%, 30%); opacity: 0; } }
@@ -355,6 +355,66 @@ html[data-zone="neon"] .board .mist { filter: hue-rotate(260deg) saturate(2); op
 #modal[data-room="win"] .summary, #modal[data-room="lose"] .summary { position: relative; z-index: 2; background: rgba(14, 7, 22, .84); border-radius: 12px; box-shadow: 0 0 0 2px #b8862e; padding: 10px; }
 #modal[data-room="win"] .summary .big { font-size: 46px; text-shadow: 0 0 12px rgba(255, 214, 107, .8); animation: bigpop .5s .3s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes bigpop { from { transform: scale(.3); opacity: 0; } }
+/* ===== 全部不用滑：內容包一層 .fit，太高就整個縮小；翻頁 ===== */
+.sheet > .fit { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.sheet > .fit > .camp { display: flex; flex-direction: column; gap: 10px; }
+.pager { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px 0; }
+.pager .pg { min-width: 44px; min-height: 36px; border: 0; border-radius: 8px; background: rgba(30, 12, 46, .85); color: #ffd66b; font-size: 18px; box-shadow: 0 0 0 2px #b8862e; cursor: pointer; }
+.pager .pg:disabled { opacity: .35; }
+.pager i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 233, 176, .35); } .pager i.on { background: #ffd66b; box-shadow: 0 0 6px #ffd66b; }
+#modal[data-room="tower"] { background: #120a1c url("ui/tower-path.webp") center / cover no-repeat; }
+#modal[data-room="tower"]::before { content: ""; position: absolute; inset: 0; background: rgba(8, 4, 14, .55); backdrop-filter: blur(3px); }
+#modal[data-room="tower"] .sheet { position: relative; z-index: 1; }
+.tower-map .medal:focus, .binder .cx-card:focus, .cabinet .trophy:focus, .cc-tab:focus { outline: none; }
+/* E3 角色收藏卡 */
+.char-card { position: relative; width: min(74vw, 300px); aspect-ratio: 344 / 512; margin: 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 8% 7% 6%; box-sizing: border-box; background-size: 100% 100%; background-repeat: no-repeat; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .65)); }
+.char-card.awake { filter: drop-shadow(0 0 16px #ffb03a) drop-shadow(0 10px 18px rgba(0, 0, 0, .65)); }
+.char-card .cc-top { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 10px; background: rgba(10, 5, 18, .72); border-radius: 8px; }
+.char-card .cc-top b { font-size: 19px; font-weight: normal; } .char-card .stars img { width: 16px; height: 16px; }
+.char-card .cc-art { display: block; width: 92%; overflow: hidden; flex: 1; margin: 4% 0; position: relative; }
+.char-card .cc-art img { position: absolute; left: 0; bottom: 0; width: 400%; max-width: none; height: auto; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .6)); }
+.char-card .cc-art.sil img { filter: brightness(0) drop-shadow(0 0 2px rgba(255, 255, 255, .5)); opacity: .8; }
+.char-card .cc-bot { display: flex; align-items: center; gap: 6px; width: 100%; padding: 5px 8px; box-sizing: border-box; background: rgba(10, 5, 18, .8); border-radius: 8px; }
+.char-card .cc-bot > img { width: 36px; height: 36px; object-fit: cover; border-radius: 50%; box-shadow: 0 0 0 2px #ffd66b; }
+.char-card .cc-bot div { display: flex; flex-direction: column; } .char-card .cc-bot b { font-size: 14px; font-weight: normal; color: #ffe9b0; } .char-card .cc-bot small { font-size: 11px; }
+.cc-tabs { display: flex; justify-content: center; gap: 6px; }
+.cc-tab { width: 46px; height: 46px; padding: 6px; border: 0; border-radius: 10px; background: rgba(30, 12, 46, .85); box-shadow: 0 0 0 2px #6b4a20; cursor: pointer; }
+.cc-tab.on { box-shadow: 0 0 0 2px #ffd66b, 0 0 8px #ffd66b; background: rgba(70, 40, 100, .9); }
+.cc-tab img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.cc-btns { display: flex; gap: 8px; } .cc-btns .choice { flex: 1; margin: 0; }
+.char-info:not(.cc-card) { background: rgba(14, 7, 22, .82); border-radius: 12px; padding: 10px; }
+/* F2 螺旋山路挑戰塔 */
+.tower-map { position: relative; width: min(84vw, 360px); aspect-ratio: 1520 / 2688; max-height: 62vh; margin: 0 auto; background: url("ui/tower-path.webp") center / 100% 100% no-repeat; border-radius: 12px; box-shadow: 0 0 0 2px #b8862e, 0 10px 24px rgba(0, 0, 0, .6); }
+.tower-map .medal { position: absolute; width: 12.5%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 0; padding: 0; background: url("ui/medal-locked.webp") center / contain no-repeat; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+.tower-map .medal.open { background-image: url("ui/medal-cur.webp"); animation: hexpulse 1.6s ease-in-out infinite; }
+.tower-map .medal.got { background-image: url("ui/medal-got.webp"); }
+.tower-map .medal b { font-size: 12px; color: #fff; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000; font-weight: normal; line-height: 1; }
+.tower-map .medal small { font-size: 8px; color: #ffd66b; line-height: 1; text-shadow: 1px 1px 0 #000; }
+.tower-map .medal.sel { transform: translate(-50%, -50%) scale(1.25); filter: drop-shadow(0 0 6px #fff3c4); z-index: 2; }
+.tower-map .medal:disabled { cursor: default; } .tower-map .medal.locked { opacity: .8; }
+.tower-map .tw-chest { position: absolute; width: 8%; transform: translate(-50%, -50%); image-rendering: pixelated; pointer-events: none; }
+.tower-map .tw-hero { position: absolute; width: 15%; transform: translate(-50%, -100%); image-rendering: pixelated; pointer-events: none; z-index: 3; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .7)); }
+.tower-info { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; background: rgba(14, 7, 22, .85); border-radius: 10px; box-shadow: 0 0 0 2px #b8862e; }
+.tower-info b { color: #ffe9b0; font-weight: normal; } .tower-info small { font-size: 12px; }
+/* G2 收藏冊圖鑑 */
+.binder { position: relative; width: 100%; aspect-ratio: 720 / 713; background: url("ui/binder.webp") center / 100% 100% no-repeat; }
+.binder .cx-card { position: absolute; width: 20.5%; height: 31%; border: 0; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; background-size: 100% 100%; background-repeat: no-repeat; border-radius: 4px; }
+.binder .cx-card.empty { background: none; }
+.binder .cx-card img { width: 62%; height: auto; image-rendering: pixelated; filter: drop-shadow(0 0 4px rgba(255, 255, 255, .6)); }
+.binder .cx-card.empty img { filter: brightness(0) opacity(.35); }
+.binder .cx-card small { font-size: 10px; background: rgba(10, 5, 18, .78); padding: 0 3px; border-radius: 3px; color: #ffe9b0; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.binder .cx-card.empty small { background: none; color: rgba(255, 233, 176, .45); font-size: 16px; }
+.cx-rws { display: flex; gap: 6px; } .cx-rws .choice { flex: 1; margin: 0; min-height: 40px; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 3px; }
+/* G3 獎盃櫃成就 */
+.cabinet { position: relative; width: min(88vw, 380px); aspect-ratio: 720 / 993; max-height: 68vh; margin: 0 auto; background: url("ui/cabinet.webp") center / 100% 100% no-repeat; }
+.cabinet .trophy { position: absolute; width: 14%; aspect-ratio: 1; transform: translate(-50%, -100%); border: 0; padding: 0; background: none; cursor: pointer; }
+.cabinet .trophy img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; filter: grayscale(1) brightness(.45) contrast(.9); opacity: .75; }
+.cabinet .trophy.got img { filter: drop-shadow(0 0 6px #ffd66b) drop-shadow(0 3px 3px rgba(0, 0, 0, .6)); opacity: 1; }
+/* 結算：舞台上的話、一排統計 */
+.stage-hero .sh-say { position: absolute; right: calc(50% + min(14vw, 70px)); bottom: 60%; max-width: 40vw; padding: 4px 8px; background: #fff6dc; color: #3a2410; border-radius: 8px; font-size: 13px; box-shadow: 0 0 0 2px #3a2410; animation: bigpop .4s .8s both; }
+.sum-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.sum-row div { display: flex; flex-direction: column; align-items: center; padding: 4px 0; background: rgba(40, 20, 60, .7); border-radius: 6px; box-shadow: 0 0 0 1px #6b4a20; }
+.sum-row img { width: 24px; height: 24px; image-rendering: pixelated; } .sum-row b { font-size: 12px; font-weight: normal; }
 /* 只有「技能」牌子能按：大立繪本身不吃點擊，避免移動時誤觸 */
 .skill-btn.bust { pointer-events: none; }
 .skill-btn.bust small { pointer-events: auto; cursor: pointer; left: 14%; right: 14%; bottom: 0; padding: 6px 0; font-size: 14px; }
@@ -1247,11 +1307,12 @@ function dustShopHtml() {
   const row = (img, name, sub, cost, v, ok) => `<div class="shop-row"><img src="${img}" alt=""><div><b>${name}</b><small>${sub}</small></div><button class="choice" data-v="${v}" ${ok && d >= cost ? '' : 'disabled'}><img class="ic" src="${sprUrl('ui-starup')}" alt="">${cost}</button></div>`;
   const chars = Object.keys(CHARS).filter(id => ownChar(id) && charStars(id) < 5);
   const fits = Object.keys(OUTFITS).filter(f => !OUTFITS[f].limited && DUST_FIT[OUTFITS[f].r] && !(meta.outfits || []).includes(f));
-  return `<div class="hub-top"><h2>星輝商店</h2>${dustChip()}</div><p class="hint">角色滿 5 星後再抽到會變成星輝。星輝可以指定讓角色升星、換服裝，但不能換扭蛋幣。</p>
-    <h3>指定升星</h3>${chars.length ? chars.map(id => row(animUrl(heroSpr(id)), CHARS[id].name, `${RARITY_NAME[CHARS[id].r]}｜${charStars(id)} 星 → ${charStars(id) + 1} 星`, DUST_STAR[CHARS[id].r], 'dust:star:' + id, true)).join('') : '<p class="hint">擁有的角色都滿星了</p>'}
-    <h3>指定服裝</h3>${fits.length ? fits.map(f => row(animUrl('fit-' + f), OUTFITS[f].name, `${RARITY_NAME[OUTFITS[f].r]}｜${CHARS[OUTFITS[f].c].name}的服裝`, DUST_FIT[OUTFITS[f].r], 'dust:fit:' + f, true)).join('') : '<p class="hint">一般服裝都收集齊了</p>'}
-    <h3>其他</h3>${row(sprUrl('mat-essence'), '魂晶 ×1', '稀有素材', 8, 'dust:ess', true)}${row(sprUrl('ui-coin'), '金幣 ×1000', '', 5, 'dust:coin', true)}
-    <button class="choice back" data-v="view:summon">◀ 返回</button>`;
+  const items = [...chars.map(id => row(animUrl(heroSpr(id)), CHARS[id].name, `升星｜${charStars(id)} → ${charStars(id) + 1} 星`, DUST_STAR[CHARS[id].r], 'dust:star:' + id, true)),
+    ...fits.map(f => row(animUrl('fit-' + f), OUTFITS[f].name, `服裝｜${CHARS[OUTFITS[f].c].name}`, DUST_FIT[OUTFITS[f].r], 'dust:fit:' + f, true)),
+    row(sprUrl('mat-essence'), '魂晶 ×1', '稀有素材', 8, 'dust:ess', true), row(sprUrl('ui-coin'), '金幣 ×1000', '', 5, 'dust:coin', true)];
+  const P = paged('dust', items, 5);
+  return `<div class="hub-top"><h2>星輝商店</h2>${dustChip()}</div><p class="hint">滿星角色再抽到會變成星輝，可以指定升星、換服裝。</p>
+    ${P.list.join('')}${P.nav}<button class="choice back" data-v="view:summon">◀ 返回</button>`;
 }
 function dustBuy(kind, id) {
   const d = meta.dust || 0;
@@ -2483,12 +2544,27 @@ async function showReveal(icon, label, sub, cls, ms) {
   el.classList.remove('show');
 }
 function modal(html) {
-  $('sheet').innerHTML = pixify(html); $('modal').hidden = false;
+  $('sheet').innerHTML = '<div class="fit">' + pixify(html) + '</div>'; $('modal').hidden = false; fitSheet();
   return new Promise(res => {
     $('sheet').onclick = e => { const b = e.target.closest('[data-v]'); if (b && !b.disabled) { $('modal').hidden = true; res(b.dataset.v); } };
     $('sheet').scrollTop = 0;
     setTimeout(() => { const b = $('sheet').querySelector('[data-v]'); b && b.focus({ preventScroll: true }); }, 30);
   });
+}
+// 除了小鎮地圖，所有畫面都要一頁放完：內容太高就整個等比例縮小（最多縮到 55%）
+function fitSheet() {
+  const sh = $('sheet'), f = sh.firstElementChild; if (!f || !f.classList.contains('fit')) return;
+  f.style.zoom = 1; if ($('modal').classList.contains('campfull')) return;
+  const go = () => { for (let k = 0; k < 4; k++) { const need = sh.scrollHeight, have = sh.clientHeight; if (need <= have + 2) break; f.style.zoom = Math.max(.55, (parseFloat(f.style.zoom) || 1) * have / need * .985); } };
+  go(); requestAnimationFrame(go); setTimeout(go, 300);   // 圖片載入後高度會變，再算一次
+}
+addEventListener('resize', () => { if (!$('modal').hidden) fitSheet(); });
+// 翻頁：長清單一頁放固定數量，下面用 ◀ ● ▶ 換頁
+let PG = {};
+function paged(key, items, per) {
+  const pages = Math.max(1, Math.ceil(items.length / per)), p = Math.min(PG[key] || 0, pages - 1); PG[key] = p;
+  const nav = pages > 1 ? `<div class="pager"><button class="pg" data-v="pg:${key}:${p - 1}" ${p ? '' : 'disabled'} aria-label="上一頁">◀</button>${Array.from({ length: pages }, (_, i) => `<i class="${i === p ? 'on' : ''}"></i>`).join('')}<button class="pg" data-v="pg:${key}:${p + 1}" ${p < pages - 1 ? '' : 'disabled'} aria-label="下一頁">▶</button></div>` : '';
+  return { list: items.slice(p * per, p * per + per), nav };
 }
 function shakeBoard() { const b = $('board'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
 
@@ -3874,21 +3950,21 @@ function summaryHtml(kind, reason, total, rows) {
   const newAch = (R.newAch || []).map(id => `<span class="badge"><img src="${sprUrl(ACH[id].icon)}" alt=""><small>${ACH[id].name}</small></span>`).join('');
   const bondUp = addBond(R.char, kind === 'evac' ? 2 : 1);
   const line = (LINES[R.char] || {})[kind === 'evac' ? 'evac' : 'collapse'];
-  return `<div class="stage-hero ${kind}"><img class="sh-hero" src="${animUrl(runSpr())}" alt="">${rank ? `<img class="sh-rank" src="ui/rank-${rank}.webp" alt="評價 ${rank}">` : ''}</div>
+  return `<div class="stage-hero ${kind}"><img class="sh-hero" src="${animUrl(runSpr())}" alt="">${rank ? `<img class="sh-rank" src="ui/rank-${rank}.webp" alt="評價 ${rank}">` : ''}${line ? `<span class="sh-say">${line}</span>` : ''}</div>
     <div class="summary ${kind}"><h2>${kind === 'evac' ? '🚪 成功撤離' : '💥 ' + reason}</h2>
     <p class="run-title">「${runTitle(kind)}」</p>
-    ${line ? `<div class="sum-say"><img src="${animUrl(runSpr())}" alt=""><span>${line}</span></div>` : ''}
+
     ${bondUp ? `<p class="bond-up">♥ ${bondUp}</p>` : ''}
     <div class="big">+${total}</div>
-    <div class="sum-grid">${cells.map(([ic, v, l]) => `<div><img src="${sprUrl(ic)}" alt=""><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+    <div class="sum-row">${cells.map(([ic, v, l]) => `<div title="${l}"><img src="${sprUrl(ic)}" alt="${l}"><b>${v}</b></div>`).join('')}</div>
     ${rows}${gemRow()}
     ${newAch ? `<h3>新成就</h3><div class="badges">${newAch}</div>` : ''}
     <p class="hint">金庫 ${Math.round(meta.vault)}｜最深紀錄 B${meta.best}</p></div>
     <button class="choice primary" data-v="new">回小鎮</button>`;
 }
 // A3：建築選單的室內場景（背景）和場景裡的物件（卷軸、便條、書…）
-const ROOM = { upg: 'dojo', talent: 'talent', forge: 'forge', quests: 'board', ach: 'board', titles: 'board', daily: 'board', tower: 'board', weekly: 'board',
-  codex: 'library', summon: 'temple', rates: 'temple', boutique: 'boutique', wardrobe: 'boutique', login: 'post', pets: 'pets', build: 'build' };
+const ROOM = { upg: 'dojo', talent: 'talent', forge: 'forge', quests: 'board', ach: 'board', titles: 'board', daily: 'board', tower: 'tower', weekly: 'board',
+  codex: 'library', titles: 'board', summon: 'temple', rates: 'temple', boutique: 'boutique', wardrobe: 'boutique', login: 'post', pets: 'pets', build: 'build' };
 const qt = (k, v, img, nm, dot) => isOpen(k) ? `<button class="tile" data-v="${v}"><img src="${img}" alt=""><span class="nm">${nm}</span>${dot ? '<i class="dot"></i>' : ''}</button>`
   : `<button class="tile locked" data-v="locked:${k}"><img src="${img}" alt=""><span class="nm lock-tag">${lockHint(k)}</span></button>`;
 function questsHtml() {
@@ -3904,12 +3980,13 @@ function questsHtml() {
     <button class="tile" data-v="wipe"><img src="${sprUrl('trap')}" alt=""><span class="nm">重置存檔</span></button></div>
     <button class="choice back" data-v="view:hub">◀ 返回</button>`;
 }
-function achHtml() {
+const CAB_X = [27, 45, 64, 82], CAB_Y = [34.6, 53.2, 71.8, 90.6];
+function achHtml() {   // G3：玻璃獎盃櫃，一櫃 4 層 × 4 格；拿到的發金光，沒拿到的是灰色剪影
   meta.ach = meta.ach || {};
   const got = Object.keys(ACH).filter(id => meta.ach[id]).length;
-  return `<div class="hub-top"><h2>成就 ${got}/${Object.keys(ACH).length}</h2></div><div class="grid4">` + Object.entries(ACH).map(([id, a]) =>
-    `<button class="tile ach ${meta.ach[id] ? 'r-legend' : 'unknown'}" data-v="info:ach:${id}"><img src="${sprUrl(a.icon)}" alt=""><small>${meta.ach[id] ? a.name : '？？？'}</small></button>`).join('') +
-    `</div><button class="choice back" data-v="view:hub">◀ 返回</button>`;
+  const P = paged('ach', Object.entries(ACH), 16);
+  const items = P.list.map(([id, a], k) => `<button class="trophy ${meta.ach[id] ? 'got' : ''}" style="left:${CAB_X[k % 4]}%;top:${CAB_Y[Math.floor(k / 4)]}%" data-v="info:ach:${id}" aria-label="${meta.ach[id] ? a.name : '還沒拿到'}"><img src="${sprUrl(a.icon)}" alt=""></button>`).join('');
+  return `<div class="hub-top"><h2>成就 ${got}/${Object.keys(ACH).length}</h2></div><div class="cabinet">${items}</div>${P.nav}<button class="choice back" data-v="view:hub">◀ 返回</button>`;
 }
 function achInfoHtml(id) {
   const a = ACH[id], done = (meta.ach || {})[id];
@@ -4256,14 +4333,20 @@ const towerStars = n => (meta.tower || {})[n] || 0;
 const towerOpen = n => n === 0 || towerStars(n - 1) > 0;
 const towerRule = T => [T.flips && `最多翻 ${T.flips} 格`, T.start && `起始量表 ${T.start}%`, T.hp && `血量只有 ${T.hp}`, T.mod && modDef(T.mod).name].filter(Boolean).join('｜') || '沒有特殊規則';
 const towerGoal = (T, k) => Math.round(RARITY_VALUE.rare * (1 + FLOOR_MULT * (T.floor - 1)) * T['g' + k]);
-function towerHtml(sel) {
+const TOWER_PTS = [[50, 92], [30, 84.5], [50, 79], [71, 72], [45, 66], [19, 61.5], [48, 57.5], [80, 53], [50, 49], [17, 46], [45, 41.5], [77, 37.5], [50, 34], [25, 31], [50, 28], [70, 25], [55, 22], [41, 19], [55, 16], [50, 10.5]];
+function towerHtml(sel) {   // F2：20 關沿著山路往上，過關的金色、目前的紫光、還沒開的灰色；每 5 關一個寶箱
   const total = TOWER.reduce((s, _, i) => s + towerStars(i), 0);
-  const cur = sel != null && sel !== '' ? +sel : Math.min(TOWER.length - 1, TOWER.findIndex((_, i) => !towerStars(i)) < 0 ? TOWER.length - 1 : TOWER.findIndex((_, i) => !towerStars(i)));
+  const first = TOWER.findIndex((_, i) => !towerStars(i));
+  const cur = sel != null && sel !== '' ? +sel : (first < 0 ? TOWER.length - 1 : first);
   const T = TOWER[cur];
-  return `<div class="hub-top"><h2>深淵挑戰塔　★${total}/${TOWER.length * 3}</h2></div><div class="tower-list">` + TOWER.map((t, i) =>
-    `<button class="${i === cur ? 'cur' : ''}" data-v="view:tower:${i}" ${towerOpen(i) ? '' : 'disabled'}><b>${i + 1}</b><small>${'★'.repeat(towerStars(i))}${'☆'.repeat(3 - towerStars(i))}</small></button>`).join('') +
-    `</div><div class="info"><h2>第 ${cur + 1} 關：${T.name}</h2><p>${towerRule(T)}</p><p class="hint">一層定勝負，地圖每次都一樣。撤離就過關（★），戰利品 ${towerGoal(T, 2)} 以上 ★★，${towerGoal(T, 3)} 以上 ★★★。不吃天賦和寵物。每顆星第一次拿到送扭蛋幣 +1。</p></div>
-    <button class="choice primary" data-v="tower:${cur}" ${towerOpen(cur) ? '' : 'disabled'}>挑戰</button><button class="choice back" data-v="view:quests">◀ 返回</button>`;
+  const meds = TOWER.map((t, i) => { const [x, y] = TOWER_PTS[i] || [50, 50], s = towerStars(i);
+    return `<button class="medal ${s ? 'got' : towerOpen(i) ? 'open' : 'locked'} ${i === cur ? 'sel' : ''}" style="left:${x}%;top:${y}%" data-v="view:tower:${i}" ${towerOpen(i) ? '' : 'disabled'} aria-label="第 ${i + 1} 關"><b>${i + 1}</b>${s ? `<small>${'★'.repeat(s)}</small>` : ''}</button>` +
+      ((i + 1) % 5 === 0 ? `<img class="tw-chest" src="${sprUrl('treasure')}" alt="" style="left:${x + (x < 50 ? 9 : -9)}%;top:${y}%">` : ''); }).join('');
+  const [hx, hy] = TOWER_PTS[cur] || [50, 50];
+  return `<div class="hub-top"><h2>深淵挑戰塔　★${total}/${TOWER.length * 3}</h2></div>
+    <div class="tower-map">${meds}<img class="tw-hero" src="${animUrl(heroSpr(meta.char || 'ronin'))}" alt="" style="left:${hx}%;top:${hy}%"></div>
+    <div class="tower-info"><b>第 ${cur + 1} 關：${T.name}</b><small>${towerRule(T)}</small><small>撤離 ★｜戰利品 ${towerGoal(T, 2)} ★★｜${towerGoal(T, 3)} ★★★｜不吃天賦和寵物</small></div>
+    <div class="cc-btns"><button class="choice primary" data-v="tower:${cur}" ${towerOpen(cur) ? '' : 'disabled'}>挑戰</button><button class="choice back" data-v="view:quests">◀ 返回</button></div>`;
 }
 function towerFinish(kind, loot) {                               // 回傳結算畫面上的一行
   if (!R.tower) return '';
@@ -4445,13 +4528,13 @@ function hatchEgg(i) {
   return { id, isNew };
 }
 function petsHtml() {
-  const eggs = meta.eggs || [], owned = Object.keys(PETS).filter(petLv);
-  return `<div class="hub-top"><h2>寵物小屋</h2>${vaultChip()}</div>` +
-    (eggs.length ? eggs.map((e, i) => `<div class="pet-card"><img src="${sprUrl(e.left ? 'pet-egg' : 'pet-egg-crack')}" alt=""><div><b>寵物蛋</b><small>${e.left ? `再冒險 ${e.left} 趟就會孵化` : '快要孵出來了！'}</small></div><div class="btns"><button class="choice primary" data-v="hatch:${i}" ${e.left ? 'disabled' : ''}>孵化</button></div></div>`).join('') : '') +
-    Object.entries(PETS).map(([id, P]) => { const l = petLv(id), on = meta.pet === id;
+  const eggs = meta.eggs || [];
+  const cards = [...eggs.map((e, i) => `<div class="pet-card"><img src="${sprUrl(e.left ? 'pet-egg' : 'pet-egg-crack')}" alt=""><div><b>寵物蛋</b><small>${e.left ? `再冒險 ${e.left} 趟就會孵化` : '快要孵出來了！'}</small></div><div class="btns"><button class="choice primary" data-v="hatch:${i}" ${e.left ? 'disabled' : ''}>孵化</button></div></div>`),
+    ...Object.entries(PETS).map(([id, P]) => { const l = petLv(id), on = meta.pet === id;
       return `<div class="pet-card ${on ? 'on' : ''}"><img class="${l ? 'pat' : ''} ${petFed === id ? 'fed' : ''}" src="${l ? animUrl(petSprite(id)) : sprUrl('pet-' + id)}" alt="${l ? '摸摸' + P.name : ''}" ${l ? '' : 'style="filter:brightness(0) opacity(.5)"'}><div><b class="${RAR_CLASS[P.r]}">${l ? P.name + '　Lv ' + l : '？？？'}</b><small>${RARITY_NAME[P.r]}｜${l ? P.text(l) : '從蛋裡孵出來'}</small></div>
-        ${l ? `<div class="btns"><button class="choice ${on ? '' : 'primary'}" data-v="pet:${id}">${on ? '休息' : '出戰'}</button>${l < PET_MAX ? `<button class="choice" data-v="feed:${id}" ${meta.vault >= petFeedCost(l) ? '' : 'disabled'}><img class="ic" src="${sprUrl('ui-coin')}" alt="">${petFeedCost(l)}</button>` : '<small>MAX</small>'}</div>` : ''}</div>`; }).join('') +
-    `<p class="hint">點寵物可以摸摸牠。地城裡偶爾會撿到蛋（越深越容易）；重複孵到同一隻會升級，也可以餵金幣升級，5 級會進化</p><button class="choice back" data-v="view:hub">◀ 返回</button>`;
+        ${l ? `<div class="btns"><button class="choice ${on ? '' : 'primary'}" data-v="pet:${id}">${on ? '休息' : '出戰'}</button>${l < PET_MAX ? `<button class="choice" data-v="feed:${id}" ${meta.vault >= petFeedCost(l) ? '' : 'disabled'}><img class="ic" src="${sprUrl('ui-coin')}" alt="">${petFeedCost(l)}</button>` : '<small>MAX</small>'}</div>` : ''}</div>`; })];
+  const P = paged('pets', cards, 4);
+  return `<div class="hub-top"><h2>寵物小屋</h2>${vaultChip()}</div>${P.list.join('')}${P.nav}<p class="hint">點寵物摸摸牠；重複孵到或餵金幣會升級，5 級進化</p><button class="choice back" data-v="view:hub">◀ 返回</button>`;
 }
 async function hatchScene(r) {
   const P = PETS[r.id];
@@ -4536,11 +4619,13 @@ const FACILITIES = {
 const facLv = id => (meta.fac || {})[id] || 0;
 function buildHtml() {
   const wishOk = facLv('well') && meta.wishDay !== today();
-  return `<div class="hub-top"><h2>小鎮發展</h2>${vaultChip()}</div>` + Object.entries(FACILITIES).map(([id, f]) => {
+  const rows = Object.entries(FACILITIES).map(([id, f]) => {
     const l = facLv(id), max = l >= 3, cost = f.cost[l], gate = f.floor[l] || 0, gated = !max && (meta.best || 0) < gate;
     return `<div class="fac-row"><img src="${sprUrl(f.icon)}" alt=""><div><b>${f.name} ${l ? 'Lv ' + l : '（未建造）'}</b><small>${l ? f.fx(l) : f.fx(1)}${max ? '' : `<br>下一級：${f.fx(l + 1)}`}</small></div>
       ${max ? '<small>MAX</small>' : `<button class="choice" data-v="build:${id}" ${gated || meta.vault < cost ? 'disabled' : ''}>${gated ? `B${gate}` : `<img class="ic" src="${sprUrl('ui-coin')}" alt="">${cost}`}</button>`}</div>`;
-  }).join('') + (facLv('well') ? `<button class="choice primary" data-v="wish" ${wishOk ? '' : 'disabled'}>${wishOk ? '向許願池許願' : '今天已經許過願了'}</button>` : '') +
+  });
+  const P = paged('build', rows, 2);
+  return `<div class="hub-top"><h2>小鎮發展</h2>${vaultChip()}</div>` + P.list.join('') + P.nav + (facLv('well') ? `<button class="choice primary" data-v="wish" ${wishOk ? '' : 'disabled'}>${wishOk ? '向許願池許願' : '今天已經許過願了'}</button>` : '') +
     `<p class="hint">用金庫的金幣捐款建造；蓋好的設施會出現在小鎮下方的新開發區（往下滑），升到 3 級會變成豪華版</p><button class="choice back" data-v="view:hub">◀ 返回</button>`;
 }
 function doWish() {
@@ -4697,38 +4782,51 @@ function ratesHtml(k) {
     <button class="choice back" data-v="view:${k === 'chars' ? 'summon' : 'boutique'}">◀ 返回</button>`;
 }
 function charsHtml() {
-  return `<div class="hub-top"><h2>角色${titleTag()}</h2>${gemChip()}</div><div class="grid3 roster">` + Object.entries(CHARS).filter(([id]) => inPool(id) || ownChar(id)).map(([id, c]) => {
+  const P = paged('chars', Object.entries(CHARS).filter(([id]) => inPool(id) || ownChar(id)).map(([id, c]) => {
     const own = ownChar(id);
     return `<button class="tile ${RAR_CLASS[c.r]} ${own ? '' : 'unknown'} ${meta.char === id ? 'worn' : ''}" data-v="info:char:${id}"><img src="${animUrl(heroSpr(id))}" alt=""><span class="nm">${own ? c.name : '？？？'}</span><small class="stars">${own ? starIcons(charStars(id)) : RARITY_NAME[c.r]}</small></button>`;
-  }).join('') + `</div><button class="choice back" data-v="view:hub">◀ 返回</button>`;
+  }), 9);
+  return `<div class="hub-top"><h2>角色${titleTag()}</h2>${gemChip()}</div><div class="grid3 roster">${P.list.join('')}</div>${P.nav}<button class="choice back" data-v="view:hub">◀ 返回</button>`;
 }
-function charInfoHtml(id) {
+function charInfoHtml(id, tab = 'card') {   // E3：角色收藏卡；下面的圖示按鈕切換卡片／星級／技能／服裝／送禮／劇情
   const c = CHARS[id], own = ownChar(id), worn = wornFit(id);
-  const fitRows = fitsOf(id).filter(f => fitInPool(f) || (meta.outfits || []).includes(f)).map(f => {
-    const F2 = OUTFITS[f], has = (meta.outfits || []).includes(f);
-    return `<div class="fit-row ${has ? '' : 'locked'}"><img src="${animUrl('fit-' + f)}" alt=""><div><b class="${RAR_CLASS[F2.r]}">${F2.limited ? '🎄' : ''}${F2.name}</b><small>${RARITY_NAME[F2.r]}服裝｜${OUTFIT_FX[F2.r].text}</small></div>
-      ${has ? `<button class="choice" data-v="wear:${id}:${f}">${worn === f ? '換回原本' : '穿上'}</button>` : '<small>服裝抽獎</small>'}</div>`;
-  }).join('');
   const st = own ? charStars(id) : 0, awake = st >= 5;
-  const art = c.r === 'mythic' ? `<div class="art-wrap ${awake ? 'awake' : ''}"><img class="splash" src="ui/splash-${id}.webp" alt=""></div>`
-    : `<div class="art-wrap ${awake ? 'awake' : ''}">${awake ? `<img class="aura" src="${animUrl('aura-awaken')}" alt="">` : ''}<img class="big-ic hero-big ${own ? '' : 'sil'}" src="${animUrl(heroSpr(id))}" alt=""></div>`;
-  return `<div class="info char-info">${art}<h2 class="${RAR_CLASS[c.r]}">${own ? c.name : '？？？'}${awake ? ' <img class="crown-ic" src="' + sprUrl('ui-awaken') + '" alt="覺醒">' : ''}</h2><small class="${RAR_CLASS[c.r]}">${RARITY_NAME[c.r]}</small>${own ? `<div class="stars big">${starIcons(st)}</div>` : ''}<p>${c.desc}</p>
-    <div class="star-road">${starRoad(id).map(([n, t]) => `<div class="${st >= n ? 'got' : ''}"><span>${starIcons(n, n)}</span><small>${t}</small></div>`).join('')}</div>
-    <div class="skill-row"><img src="${sprUrl('skill-' + id)}" alt=""><div><b>專屬技能：${SKILLS[id].name}</b><small>${SKILLS[id].desc}（每局 ${st >= 4 ? 2 : 1} 次）</small></div></div>
-    ${own ? `<div class="story-row">${[1, 2].map(ch => { const ok = bondLv(id) >= (ch === 1 ? 3 : 5), seen = (meta.story || {})[id + ':' + ch]; return `<button class="choice ${ok && !seen ? 'primary' : ''}" data-v="story:${id}:${ch}" ${ok ? '' : 'disabled'}><img class="ic" src="${sprUrl('ui-story')}" alt="">${ok ? `第${ch === 1 ? '一' : '二'}章${seen ? '' : '・NEW'}` : `好感 ${ch === 1 ? 3 : 5} 級`}</button>`; }).join('')}</div>` : ''}
-    ${own ? `<div class="bond-row"><b class="hearts">${hearts(id)}</b><small>好感度 Lv ${bondLv(id)}｜${bondPts(id)}${bondLv(id) < 5 ? ' / ' + BOND_LV[bondLv(id) + 1] + '｜下一級：' + BOND_REWARD[bondLv(id) + 1] : '｜最高'}</small>
-      ${bondLv(id) < 5 ? `<div class="gifts">${['bone', 'circuit', 'shard', 'essence'].map(m => `<button class="gift" data-v="gift:${id}:${m}" ${(meta.mats[m] || 0) >= (m === 'essence' ? 1 : 3) ? '' : 'disabled'}><img src="${sprUrl('mat-' + m)}" alt="">×${m === 'essence' ? 1 : 3}<small>+${m === 'essence' ? 3 : 1}♥</small></button>`).join('')}</div>` : ''}</div>` : ''}
-    ${fitRows}</div>` +
-    (own && meta.char !== id ? `<button class="choice" data-v="partner:${id}">${meta.partner === id ? '取消副手' : '設為副手'}${duoOf(meta.char, id) ? `（與${CHARS[meta.char].name}：${duoOf(meta.char, id).name}）` : ''}</button>` : '') +
-    (own && meta.char === id ? (() => { const ds = DUOS.filter(d => d.a === id || d.b === id); return ds.length ? `<div class="skill-row"><img src="${sprUrl('ui-story')}" alt=""><div><b>雙人羈絆技</b><small>${ds.map(d => { const o = d.a === id ? d.b : d.a; return `與${CHARS[o].name}：${d.name}（${d.desc}）${meta.partner === o ? '｜副手中' : ''}`; }).join('<br>')}</small></div></div>` : ''; })() : '') +
+  const T = (k, ic, label) => `<button class="cc-tab ${tab === k ? 'on' : ''}" data-v="info:char:${id}:${k}" aria-label="${label}"><img src="${sprUrl(ic)}" alt=""></button>`;
+  const tabs = own ? `<div class="cc-tabs">${T('card', 'ui-summon', '卡片')}${T('stars', 'ui-starbadge', '星級')}${T('skill', 'ui-swords', '技能')}${T('fits', 'ui-outfit', '服裝')}${T('gift', 'gift-red', '送禮')}${T('story', 'ui-story', '劇情')}</div>` : '';
+  let body = '';
+  if (tab === 'card' || !own) {
+    body = `<div class="char-card tarot t-${c.r} ${awake ? 'awake' : ''}">
+      <div class="cc-top"><b class="px-text ${RAR_CLASS[c.r]}">${own ? c.name : '？？？'}${awake ? ' <img class="crown-ic" src="' + sprUrl('ui-awaken') + '" alt="覺醒">' : ''}</b><span class="stars">${own ? starIcons(st) : RARITY_NAME[c.r]}</span></div>
+      <span class="cc-art ${own ? '' : 'sil'}"><img src="ui/bustx-${id}.webp" alt=""></span>
+      <div class="cc-bot"><img src="${sprUrl('skill-' + id)}" alt=""><div><b>${SKILLS[id].name}</b><small>${own ? `${hearts(id)}｜每局 ${st >= 4 ? 2 : 1} 次` : RARITY_NAME[c.r] + '角色'}</small></div></div></div>`;
+  } else if (tab === 'stars') {
+    body = `<p class="hint">${c.desc}</p><div class="star-road">${starRoad(id).map(([n, t]) => `<div class="${st >= n ? 'got' : ''}"><span>${starIcons(n, n)}</span><small>${t}</small></div>`).join('')}</div>`;
+  } else if (tab === 'skill') {
+    const ds = DUOS.filter(d => d.a === id || d.b === id);
+    body = `<div class="skill-row"><img src="${sprUrl('skill-' + id)}" alt=""><div><b>專屬技能：${SKILLS[id].name}</b><small>${SKILLS[id].desc}（每局 ${st >= 4 ? 2 : 1} 次）</small></div></div>` +
+      (ds.length ? `<div class="skill-row"><img src="${sprUrl('ui-story')}" alt=""><div><b>雙人羈絆技</b><small>${ds.map(d => { const o = d.a === id ? d.b : d.a; return `與${CHARS[o].name}：${d.name}（${d.desc}）`; }).join('<br>')}</small></div></div>` : '') +
+      (meta.char !== id ? `<button class="choice" data-v="partner:${id}">${meta.partner === id ? '取消副手' : '設為副手'}${duoOf(meta.char, id) ? `（與${CHARS[meta.char].name}：${duoOf(meta.char, id).name}）` : ''}</button>` : '');
+  } else if (tab === 'fits') {
+    const P = paged('fits-' + id, fitsOf(id).filter(f => fitInPool(f) || (meta.outfits || []).includes(f)).map(f => {
+      const F2 = OUTFITS[f], has = (meta.outfits || []).includes(f);
+      return `<div class="fit-row ${has ? '' : 'locked'}"><img src="${animUrl('fit-' + f)}" alt=""><div><b class="${RAR_CLASS[F2.r]}">${F2.limited ? '🎄' : ''}${F2.name}</b><small>${RARITY_NAME[F2.r]}｜${OUTFIT_FX[F2.r].text}</small></div>
+        ${has ? `<button class="choice" data-v="wear:${id}:${f}">${worn === f ? '換回原本' : '穿上'}</button>` : '<small>服裝抽獎</small>'}</div>`; }), 4);
+    body = (P.list.join('') || '<p class="hint">這個角色還沒有服裝</p>') + P.nav;
+  } else if (tab === 'gift') {
+    body = `<div class="bond-row"><b class="hearts">${hearts(id)}</b><small>好感度 Lv ${bondLv(id)}｜${bondPts(id)}${bondLv(id) < 5 ? ' / ' + BOND_LV[bondLv(id) + 1] + '｜下一級：' + BOND_REWARD[bondLv(id) + 1] : '｜最高'}</small>
+      ${bondLv(id) < 5 ? `<div class="gifts">${['bone', 'circuit', 'shard', 'essence'].map(m => `<button class="gift" data-v="gift:${id}:${m}" ${(meta.mats[m] || 0) >= (m === 'essence' ? 1 : 3) ? '' : 'disabled'}><img src="${sprUrl('mat-' + m)}" alt="">×${m === 'essence' ? 1 : 3}<small>+${m === 'essence' ? 3 : 1}♥</small></button>`).join('')}</div>` : ''}</div>`;
+  } else if (tab === 'story') {
+    body = `<div class="story-row">${[1, 2].map(ch => { const ok = bondLv(id) >= (ch === 1 ? 3 : 5), seen = (meta.story || {})[id + ':' + ch]; return `<button class="choice ${ok && !seen ? 'primary' : ''}" data-v="story:${id}:${ch}" ${ok ? '' : 'disabled'}><img class="ic" src="${sprUrl('ui-story')}" alt="">${ok ? `第${ch === 1 ? '一' : '二'}章${seen ? '' : '・NEW'}` : `好感 ${ch === 1 ? 3 : 5} 級`}</button>`; }).join('')}</div>`;
+  }
+  return `<div class="info char-info cc-${tab}">${body}</div>${tabs}<div class="cc-btns">` +
     (own ? `<button class="choice primary" data-v="char:${id}" ${meta.char === id ? 'disabled' : ''}>${meta.char === id ? '出戰中' : '出戰'}</button>` : `<p class="hint">在召喚神殿抽到才能使用</p>`) +
-    `<button class="choice back" data-v="view:chars">◀ 返回</button>`;
+    `<button class="choice back" data-v="view:chars">◀ 返回</button></div>`;
 }
 function wardrobeHtml() {
   const own = meta.outfits || [], list = Object.entries(OUTFITS).filter(([id]) => fitInPool(id) || own.includes(id));
-  return `<div class="hub-top"><h2>衣櫃 ${own.length}/${list.length}</h2></div><div class="grid3 roster">` + list.map(([id, f]) =>
-    `<button class="tile ${RAR_CLASS[f.r]} ${own.includes(id) ? '' : 'unknown'} ${wornFit(f.c) === id ? 'worn' : ''}" data-v="${own.includes(id) ? 'info:char:' + f.c : 'view:wardrobe'}"><img src="${animUrl('fit-' + id)}" alt=""><span class="nm">${own.includes(id) ? (f.limited ? '🎄' : '') + f.name : '？？？'}</span><small>${CHARS[f.c].name}</small></button>`).join('') +
-    `</div><button class="choice back" data-v="view:boutique">◀ 返回</button>`;
+  const P = paged('wardrobe', list.map(([id, f]) =>
+    `<button class="tile ${RAR_CLASS[f.r]} ${own.includes(id) ? '' : 'unknown'} ${wornFit(f.c) === id ? 'worn' : ''}" data-v="${own.includes(id) ? 'info:char:' + f.c + ':fits' : 'view:wardrobe'}"><img src="${animUrl('fit-' + id)}" alt=""><span class="nm">${own.includes(id) ? (f.limited ? '🎄' : '') + f.name : '？？？'}</span><small>${CHARS[f.c].name}</small></button>`), 9);
+  return `<div class="hub-top"><h2>衣櫃 ${own.length}/${list.length}</h2></div><div class="grid3 roster">${P.list.join('')}</div>${P.nav}<button class="choice back" data-v="view:boutique">◀ 返回</button>`;
 }
 // 抽到傳說、神話的出場演出：黑幕 → 金色裂縫 → 白光 → 旋轉光芒 → 立繪滑入 → 稀有度印章蓋下去 → 花瓣和光點飄落
 async function revealCinematic(p) {
@@ -4839,14 +4937,16 @@ function markSeen(cat, id) { meta.seen = meta.seen || {}; meta.seen[cat] = meta.
 const codexCount = cat => { const L = CODEX_CATS[cat].list(); return [L.filter(id => seen(cat, id)).length, L.length]; };
 const codexClaimed = (cat, step) => !!((meta.codexRw || {})[cat + step]);
 const codexReady = (cat, step) => { const [a, n] = codexCount(cat); return !codexClaimed(cat, step) && a >= (step === 'half' ? Math.ceil(n / 2) : n); };
-function codexHtml(cat = 'foe') {
+const BINDER_SLOTS = [[6, 18.8], [27, 18.8], [6, 51], [27, 51], [54, 18.8], [75, 18.8], [54, 51], [75, 51]];
+function codexHtml(cat = 'foe') {   // G2：攤開的收藏冊，一次兩頁 8 格，翻頁看下一批
   const C = CODEX_CATS[cat], [a, n] = codexCount(cat);
   const tabs = `<div class="tabs">${Object.entries(CODEX_CATS).map(([k, c]) => `<button class="${k === cat ? 'on' : ''}" data-v="view:codex:${k}">${c.name}${codexReady(k, 'half') || codexReady(k, 'all') ? '•' : ''}</button>`).join('')}<button class="${cat === 'titles' ? 'on' : ''}" data-v="view:titles">稱號</button></div>`;
-  const rw = [['half', `收集一半（${Math.ceil(n / 2)}）`, '扭蛋幣 +2'], ['all', `全部收齊（${n}）`, `扭蛋幣 +5、稱號「${C.title}」`]].map(([st, t, r]) =>
-    `<div class="quest-row ${codexClaimed(cat, st) ? 'done' : ''}"><img src="${sprUrl('ui-codex')}" alt=""><div><b>${t}</b><small>${r}</small></div><button class="choice" data-v="codexrw:${cat}:${st}" ${codexReady(cat, st) ? '' : 'disabled'}>${codexClaimed(cat, st) ? '已領' : '領取'}</button></div>`).join('');
-  return `<div class="hub-top"><h2>圖鑑 ${a}/${n}</h2></div>${tabs}${rw}<div class="grid4">` + C.list().map(id =>
-    `<button class="tile ${seen(cat, id) ? '' : 'unknown'}" data-v="${cat === 'myth' ? 'info:myth:' + id : 'view:codex:' + cat}"><img src="${sprUrl(C.icon(id))}" alt=""><small>${seen(cat, id) ? C.label(id) : '？？？'}</small></button>`
-  ).join('') + `</div><button class="choice back" data-v="view:quests">◀ 返回</button>`;
+  const rw = [['half', `一半 ${Math.ceil(n / 2)}`, 2], ['all', `全部 ${n}`, 5]].map(([st, t, g]) =>
+    `<button class="choice cx-rw ${codexClaimed(cat, st) ? 'done' : ''}" data-v="codexrw:${cat}:${st}" ${codexReady(cat, st) ? '' : 'disabled'}><img class="ic" src="${sprUrl('ui-codex')}" alt="">${t}｜<img class="ic" src="${sprUrl('ui-gem')}" alt="">${g}${codexClaimed(cat, st) ? ' ✓' : ''}</button>`).join('');
+  const P = paged('codex-' + cat, C.list(), 8);
+  const slots = P.list.map((id, k) => { const [x, y] = BINDER_SLOTS[k], ok = seen(cat, id);
+    return `<button class="cx-card ${ok ? 'tarot t-common' : 'empty'}" style="left:${x}%;top:${y}%" data-v="${cat === 'myth' ? 'info:myth:' + id : 'view:codex:' + cat}"><img src="${sprUrl(C.icon(id))}" alt=""><small>${ok ? C.label(id) : '？'}</small></button>`; }).join('');
+  return `<div class="hub-top"><h2>圖鑑 ${a}/${n}</h2></div>${tabs}<div class="binder">${slots}</div>${P.nav}<div class="cx-rws">${rw}</div><button class="choice back" data-v="view:quests">◀ 返回</button>`;
 }
 function codexClaim(cat, step) {
   if (!codexReady(cat, step)) return;
@@ -4895,16 +4995,16 @@ async function camp() {
       : view === 'summon' ? poolHtml('chars') : view === 'boutique' ? poolHtml('outfits') : view === 'rates' ? ratesHtml(arg[0]) : view === 'chars' ? charsHtml() : view === 'wardrobe' ? wardrobeHtml() : view === 'quests' ? questsHtml()
       : view === 'xmas' ? xmasHtml(arg[0] || 'quest') : view === 'build' ? buildHtml() : view === 'titles' ? titlesHtml()
       : view === 'weekly' ? weeklyHtml() : view === 'dust' ? dustShopHtml() : view === 'talent' ? talentHtml() : view === 'pets' ? petsHtml() : view === 'tower' ? towerHtml(arg[0])
-      : view === 'info' ? (arg[0] === 'gear' ? gearInfoHtml(arg[1]) : arg[0] === 'ach' ? achInfoHtml(arg[1]) : arg[0] === 'char' ? charInfoHtml(arg[1]) : infoHtml(...arg)) : hubHtml();
+      : view === 'info' ? (arg[0] === 'gear' ? gearInfoHtml(arg[1]) : arg[0] === 'ach' ? achInfoHtml(arg[1]) : arg[0] === 'char' ? charInfoHtml(arg[1], arg[2]) : infoHtml(...arg)) : hubHtml();
     $('modal').dataset.room = ROOM[view] || '';   // A3：每棟建築自己的室內場景
     $('modal').classList.toggle('campfull', view === 'hub');
     $('modal').classList.toggle('intown', view !== 'hub');
     const shown = modal(`<div class="camp camp-${view}">${html}</div>`);
     if (view === 'hub') { initTownScroll(); townTips(); }
-    if (view === 'weekly') lbFill();
+    if (view === 'weekly') lbFill().then(fitSheet);
     const v = await shown;
     $('modal').classList.remove('campfull', 'intown'); $('modal').dataset.room = '';
-    const [kind, a, b] = v.split(':');
+    const [kind, a, b, c4] = v.split(':');
     if (kind === 'snd') { cycleSnd(); continue; }
     if (kind === 'view' && a === 'hub') maybeTownTalk();
     if (kind === 'gift') {
@@ -4960,6 +5060,7 @@ async function camp() {
     }
     if (kind === 'tutreset') { meta.tut = {}; store.set('fd.meta', meta); toast('教學會在遇到時重新出現', 1600); view = 'hub'; continue; }
     if (kind === 'go') break;
+    if (kind === 'pg') { PG[a] = +b; continue; }
     if (kind === 'talsel') { talSel = [a, +b]; sfx.click && sfx.click(); continue; }
     if (kind === 'locked') { sfx.click && sfx.click(); toast(lockMsg(a), 1800); continue; }
     if (kind === 'daily') { if (!dailyDone()) { challenge = today(); break; } continue; }
@@ -4967,7 +5068,7 @@ async function camp() {
     if (kind === 'pull') { await pullPool(a, +b); view = a === 'chars' ? 'summon' : 'boutique'; continue; }
     if (kind === 'wear') { meta.wear = meta.wear || {}; const f = b || a; meta.wear[a] = wornFit(a) === f ? null : f; sfx.rare(); store.set('fd.meta', meta); continue; }
     if (kind === 'view') { view = a; arg = [b]; if (a !== 'pets') petFed = null; }
-    else if (kind === 'info') { view = 'info'; arg = [a, b]; }
+    else if (kind === 'info') { view = 'info'; arg = [a, b, c4]; }
     else if (kind === 'unlock') {
       const e = EQUIP[a];
       if (!unlocked(a) && haveFor(e.unlock)) { payFor(e.unlock); (meta.blueprints = meta.blueprints || []).push(a); sfx.epic(); buzz([40, 60, 120]); }
