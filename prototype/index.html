@@ -4013,7 +4013,7 @@ async function collapse(reason) {
     <tr><td>背在身上（留 ${heartEnd ? 0 : 50}%）</td><td>${Math.round(R.carried)} → ${keptCarried}</td></tr>${bankedRow()}</table>${matsRow(false)}`));
   busy = false; peekMode = false; await camp();
 }
-const FW_COIN = b => 300 + 40 * (b || 0), FW_TICKET = 0;    // 每日首勝獎勵（模擬後：不給扭蛋幣，抽卡速度才不會翻倍）
+const FW_COIN = b => 200 + 25 * (b || 0), FW_TICKET = 1;    // 每日首勝獎勵（模擬確認：一天最多 1 枚，占扭蛋幣收入的一小部分）
 const fwReady = () => meta.runs > 0 && meta.fwDay !== today();
 async function evacuate() {
   if (busy || has('blade')) return;
