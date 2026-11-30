@@ -1275,6 +1275,7 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 .pc-court img { position: absolute; left: 50%; bottom: 0; height: 100%; transform: translateX(-50%); }
 .pc-pips.many img { width: 28%; } .pc-pips.many { top: 10%; bottom: 10%; }
 .cards.sm .pcard i { font-size: 11px; } .cards.sm .pcard i img { width: 8px; height: 8px; } .cards.sm .pc-pips img { width: 36%; }
+.skill-row.passive .pv-ic { width: 40px; height: 40px; flex: none; display: grid; place-items: center; font-size: 20px; color: #fff4cc; border-radius: 50%; background: radial-gradient(circle, #8a4fd0, #3a1660); box-shadow: 0 0 0 2px #ffd66b; }
 </style>
 
 <div id="app">
@@ -1400,21 +1401,21 @@ const DAYTIME = (() => { const h = new Date().getHours(); return h >= 6 && h < 1
 document.documentElement.classList.add('time-' + DAYTIME);
 const CHARS = {
   ronin:      { r: 'common', name: '浪人',       desc: '初始角色。沒有特殊能力，最純粹的見好就收。' },
-  miner:      { r: 'common', name: '礦工',       desc: '陷阱的量表 −2%。' },
+  miner:      { r: 'common', name: '礦工',       desc: '陷阱的量表 −4%。' },
   apprentice: { r: 'common', name: '見習法師',   desc: '每層開局看穿 1 格。' },
-  thief:      { r: 'rare',   name: '盜賊',       desc: '每層開局看穿所有陷阱。' },
-  gambler:    { r: 'rare',   name: '賭徒',       desc: '每完成一個事件，這局寶物價值 +5%。' },
+  thief:      { r: 'rare',   name: '盜賊',       desc: '每層開局看穿 2 格陷阱。' },
+  gambler:    { r: 'rare',   name: '賭徒',       desc: '每完成一個事件，這局寶物價值 +5%（最多 +40%）。' },
   hunter:     { r: 'rare',   name: '獵人',       desc: '打敵人的戰利品 +25%。' },
   ninja:      { r: 'epic',   name: '忍者',       desc: '每層第一次踩到陷阱不漲量表，也不會中斷連翻。' },
   paladin:    { r: 'epic',   name: '聖騎士',     desc: '最大血量 +4；王戰格擋的反擊 +2。' },
-  alchemist:  { r: 'epic',   name: '鍊金術士',   desc: '每層起始量表 −5%。' },
-  astrologer: { r: 'legend', name: '占星師',     desc: '每層開局看穿 3 格，下樓口一開始就看得到。' },
-  dragoon:    { r: 'legend', name: '龍騎士',     desc: '戰意獲得 ×2；王的戰力 −5。' },
-  kitsune:    { r: 'mythic', name: '九尾狐巫女', desc: '每層第一次崩塌由九尾替身擋下；寶物價值 +15%。' },
-  witch:      { r: 'mythic', name: '時之魔女',   desc: '每局一次：崩塌時回到 3 步之前；穿越時空的機率 ×3。' },
-  sakura:     { r: 'mythic', name: '櫻花劍姬',   desc: '連翻加成 ×2；每層第一次被敵人攻擊不受傷。' },
-  bunny:      { r: 'mythic', name: '月兔荷官',   desc: '賭局事件出現機率 ×2；賭局贏的錢 +20%。' },
-  noel:       { r: 'mythic', name: '星夜聖誕姬', desc: '聖誕限定。每層開局收到一份禮物（戰利品）；寶物價值 +10%。', limited: 'xmas' },
+  alchemist:  { r: 'epic',   name: '鍊金術士',   desc: '每層起始量表 −3%。' },
+  astrologer: { r: 'legend', name: '占星師',     desc: '每層開局看穿 3 格，下樓口一開始就看得到；線索格多看一圈。' },
+  dragoon:    { r: 'legend', name: '龍騎士',     desc: '戰意獲得 ×2；王的戰力 −5；打敵人的量表 −2%。' },
+  kitsune:    { r: 'mythic', name: '九尾狐巫女', desc: '①九尾替身：崩塌時擋下，每局 2 次。②狐火：每層開局看穿 2 格；寶物價值 +15%。' },
+  witch:      { r: 'mythic', name: '時之魔女',   desc: '①時之倒轉：每局一次，崩塌時回到 3 步之前。②時之加護：每層起始量表 −3%；穿越時空的機率 ×3。' },
+  sakura:     { r: 'mythic', name: '櫻花劍姬',   desc: '①櫻花連舞：連翻加成 ×2。②櫻花護身：每層第一次被攻擊不受傷；打敵人的戰利品 +20%。' },
+  bunny:      { r: 'mythic', name: '月兔荷官',   desc: '①莊家：賭局事件出現機率 ×2；賭局贏的錢 +20%。②賭徒直覺：量表 70% 以上時，寶物價值 +20%。' },
+  noel:       { r: 'mythic', name: '星夜聖誕姬', desc: '聖誕限定。①聖誕禮物：每層開局收到一份戰利品。②星之祝福：寶物價值 +10%；每層第一個陷阱的量表減半。', limited: 'xmas' },
 };
 const inPool = id => !CHARS[id].limited || XMAS;
 // 稱號：劇情、圖鑑、活動商店拿到；可以挑一個裝備，顯示在角色名旁
@@ -1448,22 +1449,28 @@ const s2 = id => isChar(id) && myStar() >= 2, s3 = id => isChar(id) && myStar() 
 const skillMax = () => myStar() >= 4 ? 2 : 1;
 const STAR_UP = {
   ronin:      ['見切範圍變成兩圈', '被動：寶物 +5%'],
-  miner:      ['探礦找出 4 個寶物', '被動：陷阱量表 −4%'],
-  apprentice: ['火花術量表 −12%', '被動：開局看穿 2 格'],
-  thief:      ['順手牽羊 +35%', '被動：開局再多看穿 1 格'],
-  gambler:    ['孤注一擲擲出 3 以上就贏', '被動：每個事件寶物 +8%'],
+  miner:      ['探礦找出 4 個寶物', '被動：陷阱量表 −6%'],
+  apprentice: ['火花術量表 −9%', '被動：開局看穿 2 格'],
+  thief:      ['順手牽羊 +35%', '被動：開局看穿 3 格陷阱'],
+  gambler:    ['孤注一擲擲出 3 以上就贏', '被動：每個事件寶物 +8%（最多 +60%）'],
   hunter:     ['鷹眼也看穿所有陷阱', '被動：敵人戰利品 +40%'],
   ninja:      ['煙遁：接下來 2 翻都不會崩塌', '被動：每層前 2 個陷阱都不漲量表'],
   paladin:    ['聖光回滿血，最大血量再 +1', '被動：最大血量 +6'],
-  alchemist:  ['鍊成量表 −22%', '被動：起始量表 −8%'],
+  alchemist:  ['鍊成量表 −22%', '被動：起始量表 −5%'],
   astrologer: ['星象看穿 10 格', '被動：開局看穿 5 格'],
   dragoon:    ['龍之怒戰意 +8', '被動：王的戰力 −10'],
-  kitsune:    ['狐火照明範圍變成三圈', '被動：寶物 +25%'],
+  kitsune:    ['狐火照明範圍變成三圈', '被動：九尾替身每局 3 次、寶物 +25%'],
   witch:      ['時停讓量表比這層起點再低 5%', '被動：穿越時空機率 ×5'],
   sakura:     ['千本櫻持續 8 翻', '被動：連翻加成 ×2.5'],
   bunny:      ['千術看穿 4 格', '被動：賭局贏的錢 +35%'],
   noel:       ['聖誕奇蹟看穿 8 格、量表 −15%', '被動：每層禮物 ×1.5、寶物 +15%'],
 };
+// 被動技能：神話角色有兩個（①②），其他稀有度一個
+function passiveRows(id) {
+  const d = CHARS[id].desc.replace(/^聖誕限定。/, ''), parts = d.split(/[①②]/).map(x => x.trim()).filter(Boolean);
+  return parts.map((t, i) => { const m = t.match(/^(.{1,6})：(.*)$/); const title = parts.length > 1 ? `被動${i ? '二' : '一'}${m ? '：' + m[1] : ''}` : '被動';
+    return `<div class="skill-row passive"><span class="pv-ic">${parts.length > 1 ? (i ? '②' : '①') : '◆'}</span><div><b>${title}</b><small>${m && parts.length > 1 ? m[2] : t}</small></div></div>`; }).join('');
+}
 const starRoad = id => [[2, '技能強化：' + STAR_UP[id][0]], [3, STAR_UP[id][1].replace('被動：', '被動強化：')], [4, '專屬技能每局可以用 2 次'], [5, '覺醒：寶物 +10%、金色光環、金色技能特寫']];
 const starIcons = (n, max = 5) => Array.from({ length: max }, (_, i) => `<img class="star-ic" src="${sprUrl(i < n ? 'ui-star' : 'ui-star-empty')}" alt="">`).join('');
 // 滿 5 星後再抽到：給星輝（不退扭蛋幣，免得越抽越多）。星輝只能在星輝商店換升星、服裝、素材、金幣
@@ -1664,7 +1671,7 @@ let activeChallenge = null;                                     // 進行中的�
 const lvl = id => activeChallenge ? 0 : (meta.up && meta.up[id]) || 0;   // 每日挑戰時永久升級不生效
 const safeLimit = f => startMeter(f) + SAFE_ZONE + lvl('safe') + zoneFx(f, 'safe'); // 4.4（遺物不影響安全區；永久升級會）
 const keepFloor = () => KEEP_FLOOR + .03 * lvl('vaultBox') + gfx('keep');
-const floorStart = f => Math.max(0, startMeter(f) - 3 * has('amulet') - 3 * fz('stillMirror') + gfx('startMeter') + zoneFx(f, 'startMeter') + outfitFx('startMeter') - (isChar('alchemist') ? (s3('alchemist') ? 8 : 5) : 0)) + 5 * has('pouch');
+const floorStart = f => Math.max(0, startMeter(f) - 3 * has('amulet') - 3 * fz('stillMirror') + gfx('startMeter') + zoneFx(f, 'startMeter') + outfitFx('startMeter') - (isChar('alchemist') ? (s3('alchemist') ? 5 : 3) : 0) - (isChar('witch') ? 3 : 0)) + 5 * has('pouch');
 const bagSize = () => BAG_SIZE + has('pouch');
 function collapseChance(m, f) {
   const s = safeLimit(f);
@@ -1693,9 +1700,9 @@ function rollRarity(m, noLegend) {
   return rar;
 }
 function baseGain(type, t) {
-  if (type === 'enemy' || type === 'gate') return has('warGod') ? -3 : Math.round(((t && t.foe ? FOES[t.foe].gain + (t.elite ? 2 : 0) : GAIN[type]) + (has('bloodPact') && !fz('berserker') ? 3 : 0)) * (modv('enemyGainHalf') ? .5 : 1));
+  if (type === 'enemy' || type === 'gate') return has('warGod') ? -3 : (isChar('dragoon') ? -2 : 0) + Math.round(((t && t.foe ? FOES[t.foe].gain + (t.elite ? 2 : 0) : GAIN[type]) + (has('bloodPact') && !fz('berserker') ? 3 : 0)) * (modv('enemyGainHalf') ? .5 : 1));
   if (type === 'event') return has('gamblerKing') ? 8 : GAIN.event;
-  if (type === 'trap') return Math.max(0, Math.round((fz('demolition') ? .5 : 1) * (GAIN.trap - gfx('trapCut') - (isChar('miner') ? (s3('miner') ? 4 : 2) : 0)) * modv('trapMult', 1) * zfx('trapMult', 1) * wv('trapMult', 1)));
+  if (type === 'trap') return Math.max(0, Math.round((fz('demolition') ? .5 : 1) * (isChar('noel') && !F.noelTrap ? .5 : 1) * (GAIN.trap - gfx('trapCut') - (isChar('miner') ? (s3('miner') ? 6 : 4) : 0)) * modv('trapMult', 1) * zfx('trapMult', 1) * wv('trapMult', 1)));
   return GAIN[type] || 0;
 }
 function gainFor(type, t) {
@@ -1756,7 +1763,7 @@ function reduceMeter(amt, min) {                                  // 逆轉沙�
 }
 const floorMult = () => 1 + FLOOR_MULT * (R.floor - 1);
 function treasureValue(rar, before) {
-  let v = RARITY_VALUE[rar] * floorMult() * (1 + ((before || 0) >= 60 ? gfx('greedHigh') : 0)) * (1 + .1 * has('coin') + .15 * fz('goldBell')) * (fz('abyssGreed') ? 1.25 : 1) * (1 + R.eventBonus) * (1 + zfx('treasure')) * (F && F.timeWarp === 'past' ? 2 : 1) * (1 + gfx('treasure') + modv('treasure') + wv('treasure') + outfitFx('treasure') + facLv('market') * .02 + (isChar('kitsune') ? .15 : 0) + (isChar('noel') ? (s3('noel') ? .15 : .1) : 0) + (myStar() >= 5 ? .1 : 0) + (s3('ronin') ? .05 : 0) + (isChar('kitsune') && s3('kitsune') ? .1 : 0) + bondTreasure(R.char)) * modv('treasureMult', 1);
+  let v = RARITY_VALUE[rar] * floorMult() * (1 + ((before || 0) >= 60 ? gfx('greedHigh') : 0)) * (1 + .1 * has('coin') + .15 * fz('goldBell')) * (fz('abyssGreed') ? 1.25 : 1) * (1 + R.eventBonus) * (1 + zfx('treasure')) * (F && F.timeWarp === 'past' ? 2 : 1) * (1 + gfx('treasure') + modv('treasure') + wv('treasure') + outfitFx('treasure') + facLv('market') * .02 + (isChar('kitsune') ? .15 : 0) + (isChar('noel') ? (s3('noel') ? .15 : .1) : 0) + (myStar() >= 5 ? .1 : 0) + (s3('ronin') ? .05 : 0) + (isChar('kitsune') && s3('kitsune') ? .1 : 0) + (isChar('bunny') && (before || 0) >= 70 ? .2 : 0) + bondTreasure(R.char)) * modv('treasureMult', 1);
   if (has('blade')) v *= 2;
   if (has('greedHeart')) v *= Math.max(.2, before / 50);
   if (before >= greedLine() && (!has('calmHeart') || fz('stillMirror'))) v *= 2;
@@ -2181,8 +2188,9 @@ function newFloor() {
   if (MF.allKnown) for (const t of rest) t.known = true;
   if (!boss && WF.mistTiles) for (const t of shuffle(rest.filter(t => !t.known && !t.fog)).slice(0, WF.mistTiles)) t.fog = true;   // 薄霧
   // 6.5：蓋著的格子不顯示稀有度，稀有度在翻開的瞬間才決定
-  if (R.char === 'thief') for (const t of rest) if (t.type === 'trap') t.known = true;
+  if (R.char === 'thief') for (const t of shuffle(rest.filter(t => t.type === 'trap')).slice(0, s3('thief') ? 3 : 2)) t.known = true;
   if (R.char === 'astrologer') for (const t of rest) if (t.type === 'stairs') t.known = true;
+  if (R.char === 'kitsune') for (const t of shuffle(rest.filter(t => !t.known)).slice(0, 2)) t.known = true;
   for (let i = 0; i < has('oldMap') + 3 * fz('starCompass') + Math.floor(lvl('memory') / 3) + gfx('reveal') + (MF.reveal || 0) + ({ apprentice: s3('apprentice') ? 2 : 1, astrologer: s3('astrologer') ? 5 : 3, thief: s3('thief') ? 1 : 0 }[R.char] || 0); i++) {
     const c = rest.filter(t => !t.known); if (c.length) pickOne(c).known = true;
   }
@@ -3471,7 +3479,7 @@ async function runEvent() {
   try { if (EXTRA_EVENTS[kind]) { await EXTRA_EVENTS[kind](m); } }
   finally { EV_NOW = null; $('modal').classList.remove('casino', 'vn'); }
   stat('events', 1);
-  if (R.char === 'gambler') R.eventBonus = Math.round((R.eventBonus + (s3('gambler') ? .08 : .05)) * 100) / 100;
+  if (R.char === 'gambler') R.eventBonus = Math.min((R.eventBonus || 0) + (s3('gambler') ? .08 : .05), (s3('gambler') ? .6 : .4) + (has('gamblerKing') ? 99 : 0)), R.eventBonus = Math.round(R.eventBonus * 100) / 100;
   if (has('gamblerKing')) {
     R.eventBonus = Math.round((R.eventBonus + .1) * 10) / 10;
     toast(`🃏 賭徒之王：寶物價值 +${Math.round(R.eventBonus * 100)}%`);
@@ -3610,7 +3618,7 @@ const nearMe = d => t => hexDist(t, F.tiles[F.player]) <= d;
 const SKILLS = {
   ronin:      { name: '見切',     desc: '看穿身邊一圈的格子',               act: () => `看穿了 ${revealWhere(nearMe(s2('ronin') ? 2 : 1))} 格` },
   miner:      { name: '探礦',     desc: '找出 2 個寶物的位置',              act: () => `找到 ${revealWhere(t => t.type === 'treasure', s2('miner') ? 4 : 2)} 個寶物` },
-  apprentice: { name: '火花術',   desc: '量表 −8%',                         act: () => { const n = s2('apprentice') ? 12 : 8; reduceMeter(n, floorStart(R.floor)); return `量表 −${n}%`; } },
+  apprentice: { name: '火花術',   desc: '量表 −6%',                         act: () => { const n = s2('apprentice') ? 9 : 6; reduceMeter(n, floorStart(R.floor)); return `量表 −${n}%`; } },
   thief:      { name: '順手牽羊', desc: '這層的戰利品 +20%',                act: () => { const r = s2('thief') ? .35 : .2, g = Math.max(Math.round(20 * floorMult()), Math.round(F.loot * r)); F.loot += g; return `戰利品 +${g}`; } },
   gambler:    { name: '孤注一擲', desc: '擲骰：4–6 這層戰利品 ×1.5；1–3 量表 +10%', act: () => { const d = 1 + Math.floor(rnd() * 6); if (d >= (s2('gambler') ? 3 : 4)) { const g = Math.round(F.loot * .5); F.loot += g; return `擲出 ${d}！戰利品 +${g}`; } F.meter += 10; return `擲出 ${d}……量表 +10%`; } },
   hunter:     { name: '鷹眼',     desc: '看穿這層所有敵人',                 act: () => `看穿 ${revealWhere(t => t.type === 'enemy' || t.type === 'gate' || (s2('hunter') && t.type === 'trap'))} 格` },
@@ -3807,7 +3815,7 @@ async function flip(k) {
   const safeFlip = (F.safeFlips || 0) > 0; if (safeFlip) F.safeFlips--;
   if (!safeFlip && rnd() < riskAt(F.meter)) {
     if (useDecoy()) { sfx.rare(); buzz([30, 30, 30]); await showReveal('🎭', '替身擋下了崩塌', '這一翻安全', 'epic', 1100); }
-    else if (isChar('kitsune') && !F.foxGuard) { F.foxGuard = true; sfx.epic(); buzz([30, 30, 30]); await showReveal('🦊', '九尾替身', '狐火擋下了崩塌', 'legend', 1200); }
+    else if (isChar('kitsune') && (R.foxGuards || 0) < (s3('kitsune') ? 3 : 2)) { R.foxGuards = (R.foxGuards || 0) + 1; sfx.epic(); buzz([30, 30, 30]); await showReveal('🦊', '九尾替身', `狐火擋下了崩塌（還剩 ${(s3('kitsune') ? 3 : 2) - R.foxGuards} 次）`, 'legend', 1200); }
     else return collapse('地城崩塌了');
   }
   // 賭神之骰
@@ -3927,7 +3935,7 @@ async function openTile(t, primary) {
     F.clues++;
     if (F.cluesDead) { sfx.bad(); await showReveal('🔍', '線索失效', '命運之眼的代價', 'bad', 600); }
     else {
-      const reach = has('prophet') ? 2 : 1;
+      const reach = (has('prophet') ? 2 : 1) + (isChar('astrologer') ? 1 : 0);
       let n = 0;
       for (const x of Object.values(F.tiles)) if (!x.open && !x.known && x.type !== 'mythic' && hexDist(x, t) <= reach) { x.known = true; n++; }
       sfx.common(); await showReveal('🔍', '線索', n ? `看穿了周圍 ${n} 格` : '周圍沒有新發現', '', 600);
@@ -3964,6 +3972,7 @@ async function openTile(t, primary) {
   // 5.5 深淵壓力
   F.meter = Math.max(0, F.meter + zfx('flipGain') + wv('flipGain'));   // 深淵壓力、天氣
   const g = t.ninja ? 0 : gainFor(type0, t);
+  if (type0 === 'trap' && isChar('noel')) F.noelTrap = true;   // 星夜聖誕姬：每層只有第一個陷阱減半
   if (g >= 0) F.meter += g * gainMult + modv('extraGain'); else reduceMeter(-g, 0);
   if (!await checkOverflow()) return false;
 
@@ -4036,7 +4045,7 @@ async function fightFoe(t, before) {
   if (t.foe === 'mimic') rar = 'epic';
   if (elite) rar = RAR_UP[rar];
   if (d.rarUp) rar = RAR_UP[rar];
-  let mult = (1 + .15 * has('knife') + .25 * fz('knightSet') + gfx('enemyLoot') + (isChar('hunter') ? (s3('hunter') ? .4 : .25) : 0)) * (has('bloodPact') ? 2 : 1) * tileMult * modv('enemyLootMult', 1) * (d.lootMult || 1);
+  let mult = (1 + .15 * has('knife') + .25 * fz('knightSet') + gfx('enemyLoot') + (isChar('hunter') ? (s3('hunter') ? .4 : .25) : 0) + (isChar('sakura') ? .2 : 0)) * (has('bloodPact') ? 2 : 1) * tileMult * modv('enemyLootMult', 1) * (d.lootMult || 1);
   if (t.foe === 'mimic') mult *= 1.5;
   if (t.revived) mult *= 2;
   const v = Math.round(treasureValue(rar, before) * mult);
@@ -5199,7 +5208,7 @@ function charInfoHtml(id, tab = 'card') {   // E3：角色收藏卡；下面的�
     body = `<p class="hint">${c.desc}</p><div class="star-road">${starRoad(id).map(([n, t]) => `<div class="${st >= n ? 'got' : ''}"><span>${starIcons(n, n)}</span><small>${t}</small></div>`).join('')}</div>`;
   } else if (tab === 'skill') {
     const ds = DUOS.filter(d => d.a === id || d.b === id);
-    body = `<div class="skill-row"><img src="${sprUrl('skill-' + id)}" alt=""><div><b>專屬技能：${SKILLS[id].name}</b><small>${SKILLS[id].desc}（每局 ${st >= 4 ? 2 : 1} 次）</small></div></div>` +
+    body = passiveRows(id) + `<div class="skill-row"><img src="${sprUrl('skill-' + id)}" alt=""><div><b>專屬技能：${SKILLS[id].name}</b><small>${SKILLS[id].desc}（每局 ${st >= 4 ? 2 : 1} 次）</small></div></div>` +
       (ds.length ? `<div class="skill-row"><img src="${sprUrl('ui-story')}" alt=""><div><b>雙人羈絆技</b><small>${ds.map(d => { const o = d.a === id ? d.b : d.a; return `與${CHARS[o].name}：${d.name}（${d.desc}）`; }).join('<br>')}</small></div></div>` : '') +
       (meta.char !== id ? `<button class="choice" data-v="partner:${id}">${meta.partner === id ? '取消副手' : '設為副手'}${duoOf(meta.char, id) ? `（與${CHARS[meta.char].name}：${duoOf(meta.char, id).name}）` : ''}</button>` : '');
   } else if (tab === 'fits') {
