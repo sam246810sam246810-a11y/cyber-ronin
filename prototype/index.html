@@ -279,6 +279,12 @@ html[data-zone="neon"] .board .mist { filter: hue-rotate(260deg) saturate(2); op
 .quest-row.ok, .quest-row.fw { color: #ffd66b; } .quest-row.lost { color: var(--muted); }
 .streak { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; font-size: 14px; color: #ffb45a; margin: 8px 0; }
 .streak > img { width: 22px; height: 22px; image-rendering: pixelated; }
+.town-top .save-warn { position: relative; border: 0; font: inherit; color: #ff6a5a; cursor: pointer; animation: savewarn 1.6s ease-in-out infinite; }
+.town-top .save-warn b { font-size: 18px; }
+@keyframes savewarn { 50% { box-shadow: 0 0 0 2px #ff6a5a, 0 0 10px #ff6a5a; } }
+.restore-btn { position: fixed; z-index: 120; top: 10px; right: 10px; display: flex; align-items: center; gap: 4px; padding: 6px 10px; font-size: 14px; color: #ffd66b; background: rgba(30, 10, 46, .92); border: 0; box-shadow: 0 0 0 2px #b8862e; border-radius: 10px; cursor: pointer; }
+.restore-btn img { width: 22px; height: 22px; image-rendering: pixelated; }
+.cloud-ask .save-code { margin: 8px 0; }
 /* 只有「技能」牌子能按：大立繪本身不吃點擊，避免移動時誤觸 */
 .skill-btn.bust { pointer-events: none; }
 .skill-btn.bust small { pointer-events: auto; cursor: pointer; left: 14%; right: 14%; bottom: 0; padding: 6px 0; font-size: 14px; }
@@ -3225,8 +3231,16 @@ const isOpen = k => { const u = UNLOCKS[k]; if (!u) return true;
 const lockHint = k => { const u = UNLOCKS[k]; return u.best ? `<img src="${sprUrl('ui-stairs')}" alt="">B${u.best}` : `<img src="${sprUrl('ui-run')}" alt="">${u.runs}`; };
 const lockMsg = k => { const u = UNLOCKS[k]; return `🔒 ${u.name}：${u.best ? `到過第 ${u.best} 層` : `冒險 ${u.runs} 趟`}後開放`; };
 // 小鎮：第一次進來指傳送門；玩過一局後介紹抽獎和升級
+let saveWarned = false;
 async function townTips() {
   await sleep(250);
+  if (noCloud() && meta.runs && !saveWarned) {
+    saveWarned = true;
+    const off = (meta.tut || {}).off; if (off) meta.tut.off = 0;
+    await tip('nocloud', '.save-warn', '這個裝置沒有雲端存檔，有些瀏覽器跳出去再回來進度就會不見！點這個金庫複製「存檔碼」，貼到備忘錄或傳給自己，下次貼回來就能繼續。');
+    if (off) meta.tut.off = 1;
+    if (tutDone('nocloud')) toast('提醒：進度沒有雲端備份，記得點右上角 ! 複製存檔碼', 2600);
+  }
   meta.unl = meta.unl || {};
   for (const [k, u] of Object.entries(UNLOCKS)) if (isOpen(k) && !meta.unl[k]) {
     meta.unl[k] = 1; store.set('fd.meta', meta);
@@ -4192,7 +4206,10 @@ const LB = { db: null, user: null, uid: null, rows: null, err: '' };
 (async () => { try { if (!window.claude || !window.claude.use) return; LB.db = await window.claude.use('db'); LB.user = await window.claude.use('user'); LB.uid = LB.user ? await LB.user.id() : null; } catch {} })();
 // ===== 雲端存檔：每個玩家的進度存在自己私人的 data/users/<id>/save（別人、包括遊戲頁擁有者都看不到）=====
 // 新裝置先檢查雲端；雲端進度比較多就問要不要讀回，問完之前不會把這台的空白進度傳上去
-var CLOUD = { db: null, uid: null, ready: false, last: 0, timer: 0 };   // var：開場就可能有人存檔，避免還沒宣告就被用到
+var CLOUD = { db: null, uid: null, ready: false, checked: false, last: 0, timer: 0 };
+// 沒有雲端存檔（沒登入 claude.ai、或用連結進來只有檢視權限）：有些瀏覽器對嵌入的頁面只暫存資料，跳出去就清掉，要提醒玩家用存檔碼備份
+const noCloud = () => CLOUD.checked && !CLOUD.ready;
+setTimeout(() => { CLOUD.checked = true; }, 10000);   // var：開場就可能有人存檔，避免還沒宣告就被用到
 const cloudRef = () => CLOUD.db.doc('data/users/' + CLOUD.uid + '/save');
 function cloudSave(now) {
   if (!CLOUD || !CLOUD.ready || !meta) return;
@@ -4201,13 +4218,14 @@ function cloudSave(now) {
   CLOUD.timer = setTimeout(async () => {
     CLOUD.last = Date.now();
     const s = JSON.stringify(meta); if (s.length > 240000) return;
-    try { await cloudRef().set({ v: 1, at: Date.now(), runs: meta.runs || 0, best: meta.best || 0, meta: s }); } catch {}
+    try { await cloudRef().set({ v: 1, at: Date.now(), runs: meta.runs || 0, best: meta.best || 0, meta: s }); }
+    catch (e) { if (e && e.code === 'invalid_argument') CLOUD.ready = false; }   // 只有檢視權限：寫不進去
   }, wait);
 }
 addEventListener('visibilitychange', () => { if (document.hidden) cloudSave(true); });
 (async () => {
   try {
-    if (!window.claude || !window.claude.use) return;
+    if (!window.claude || !window.claude.use) { CLOUD.checked = true; return; }
     const db = await window.claude.use('db'), user = await window.claude.use('user');
     const uid = user ? await user.id() : null; if (!db || !uid) return;
     CLOUD.db = db; CLOUD.uid = uid;
@@ -4217,7 +4235,7 @@ addEventListener('visibilitychange', () => { if (document.hidden) cloudSave(true
       if (pick === 'load') { store.del('fd.run'); localStorage.setItem('fd.meta', d.meta); location.reload(); return; }
     }
     CLOUD.ready = true; cloudSave(true);
-  } catch {}
+  } catch {} finally { CLOUD.checked = true; }
 })();
 async function cloudAsk(d) {   // 不用 modal()：小鎮那邊可能正在等 modal，這裡用獨立的小視窗
   await SPR_READY;
@@ -4231,6 +4249,30 @@ async function cloudAsk(d) {   // 不用 modal()：小鎮那邊可能正在等 m
     document.body.appendChild(el);
   });
 }
+// 全新進度又沒有雲端：開場右上角出現「貼上存檔碼」，進度被瀏覽器清掉的人可以馬上接回去（翻第一格或 25 秒後消失）
+async function offerRestore() {
+  await SPR_READY;
+  for (let i = 0; i < 24 && !CLOUD.checked; i++) await sleep(500);
+  if (!noCloud() || (meta.runs || 0) > 0) return;
+  const b = document.createElement('button'); b.className = 'restore-btn px-text';
+  b.innerHTML = `<img src="${sprUrl('ui-vault')}" alt="">貼上存檔碼`; document.body.appendChild(b);
+  const gone = () => b.remove(); setTimeout(gone, 25000); $('svg').addEventListener('click', gone, { once: true });
+  b.onclick = () => {
+    gone();
+    const el = document.createElement('div'); el.className = 'cloud-ask';
+    el.innerHTML = `<div class="cloud-card"><img src="${sprUrl('ui-vault')}" alt=""><h3>貼上存檔碼</h3><small>貼上之前複製的存檔碼（FD1: 開頭），就能接著玩。</small>
+      <textarea class="save-code" rows="4" spellcheck="false" placeholder="FD1:..."></textarea>
+      <button class="choice primary" data-c="go">讀回</button><button class="choice" data-c="no">取消</button></div>`;
+    el.addEventListener('click', async e => {
+      const c = e.target.closest('[data-c]'); if (!c) return;
+      if (c.dataset.c === 'no') { el.remove(); return; }
+      try { const obj = await saveCodeIn(el.querySelector('textarea').value); store.del('fd.run'); store.set('fd.meta', obj); location.reload(); }
+      catch { toast('存檔碼不正確', 1600); }
+    });
+    document.body.appendChild(el);
+  };
+}
+offerRestore();
 // 存檔碼：備份用。gzip 壓縮後轉成一串文字，可以貼到別的裝置讀回
 async function saveCodeOut() {
   const raw = new TextEncoder().encode(JSON.stringify(meta));
@@ -4686,7 +4728,7 @@ function hubHtml() {
     ${B('b-post', 'view:login', 'post', '郵筒', canClaim())}
     ${charStars(id) >= 5 ? `<img class="town-aura" src="${animUrl('aura-awaken')}" alt="">` : ''}${meta.pet && petLv(meta.pet) ? `<img class="town-pet" src="${animUrl(petSprite(meta.pet))}" alt="">` : ''}<button class="town-hero" id="townHero" data-v="view:chars" aria-label="${CHARS[id].name}：角色與服裝" style="left:50%;top:88%;width:26%"><img src="${animUrl(heroSpr(id))}" alt="">${said ? `<span class="town-say">${said}</span>` : ''}</button>
   </div>${districtHtml()}</div><div class="daytint"></div>${SNOWY ? '<img class="town-snow" src="fx/wx-snow.webp" alt="" aria-hidden="true">' : SEASON === 'autumn' ? '<div class="town-snow leaves" aria-hidden="true"></div>' : ''}
-  <div class="town-top">${vaultChip()}${gemChip()}${XMAS ? snowChip() : ''}</div>
+  <div class="town-top">${noCloud() && meta.runs ? `<button class="chip save-warn" data-v="savecode" aria-label="進度沒有備份：點這裡複製存檔碼"><img src="${sprUrl('ui-vault')}" alt=""><b>!</b></button>` : ''}${vaultChip()}${gemChip()}${XMAS ? snowChip() : ''}</div>
   <div class="town-btns"><button class="snd-mini" data-v="snd" aria-label="聲音">${sndIcon(sndMode())}</button>${isOpen('pets') ? '' : '<!--'}<button class="snd-mini" data-v="view:pets" aria-label="寵物小屋"><img src="${sprUrl('pet-house')}" alt="" style="width:100%;image-rendering:pixelated">${(meta.eggs || []).some(e => !e.left) ? '<i class="dot"></i>' : ''}</button>${isOpen('pets') ? '' : '-->'}${isOpen('build') ? '' : '<!--'}<button class="snd-mini" data-v="view:build" aria-label="小鎮發展"><img src="${sprUrl('ui-build')}" alt="" style="width:100%;image-rendering:pixelated">${Object.entries(FACILITIES).some(([id, f]) => facLv(id) < 3 && meta.vault >= f.cost[facLv(id)] && (meta.best || 0) >= (f.floor[facLv(id)] || 0)) ? '<i class="dot"></i>' : ''}</button>${isOpen('build') ? '' : '-->'}</div>`;
 }
 
@@ -4800,7 +4842,7 @@ async function camp() {
     if (kind === 'savecode') {                                      // 存檔碼：複製備份／貼上讀回
       const code = await saveCodeOut();
       const v = await modal(`<div class="info"><img class="big-ic" src="${sprUrl('ui-vault')}" alt=""><h2>存檔碼</h2>
-        <p>${CLOUD.ready ? '雲端存檔已開啟，會自動備份。' : '這裡沒有雲端存檔，'}存檔碼可以手動備份，或搬到別的裝置。</p>
+        <p>${CLOUD.ready ? '雲端存檔已開啟，會自動備份。存檔碼可以另外手動備份，或搬到別的裝置。' : '這個裝置沒有雲端存檔，有些瀏覽器跳出去進度就會不見。請複製存檔碼，貼到備忘錄或傳給自己；下次打開遊戲，在這裡貼回來就能接著玩。'}</p>
         <textarea id="saveCode" class="save-code" rows="4" spellcheck="false">${code}</textarea></div>
         <button class="choice primary" data-v="copy">複製存檔碼</button><button class="choice" data-v="load">貼上存檔碼讀回</button><button class="choice back" data-v="no">◀ 返回</button>`);
       if (v === 'copy') { try { await navigator.clipboard.writeText(code); toast('已複製存檔碼', 1400); } catch { toast('複製失敗，請手動長按選取', 1800); } }
