@@ -1166,7 +1166,8 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 .pcard b, .pcard small { display: none; }
 .cards.sm .pcard i { display: flex; font-size: 12px; } .cards.sm .pcard i img { width: 9px; height: 9px; } .cards.sm .pcard i.br { display: none; }
 .wheel { box-shadow: none; }
-.wheel-wrap .wheel-rim { position: absolute; left: -9%; top: -9%; width: 118%; height: 118%; z-index: 1; pointer-events: none; }
+.wheel-wrap::after { content: ""; position: absolute; left: -19px; top: -19px; width: 238px; height: 238px; z-index: 1; pointer-events: none; background: url("ui/wheel-rim.webp") center / 238px 238px no-repeat; }
+.wheel { overflow: hidden; }
 .wheel-wrap .pointer { position: absolute; top: -26px; left: 50%; width: 34px; transform: translateX(-50%); z-index: 3; font-size: 0; }
 .wheel .hub-cap { width: 40px; height: 40px; margin: -20px; background: url("ui/wheel-hub.webp") center / contain no-repeat; box-shadow: none; z-index: 2; }
 /* ===== 羊皮紙裡的深色小卡：字改回淺色，才看得清楚 ===== */
@@ -1215,6 +1216,62 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 .mm-name b { font-size: 30px; font-weight: normal; color: #fff4cc; letter-spacing: 4px; text-shadow: 0 0 10px #ff6fb5, 2px 2px 0 #3a0a3a; }
 .mm-name small { color: #f0dcff; font-size: 13px; }
 .mm-skip { position: absolute; right: 14px; bottom: 16px; color: rgba(255, 255, 255, .55); font-size: 12px; }
+
+/* ===== P3 神話演出 ===== */
+.p3 { position: fixed; inset: 0; z-index: 9999; background: #000; overflow: hidden; cursor: pointer; }
+.p3-eye { position: absolute; inset: 0; opacity: 0; transform: scale(1.18); transition: opacity 1s, transform 2.2s cubic-bezier(.2, .7, .2, 1); }
+.p3-eye img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.25); transition: filter 1.2s; }
+.p3.s1 .p3-eye { opacity: 1; transform: scale(1); } .p3.s1b .p3-eye img { filter: brightness(1); }
+.p3-eye .glint { position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .55) 50%, transparent 60%); transform: translateX(-100%); }
+.p3.s1b .p3-eye .glint { transition: transform 1.2s ease-out .3s; transform: translateX(100%); }
+.p3-line { position: absolute; left: 0; right: 0; top: 14%; margin: 0; text-align: center; color: #fff; font-size: 20px; letter-spacing: 3px; opacity: 0; transition: opacity .8s .5s; text-shadow: 0 0 12px rgba(255, 180, 255, .8), 0 2px 4px #000; }
+.p3.s1b .p3-line { opacity: 1; }
+.p3.s2 .p3-eye, .p3.s2 .p3-line { opacity: 0; transition: opacity .25s; }
+.p3-cuts { position: absolute; inset: 0; }
+.p3-cut { position: absolute; left: -10%; right: -10%; height: 38%; overflow: hidden; transform: translateX(-120%) skewY(-12deg); box-shadow: 0 0 0 3px #fff, 0 0 24px rgba(255, 120, 220, .8); transition: transform .28s cubic-bezier(.2, .9, .2, 1.1); }
+.p3-cut img { width: 100%; height: 130%; object-fit: cover; transform: skewY(12deg) scale(1.05); }
+.p3-cut.c1 { top: 2%; } .p3-cut.c2 { top: 33%; transform: translateX(120%) skewY(-12deg); } .p3-cut.c3 { top: 64%; }
+.p3.cut1 .p3-cut.c1, .p3.cut2 .p3-cut.c2, .p3.cut3 .p3-cut.c3 { transform: translateX(0) skewY(-12deg); }
+.p3.cut1 { animation: p3shake .2s; } .p3.cut2 .p3-cuts { animation: p3shake .2s; } .p3.cut3 .p3-cuts { animation: p3shake .22s; }
+@keyframes p3shake { 25% { transform: translate(5px, -3px); } 50% { transform: translate(-4px, 3px); } 75% { transform: translate(3px, 2px); } }
+.p3-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.p3.s3 .p3-flash { animation: p3flash .9s ease-out forwards; }
+@keyframes p3flash { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
+.p3.s3 .p3-cuts { opacity: 0; transition: opacity .15s .1s; }
+.p3-hero { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at 50% 45%, #6a2a8a, #1a0626 70%, #08020e); }
+.p3.s3 .p3-hero { opacity: 1; transition: opacity .2s .1s; }
+.p3-key { position: absolute; left: 3%; right: 3%; top: 11%; bottom: 17%; width: 94%; height: 72%; object-fit: contain; transform: scale(1.25); filter: brightness(2); }
+.p3.s4 .p3-key { transform: scale(1); filter: brightness(1); transition: transform .7s cubic-bezier(.15, .9, .25, 1), filter .9s; }
+.p3-wave { position: absolute; left: 50%; top: 45%; width: 40px; height: 40px; margin: -20px; border-radius: 50%; box-shadow: 0 0 0 6px rgba(255, 255, 255, .9), 0 0 40px 20px rgba(255, 150, 230, .7); opacity: 0; }
+.p3.s4 .p3-wave { animation: p3wave .9s ease-out forwards; }
+@keyframes p3wave { 0% { opacity: 1; transform: scale(.2); } 100% { opacity: 0; transform: scale(28); } }
+.p3-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; opacity: 0; pointer-events: none; }
+.p3.s4 .p3-frame { opacity: 1; transition: opacity .6s .2s; animation: p3hue 4s linear infinite; }
+@keyframes p3hue { to { filter: hue-rotate(360deg); } }
+.p3-crest { position: absolute; left: 50%; top: 1.5%; width: 34%; max-width: 170px; transform: translateX(-50%) scale(2.4); opacity: 0; filter: drop-shadow(0 0 16px rgba(255, 200, 255, .9)); }
+.p3.s5 .p3-crest { opacity: 1; transform: translateX(-50%) scale(1); transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), opacity .2s; }
+.p3-banner { position: absolute; left: -4%; right: -4%; bottom: 3%; height: 104px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  background: url("fx/p3/banner.webp") center / 100% 100% no-repeat; transform: translateX(110%) rotate(-6deg); opacity: 0; }
+.p3.s5 .p3-banner { transform: translateX(0) rotate(-6deg); opacity: 1; transition: transform .45s cubic-bezier(.2, .9, .2, 1.05) .15s, opacity .2s .15s; }
+.p3-banner b { font-size: 34px; font-weight: normal; color: #fff8e0; letter-spacing: 6px; text-shadow: 0 0 10px #ff6fb5, 0 0 22px #b06fff, 2px 2px 0 #3a0a3a; }
+.p3-banner small { font-size: 13px; color: #ffe6ff; letter-spacing: 2px; text-shadow: 1px 1px 0 #000; }
+.p3-skip { position: absolute; right: 14px; bottom: 14px; color: rgba(255, 255, 255, .6); font-size: 12px; z-index: 2; }
+.p3.out { opacity: 0; transition: opacity .35s; }
+
+/* ===== 撲克牌 v2：真正的點數排列＋襯線角標 ===== */
+.pcard .pc-art { display: none; }
+.pcard i { font-family: Georgia, "Times New Roman", serif; font-size: 14px; font-weight: bold; left: 10%; top: 8%; letter-spacing: -1px; }
+.pcard i.br { right: 10%; bottom: 8%; }
+.pcard i img { width: 11px; height: 11px; margin-top: 2px; }
+.pc-pips { position: absolute; left: 25%; right: 25%; top: 12%; bottom: 12%; }
+.pc-pips img { position: absolute; width: 36%; transform: translate(-50%, -50%); filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .25)); }
+.pc-ace-bg { position: absolute; left: 50%; top: 50%; width: 80%; transform: translate(-50%, -50%); opacity: .9; }
+.pc-ace { position: absolute; left: 50%; top: 50%; width: 38%; transform: translate(-50%, -50%); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .4)); }
+.pc-court { position: absolute; left: 27%; right: 27%; top: 11%; bottom: 11%; overflow: hidden; border-radius: 3px; box-shadow: inset 0 0 0 1.5px #b8862c, 0 0 0 1px rgba(0, 0, 0, .15);
+  background: radial-gradient(ellipse at 50% 40%, #fff6dc, #f0dfb4); }
+.pc-court img { position: absolute; left: 50%; bottom: 0; height: 100%; transform: translateX(-50%); }
+.pc-pips.many img { width: 28%; } .pc-pips.many { top: 10%; bottom: 10%; }
+.cards.sm .pcard i { font-size: 11px; } .cards.sm .pcard i img { width: 8px; height: 8px; } .cards.sm .pc-pips img { width: 36%; }
 </style>
 
 <div id="app">
@@ -2853,7 +2910,7 @@ const WHEEL = [
 ];
 async function wheelGame() {
   const grad = WHEEL.map((s, i) => `${s.color} ${i * 60}deg ${i * 60 + 60}deg`).join(',');
-  scene(`<h2>🎡 命運輪盤</h2><div class="wheel-wrap"><img class="pointer" src="ui/wheel-pointer.webp" alt=""><img class="wheel-rim" src="ui/wheel-rim.webp" alt="">
+  scene(`<h2>🎡 命運輪盤</h2><div class="wheel-wrap"><img class="pointer" src="ui/wheel-pointer.webp" alt="">
     <div class="wheel" id="wheel" style="background: conic-gradient(${grad})">${WHEEL.map((s, i) =>
       `<div class="seg" style="transform: rotate(${i * 60 + 30}deg) translateY(-62px)"><img src="${sprUrl(s.img)}" alt=""><small>${s.label}</small></div>`).join('')}<div class="hub-cap"></div></div></div>
     <button class="choice primary" data-v="spin">轉！</button><button class="choice" data-v="n">離開</button>`);
@@ -2988,7 +3045,20 @@ const CARD_FACE = n => ({ 1: 'A', 11: 'J', 12: 'Q', 13: 'K' })[n] || String(n);
 const SUITS = ['♠', '♥', '♦', '♣'];
 const SUIT_IMG = ['s', 'h', 'd', 'c'];
 const COURT = { 1: 'ace', 11: 'jack', 12: 'queen', 13: 'king' };
-const cardHtml = (n, back, su = 0) => back ? `<div class="pcard back"></div>` : `<div class="pcard ${su === 1 || su === 2 ? 'red' : ''} ${COURT[n] ? 'court' : ''}"><i>${CARD_FACE(n)}<img src="ui/suit-${SUIT_IMG[su]}.webp" alt=""></i><img class="pc-art" src="ui/${COURT[n] ? 'card-' + COURT[n] : 'suit-' + SUIT_IMG[su]}.webp" alt="${CARD_FACE(n)}${SUITS[su]}"><i class="br">${CARD_FACE(n)}<img src="ui/suit-${SUIT_IMG[su]}.webp" alt=""></i></div>`;
+// 真正撲克牌的點數排列（x%, y%）；下半部的花色倒過來
+const PIPS_AT = { 2: [[50, 18], [50, 82]], 3: [[50, 18], [50, 50], [50, 82]], 4: [[30, 18], [70, 18], [30, 82], [70, 82]],
+  5: [[30, 18], [70, 18], [50, 50], [30, 82], [70, 82]], 6: [[30, 18], [70, 18], [30, 50], [70, 50], [30, 82], [70, 82]],
+  7: [[30, 18], [70, 18], [50, 34], [30, 50], [70, 50], [30, 82], [70, 82]], 8: [[30, 18], [70, 18], [50, 34], [30, 50], [70, 50], [50, 66], [30, 82], [70, 82]],
+  9: [[30, 18], [70, 18], [30, 39], [70, 39], [50, 50], [30, 61], [70, 61], [30, 82], [70, 82]],
+  10: [[30, 18], [70, 18], [50, 29], [30, 39], [70, 39], [30, 61], [70, 61], [50, 71], [30, 82], [70, 82]] };
+function cardHtml(n, back, su = 0) {
+  if (back) return `<div class="pcard back"></div>`;
+  const sp = `ui/suit-${SUIT_IMG[su]}.webp`, idx = `${CARD_FACE(n)}<img src="${sp}" alt="">`;
+  const mid = COURT[n] && n !== 1 ? `<span class="pc-court"><img src="ui/card-${COURT[n]}.webp" alt=""></span>`
+    : n === 1 ? `<img class="pc-ace-bg" src="ui/card-ace.webp" alt=""><img class="pc-ace" src="${sp}" alt="">`
+    : `<span class="pc-pips ${n >= 8 ? 'many' : ''}">${PIPS_AT[n].map(([x, y]) => `<img src="${sp}" alt="" style="left:${x}%;top:${y}%${y > 50 ? ';transform:translate(-50%,-50%) rotate(180deg)' : ''}">`).join('')}</span>`;
+  return `<div class="pcard ${su === 1 || su === 2 ? 'red' : ''}" aria-label="${CARD_FACE(n)}${SUITS[su]}"><i>${idx}</i>${mid}<i class="br">${idx}</i></div>`;
+}
 async function highLowGame() {
   const STEPS = [.3, .7, 1.2, 2];                                // 連續猜對幾次，這層戰利品加幾成
   const base = Math.max(10, F.loot);
@@ -5060,7 +5130,7 @@ const SHOWCASE = {
   get outfits() { return XMAS ? ['xkitsune', 'xsakura', 'xwitch', 'xronin', 'kitsune', 'witch'] : ['kitsune', 'witch', 'sakura', 'astrologer', 'dragoon']; },
 };
 // 動態立繪（示範）：有影片的角色在看板上會動；抽到有演出影片的神話角色，播放「先一段字 → 影片 → 名牌」的演出
-const LIVE = { noel: 'fx/live-noel.mp4' };
+const LIVE = {};   // 動態立繪：影片要先確認角色整個人都在畫面裡才放進來
 const PULL_VIDEO = { bunny: 'fx/pull-bunny.mp4' };
 const PULL_LINES = { bunny: ['今夜的賭桌，只為你一人開放。', '——那麼，押上你的命運吧。'] };
 function showcaseHtml(k) {
@@ -5090,7 +5160,7 @@ function poolHtml(k) {
       <button class="choice primary" data-v="pull:${k}:1" ${G.tickets < 1 ? 'disabled' : ''}>抽 1 次<br><small><img class="ic" src="${sprUrl('ui-gem')}" alt="">×1</small></button>
       <button class="choice primary" data-v="pull:${k}:10" ${G.tickets < 10 ? 'disabled' : ''}>抽 10 次<br><small><img class="ic" src="${sprUrl('ui-gem')}" alt="">×10</small></button>
     </div>
-    <div class="gacha-foot">${chars ? '<button class="choice" data-v="demo:bunny" style="grid-column:1 / -1">🎬 神話演出示範（月兔荷官）</button>' : ''}<button class="choice" data-v="view:rates:${k}">機率</button>${chars ? '<button class="choice" data-v="view:chars">角色一覽</button><button class="choice" data-v="view:dust" style="grid-column:1 / -1"><img class="ic" src="' + sprUrl('ui-starup') + '" alt="">星輝商店（' + (meta.dust || 0) + '）</button>' : '<button class="choice" data-v="view:wardrobe">衣櫃</button>'}</div>
+    <div class="gacha-foot">${chars ? '<button class="choice" data-v="demo:p3" style="grid-column:1 / -1">🎬 神話演出示範（每按一次換一位）</button>' : ''}<button class="choice" data-v="view:rates:${k}">機率</button>${chars ? '<button class="choice" data-v="view:chars">角色一覽</button><button class="choice" data-v="view:dust" style="grid-column:1 / -1"><img class="ic" src="' + sprUrl('ui-starup') + '" alt="">星輝商店（' + (meta.dust || 0) + '）</button>' : '<button class="choice" data-v="view:wardrobe">衣櫃</button>'}</div>
     <button class="choice back" data-v="view:hub">◀ 返回</button>`;
 }
 function ratesHtml(k) {
@@ -5172,8 +5242,45 @@ async function mythMovie(p) {
   await new Promise(res => el.addEventListener('click', res, { once: true }));
   el.classList.add('out'); await sleep(350); el.remove();
 }
+// ===== P3 神話演出：眼睛特寫＋一句台詞 → 三格漫畫斜切 → 主視覺落地（衝擊波、彩虹框、神話徽章、斜名牌） =====
+const P3 = {
+  kitsune:  '……九尾的燈火，為你而燃。',
+  witch:    '……時間，為你停下了。',
+  sakura:   '……花開，只為這一刻。',
+  noel:     '……今夜的星星，為你而來。',
+  bunny:    '……押上吧，你的命運。',
+  xkitsune: '……雪夜的狐火，只照亮你。',
+  xsakura:  '……聖夜之櫻，為你綻放。',
+};
+async function p3Movie(p) {
+  const id = p.id, chars = p.pool === 'chars', A = n => `fx/p3/${id}-${n}.webp`;
+  const name = chars ? CHARS[id].name : OUTFITS[id].name, sub = chars ? '神話角色' : CHARS[fitOwner(id)].name + '的神話服裝';
+  const el = document.createElement('div'); el.className = 'p3';
+  el.innerHTML = `<div class="p3-eye"><img src="${A('eye')}" alt=""><i class="glint"></i></div><p class="p3-line">${P3[id]}</p>
+    <div class="p3-cuts">${[1, 2, 3].map(n => `<div class="p3-cut c${n}"><img src="${A('p' + n)}" alt=""></div>`).join('')}</div>
+    <div class="p3-flash"></div>
+    <div class="p3-hero"><img class="p3-key" src="${A('key')}" alt=""><div class="p3-wave"></div><img class="p3-frame" src="fx/p3/frame.webp" alt=""><img class="p3-crest" src="fx/p3/crest.webp" alt="神話">
+      <div class="p3-banner"><small>${sub}${p.isNew ? '｜NEW' : p.star ? '｜升到 ' + charStars(chars ? id : fitOwner(id)) + ' 星' : ''}</small><b>${name}</b></div></div>
+    <small class="p3-skip">點一下跳過</small>`;
+  document.body.appendChild(el);
+  let skip = false; const tap = () => { skip = true; }; el.addEventListener('click', tap);
+  const wait = async ms => { for (let t = 0; t < ms && !skip; t += 40) await sleep(40); };
+  const step = c => el.classList.add(c);
+  tone(60, 1.6, 'sine', .06); buzz([20, 40, 20]);
+  step('s1'); await wait(500); step('s1b'); await wait(1500);
+  step('s2'); for (let n = 1; n <= 3 && !skip; n++) { el.classList.add('cut' + n); tone(220 + n * 90, .12, 'sawtooth', .07); buzz(40); await wait(430); }
+  await wait(350);
+  step('s3'); sfx.thunder(); buzz([80, 40, 200]); await sleep(120);
+  step('s4'); sfx.legend(); await sleep(700);
+  step('s5'); tone(110, .25, 'square', .12); kick && play(() => kick(at(), .6));
+  el.removeEventListener('click', tap); el.querySelector('.p3-skip').textContent = '點一下繼續';
+  await sleep(500);
+  await new Promise(res => el.addEventListener('click', res, { once: true }));
+  el.classList.add('out'); await sleep(350); el.remove();
+}
 async function revealCinematic(p) {
   const myth = p.rar === 'mythic', chars = p.pool === 'chars';
+  if (myth && P3[p.id]) return p3Movie(p);
   if (chars && myth && PULL_VIDEO[p.id]) return mythMovie(p);
   const name = chars ? CHARS[p.id].name : OUTFITS[p.id].name, sub = chars ? RARITY_NAME[p.rar] + '角色' : CHARS[fitOwner(p.id)].name + '的' + RARITY_NAME[p.rar] + '服裝';
   const art = chars && myth ? `<img class="cine-art myth-art" src="fx/cut-${p.id}.png" alt="">` : `<img class="cine-art sprite-art" src="${pullImg(p)}" alt="">`;
@@ -5405,7 +5512,7 @@ async function camp() {
     if (kind === 'tutreset') { meta.tut = {}; store.set('fd.meta', meta); toast('教學會在遇到時重新出現', 1600); view = 'hub'; continue; }
     if (kind === 'go') break;
     if (kind === 'pg') { PG[a] = +b; continue; }
-    if (kind === 'demo') { await revealCinematic({ pool: 'chars', id: a, rar: 'mythic' }); continue; }
+    if (kind === 'demo') { const ids = Object.keys(P3), id = ids[(PG.demo = ((PG.demo ?? -1) + 1) % ids.length)]; await revealCinematic({ pool: OUTFITS[id] && !CHARS[id] ? 'outfits' : 'chars', id, rar: 'mythic' }); continue; }
     if (kind === 'talsel') { talSel = [a, +b]; sfx.click && sfx.click(); continue; }
     if (kind === 'locked') { sfx.click && sfx.click(); toast(lockMsg(a), 1800); continue; }
     if (kind === 'daily') { if (!dailyDone()) { challenge = today(); break; } continue; }
