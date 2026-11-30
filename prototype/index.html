@@ -1151,6 +1151,67 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 #modal.vn .ev-box .info .big-ic, #modal.vn .ev-box > .fit > .big-ic, #modal.vn .ev-box .well-wrap { display: none; }
 #modal.vn .ev-box h2 { align-self: center; }
 #modal[data-room]:not([data-room=""]) .sheet { --fg: #f6ecff; --muted: #c9b4e6; --gold: #ffd66b; --gold-dk: #b8862c; --ink: #1a0b2e; color: var(--fg); }
+
+/* ===== 賭局小物件：Higgsfield 圖（骰子、杯子、球、撲克牌、輪盤） ===== */
+.die { width: 58px; height: 58px; padding: 0; background: none; box-shadow: none; display: block; image-rendering: auto; filter: drop-shadow(0 4px 2px rgba(0, 0, 0, .5)); }
+.cup i { width: 70px; height: 76px; margin-left: -35px; background: url("ui/cup.webp") center bottom / contain no-repeat; box-shadow: none; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, .55)); transition: transform .25s; }
+.cup .ball { width: 26px; height: 26px; margin-left: -13px; background: url("ui/ball.webp") center / contain no-repeat; box-shadow: none; filter: drop-shadow(0 0 6px rgba(255, 80, 120, .7)); }
+.cups { height: 124px; }
+.pcard { display: block; }
+.pcard .pc-art { position: absolute; left: 50%; top: 50%; width: 46%; transform: translate(-50%, -50%); image-rendering: auto; }
+.pcard.court .pc-art { width: 76%; top: 52%; }
+.pcard i { position: absolute; left: 8%; top: 5%; display: flex; flex-direction: column; align-items: center; font-style: normal; font-size: 15px; line-height: 1; font-weight: bold; }
+.pcard i img { width: 12px; height: 12px; margin-top: 1px; }
+.pcard i.br { left: auto; top: auto; right: 8%; bottom: 5%; transform: rotate(180deg); }
+.pcard b, .pcard small { display: none; }
+.cards.sm .pcard i { display: flex; font-size: 12px; } .cards.sm .pcard i img { width: 9px; height: 9px; } .cards.sm .pcard i.br { display: none; }
+.wheel { box-shadow: none; }
+.wheel-wrap .wheel-rim { position: absolute; left: -9%; top: -9%; width: 118%; height: 118%; z-index: 1; pointer-events: none; }
+.wheel-wrap .pointer { position: absolute; top: -26px; left: 50%; width: 34px; transform: translateX(-50%); z-index: 3; font-size: 0; }
+.wheel .hub-cap { width: 40px; height: 40px; margin: -20px; background: url("ui/wheel-hub.webp") center / contain no-repeat; box-shadow: none; z-index: 2; }
+/* ===== 羊皮紙裡的深色小卡：字改回淺色，才看得清楚 ===== */
+.sheet :is(.gcard, .tile, .prize, .day, .daily-card, .daily-hero, .daily-score, .fit-row, .skill-row, .bond-row, .intent, .modchip, .fl, .arrow, .gift, .offer) {
+  --fg: #f6ecff; --muted: #d8c8f0; --gold: #ffd66b; --gold-dk: #b8862c; --ink: #1a0b2e; color: var(--fg); }
+.gcard b { color: #fff4cc; } .gcard span { color: #e8dcff; } .gcard .cost { color: #ff9aa8 !important; }
+/* ===== 抽卡看板：名牌移到下方，不再擋住角色的臉 ===== */
+.sc-info { top: auto; bottom: 26px; left: 8px; right: 8px; max-width: none; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 6px 10px;
+  background: linear-gradient(90deg, rgba(14, 4, 30, .85), rgba(14, 4, 30, .55) 70%, rgba(14, 4, 30, 0)); box-shadow: none; }
+.sc-info small { flex-basis: 100%; }
+
+/* ===== O1 遺物合成配方書 ===== */
+.fu-book { background: url("ui/recipe-book.webp") center / 100% 100% no-repeat; padding: 7% 7% 9%; display: flex; flex-direction: column; gap: 6px; color: #3b2412; }
+.fu-row { display: grid; grid-template-columns: 40px 14px 40px 18px 44px 1fr; grid-template-rows: auto auto; align-items: center; gap: 2px 3px; padding: 4px 6px; background: rgba(255, 240, 210, .45); border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(110, 70, 20, .35); }
+.fu-ic { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle, rgba(255, 220, 140, .6), rgba(255, 220, 140, 0) 70%); }
+.fu-row > .fu-ic:nth-of-type(3) { width: 44px; height: 44px; background: radial-gradient(circle, rgba(255, 190, 80, .85), rgba(255, 190, 80, 0) 72%); }
+.fu-ic img { width: 34px; height: 34px; }
+.fu-ic.sil img { filter: brightness(0) opacity(.55); }
+.fu-op { color: #7a4a10; font-size: 14px; text-align: center; }
+.fu-txt { grid-column: 1 / 6; display: flex; flex-direction: column; line-height: 1.25; }
+.fu-txt b { font-size: 14px; color: #5a1a0a; } .fu-row.r-mythic .fu-txt b { color: #a0106a; } .fu-row.r-epic .fu-txt b { color: #5a2a8a; }
+.fu-txt small { font-size: 11px; color: #6a4a2a !important; }
+.fu-row .fu-buy, .fu-row .fu-ok { grid-column: 6; grid-row: 1 / 3; justify-self: end; }
+.fu-row .fu-buy { min-height: 38px !important; padding: 0 2px !important; font-size: 12px; }
+.fu-ok { font-size: 12px; color: #2f6a1a; padding: 2px 6px; border-radius: 4px; box-shadow: inset 0 0 0 1px #2f6a1a; }
+.relics img.fused { filter: drop-shadow(0 0 4px #ffb0e0); }
+
+/* ===== 動態立繪＋神話演出（示範） ===== */
+.sc-art.sc-live { image-rendering: auto; object-fit: cover; transform: none !important; }
+.mmovie { position: fixed; inset: 0; z-index: 9999; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; }
+.mm-lines { position: absolute; left: 10%; right: 10%; top: 40%; text-align: center; transition: opacity .6s; }
+.mm-lines p { margin: 0 0 14px; color: #fff; font-size: 19px; letter-spacing: 2px; opacity: 0; transform: translateY(8px); transition: opacity 1s, transform 1s; text-shadow: 0 0 12px rgba(255, 220, 255, .5); }
+.mm-lines p.on { opacity: 1; transform: none; }
+.mm-lines i { display: block; height: 1px; margin: 8px auto 0; width: 0; background: linear-gradient(90deg, transparent, #ffd66b, transparent); transition: width 1s; }
+.mm-lines i.on { width: 70%; }
+.mmovie.play .mm-lines { opacity: 0; }
+.mm-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s; }
+.mmovie.play .mm-vid { opacity: 1; }
+.mm-name { position: absolute; left: 0; right: 0; bottom: 12%; display: flex; flex-direction: column; align-items: center; gap: 4px; opacity: 0; transform: translateX(-30px); transition: opacity .5s, transform .5s;
+  padding: 10px 0; background: linear-gradient(90deg, transparent, rgba(30, 6, 40, .85) 20%, rgba(30, 6, 40, .85) 80%, transparent); }
+.mmovie.named .mm-name { opacity: 1; transform: none; }
+.mm-name .seal { padding: 2px 14px; color: #fff; font-size: 14px; background: linear-gradient(90deg, #ff6fb5, #ffd66b, #6fe0ff); box-shadow: 0 0 12px rgba(255, 111, 181, .8); }
+.mm-name b { font-size: 30px; font-weight: normal; color: #fff4cc; letter-spacing: 4px; text-shadow: 0 0 10px #ff6fb5, 2px 2px 0 #3a0a3a; }
+.mm-name small { color: #f0dcff; font-size: 13px; }
+.mm-skip { position: absolute; right: 14px; bottom: 16px; color: rgba(255, 255, 255, .55); font-size: 12px; }
 </style>
 
 <div id="app">
@@ -1417,6 +1478,10 @@ const RELICS = {
   oldMap:      { r: 'rare', icon: '🗺️', name: '舊地圖',     desc: '每層開局時，隨機看穿 1 格（每個）' },
   armor:       { r: 'rare', icon: '🛡️', name: '厚皮護甲',   desc: '每場戰鬥少扣 1 血（每個）' },
   knife:       { r: 'rare', icon: '🔪', name: '磨亮的刀',   desc: '敵人的獎勵 +15%（每個）' },
+  rabbitFoot:  { r: 'rare', icon: '⟪rabbitFoot⟫', name: '幸運兔腳', desc: '賭局贏的錢 +10%（每個）' },
+  compass:     { r: 'rare', icon: '⟪compass⟫',    name: '指南針',   desc: '每層開局，看穿 1 格寶物（每個）' },
+  candle:      { r: 'rare', icon: '⟪candle⟫',     name: '守夜蠟燭', desc: '每翻 8 格，量表 −2%（每個）' },
+  whetstone:   { r: 'rare', icon: '⟪whetstone⟫',  name: '磨刀石',   desc: '守門者和王戰少扣 1 血（每個）' },
   // 🟣 史詩：不能重複
   calmHeart:   { r: 'epic', icon: '💠', name: '冷靜之心',   school: '情報', desc: '量表在 70% 以下時，崩塌機率 −30%', cost: '量表 70% 以上時，寶物不再翻倍' },
   prophet:     { r: 'epic', icon: '🔮', name: '預言家之眼', school: '情報', desc: '線索格的看穿範圍擴大到周圍 2 圈' },
@@ -1435,6 +1500,32 @@ const RELICS = {
   blade:       { r: 'legend', icon: '🗡️', name: '無歸之刃', school: '深潛', desc: '寶物價值 ×2；每下一層，背在身上的戰利品 30% 自動入袋', cost: '撤離口消失：只能往下爬' },
 };
 const RARE_STACK = 3;
+// ===== 遺物合成（N3 小鎮鐵匠＋O1 配方書）：在鐵匠鋪用金幣學會配方；之後在地城同時拿到兩個材料，就會自動合成 =====
+// 合成後兩個材料的效果都保留，再加上合成的額外效果（或抵銷原本的代價）
+const FUSIONS = {
+  goldBell:    { a: 'coin',       b: 'echo',       r: 'legend', name: '金鳴鐘',     desc: '每層前 2 個寶物拿兩次；寶物價值再 +15%',          cost: { coin: 500 } },
+  knightSet:   { a: 'armor',      b: 'whetstone',  r: 'epic',   name: '騎士劍盾',   desc: '每場戰鬥再少扣 1 血；敵人獎勵 +25%',              cost: { coin: 300 } },
+  stillMirror: { a: 'amulet',     b: 'calmHeart',  r: 'legend', name: '止水明鏡',   desc: '起始量表再 −3%；冷靜之心不再擋住貪婪翻倍',       cost: { coin: 500 } },
+  starCompass: { a: 'compass',    b: 'oldMap',     r: 'epic',   name: '星圖羅盤',   desc: '每層開局再看穿 3 格',                              cost: { coin: 300 } },
+  seerLamp:    { a: 'candle',     b: 'prophet',    r: 'legend', name: '先知提燈',   desc: '守夜蠟燭改成每翻 5 格就生效，量表 −3%',           cost: { coin: 500 } },
+  shadowStep:  { a: 'boots',      b: 'deepDiver',  r: 'legend', name: '幽影步',     desc: '回程再多 2 步不漲量表；深潛者不再多走 2 步',     cost: { coin: 500 } },
+  dealerBless: { a: 'rabbitFoot', b: 'casinoBox',  r: 'legend', name: '荷官的祝福', desc: '賭局贏的錢再 +30%；21 點和梭哈輸了只扣一半',    cost: { coin: 500 } },
+  demolition:  { a: 'trapHunter', b: 'chainFuse',  r: 'mythic', name: '爆破專家',   desc: '陷阱的量表增加減半',                              cost: { coin: 900, essence: 2 } },
+  berserker:   { a: 'bloodPact',  b: 'warGod',     r: 'mythic', name: '狂戰士之魂', desc: '血之契約和戰神旗的代價都消失',                    cost: { coin: 900, essence: 2 } },
+  abyssGreed:  { a: 'greedHeart', b: 'blade',      r: 'mythic', name: '深淵之貪',   desc: '寶物價值再 ×1.25；穩定劑又能用了',               cost: { coin: 900, essence: 2 } },
+};
+for (const [id, f] of Object.entries(FUSIONS)) f.icon = `⟪${id}⟫`;
+const fz = id => (R && R.fused && R.fused[id]) ? 1 : 0;
+const fuseKnown = id => !!(meta.recipes || {})[id];
+async function checkFusion() {
+  if (!R) return;
+  for (const [id, f] of Object.entries(FUSIONS)) {
+    if (fz(id) || !fuseKnown(id) || !has(f.a) || !has(f.b)) continue;
+    (R.fused = R.fused || {})[id] = 1; (meta.fuseSeen = meta.fuseSeen || {})[id] = 1;
+    sfx.legend(); buzz([40, 60, 40, 60, 200]);
+    await showReveal(f.icon, `合成！${f.name}`, `${RELICS[f.a].name}＋${RELICS[f.b].name}｜${f.desc}`, f.r, 1800);
+  }
+}
 
 // 第 7 節 神話：條件達成才進候選池；量表 80% 以上時，每翻一格有 6% 機率讓一格蓋著的格子「甦醒」成神話格
 const MYTH_SPAWN = .06;
@@ -1449,6 +1540,9 @@ const MYTHS = {
 
 // ============ 像素美術（8.13） ============
 const SPRITE = {
+  '⟪rabbitFoot⟫': 'relic-rabbitFoot', '⟪compass⟫': 'relic-compass', '⟪candle⟫': 'relic-candle', '⟪whetstone⟫': 'relic-whetstone',
+  '⟪goldBell⟫': 'relic-goldBell', '⟪knightSet⟫': 'relic-knightSet', '⟪stillMirror⟫': 'relic-stillMirror', '⟪starCompass⟫': 'relic-starCompass', '⟪seerLamp⟫': 'relic-seerLamp',
+  '⟪shadowStep⟫': 'relic-shadowStep', '⟪dealerBless⟫': 'relic-dealerBless', '⟪demolition⟫': 'relic-demolition', '⟪berserker⟫': 'relic-berserker', '⟪abyssGreed⟫': 'relic-abyssGreed',
   '💰': 'treasure', '⚠️': 'trap', '💀': 'chain', '❓': 'event', '🔍': 'clue', '🕳️': 'stairs', '🗝️': 'key', '🔒': 'sealed',
   '✨': 'ui-star', '💜': 'ui-gem', '🦊': 'hero-kitsune', '🌸': 'hero-sakura', '🥷': 'hero-ninja', '❄️': 'iceChest', '🌋': 'vent', '🪶': 'feather', '🧦': 'ev-stocking', '🎁': 'gift-gold', '🎅': 'foe-snowgob', '🔔': 'ui-bell', '🧊': 'crystal', '♨️': 'pillar', '💨': 'feather', '☄️': 'w-meteor', '⚡️': 'w-storm',
   '⛄': 'boss-frostGiant', '🗻': 'boss-lavaGolem', '🦁': 'boss-skyGuardian', '🐻‍❄️': 'yeti', '🟠': 'magma', '🦅': 'harpy',
@@ -1507,7 +1601,7 @@ let activeChallenge = null;                                     // 進行中的�
 const lvl = id => activeChallenge ? 0 : (meta.up && meta.up[id]) || 0;   // 每日挑戰時永久升級不生效
 const safeLimit = f => startMeter(f) + SAFE_ZONE + lvl('safe') + zoneFx(f, 'safe'); // 4.4（遺物不影響安全區；永久升級會）
 const keepFloor = () => KEEP_FLOOR + .03 * lvl('vaultBox') + gfx('keep');
-const floorStart = f => Math.max(0, startMeter(f) - 3 * has('amulet') + gfx('startMeter') + zoneFx(f, 'startMeter') + outfitFx('startMeter') - (isChar('alchemist') ? (s3('alchemist') ? 8 : 5) : 0)) + 5 * has('pouch');
+const floorStart = f => Math.max(0, startMeter(f) - 3 * has('amulet') - 3 * fz('stillMirror') + gfx('startMeter') + zoneFx(f, 'startMeter') + outfitFx('startMeter') - (isChar('alchemist') ? (s3('alchemist') ? 8 : 5) : 0)) + 5 * has('pouch');
 const bagSize = () => BAG_SIZE + has('pouch');
 function collapseChance(m, f) {
   const s = safeLimit(f);
@@ -1536,9 +1630,9 @@ function rollRarity(m, noLegend) {
   return rar;
 }
 function baseGain(type, t) {
-  if (type === 'enemy' || type === 'gate') return has('warGod') ? -3 : Math.round(((t && t.foe ? FOES[t.foe].gain + (t.elite ? 2 : 0) : GAIN[type]) + (has('bloodPact') ? 3 : 0)) * (modv('enemyGainHalf') ? .5 : 1));
+  if (type === 'enemy' || type === 'gate') return has('warGod') ? -3 : Math.round(((t && t.foe ? FOES[t.foe].gain + (t.elite ? 2 : 0) : GAIN[type]) + (has('bloodPact') && !fz('berserker') ? 3 : 0)) * (modv('enemyGainHalf') ? .5 : 1));
   if (type === 'event') return has('gamblerKing') ? 8 : GAIN.event;
-  if (type === 'trap') return Math.max(0, Math.round((GAIN.trap - gfx('trapCut') - (isChar('miner') ? (s3('miner') ? 4 : 2) : 0)) * modv('trapMult', 1) * zfx('trapMult', 1) * wv('trapMult', 1)));
+  if (type === 'trap') return Math.max(0, Math.round((fz('demolition') ? .5 : 1) * (GAIN.trap - gfx('trapCut') - (isChar('miner') ? (s3('miner') ? 4 : 2) : 0)) * modv('trapMult', 1) * zfx('trapMult', 1) * wv('trapMult', 1)));
   return GAIN[type] || 0;
 }
 function gainFor(type, t) {
@@ -1599,10 +1693,10 @@ function reduceMeter(amt, min) {                                  // 逆轉沙�
 }
 const floorMult = () => 1 + FLOOR_MULT * (R.floor - 1);
 function treasureValue(rar, before) {
-  let v = RARITY_VALUE[rar] * floorMult() * (1 + ((before || 0) >= 60 ? gfx('greedHigh') : 0)) * (1 + .1 * has('coin')) * (1 + R.eventBonus) * (1 + zfx('treasure')) * (F && F.timeWarp === 'past' ? 2 : 1) * (1 + gfx('treasure') + modv('treasure') + wv('treasure') + outfitFx('treasure') + facLv('market') * .02 + (isChar('kitsune') ? .15 : 0) + (isChar('noel') ? (s3('noel') ? .15 : .1) : 0) + (myStar() >= 5 ? .1 : 0) + (s3('ronin') ? .05 : 0) + (isChar('kitsune') && s3('kitsune') ? .1 : 0) + bondTreasure(R.char)) * modv('treasureMult', 1);
+  let v = RARITY_VALUE[rar] * floorMult() * (1 + ((before || 0) >= 60 ? gfx('greedHigh') : 0)) * (1 + .1 * has('coin') + .15 * fz('goldBell')) * (fz('abyssGreed') ? 1.25 : 1) * (1 + R.eventBonus) * (1 + zfx('treasure')) * (F && F.timeWarp === 'past' ? 2 : 1) * (1 + gfx('treasure') + modv('treasure') + wv('treasure') + outfitFx('treasure') + facLv('market') * .02 + (isChar('kitsune') ? .15 : 0) + (isChar('noel') ? (s3('noel') ? .15 : .1) : 0) + (myStar() >= 5 ? .1 : 0) + (s3('ronin') ? .05 : 0) + (isChar('kitsune') && s3('kitsune') ? .1 : 0) + bondTreasure(R.char)) * modv('treasureMult', 1);
   if (has('blade')) v *= 2;
   if (has('greedHeart')) v *= Math.max(.2, before / 50);
-  if (before >= greedLine() && !has('calmHeart')) v *= 2;
+  if (before >= greedLine() && (!has('calmHeart') || fz('stillMirror'))) v *= 2;
   return Math.round(v);
 }
 const isBossFloor = f => f % 5 === 0;                              // 5.1 每 5 層一個王層
@@ -2026,9 +2120,12 @@ function newFloor() {
   // 6.5：蓋著的格子不顯示稀有度，稀有度在翻開的瞬間才決定
   if (R.char === 'thief') for (const t of rest) if (t.type === 'trap') t.known = true;
   if (R.char === 'astrologer') for (const t of rest) if (t.type === 'stairs') t.known = true;
-  for (let i = 0; i < has('oldMap') + Math.floor(lvl('memory') / 3) + gfx('reveal') + (MF.reveal || 0) + ({ apprentice: s3('apprentice') ? 2 : 1, astrologer: s3('astrologer') ? 5 : 3, thief: s3('thief') ? 1 : 0 }[R.char] || 0); i++) {
+  for (let i = 0; i < has('oldMap') + 3 * fz('starCompass') + Math.floor(lvl('memory') / 3) + gfx('reveal') + (MF.reveal || 0) + ({ apprentice: s3('apprentice') ? 2 : 1, astrologer: s3('astrologer') ? 5 : 3, thief: s3('thief') ? 1 : 0 }[R.char] || 0); i++) {
     const c = rest.filter(t => !t.known); if (c.length) pickOne(c).known = true;
   }
+  for (let i = 0; i < has('compass'); i++) { const c = Object.values(tiles).filter(t => t.type === 'treasure' && !t.known); if (c.length) pickOne(c).known = true; }
+  // 有封印格的樓層，一定有一個寶物格藏著封印鑰（翻開就拿到），不用靠運氣掉落
+  if (Object.values(tiles).some(t => t.type === 'sealed')) { const tr = Object.values(tiles).filter(t => t.type === 'treasure'); if (tr.length) pickOne(tr).skey = true; }
   F = { tiles, mod, weather, meter: Math.max(0, floorStart(f) + (MF.startMeter || 0) + (WF.startMeter || 0)), loot: 0, player: startK, exit: exitK, keyFound: false, stairsFound: false, flips: 0, need, gateDone: false,
         boss: boss ? { kind: ZONES[zoneOf(f)].boss, broken: 0, strength: Math.max(0, bossPower(f) - VALOR_CUT * (R.valor || 0) - gfx('bossCut') - (R.char === 'dragoon' ? (myStar() >= 3 ? 10 : 5) : 0)), max: bossPower(f), valorCut: VALOR_CUT * (R.valor || 0), dead: false } : null, echoUsed: false, rerollUsed: false,
         clues: 0, greedStreak: 0, myth: null, cluesDead: false, flash: false };
@@ -2139,7 +2236,7 @@ function walkPath(fromK, toK) {                                   // 沿著已�
 function walkPlan(toK) {
   const path = walkPath(F.player, toK) || [];
   const toExit = toK === F.exit;
-  return { path, steps: path.length + (toExit && has('deepDiver') ? 2 : 0), free: toExit ? 2 * has('boots') : 0 };
+  return { path, steps: path.length + (toExit && has('deepDiver') && !fz('shadowStep') ? 2 : 0), free: toExit ? 2 * has('boots') + 2 * fz('shadowStep') : 0 };
 }
 const walkCost = plan => Math.max(0, plan.steps - plan.free) * (STEP_COST + wv('walkPlus'));
 function walkOdds(plan) {                                          // 走到目的地不崩塌的機率：走完只判定一次
@@ -2514,7 +2611,7 @@ function render() {
   $('greedMark').style.left = greedLine() + '%';
   $('fill').classList.toggle('hot', F.meter >= greedLine());
   $('safeBar').style.width = safeLimit(f) + '%';
-  $('greed').innerHTML = has('calmHeart') ? '冷靜之心：不會貪婪翻倍'
+  $('greed').innerHTML = has('calmHeart') && !fz('stillMirror') ? '冷靜之心：不會貪婪翻倍'
     : F.meter >= greedLine() ? '<span class="badge">貪婪中：寶物 ×2</span>' : `${greedLine()}% 起寶物 ×2`;
   const exitPlan = walkPlan(F.exit), rc = walkCost(exitPlan), exitOdds = walkOdds(exitPlan);
   $('returnCost').textContent = '+' + rc;
@@ -2550,7 +2647,8 @@ function render() {
   const ids = Object.keys(R.relics);
   const myths = R.mythics.map(id => `<img class="myth" src="${sprUrl('item-myth-' + id)}" alt="${MYTHS[id].name}" title="${MYTHS[id].name}">`).join('');
   const gearIcons = Object.values(R.gear || {}).filter(Boolean).map(g => `<img class="gear ${RAR_CLASS[g.rar]}" src="${sprUrl('gear-' + g.base)}" alt="${EQUIP[g.base].name}" title="${EQUIP[g.base].name}">`).join('');
-  $('relics').innerHTML = gearIcons + myths + ids.map(id => `<img src="${sprUrl('relic-' + id)}" alt="${RELICS[id].name}" title="${RELICS[id].name}">${R.relics[id] > 1 ? `<span class="stk px-text">${R.relics[id]}</span>` : ''}`).join('')
+  const fusedIds = Object.keys(FUSIONS).filter(fz), usedUp = new Set(fusedIds.flatMap(f => [FUSIONS[f].a, FUSIONS[f].b]));
+  $('relics').innerHTML = gearIcons + myths + fusedIds.map(f => `<img class="fused" src="${sprUrl('relic-' + f)}" alt="${FUSIONS[f].name}" title="${FUSIONS[f].name}">`).join('') + ids.filter(id => !usedUp.has(id) || R.relics[id] > 1).map(id => `<img src="${sprUrl('relic-' + id)}" alt="${RELICS[id].name}" title="${RELICS[id].name}">${R.relics[id] > 1 ? `<span class="stk px-text">${R.relics[id]}</span>` : ''}`).join('')
     || `<img class="relic-none" src="${sprUrl('ui-relic')}" alt="還沒有遺物" title="還沒有遺物">`;
   // 背包
   let slots = '';
@@ -2629,7 +2727,7 @@ function useItem(i) {
   if (it === 'sealKey') { toast('點一格 🔒 封印格就會用掉封印鑰'); return; }
   if (it === 'peek') { peekMode = !peekMode; toast(peekMode ? '點一格要透視的格子' : '取消透視'); render(); return; }
   if (it === 'stabilizer') {
-    if (has('greedHeart')) { toast('❤️‍🔥 貪婪之心：穩定劑對你無效'); return; }
+    if (has('greedHeart') && !fz('abyssGreed')) { toast('❤️‍🔥 貪婪之心：穩定劑對你無效'); return; }
     if (F.meter <= floorStart(R.floor)) { toast('量表已經是這層的最低值'); return; }
     const amt = hasM('hourglass') ? 10 : 20;
     reduceMeter(amt, floorStart(R.floor));
@@ -2669,6 +2767,7 @@ async function grantRelic(id) {
   await showReveal(d.icon, `${RARITY_NAME[d.r]}遺物：${d.name}`, relicText(id), d.r, ms + 600);
   if (id === 'pouch') toast('👝 背包 +1 格');
   if (id === 'blade') toast('🗡️ 撤離口消失了。只能往下。', 2600);
+  await checkFusion();
 }
 async function chooseRelic(title) {                               // 8.8 王層：從 3 件史詩以上的遺物選 1 件
   const pool = shuffle([...relicPool('epic'), ...relicPool('legend')]).slice(0, 3);
@@ -2683,7 +2782,9 @@ function showRelicList() {
   const ids = Object.keys(R.relics);
   const gear = Object.values(R.gear || {}).filter(Boolean);
   if (!ids.length && !R.mythics.length && !gear.length) { toast('還沒有裝備和遺物'); return; }
-  modal(`<h2>這局的裝備與遺物</h2>` + (gear.length ? `<div class="gcompare">${gear.map(gearCard).join('')}</div>` : '') + R.mythics.map(id => { const d = MYTHS[id];
+  const fusedL = Object.keys(FUSIONS).filter(fz).map(f => { const d = FUSIONS[f];
+    return `<p><b style="color:var(--danger)">${d.icon} ${d.name}</b>　<small>合成｜${RELICS[d.a].name}＋${RELICS[d.b].name}</small><br>${d.desc}</p>`; }).join('');
+  modal(`<h2>這局的裝備與遺物</h2>` + fusedL + (gear.length ? `<div class="gcompare">${gear.map(gearCard).join('')}</div>` : '') + R.mythics.map(id => { const d = MYTHS[id];
     return `<p><b style="color:var(--danger)">${d.icon} ${d.name}</b>　<small>神話</small><br>${d.desc}<br><span class="cost">代價：${d.cost}</span></p>`; }).join('') + ids.map(id => {
     const d = RELICS[id];
     return `<p><b style="color:var(--fg)">${d.icon} ${d.name}${R.relics[id] > 1 ? ` ×${R.relics[id]}` : ''}</b>　<small>${RARITY_NAME[d.r]}</small><br>${d.desc}${d.cost ? `<br><span class="cost">代價：${d.cost}</span>` : ''}</p>`;
@@ -2727,7 +2828,8 @@ function dealer(face, say) {
 async function dealerEnd(win, say) { dealer(win ? 'hurt' : 'happy', say || (win ? '哎呀，被你贏走了……' : '莊家收下囉～')); await sleep(900); }
 const evRoot = () => $('sheet').querySelector('.ev-box > .fit') || $('sheet').querySelector(':scope > .fit') || $('sheet');
 // 月兔荷官：賭局贏的錢 +20%（3 星 +35%）；千術：下一場賭局可以偷看
-const winBoost = g => isChar('bunny') && g > 0 ? Math.round(g * (s3('bunny') ? 1.35 : 1.2)) : g;
+const winBoost = g => g > 0 ? Math.round(g * (1 + (isChar('bunny') ? (s3('bunny') ? .35 : .2) : 0) + .1 * has('rabbitFoot') + .3 * fz('dealerBless'))) : g;
+const lossCut = n => fz('dealerBless') ? Math.round(n / 2) : n;
 const usePeek = () => { if (!R.peek) return false; R.peek = false; toast('🐰 千術：偷看到了！', 1200); return true; };
 function waitTap() {
   return new Promise(res => {
@@ -2748,7 +2850,7 @@ const WHEEL = [
 ];
 async function wheelGame() {
   const grad = WHEEL.map((s, i) => `${s.color} ${i * 60}deg ${i * 60 + 60}deg`).join(',');
-  scene(`<h2>🎡 命運輪盤</h2><div class="wheel-wrap"><div class="pointer">▼</div>
+  scene(`<h2>🎡 命運輪盤</h2><div class="wheel-wrap"><img class="pointer" src="ui/wheel-pointer.webp" alt=""><img class="wheel-rim" src="ui/wheel-rim.webp" alt="">
     <div class="wheel" id="wheel" style="background: conic-gradient(${grad})">${WHEEL.map((s, i) =>
       `<div class="seg" style="transform: rotate(${i * 60 + 30}deg) translateY(-62px)"><img src="${sprUrl(s.img)}" alt=""><small>${s.label}</small></div>`).join('')}<div class="hub-cap"></div></div></div>
     <button class="choice primary" data-v="spin">轉！</button><button class="choice" data-v="n">離開</button>`);
@@ -2841,7 +2943,7 @@ async function slotGame() {
 
 // 🎲 地底賭桌：選押多少、押大小，兩顆骰子真的會滾
 const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
-const dieHtml = n => `<div class="die">${[...Array(9)].map((_, i) => `<i class="${PIPS[n].includes(i) ? 'on' : ''}"></i>`).join('')}</div>`;
+const dieHtml = n => `<img class="die" src="ui/die-${n}.webp" alt="${n}">`;
 async function diceGame(m) {
   if (F.loot < 8) { F.loot += Math.round(5 * m); return showReveal('🎲', '空蕩的賭桌', `戰利品 +${Math.round(5 * m)}`, '', 700); }
   const stakes = [['q', .25, '¼'], ['h', .5, '½'], ['a', 1, '全部']];
@@ -2881,7 +2983,9 @@ async function diceGame(m) {
 // 🎴 比大小：猜對可以收手，也可以再猜一次讓獎金越滾越大（小型見好就收）
 const CARD_FACE = n => ({ 1: 'A', 11: 'J', 12: 'Q', 13: 'K' })[n] || String(n);
 const SUITS = ['♠', '♥', '♦', '♣'];
-const cardHtml = (n, back, su = 0) => back ? `<div class="pcard back"></div>` : `<div class="pcard ${su === 1 || su === 2 ? 'red' : ''}"><i>${CARD_FACE(n)}<br>${SUITS[su]}</i><b>${CARD_FACE(n)}</b><small>${SUITS[su]}</small></div>`;
+const SUIT_IMG = ['s', 'h', 'd', 'c'];
+const COURT = { 1: 'ace', 11: 'jack', 12: 'queen', 13: 'king' };
+const cardHtml = (n, back, su = 0) => back ? `<div class="pcard back"></div>` : `<div class="pcard ${su === 1 || su === 2 ? 'red' : ''} ${COURT[n] ? 'court' : ''}"><i>${CARD_FACE(n)}<img src="ui/suit-${SUIT_IMG[su]}.webp" alt=""></i><img class="pc-art" src="ui/${COURT[n] ? 'card-' + COURT[n] : 'suit-' + SUIT_IMG[su]}.webp" alt="${CARD_FACE(n)}${SUITS[su]}"><i class="br">${CARD_FACE(n)}<img src="ui/suit-${SUIT_IMG[su]}.webp" alt=""></i></div>`;
 async function highLowGame() {
   const STEPS = [.3, .7, 1.2, 2];                                // 連續猜對幾次，這層戰利品加幾成
   const base = Math.max(10, F.loot);
@@ -2945,7 +3049,7 @@ async function blackjackGame(m) {
   }
   const mt = bjTotal(me), natural = mt === 21 && me.length === 2;
   if (mt > 21) {
-    draw('爆了！', ''); F.loot -= stake; F.meter += 8; sfx.bad(); buzz([60, 40, 60]);
+    draw('爆了！', ''); stake = lossCut(stake); F.loot -= stake; F.meter += 8; sfx.bad(); buzz([60, 40, 60]);
     await sleep(700); await dealerEnd(false, '爆牌～莊家收下囉♪'); closeScene(); return showReveal('🂡', `${mt}……爆牌`, `−${stake}｜量表 +8%`, 'bad', 1100);
   }
   peek = true; draw('莊家開牌……', ''); dealer('nervous'); await sleep(700);
@@ -2953,7 +3057,7 @@ async function blackjackGame(m) {
   const dt = bjTotal(dl);
   const res = natural && !(dt === 21 && dl.length === 2) ? 'bj' : dt > 21 || mt > dt ? 'win' : mt === dt ? 'push' : 'lose';
   if (res === 'push') { draw('平手', ''); await sleep(600); dealer('', '平手，這把不算～'); await sleep(800); closeScene(); return showReveal('🂡', `${mt} 對 ${dt}，平手`, '賭注退回', '', 900); }
-  if (res === 'lose') { F.loot -= stake; sfx.bad(); draw('莊家贏了', ''); await sleep(600); await dealerEnd(false); closeScene(); return showReveal('🂡', `${mt} 對 ${dt}，輸了`, `−${stake}`, 'bad', 1000); }
+  if (res === 'lose') { stake = lossCut(stake); F.loot -= stake; sfx.bad(); draw('莊家贏了', ''); await sleep(600); await dealerEnd(false); closeScene(); return showReveal('🂡', `${mt} 對 ${dt}，輸了`, `−${stake}`, 'bad', 1000); }
   const g = winBoost(res === 'bj' ? Math.round(stake * 1.5) : stake); F.loot += g; sfx.epic(); buzz([40, 60, 120]);
   if (res === 'bj') unlockAch('blackjack');
   draw(res === 'bj' ? '黑傑克！' : '你贏了！', ''); await sleep(600);
@@ -3006,7 +3110,7 @@ async function studGame(m) {
   draw('開牌！', '', true); await sleep(900);
   const rm = handRank(me), rd = handRank(dl), c = cmpRank(rm, rd);
   if (c === 0) { await dealerEnd(false, '一模一樣？平手～'); closeScene(); return showReveal('🃏', '平手', '賭注退回', '', 900); }
-  if (c < 0) { F.loot -= stake; sfx.bad(); await dealerEnd(false); closeScene(); return showReveal('🃏', `${HAND_NAME[rd[0]]} 贏了你的${HAND_NAME[rm[0]]}`, `−${stake}`, 'bad', 1100); }
+  if (c < 0) { stake = lossCut(stake); F.loot -= stake; sfx.bad(); await dealerEnd(false); closeScene(); return showReveal('🃏', `${HAND_NAME[rd[0]]} 贏了你的${HAND_NAME[rm[0]]}`, `−${stake}`, 'bad', 1100); }
   const g = winBoost(Math.round(stake * HAND_PAY[rm[0]])); F.loot += g; sfx.epic(); buzz([40, 60, 120]);
   if (rm[0] >= 6) unlockAch('fullHouse');
   await dealerEnd(true, rm[0] >= 4 ? `${HAND_NAME[rm[0]]}！？我認輸……` : null); closeScene();
@@ -3696,6 +3800,7 @@ async function flip(k) {
 async function openTile(t, primary) {
   const before = F.meter, type0 = t.type;
   t.open = true; F.flips++; lastTile = key(t.q, t.r);
+  if (has('candle') && F.flips % (fz('seerLamp') ? 5 : 8) === 0) { reduceMeter((fz('seerLamp') ? 3 : 2) * has('candle'), 0); toast('🕯️ 守夜蠟燭：量表降了一點', 900); }
   fxSet(key(t.q, t.r), 'flipin', 450); render(); await sleep(primary ? 260 : 200);   // 翻牌動畫，停一下再開獎
   if (t.type === 'mythic') {
     await gainMyth(t);
@@ -3703,8 +3808,8 @@ async function openTile(t, primary) {
     await openSealed(before);
   } else if (t.type === 'gate') {
     const base = 2 + Math.floor(rnd() * 2) + dmgStep() + modv('dmgPlus');      // 守門者 2–3 血
-    const dmg = Math.max(0, base - has('armor') - gfx('dmgCut')) * (has('warGod') ? 2 : 1);
-    const v = Math.round(treasureValue('epic', before) * (1 + .15 * has('knife')) * (has('bloodPact') ? 2 : 1) * tileMult);
+    const dmg = Math.max(0, base - has('armor') - fz('knightSet') - has('whetstone') - gfx('dmgCut')) * (has('warGod') && !fz('berserker') ? 2 : 1);
+    const v = Math.round(treasureValue('epic', before) * (1 + .15 * has('knife') + .25 * fz('knightSet')) * (has('bloodPact') ? 2 : 1) * tileMult);
     R.hp -= dmg; F.loot += v; sfx.bad(); buzz([60, 40, 120]); shakeBoard();
     if (R.hp <= 0) { R.hp = 0; await showReveal('👺', '被守門者擊倒', `受傷 −${dmg} 血`, 'bad', 800); await collapse('你倒在守門者面前'); return false; }
     F.gateDone = true;
@@ -3767,6 +3872,7 @@ async function openTile(t, primary) {
   }
 
   await rollGem(type0);
+  if (t.skey) { t.skey = false; await showReveal('🔑', '找到封印鑰！', '可以打開這層的 🔒 封印格', 'rare', 900); await gainItem('sealKey'); }
   // 5.6 素材掉落
   const zm = ZONE_MAT[zoneOf(R.floor)];
   if (type0 === 'treasure') rollMat(.2, zm);
@@ -3813,9 +3919,9 @@ async function openTreasure(before) {
   }
   let v = treasureValue(rar === 'legend' ? 'epic' : rar, before) * tileMult;
   const tags = [];
-  if (before >= greedLine() && !has('calmHeart')) tags.push('貪婪 ×2');
+  if (before >= greedLine() && (!has('calmHeart') || fz('stillMirror'))) tags.push('貪婪 ×2');
   if (tileMult > 1) tags.push(`獎勵 ×${tileMult}`);
-  if (has('echo') && !F.echoUsed) { F.echoUsed = true; v *= 2; tags.push('回聲 ×2'); }
+  if (has('echo') && (F.echoN || 0) < 1 + fz('goldBell')) { F.echoN = (F.echoN || 0) + 1; F.echoUsed = true; v *= 2; tags.push(fz('goldBell') ? '金鳴鐘 ×2' : '回聲 ×2'); }
   F.loot += v;
   const shown = rar === 'legend' ? 'epic' : rar;
   const ms = await fanfare(shown);
@@ -3826,7 +3932,7 @@ async function fightFoe(t, before) {
   t.foe = t.foe || 'grunt'; markSeen('foe', t.foe);
   const d = FOES[t.foe], elite = !!t.elite, name = (elite ? '精英' : '') + d.name;
   const base = d.dmg[0] + Math.floor(rnd() * (d.dmg[1] - d.dmg[0] + 1)) + (d.dmg[1] ? dmgStep() + modv('dmgPlus') + zfx('dmgPlus') : 0) + (elite ? 1 : 0);
-  const dmg = Math.max(0, base - has('armor') - gfx('dmgCut')) * (has('warGod') ? 2 : 1);
+  const dmg = Math.max(0, base - has('armor') - fz('knightSet') - gfx('dmgCut')) * (has('warGod') && !fz('berserker') ? 2 : 1);
   const notes = [];
   if (t.foe === 'mimic' && !t.revealedMimic) { t.revealedMimic = true; sfx.bad(); buzz([30, 30, 90]); await showReveal('📦', '寶箱……張開了嘴！', '是寶箱怪', 'bad', 900); }
   if (t.foe === 'thief') {
@@ -3854,7 +3960,7 @@ async function fightFoe(t, before) {
   if (t.foe === 'mimic') rar = 'epic';
   if (elite) rar = RAR_UP[rar];
   if (d.rarUp) rar = RAR_UP[rar];
-  let mult = (1 + .15 * has('knife') + gfx('enemyLoot') + (isChar('hunter') ? (s3('hunter') ? .4 : .25) : 0)) * (has('bloodPact') ? 2 : 1) * tileMult * modv('enemyLootMult', 1) * (d.lootMult || 1);
+  let mult = (1 + .15 * has('knife') + .25 * fz('knightSet') + gfx('enemyLoot') + (isChar('hunter') ? (s3('hunter') ? .4 : .25) : 0)) * (has('bloodPact') ? 2 : 1) * tileMult * modv('enemyLootMult', 1) * (d.lootMult || 1);
   if (t.foe === 'mimic') mult *= 1.5;
   if (t.revived) mult *= 2;
   const v = Math.round(treasureValue(rar, before) * mult);
@@ -4049,7 +4155,7 @@ async function bossDuel(B, kind) {
       F.meter += cost; notes.push(`閃開了（量表 +${cost}%）`); tone(900, .06, 'sine', .05);
     } else {
       for (let i = 0; i < M.hits; i++) taken += act === 'block' ? Math.ceil(perHit / 2) : perHit;
-      taken = Math.max(0, taken - (has('armor') + gfx('dmgCut')) * M.hits);   // 厚皮護甲、電漿刀每一下都減傷
+      taken = Math.max(0, taken - (has('armor') + fz('knightSet') + has('whetstone') + gfx('dmgCut')) * M.hits);   // 厚皮護甲、電漿刀每一下都減傷
     }
     if (intent === 'special') {
       if (S.heal) { hp = Math.min(max, hp + S.heal); notes.push(`王回復 ${S.heal}`); }
@@ -4157,7 +4263,7 @@ function summaryHtml(kind, reason, total, rows) {
     <button class="choice primary" data-v="new">回小鎮</button>`;
 }
 // A3：建築選單的室內場景（背景）和場景裡的物件（卷軸、便條、書…）
-const ROOM = { upg: 'dojo', talent: 'talent', forge: 'forge', quests: 'board', ach: 'board', titles: 'board', daily: 'board', tower: 'tower', weekly: 'board',
+const ROOM = { upg: 'dojo', talent: 'talent', forge: 'forge', fuse: 'forge', quests: 'board', ach: 'board', titles: 'board', daily: 'board', tower: 'tower', weekly: 'board',
   codex: 'library', titles: 'board', summon: 'temple', rates: 'temple', boutique: 'boutique', wardrobe: 'boutique', login: 'post', pets: 'pets', build: 'build' };
 const qt = (k, v, img, nm, dot) => isOpen(k) ? `<button class="tile" data-v="${v}"><img src="${img}" alt=""><span class="nm">${nm}</span>${dot ? '<i class="dot"></i>' : ''}</button>`
   : `<button class="tile locked" data-v="locked:${k}"><img src="${img}" alt=""><span class="nm lock-tag">${lockHint(k)}</span></button>`;
@@ -4840,7 +4946,19 @@ function forgeHtml() {
   return `<div class="hub-top"><h2>鐵匠鋪</h2></div>${matsBar()}<p class="hint">解鎖的裝備才會在地城裡掉落；強化等級越高，撿到的越強</p><div class="grid4">` + Object.entries(EQUIP).map(([id, e]) => {
     const own = unlocked(id), can = own ? forgeLv(id) < FORGE_MAX && haveFor(forgeCost(id)) : haveFor(e.unlock);
     return `<button class="tile ${own ? '' : 'unknown'} ${can ? 'can' : ''}" data-v="info:gear:${id}"><img src="${sprUrl('gear-' + id)}" alt=""><small>${own ? `+${forgeLv(id)}` : '未解鎖'}</small></button>`;
-  }).join('') + `</div><button class="choice back" data-v="view:hub">◀ 返回</button>`;
+  }).join('') + `</div><button class="choice primary" data-v="view:fuse">📖 遺物合成配方書</button><button class="choice back" data-v="view:hub">◀ 返回</button>`;
+}
+// O1：合成配方書。一頁 4 個配方；材料一直看得到，合成結果要學會（或合成過）才看得到
+function fuseHtml() {
+  const ids = Object.keys(FUSIONS), { list, nav } = paged('fuse', ids, 4);
+  const ic = (id, sil) => `<span class="fu-ic ${sil ? 'sil' : ''}"><img src="${sprUrl('relic-' + id)}" alt=""></span>`;
+  const rows = list.map(id => {
+    const f = FUSIONS[id], known = fuseKnown(id), seen = known || (meta.fuseSeen || {})[id];
+    return `<div class="fu-row r-${f.r}">${ic(f.a)}<b class="fu-op">＋</b>${ic(f.b)}<b class="fu-op">➜</b>${ic(id, !seen)}
+      <div class="fu-txt"><b>${seen ? f.name : '？？？'}</b><small>${RELICS[f.a].name}＋${RELICS[f.b].name}${seen ? '｜' + f.desc : ''}</small></div>
+      ${known ? '<span class="fu-ok">已學會</span>' : `<button class="choice buy fu-buy" data-v="fuse:${id}" ${haveFor(f.cost) ? '' : 'disabled'}>${costHtml(f.cost)}</button>`}</div>`;
+  }).join('');
+  return `<div class="hub-top"><h2>遺物合成</h2></div><div class="fu-book">${rows}</div>${nav}<p class="hint">在這裡學會配方，之後在地城同時拿到兩個材料，就會自動合成。</p><button class="choice back" data-v="view:forge">◀ 返回</button>`;
 }
 function gearInfoHtml(id) {
   const e = EQUIP[id], own = unlocked(id), lv = forgeLv(id);
@@ -4938,10 +5056,14 @@ const SHOWCASE = {
   get chars() { return XMAS ? ['bunny', 'noel', 'kitsune', 'witch', 'sakura'] : ['bunny', 'kitsune', 'witch', 'sakura']; },
   get outfits() { return XMAS ? ['xkitsune', 'xsakura', 'xwitch', 'xronin', 'kitsune', 'witch'] : ['kitsune', 'witch', 'sakura', 'astrologer', 'dragoon']; },
 };
+// 動態立繪（示範）：有影片的角色在看板上會動；抽到有演出影片的神話角色，播放「先一段字 → 影片 → 名牌」的演出
+const LIVE = { noel: 'fx/live-noel.mp4' };
+const PULL_VIDEO = { bunny: 'fx/pull-bunny.mp4' };
+const PULL_LINES = { bunny: ['今夜的賭桌，只為你一人開放。', '——那麼，押上你的命運吧。'] };
 function showcaseHtml(k) {
   const ids = SHOWCASE[k], chars = k === 'chars';
   return `<div class="showcase ${chars ? '' : 'fits'}">${ids.map((id, i) => {
-    const art = chars ? `<img class="sc-art" src="ui/splash-${id}.webp" alt="">` : `<img class="sc-art sprite" src="${animUrl('fit-' + id)}" alt="">`;
+    const art = chars && LIVE[id] ? `<video class="sc-art sc-live" src="${LIVE[id]}" poster="ui/splash-${id}.webp" muted loop playsinline autoplay></video>` : chars ? `<img class="sc-art" src="ui/splash-${id}.webp" alt="">` : `<img class="sc-art sprite" src="${animUrl('fit-' + id)}" alt="">`;
     const r = chars ? CHARS[id].r : OUTFITS[id].r;
     return `<div class="sc-slide ${i ? '' : 'on'}">${art}<div class="sc-info"><span class="sc-tag ${RAR_CLASS[r]}">${RARITY_NAME[r]}</span><b>${chars ? CHARS[id].name : OUTFITS[id].name}</b><small>${(chars ? CHARS[id] : OUTFITS[id]).limited ? '🎄 聖誕限定｜' : ''}${chars ? '專屬技能：' + SKILLS[id].name : CHARS[fitOwner(id)].name + '的服裝'}</small></div></div>`;
   }).join('')}<div class="sc-dots">${ids.map((_, i) => `<i class="${i ? '' : 'on'}" data-sc="${i}"></i>`).join('')}</div></div>`;
@@ -4965,7 +5087,7 @@ function poolHtml(k) {
       <button class="choice primary" data-v="pull:${k}:1" ${G.tickets < 1 ? 'disabled' : ''}>抽 1 次<br><small><img class="ic" src="${sprUrl('ui-gem')}" alt="">×1</small></button>
       <button class="choice primary" data-v="pull:${k}:10" ${G.tickets < 10 ? 'disabled' : ''}>抽 10 次<br><small><img class="ic" src="${sprUrl('ui-gem')}" alt="">×10</small></button>
     </div>
-    <div class="gacha-foot"><button class="choice" data-v="view:rates:${k}">機率</button>${chars ? '<button class="choice" data-v="view:chars">角色一覽</button><button class="choice" data-v="view:dust" style="grid-column:1 / -1"><img class="ic" src="' + sprUrl('ui-starup') + '" alt="">星輝商店（' + (meta.dust || 0) + '）</button>' : '<button class="choice" data-v="view:wardrobe">衣櫃</button>'}</div>
+    <div class="gacha-foot">${chars ? '<button class="choice" data-v="demo:bunny" style="grid-column:1 / -1">🎬 神話演出示範（月兔荷官）</button>' : ''}<button class="choice" data-v="view:rates:${k}">機率</button>${chars ? '<button class="choice" data-v="view:chars">角色一覽</button><button class="choice" data-v="view:dust" style="grid-column:1 / -1"><img class="ic" src="' + sprUrl('ui-starup') + '" alt="">星輝商店（' + (meta.dust || 0) + '）</button>' : '<button class="choice" data-v="view:wardrobe">衣櫃</button>'}</div>
     <button class="choice back" data-v="view:hub">◀ 返回</button>`;
 }
 function ratesHtml(k) {
@@ -5023,8 +5145,33 @@ function wardrobeHtml() {
   return `<div class="hub-top"><h2>衣櫃 ${own.length}/${list.length}</h2></div><div class="grid3 roster">${P.list.join('')}</div>${P.nav}<button class="choice back" data-v="view:boutique">◀ 返回</button>`;
 }
 // 抽到傳說、神話的出場演出：黑幕 → 金色裂縫 → 白光 → 旋轉光芒 → 立繪滑入 → 稀有度印章蓋下去 → 花瓣和光點飄落
+async function mythMovie(p) {
+  const el = document.createElement('div'); el.className = 'mmovie';
+  const c = CHARS[p.id];
+  el.innerHTML = `<div class="mm-lines">${PULL_LINES[p.id].map(t => `<p>${t}</p>`).join('')}<i></i></div>
+    <video class="mm-vid" src="${PULL_VIDEO[p.id]}" muted playsinline preload="auto"></video>
+    <div class="mm-name"><span class="seal">${RARITY_NAME[p.rar]}</span><b>${c.name}</b><small>${RARITY_NAME[p.rar]}角色${p.isNew ? '｜NEW' : p.star ? '｜升到 ' + charStars(p.id) + ' 星' : ''}</small></div><small class="mm-skip">點一下跳過</small>`;
+  document.body.appendChild(el);
+  let skip = false; const tap = () => { skip = true; }; el.addEventListener('click', tap);
+  const wait = async ms => { for (let t = 0; t < ms && !skip; t += 50) await sleep(50); };
+  const lines = [...el.querySelectorAll('.mm-lines p')];
+  tone(70, 1.4, 'sine', .05);
+  for (const l of lines) { l.classList.add('on'); await wait(1700); if (skip) break; }
+  el.querySelector('.mm-lines i').classList.add('on'); await wait(600);
+  skip = false; el.classList.add('play');
+  const v = el.querySelector('.mm-vid'); v.currentTime = 0; v.play().catch(() => {});
+  setTimeout(() => { sfx.legend(); buzz([60, 40, 200]); }, 2700);
+  await Promise.race([new Promise(r => v.addEventListener('ended', r, { once: true })), wait(6500)]);
+  v.pause(); el.classList.add('named'); tone(110, .25, 'square', .12); kick && play(() => kick(at(), .6)); buzz(80);
+  el.removeEventListener('click', tap);
+  el.querySelector('.mm-skip').textContent = '點一下繼續';
+  await sleep(500);
+  await new Promise(res => el.addEventListener('click', res, { once: true }));
+  el.classList.add('out'); await sleep(350); el.remove();
+}
 async function revealCinematic(p) {
   const myth = p.rar === 'mythic', chars = p.pool === 'chars';
+  if (chars && myth && PULL_VIDEO[p.id]) return mythMovie(p);
   const name = chars ? CHARS[p.id].name : OUTFITS[p.id].name, sub = chars ? RARITY_NAME[p.rar] + '角色' : CHARS[fitOwner(p.id)].name + '的' + RARITY_NAME[p.rar] + '服裝';
   const art = chars && myth ? `<img class="cine-art myth-art" src="fx/cut-${p.id}.png" alt="">` : `<img class="cine-art sprite-art" src="${pullImg(p)}" alt="">`;
   const el = document.createElement('div');
@@ -5185,7 +5332,7 @@ async function camp() {
   atCamp = true; updateMusic(); townScrollY = null; heartRisk = 0; $('dangerFrame').style.opacity = 0;
   let view = canClaim() && meta.runs ? 'login' : 'hub', arg = [], challenge = null, tower = null, weekly = false;   // 今天還沒領就先打開簽到（第一次玩先看主畫面）
   for (;;) {
-    const html = view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml(arg[0] || 'foe') : view === 'forge' ? forgeHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'daily' ? dailyHtml()
+    const html = view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml(arg[0] || 'foe') : view === 'forge' ? forgeHtml() : view === 'fuse' ? fuseHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'daily' ? dailyHtml()
       : view === 'summon' ? poolHtml('chars') : view === 'boutique' ? poolHtml('outfits') : view === 'rates' ? ratesHtml(arg[0]) : view === 'chars' ? charsHtml() : view === 'wardrobe' ? wardrobeHtml() : view === 'quests' ? questsHtml()
       : view === 'xmas' ? xmasHtml(arg[0] || 'quest') : view === 'build' ? buildHtml() : view === 'titles' ? titlesHtml()
       : view === 'weekly' ? weeklyHtml() : view === 'dust' ? dustShopHtml() : view === 'talent' ? talentHtml() : view === 'pets' ? petsHtml() : view === 'tower' ? towerHtml(arg[0])
@@ -5255,6 +5402,7 @@ async function camp() {
     if (kind === 'tutreset') { meta.tut = {}; store.set('fd.meta', meta); toast('教學會在遇到時重新出現', 1600); view = 'hub'; continue; }
     if (kind === 'go') break;
     if (kind === 'pg') { PG[a] = +b; continue; }
+    if (kind === 'demo') { await revealCinematic({ pool: 'chars', id: a, rar: 'mythic' }); continue; }
     if (kind === 'talsel') { talSel = [a, +b]; sfx.click && sfx.click(); continue; }
     if (kind === 'locked') { sfx.click && sfx.click(); toast(lockMsg(a), 1800); continue; }
     if (kind === 'daily') { if (!dailyDone()) { challenge = today(); break; } continue; }
@@ -5268,6 +5416,7 @@ async function camp() {
       if (!unlocked(a) && haveFor(e.unlock)) { payFor(e.unlock); (meta.blueprints = meta.blueprints || []).push(a); sfx.epic(); buzz([40, 60, 120]); }
     }
     else if (kind === 'none') { view = 'forge'; }
+    else if (kind === 'fuse') { const f = FUSIONS[a]; if (f && !fuseKnown(a) && haveFor(f.cost)) { payFor(f.cost); (meta.recipes = meta.recipes || {})[a] = 1; sfx.epic(); buzz([30, 40, 80]); toast(`📖 學會了「${f.name}」的配方`); } view = 'fuse'; }
     else if (kind === 'forge') { if (forgeLv(a) < FORGE_MAX && haveFor(forgeCost(a))) { payFor(forgeCost(a)); (meta.forge = meta.forge || {})[a] = forgeLv(a) + 1; sfx.epic(); buzz([30, 40, 80]); } }
     else if (kind === 'up') {
       if (upgReady(a)) { payFor(upgCost(a, lvl(a))); meta.up[a] = lvl(a) + 1; sfx.bank(); buzz(30); }
