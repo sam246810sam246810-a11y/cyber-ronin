@@ -1196,7 +1196,8 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 .relics img.fused { filter: drop-shadow(0 0 4px #ffb0e0); }
 
 /* ===== 動態立繪＋神話演出（示範） ===== */
-.sc-art.sc-live { position: relative; z-index: 1; image-rendering: auto; object-fit: contain; transform: none !important; }
+.sc-art.sc-live { position: relative; z-index: 1; image-rendering: auto; object-fit: contain; transform: none !important; background: #0b1636; }
+.sc-slide:has(.sc-live) { background: #0b1636; }
 .sc-slide .sc-info, .showcase .sc-dots { z-index: 3; }
 .sc-blur { position: absolute; inset: -10%; width: 120%; height: 120%; object-fit: cover; filter: blur(14px) brightness(.55); z-index: 0; }
 .mmovie { position: fixed; inset: 0; z-index: 9999; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; }
@@ -5130,13 +5131,13 @@ const SHOWCASE = {
   get outfits() { return XMAS ? ['xkitsune', 'xsakura', 'xwitch', 'xronin', 'kitsune', 'witch'] : ['kitsune', 'witch', 'sakura', 'astrologer', 'dragoon']; },
 };
 // 動態立繪（示範）：有影片的角色在看板上會動；抽到有演出影片的神話角色，播放「先一段字 → 影片 → 名牌」的演出
-const LIVE = {};   // 動態立繪：影片要先確認角色整個人都在畫面裡才放進來
+const LIVE = { noel: 'fx/live-noel.mp4' };   // 動態立繪：影片要先確認角色整個人都在畫面裡才放進來
 const PULL_VIDEO = { bunny: 'fx/pull-bunny.mp4' };
 const PULL_LINES = { bunny: ['今夜的賭桌，只為你一人開放。', '——那麼，押上你的命運吧。'] };
 function showcaseHtml(k) {
   const ids = SHOWCASE[k], chars = k === 'chars';
   return `<div class="showcase ${chars ? '' : 'fits'}">${ids.map((id, i) => {
-    const art = chars && LIVE[id] ? `<img class="sc-blur" src="ui/splash-${id}.webp" alt=""><video class="sc-art sc-live" src="${LIVE[id]}" poster="ui/splash-${id}.webp" muted loop playsinline autoplay></video>` : chars ? `<img class="sc-art" src="ui/splash-${id}.webp" alt="">` : `<img class="sc-art sprite" src="${animUrl('fit-' + id)}" alt="">`;
+    const art = chars && LIVE[id] ? `<video class="sc-art sc-live" src="${LIVE[id]}" muted loop playsinline autoplay preload="auto"></video>` : chars ? `<img class="sc-art" src="ui/splash-${id}.webp" alt="">` : `<img class="sc-art sprite" src="${animUrl('fit-' + id)}" alt="">`;
     const r = chars ? CHARS[id].r : OUTFITS[id].r;
     return `<div class="sc-slide ${i ? '' : 'on'}">${art}<div class="sc-info"><span class="sc-tag ${RAR_CLASS[r]}">${RARITY_NAME[r]}</span><b>${chars ? CHARS[id].name : OUTFITS[id].name}</b><small>${(chars ? CHARS[id] : OUTFITS[id]).limited ? '🎄 聖誕限定｜' : ''}${chars ? '專屬技能：' + SKILLS[id].name : CHARS[fitOwner(id)].name + '的服裝'}</small></div></div>`;
   }).join('')}<div class="sc-dots">${ids.map((_, i) => `<i class="${i ? '' : 'on'}" data-sc="${i}"></i>`).join('')}</div></div>`;
