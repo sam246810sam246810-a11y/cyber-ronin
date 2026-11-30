@@ -1067,19 +1067,19 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 .bond-up { text-align: center; color: #ff7fa8 !important; font-size: 13px !important; }
 /* ===== 對話框：魔法水晶風（C） ===== */
 .modal:not(.campfull) .sheet, .reveal .card.pxpanel {
-  border: 30px solid transparent; border-image: url("ui/c-panel.png") 56 fill / 30px stretch;
-  --fg: #f6ecff; --muted: #c9b4e6; --gold: #ffd66b; --gold-dk: #b8862c; --ink: #1a0b2e; color: var(--fg); }
+  border: 26px solid transparent; border-image: url("ui/m3-panel.webp") 46 fill / 26px stretch;
+  --fg: #3b2412; --muted: #7a5634; --gold: #9a5f0c; --gold-dk: #6a3e06; --ink: #2a1608; color: var(--fg); }
 .modal:not(.campfull) .sheet { padding: 2px 4px; }
 .modal:not(.campfull) .sheet h2 { color: #fff4cc; text-shadow: 2px 2px 0 #2a0b4a, 0 0 8px rgba(255, 214, 107, .5); align-self: center; padding: 0 8px; font-size: 20px;
-  border: 10px solid transparent; border-image: url("ui/c-plaque.png") 30 80 fill / 10px 30px stretch; }
+  border: 10px solid transparent; border-image: url("ui/m3-btn-red.webp") 24 52 fill / 10px 24px stretch; }
 .modal:not(.campfull) .sheet .hub-top h2 { align-self: auto; }
 .modal:not(.campfull) .sheet h2.r-rare, .modal:not(.campfull) .sheet h2.r-epic, .modal:not(.campfull) .sheet h2.r-legend, .modal:not(.campfull) .sheet h2.r-mythic { color: #fff4cc !important; }
-.sheet .choice { background: none; box-shadow: none; text-align: center; color: #f6ecff; text-shadow: 1px 1px 0 #1a0b2e; min-height: 48px; padding: 0 6px;
-  border: 9px solid transparent; border-image: url("ui/c-btn-dark.png") 18 46 fill / 9px 22px stretch; }
-.sheet .choice.primary { border-image-source: url("ui/c-btn-primary.png"); background: none; padding-bottom: 0; min-height: 52px; color: #fff; text-shadow: 1px 1px 0 #3a0a5a, 0 0 6px rgba(255, 255, 255, .5); }
+.sheet .choice { background: none; box-shadow: none; text-align: center; color: #fff6e4; text-shadow: 1px 1px 0 #3a1c08; min-height: 48px; padding: 0 6px;
+  border: 10px solid transparent; border-image: url("ui/m3-btn.webp") 24 52 fill / 10px 24px stretch; }
+.sheet .choice.primary { border-image-source: url("ui/m3-btn-red.webp"); background: none; padding-bottom: 0; min-height: 52px; color: #fff; text-shadow: 1px 1px 0 #3a0806, 0 0 6px rgba(255, 220, 180, .4); }
 .sheet .choice.buy { border-image-source: url("ui/c-btn-gold.png"); color: #3a1a00; text-shadow: 0 1px 0 rgba(255, 255, 255, .4); }
-.sheet .choice:disabled { filter: grayscale(.8); opacity: .55; }
-.sheet .choice small { color: #e8d8ff !important; }
+.sheet .choice:disabled { border-image-source: url("ui/m3-btn-off.webp"); filter: none; opacity: .8; color: #d8d2cc; }
+.sheet .choice small { color: #ffe6c4 !important; }
 .sheet .choice.buy small { color: #5a3000 !important; }
 .sheet .tile, .sheet .prize, .sheet .gcard, .sheet .sum-grid div, .sheet .fit-row, .sheet .skill-row, .sheet .bond-row, .sheet .gift, .sheet .daily-card, .sheet .daily-hero, .sheet .eq-slot, .sheet .intent, .sheet .day {
   background: linear-gradient(#3a1a66, #24104a); box-shadow: inset 0 0 0 2px #12061f, inset 0 0 0 4px #b8862c; color: var(--fg); }
@@ -1109,6 +1109,48 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 .crown-ic { width: 24px; height: 24px; vertical-align: middle; image-rendering: pixelated; }
 .town-aura { position: absolute; left: 50%; top: 88%; width: 26%; transform: translate(-50%, -72%); z-index: 1; pointer-events: none; image-rendering: pixelated; opacity: .6; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ===== 撲克牌（金邊牌面／紅底牌背） ===== */
+.pcard { width: 66px; height: 96px; position: relative; background: url("ui/card-face.webp") center / 100% 100% no-repeat; color: #1e1424; box-shadow: none; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .55)); }
+.pcard.red { color: #c0182e; }
+.pcard b { font-size: 32px; line-height: 1; }
+.pcard small { font-size: 20px; line-height: 1; }
+.pcard i { position: absolute; left: 9%; top: 6%; font-style: normal; font-size: 12px; line-height: 1; text-align: center; }
+.pcard.back { background: url("ui/card-back.webp") center / 100% 100% no-repeat; box-shadow: none; }
+.cards.sm { gap: 6px; } .cards.sm .pcard { width: 50px; height: 72px; } .cards.sm .pcard b { font-size: 22px; } .cards.sm .pcard small { font-size: 14px; } .cards.sm .pcard i { display: none; }
+.bj-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.bj-row .cards { margin: 2px 0; flex-wrap: nowrap; }
+.bj-who { writing-mode: vertical-rl; font-size: 13px; color: var(--muted); letter-spacing: 2px; }
+.bj-tot { min-width: 40px; height: 40px; display: grid; place-items: center; font-size: 20px; color: #fff4cc; background: url("ui/chip.webp") center / contain no-repeat; text-shadow: 1px 1px 0 #000, 0 0 4px #000; }
+.bj-tot.bust { color: #ff5a6a; }
+.hand-name { text-align: center; font-size: 17px !important; color: #ffd66b !important; min-height: 1.2em; margin: 0 !important; }
+.hand-name.win { color: #7dff9a !important; }
+.hint.peek { color: #ff9ad0 !important; }
+.cup.peek { box-shadow: 0 0 14px 4px rgba(255, 140, 210, .8); }
+/* ===== I1：荷官牌桌 ===== */
+#modal.casino, #modal.vn { padding: 0; background: #0c0612; }
+#modal.casino .sheet, #modal.vn .sheet { position: relative; width: 100%; max-width: 480px; height: 100%; max-height: 100%; border: 0; border-image: none; padding: 0; overflow: hidden; gap: 0;
+  background: url("ui/casino.webp") center bottom / cover no-repeat; }
+#modal.vn .sheet { background: var(--evbg) center top / cover no-repeat; }
+#modal.casino .dealer { position: absolute; left: 0; right: 0; top: 5%; height: 38%; display: flex; justify-content: center; pointer-events: none; }
+#modal.casino .dl-frame { position: relative; height: 100%; aspect-ratio: 1; overflow: hidden; }
+#modal.casino .dl-frame img { position: absolute; left: 0; top: 0; height: 100%; width: auto; max-width: none; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .5)); }
+#modal.casino .dl-say { position: absolute; right: 3%; top: 9%; max-width: 44%; padding: 6px 9px; font-size: 13px; line-height: 1.35; color: #3b2412; background: #fff3dc; border-radius: 10px; box-shadow: 0 0 0 2px #6a3e06, 0 3px 0 2px rgba(0, 0, 0, .35); }
+#modal.casino .dl-say.pop { animation: saypop .25s ease-out; }
+@keyframes saypop { from { transform: scale(.85); opacity: .4; } to { transform: none; opacity: 1; } }
+#modal.casino .ev-box { position: absolute; left: 3%; right: 3%; top: 45%; bottom: 2%; overflow: hidden; display: flex; flex-direction: column; justify-content: center;
+  --fg: #f6ecff; --muted: #d6e8d0; --gold: #ffd66b; --gold-dk: #b8862c; --ink: #10200f; color: var(--fg); }
+#modal.casino .ev-box > .fit { display: flex; flex-direction: column; gap: 8px; padding: 6px 8px; background: radial-gradient(ellipse at center, rgba(0, 30, 14, .45), rgba(0, 20, 10, .15) 70%, transparent); }
+#modal.casino .ev-box h2 { align-self: center; }
+#modal.casino .ev-box .hint, #modal.casino .ev-box p { text-shadow: 1px 1px 0 #000, 0 0 4px #000; }
+/* ===== L2：事件場景＋主角＋皮革對話框 ===== */
+#modal.vn .vn-hero { position: absolute; left: 3%; top: 22%; width: 36%; max-width: 180px; image-rendering: pixelated; filter: drop-shadow(0 8px 4px rgba(0, 0, 0, .6)); pointer-events: none; }
+#modal.vn .ev-box { position: absolute; left: 2.5%; right: 2.5%; bottom: 2%; max-height: 56%; overflow: hidden; display: flex; flex-direction: column;
+  border: 24px solid transparent; border-image: url("ui/m3-panel.webp") 46 fill / 24px stretch; }
+#modal.vn .ev-box > .fit { display: flex; flex-direction: column; gap: 8px; }
+#modal.vn .ev-box .info .big-ic, #modal.vn .ev-box > .fit > .big-ic, #modal.vn .ev-box .well-wrap { display: none; }
+#modal.vn .ev-box h2 { align-self: center; }
+#modal[data-room]:not([data-room=""]) .sheet { --fg: #f6ecff; --muted: #c9b4e6; --gold: #ffd66b; --gold-dk: #b8862c; --ink: #1a0b2e; color: var(--fg); }
 </style>
 
 <div id="app">
@@ -1247,6 +1289,7 @@ const CHARS = {
   kitsune:    { r: 'mythic', name: '九尾狐巫女', desc: '每層第一次崩塌由九尾替身擋下；寶物價值 +15%。' },
   witch:      { r: 'mythic', name: '時之魔女',   desc: '每局一次：崩塌時回到 3 步之前；穿越時空的機率 ×3。' },
   sakura:     { r: 'mythic', name: '櫻花劍姬',   desc: '連翻加成 ×2；每層第一次被敵人攻擊不受傷。' },
+  bunny:      { r: 'mythic', name: '月兔荷官',   desc: '賭局事件出現機率 ×2；賭局贏的錢 +20%。' },
   noel:       { r: 'mythic', name: '星夜聖誕姬', desc: '聖誕限定。每層開局收到一份禮物（戰利品）；寶物價值 +10%。', limited: 'xmas' },
 };
 const inPool = id => !CHARS[id].limited || XMAS;
@@ -1294,6 +1337,7 @@ const STAR_UP = {
   kitsune:    ['狐火照明範圍變成三圈', '被動：寶物 +25%'],
   witch:      ['時停讓量表比這層起點再低 5%', '被動：穿越時空機率 ×5'],
   sakura:     ['千本櫻持續 8 翻', '被動：連翻加成 ×2.5'],
+  bunny:      ['千術看穿 4 格', '被動：賭局贏的錢 +35%'],
   noel:       ['聖誕奇蹟看穿 8 格、量表 −15%', '被動：每層禮物 ×1.5、寶物 +15%'],
 };
 const starRoad = id => [[2, '技能強化：' + STAR_UP[id][0]], [3, STAR_UP[id][1].replace('被動：', '被動強化：')], [4, '專屬技能每局可以用 2 次'], [5, '覺醒：寶物 +10%、金色光環、金色技能特寫']];
@@ -2545,7 +2589,7 @@ async function showReveal(icon, label, sub, cls, ms) {
   el.classList.remove('show');
 }
 function modal(html) {
-  $('sheet').innerHTML = '<div class="fit">' + pixify(html) + '</div>'; $('modal').hidden = false; fitSheet();
+  $('sheet').innerHTML = evWrap('<div class="fit">' + pixify(html) + '</div>'); $('modal').hidden = false; fitSheet();
   return new Promise(res => {
     $('sheet').onclick = e => { const b = e.target.closest('[data-v]'); if (b && !b.disabled) { $('modal').hidden = true; res(b.dataset.v); } };
     $('sheet').scrollTop = 0;
@@ -2554,7 +2598,9 @@ function modal(html) {
 }
 // 除了小鎮地圖，所有畫面都要一頁放完：內容太高就整個等比例縮小（最多縮到 55%）
 function fitSheet() {
-  const sh = $('sheet'), f = sh.firstElementChild; if (!f || !f.classList.contains('fit')) return;
+  const sh = $('sheet'), box = sh.querySelector(':scope > .ev-box');
+  if (box) return fitBox(box, box.querySelector(':scope > .fit'));
+  const f = sh.firstElementChild; if (!f || !f.classList.contains('fit')) return;
   f.style.zoom = 1; if ($('modal').classList.contains('campfull')) return;
   const go = () => { for (let k = 0; k < 4; k++) { const need = sh.scrollHeight, have = sh.clientHeight; if (need <= have + 2) break; f.style.zoom = Math.max(.55, (parseFloat(f.style.zoom) || 1) * have / need * .985); } };
   go(); requestAnimationFrame(go); setTimeout(go, 300);   // 圖片載入後高度會變，再算一次
@@ -2648,12 +2694,41 @@ function showRelicList() {
 // 3.6 事件（權重越高越常出現）
 const EVENT_WEIGHTS = {
   bet: 2, merchant: 1.5, altar: 1.5, spring: 1, relic: 1.5,
-  cursedChest: 1.2, trapped: 1, stocking: XMAS ? 3 : 0, mirror: 1, wheel: 1.2, market: 1, campfire: 1, seer: 1, highLow: 1.2, greedShrine: .8, wishWell: 1, shell: 1.2, slot: 1.4,
+  cursedChest: 1.2, trapped: 1, stocking: XMAS ? 3 : 0, mirror: 1, wheel: 1.2, market: 1, campfire: 1, seer: 1, highLow: 1.2, greedShrine: .8, wishWell: 1, shell: 1.2, slot: 1.4, blackjack: 1.3, stud: 1.1,
 };
 const choiceBtns = (opts) => opts.map(([v, label, dis], i) => `<button class="choice${i === 0 ? ' primary' : ''}" data-v="${v}" ${dis ? 'disabled' : ''}>${label}</button>`).join('');
 function randomRelic(rarity) { const pool = relicPool(rarity); return pool.length ? pickOne(pool) : null; }
 // ============ 3.7 互動事件：真的轉、真的擲、真的翻 ============
-function scene(html) { $('sheet').innerHTML = pixify(html); $('modal').hidden = false; $('sheet').onclick = null; }
+function scene(html) { $('sheet').innerHTML = evWrap('<div class="fit">' + pixify(html) + '</div>'); $('modal').hidden = false; $('sheet').onclick = null; fitSheet(); }
+// ===== 事件畫面：賭局在荷官的牌桌上（I1）；其他事件是一張場景插畫＋主角＋下方對話框（L2） =====
+const CASINO = new Set(['bet', 'highLow', 'wheel', 'shell', 'slot', 'blackjack', 'stud']);
+const EV_SCENES = new Set(['merchant', 'altar', 'spring', 'relic', 'cursedChest', 'trapped', 'mirror', 'market', 'campfire', 'seer', 'greedShrine', 'wishWell', 'stocking']);
+const DEALER_HI = { bet: '骰子會說話喔～押大還是押小？', highLow: '下一張，比較大還是比較小？', wheel: '轉一圈，看看命運站哪邊♪', shell: '眼睛跟緊囉，球在哪個杯子裡？', slot: '拉一把試試手氣？', blackjack: '21 點，越接近越好，超過就爆囉。', stud: '五張牌，一張一張開。敢跟嗎？' };
+let EV_NOW = null;
+function evWrap(inner) {
+  const m = $('modal'), k = EV_NOW, cas = !!k && CASINO.has(k), vn = !!k && !cas && EV_SCENES.has(k);
+  m.classList.toggle('casino', cas); m.classList.toggle('vn', vn);
+  if (vn) m.style.setProperty('--evbg', `url(ui/evbg-${k}.webp)`); else m.style.removeProperty('--evbg');
+  if (cas) return `<div class="dealer"><span class="dl-frame"><img id="dealerImg" src="ui/bustx-bunny.webp" alt="荷官"></span><span class="dl-say" id="dealerSay">${DEALER_HI[k] || '歡迎光臨～'}</span></div><div class="ev-box felt">${inner}</div>`;
+  if (vn) return `<img class="vn-hero" src="${animUrl(runSpr())}" alt=""><div class="ev-box vn-box">${inner}</div>`;
+  return inner;
+}
+function fitBox(box, f) {
+  if (!f) return; f.style.zoom = 1;
+  const go = () => { for (let k = 0; k < 4; k++) { const need = box.scrollHeight, have = box.clientHeight; if (need <= have + 2) break; f.style.zoom = Math.max(.55, (parseFloat(f.style.zoom) || 1) * have / need * .985); } };
+  go(); requestAnimationFrame(go); setTimeout(go, 300);
+}
+// 荷官的表情：平常／（你贏了）心疼／（你輸了）開心／緊張
+function dealer(face, say) {
+  const im = $('dealerImg'); if (!im) return;
+  im.style.transform = `translateX(${-25 * ['', 'hurt', 'happy', 'nervous'].indexOf(face || '')}%)`;
+  if (say) { const b = $('dealerSay'); b.textContent = say; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+}
+async function dealerEnd(win, say) { dealer(win ? 'hurt' : 'happy', say || (win ? '哎呀，被你贏走了……' : '莊家收下囉～')); await sleep(900); }
+const evRoot = () => $('sheet').querySelector('.ev-box > .fit') || $('sheet').querySelector(':scope > .fit') || $('sheet');
+// 月兔荷官：賭局贏的錢 +20%（3 星 +35%）；千術：下一場賭局可以偷看
+const winBoost = g => isChar('bunny') && g > 0 ? Math.round(g * (s3('bunny') ? 1.35 : 1.2)) : g;
+const usePeek = () => { if (!R.peek) return false; R.peek = false; toast('🐰 千術：偷看到了！', 1200); return true; };
 function waitTap() {
   return new Promise(res => {
     $('sheet').onclick = e => { const b = e.target.closest('[data-v]'); if (b && !b.disabled) { $('sheet').onclick = null; res(b.dataset.v); } };
@@ -2742,7 +2817,7 @@ async function slotGame() {
     clearInterval(spin);
     await sleep(350);
     // 結算這一轉
-    const win = Math.round(bet * P.mult);
+    const win = winBoost(Math.round(bet * P.mult));
     F.loot += win; net += win;
     const lines = [];
     if (win) lines.push(`拿回 ${win}`);
@@ -2789,48 +2864,153 @@ async function diceGame(m) {
     const win = pick === 'small' ? sum <= 6 : pick === 'big' ? sum >= 8 : sum === 7;
     await sleep(500);
     if (win) {
-      const g = pick === 'seven' ? stake * 4 : stake; F.loot += g; sfx.epic(); buzz([40, 60, 120]);
+      const g = winBoost(pick === 'seven' ? stake * 4 : stake); F.loot += g; sfx.epic(); buzz([40, 60, 120]);
       if (pick === 'seven') unlockAch('seven');
-      closeScene(); return showReveal('🎲', `${sum}！贏了`, `戰利品 +${g}`, pick === 'seven' ? 'legend' : 'rare', 1100);
+      await dealerEnd(true); closeScene(); return showReveal('🎲', `${sum}！贏了`, `戰利品 +${g}`, pick === 'seven' ? 'legend' : 'rare', 1100);
     }
     if (reroll) {
-      $('sheet').insertAdjacentHTML('beforeend', `<p class="hint">${sum}……輸了。</p><button class="choice primary" data-v="re">🎰 重骰（賭場籌碼盒）</button><button class="choice" data-v="no">認輸</button>`);
+      evRoot().insertAdjacentHTML('beforeend', `<p class="hint">${sum}……輸了。</p><button class="choice primary" data-v="re">🎰 重骰（賭場籌碼盒）</button><button class="choice" data-v="no">認輸</button>`);
       reroll = false;
       if (await waitTap() === 're') { F.rerollUsed = true; continue; }
     }
     F.loot -= stake; sfx.bad(); buzz([60, 40, 60]);
-    closeScene(); return showReveal('🎲', `${sum}……輸了`, `−${stake}`, 'bad', 1000);
+    await dealerEnd(false); closeScene(); return showReveal('🎲', `${sum}……輸了`, `−${stake}`, 'bad', 1000);
   }
 }
 
 // 🎴 比大小：猜對可以收手，也可以再猜一次讓獎金越滾越大（小型見好就收）
 const CARD_FACE = n => ({ 1: 'A', 11: 'J', 12: 'Q', 13: 'K' })[n] || String(n);
-const cardHtml = (n, back) => `<div class="pcard ${back ? 'back' : ''}">${back ? '' : `<b>${CARD_FACE(n)}</b><small>♠</small>`}</div>`;
+const SUITS = ['♠', '♥', '♦', '♣'];
+const cardHtml = (n, back, su = 0) => back ? `<div class="pcard back"></div>` : `<div class="pcard ${su === 1 || su === 2 ? 'red' : ''}"><i>${CARD_FACE(n)}<br>${SUITS[su]}</i><b>${CARD_FACE(n)}</b><small>${SUITS[su]}</small></div>`;
 async function highLowGame() {
   const STEPS = [.3, .7, 1.2, 2];                                // 連續猜對幾次，這層戰利品加幾成
   const base = Math.max(10, F.loot);
-  let cur = 1 + Math.floor(rnd() * 13), streak = 0;
+  let cur = 1 + Math.floor(rnd() * 13), streak = 0, curS = Math.floor(rnd() * 4), hlPeek = 0, hlNext = 1 + Math.floor(rnd() * 13);
   for (;;) {
     const pot = streak ? Math.round(base * STEPS[streak - 1]) : 0;
-    scene(`<h2>🎴 比大小</h2><div class="cards">${cardHtml(cur)}${cardHtml(0, true)}</div>
+    if (streak === 0 && !hlPeek && usePeek()) hlPeek = 1;
+    scene(`<h2>🎴 比大小</h2><div class="cards">${cardHtml(cur, 0, curS)}${cardHtml(0, true)}</div>${hlPeek ? `<p class="hint peek">🐰 偷看：下一張是 <b>${CARD_FACE(hlNext)}</b></p>` : ''}
       <p class="hint">${streak ? `連對 ${streak} 次｜獎金 +${pot}` : '下一張比較大還是比較小？一樣大算輸'}</p>
       <div class="row2"><button class="choice primary" data-v="hi">▲ 大</button><button class="choice primary" data-v="lo">▼ 小</button></div>
       ${streak ? `<button class="choice" data-v="cash">收手，拿走 +${pot}</button><p class="hint">猜錯獎金全沒，量表 +12%</p>` : '<button class="choice" data-v="n">不玩</button>'}`);
+    if (streak) dealer('nervous', ['猜對了……再來？', '手氣不錯嘛。', '還要繼續嗎？'][streak % 3]);
     const v = await waitTap();
     if (v === 'n') return closeScene();
-    if (v === 'cash') { F.loot += pot; sfx.epic(); closeScene(); return showReveal('🎴', `收手！`, `戰利品 +${pot}`, streak >= 3 ? 'epic' : 'rare', 1000); }
+    if (v === 'cash') { const g = winBoost(pot); F.loot += g; sfx.epic(); await dealerEnd(true, '見好就收，聰明♪'); closeScene(); return showReveal('🎴', `收手！`, `戰利品 +${g}`, streak >= 3 ? 'epic' : 'rare', 1000); }
     lockScene();
-    const next = 1 + Math.floor(rnd() * 13);
+    const next = hlNext, nextS = Math.floor(rnd() * 4); hlNext = 1 + Math.floor(rnd() * 13); hlPeek = 0;
     const back = $('sheet').querySelector('.pcard.back');
     back.classList.add('flip'); tone(500, .06, 'square', .05); await sleep(250);
-    back.outerHTML = cardHtml(next).replace('pcard', 'pcard flipin');
+    back.outerHTML = cardHtml(next, 0, nextS).replace('pcard', 'pcard flipin');
     await sleep(450);
     const win = v === 'hi' ? next > cur : next < cur;
-    if (!win) { F.meter += 12; sfx.bad(); buzz(80); closeScene(); return showReveal('🎴', `${CARD_FACE(next)}……猜錯了`, streak ? `獎金 ${pot} 沒了｜量表 +12%` : '量表 +12%', 'bad', 1100); }
+    if (!win) { F.meter += 12; sfx.bad(); buzz(80); await dealerEnd(false); closeScene(); return showReveal('🎴', `${CARD_FACE(next)}……猜錯了`, streak ? `獎金 ${pot} 沒了｜量表 +12%` : '量表 +12%', 'bad', 1100); }
     streak++; sfx.rare(); buzz(30);
-    if (streak >= STEPS.length) { unlockAch('streak4'); const g = Math.round(base * STEPS[streak - 1]); F.loot += g; closeScene(); return showReveal('🎴', '四連勝！', `戰利品 +${g}`, 'legend', 1300); }
-    cur = next;
+    if (streak >= STEPS.length) { unlockAch('streak4'); const g = winBoost(Math.round(base * STEPS[streak - 1])); F.loot += g; await dealerEnd(true, '四連勝！？你是不是會讀心……'); closeScene(); return showReveal('🎴', '四連勝！', `戰利品 +${g}`, 'legend', 1300); }
+    cur = next; curS = nextS;
   }
+}
+
+// 🂡 21 點（J1）：押這層的戰利品；加牌／停牌／加倍；超過 21 就爆。黑傑克（兩張就 21）贏 1.5 倍
+const drawCard = () => ({ n: 1 + Math.floor(rnd() * 13), s: Math.floor(rnd() * 4) });
+function bjTotal(h) { let t = 0, a = 0; for (const c of h) { t += Math.min(10, c.n); if (c.n === 1) a++; } while (a-- > 0 && t + 10 <= 21) t += 10; return t; }
+const handHtml = (h, hide) => h.map((c, i) => cardHtml(c.n, hide && i === 1, c.s)).join('');
+async function blackjackGame(m) {
+  if (F.loot < 10) { F.loot += Math.round(5 * m); return showReveal('🂡', '牌桌打烊了', `荷官塞給你 ${Math.round(5 * m)} 當小費`, '', 800); }
+  const stakes = [['q', .25, '¼'], ['h', .5, '½'], ['a', 1, '全部']];
+  scene(`<h2>🂡 21 點</h2><div class="cards">${cardHtml(1, 0, 0)}${cardHtml(13, 0, 1)}</div><p class="hint">押這一層的戰利品（目前 ${Math.round(F.loot)}）</p>
+    <div class="row3">${stakes.map(([k, f, l]) => `<button class="choice" data-v="${k}">${l}<br><small>${Math.round(F.loot * f)}</small></button>`).join('')}</div><button class="choice" data-v="n">不玩</button>`);
+  const sv = await waitTap(); if (sv === 'n') return closeScene();
+  let stake = Math.round(F.loot * stakes.find(x => x[0] === sv)[1]);
+  const me = [drawCard(), drawCard()], dl = [drawCard(), drawCard()];
+  let peek = usePeek(), first = true;
+  const draw = (msg, btns) => {
+    scene(`<h2>🂡 押 ${stake}</h2>
+      <div class="bj-row"><span class="bj-who">莊家</span><div class="cards sm">${handHtml(dl, !peek && btns)}</div><b class="bj-tot">${btns && !peek ? '?' : bjTotal(dl)}</b></div>
+      <div class="bj-row me"><span class="bj-who">你</span><div class="cards">${handHtml(me)}</div><b class="bj-tot ${bjTotal(me) > 21 ? 'bust' : ''}">${bjTotal(me)}</b></div>
+      <p class="hint">${msg}</p>${btns || ''}`);
+  };
+  sfx.flip();
+  for (;;) {
+    const t = bjTotal(me);
+    if (t >= 21) break;
+    const canDouble = first && F.loot >= stake * 2;
+    draw(peek ? `🐰 偷看：莊家暗牌是 ${CARD_FACE(dl[1].n)}` : '加牌還是停牌？', `<div class="row3"><button class="choice primary" data-v="hit">🂠 加牌</button><button class="choice" data-v="stand">✋ 停牌</button><button class="choice buy" data-v="dbl" ${canDouble ? '' : 'disabled'}>×2 加倍</button></div>`);
+    if (t >= 17) dealer('happy', '這麼大還要加？膽子不小喔～'); else if (first) dealer('', DEALER_HI.blackjack);
+    const v = await waitTap(); lockScene();
+    if (v === 'stand') break;
+    if (v === 'dbl') stake *= 2;
+    me.push(drawCard()); tone(500, .06, 'square', .05); first = false;
+    if (v === 'dbl') break;
+  }
+  const mt = bjTotal(me), natural = mt === 21 && me.length === 2;
+  if (mt > 21) {
+    draw('爆了！', ''); F.loot -= stake; F.meter += 8; sfx.bad(); buzz([60, 40, 60]);
+    await sleep(700); await dealerEnd(false, '爆牌～莊家收下囉♪'); closeScene(); return showReveal('🂡', `${mt}……爆牌`, `−${stake}｜量表 +8%`, 'bad', 1100);
+  }
+  peek = true; draw('莊家開牌……', ''); dealer('nervous'); await sleep(700);
+  while (bjTotal(dl) < 17 && !natural) { dl.push(drawCard()); tone(420, .06, 'square', .05); draw('莊家補牌……', ''); await sleep(650); }
+  const dt = bjTotal(dl);
+  const res = natural && !(dt === 21 && dl.length === 2) ? 'bj' : dt > 21 || mt > dt ? 'win' : mt === dt ? 'push' : 'lose';
+  if (res === 'push') { draw('平手', ''); await sleep(600); dealer('', '平手，這把不算～'); await sleep(800); closeScene(); return showReveal('🂡', `${mt} 對 ${dt}，平手`, '賭注退回', '', 900); }
+  if (res === 'lose') { F.loot -= stake; sfx.bad(); draw('莊家贏了', ''); await sleep(600); await dealerEnd(false); closeScene(); return showReveal('🂡', `${mt} 對 ${dt}，輸了`, `−${stake}`, 'bad', 1000); }
+  const g = winBoost(res === 'bj' ? Math.round(stake * 1.5) : stake); F.loot += g; sfx.epic(); buzz([40, 60, 120]);
+  if (res === 'bj') unlockAch('blackjack');
+  draw(res === 'bj' ? '黑傑克！' : '你贏了！', ''); await sleep(600);
+  await dealerEnd(true, res === 'bj' ? '黑傑克……今天你是主角。' : null); closeScene();
+  return showReveal('🂡', res === 'bj' ? '黑傑克！' : `${mt} 對 ${dt > 21 ? '爆牌' : dt}，贏了`, `戰利品 +${g}`, res === 'bj' ? 'legend' : 'rare', 1100);
+}
+
+// 🃏 梭哈（K1）：跟荷官比五張牌。各發一張暗牌，之後每發一張明牌可以加注、跟或棄牌；牌型越大，贏的倍率越高
+const HAND_NAME = ['高牌', '一對', '兩對', '三條', '順子', '同花', '葫蘆', '鐵支', '同花順'];
+const HAND_PAY = [1, 1, 1.5, 2, 3, 4, 5, 8, 12];
+function handRank(h) {
+  const v = h.map(c => c.n === 1 ? 14 : c.n).sort((a, b) => b - a), cnt = {};
+  v.forEach(x => cnt[x] = (cnt[x] || 0) + 1);
+  const groups = Object.entries(cnt).map(([x, c]) => [c, +x]).sort((a, b) => b[0] - a[0] || b[1] - a[1]);
+  const flush = h.every(c => c.s === h[0].s), uniq = groups.length === 5;
+  let top = v[0], straight = uniq && v[0] - v[4] === 4;
+  if (uniq && v.join() === '14,5,4,3,2') { straight = true; top = 5; }
+  const cat = straight && flush ? 8 : groups[0][0] === 4 ? 7 : groups[0][0] === 3 && groups[1][0] === 2 ? 6 : flush ? 5 : straight ? 4 : groups[0][0] === 3 ? 3 : groups[0][0] === 2 && groups[1][0] === 2 ? 2 : groups[0][0] === 2 ? 1 : 0;
+  return [cat, ...(straight ? [top] : groups.map(g => g[1]))];
+}
+const cmpRank = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); i++) { const d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; };
+async function studGame(m) {
+  if (F.loot < 12) { F.loot += Math.round(5 * m); return showReveal('🃏', '牌桌打烊了', `荷官塞給你 ${Math.round(5 * m)} 當小費`, '', 800); }
+  const antes = [['q', .2, '小注'], ['h', .35, '大注']];
+  scene(`<h2>🃏 梭哈</h2><div class="cards">${[13, 13, 13, 7, 7].map((n, i) => cardHtml(n, 0, i % 4)).join('')}</div>
+    <p class="hint">跟荷官比五張牌。每開一張可以加注。<br>贏了照牌型加倍：兩對 ×1.5、三條 ×2、順子 ×3、同花 ×4、葫蘆 ×5、鐵支 ×8、同花順 ×12</p>
+    <div class="row2">${antes.map(([k, f, l]) => `<button class="choice" data-v="${k}">${l}<br><small>${Math.round(F.loot * f)}</small></button>`).join('')}</div><button class="choice" data-v="n">不玩</button>`);
+  const sv = await waitTap(); if (sv === 'n') return closeScene();
+  const ante = Math.round(F.loot * antes.find(x => x[0] === sv)[1]);
+  const deck = shuffle([...Array(52)].map((_, i) => ({ n: i % 13 + 1, s: Math.floor(i / 13) })));
+  const me = [deck.pop(), deck.pop()], dl = [deck.pop(), deck.pop()];
+  let stake = ante, raised = 0;
+  const peek = usePeek();
+  const draw = (msg, btns, open) => scene(`<h2>🃏 彩池 ${stake * 2}</h2>
+    <div class="bj-row"><span class="bj-who">莊家</span><div class="cards sm">${dl.map((c, i) => cardHtml(c.n, i === 0 && !open && !peek, c.s)).join('')}</div></div>
+    ${open ? `<p class="hand-name ${cmpRank(handRank(me), handRank(dl)) > 0 ? 'win' : ''}">${HAND_NAME[handRank(dl)[0]]} 對 ${HAND_NAME[handRank(me)[0]]}</p>` : `<p class="hand-name">${me.length === 5 ? HAND_NAME[handRank(me)[0]] : ''}</p>`}
+    <div class="bj-row me"><span class="bj-who">你</span><div class="cards sm">${me.map(c => cardHtml(c.n, 0, c.s)).join('')}</div></div>
+    <p class="hint">${msg}</p>${btns || ''}`);
+  sfx.flip();
+  while (me.length < 5) {
+    const canRaise = raised < 2 && F.loot >= stake + Math.round(ante / 2);
+    draw(peek ? `🐰 偷看：莊家暗牌是 ${CARD_FACE(dl[0].n)}${SUITS[dl[0].s]}` : `還有 ${5 - me.length} 張｜加注一次 +${Math.round(ante / 2)}`,
+      `<div class="row3"><button class="choice buy" data-v="raise" ${canRaise ? '' : 'disabled'}>⬆ 加注</button><button class="choice primary" data-v="call">● 跟</button><button class="choice" data-v="fold">✕ 棄牌</button></div>`);
+    dealer(me.length === 2 ? '' : me.length === 4 ? 'nervous' : '', me.length === 2 ? DEALER_HI.stud : me.length === 4 ? '最後一張了……' : '下一張～');
+    const v = await waitTap(); lockScene();
+    if (v === 'fold') { F.loot -= stake; sfx.bad(); await dealerEnd(false, '棄牌了？可惜～'); closeScene(); return showReveal('🃏', '棄牌', `−${stake}`, 'bad', 900); }
+    if (v === 'raise') { stake += Math.round(ante / 2); raised++; dealer('nervous', '喔？加注了。'); }
+    me.push(deck.pop()); dl.push(deck.pop()); tone(520, .06, 'square', .05); await sleep(250);
+  }
+  draw('開牌！', '', true); await sleep(900);
+  const rm = handRank(me), rd = handRank(dl), c = cmpRank(rm, rd);
+  if (c === 0) { await dealerEnd(false, '一模一樣？平手～'); closeScene(); return showReveal('🃏', '平手', '賭注退回', '', 900); }
+  if (c < 0) { F.loot -= stake; sfx.bad(); await dealerEnd(false); closeScene(); return showReveal('🃏', `${HAND_NAME[rd[0]]} 贏了你的${HAND_NAME[rm[0]]}`, `−${stake}`, 'bad', 1100); }
+  const g = winBoost(Math.round(stake * HAND_PAY[rm[0]])); F.loot += g; sfx.epic(); buzz([40, 60, 120]);
+  if (rm[0] >= 6) unlockAch('fullHouse');
+  await dealerEnd(true, rm[0] >= 4 ? `${HAND_NAME[rm[0]]}！？我認輸……` : null); closeScene();
+  return showReveal('🃏', `${HAND_NAME[rm[0]]}！贏了`, `戰利品 +${g}${HAND_PAY[rm[0]] > 1 ? `（×${HAND_PAY[rm[0]]}）` : ''}`, rm[0] >= 6 ? 'legend' : rm[0] >= 3 ? 'epic' : 'rare', 1200);
 }
 
 // 🪙 許願池：把錢幣丟進去，看水面怎麼回應
@@ -3018,11 +3198,12 @@ async function shellGame() {
     tone(300 + i * 40, .05, 'square', .04); await sleep(330);
   }
   cups.forEach(c => c.disabled = false);
+  if (usePeek()) { cups[1].classList.add('peek'); dealer('nervous', '……你剛剛是不是看到了？'); }
   const pick = +(await waitTap()).slice(1); lockScene();
   cups.forEach(c => c.classList.remove('down'));
   await sleep(600);
-  closeScene();
-  if (pick === 1) { const g = Math.round(stake * 1.5); F.loot += g; sfx.epic(); return showReveal('🥤', '猜中了！', `戰利品 +${g}`, 'rare', 1000); }
+  await dealerEnd(pick === 1); closeScene();
+  if (pick === 1) { const g = winBoost(Math.round(stake * 1.5)); F.loot += g; sfx.epic(); return showReveal('🥤', '猜中了！', `戰利品 +${g}`, 'rare', 1000); }
   F.loot -= stake; sfx.bad(); return showReveal('🥤', '是空的……', `−${stake}`, 'bad', 900);
 }
 
@@ -3069,6 +3250,8 @@ const EXTRA_EVENTS = {
   async campfire(m) { return campfireGame(); },
   async seer(m) { return seerGame(); },
   async highLow(m) { return highLowGame(); },
+  async blackjack(m) { return blackjackGame(m); },
+  async stud(m) { return studGame(m); },
   async greedShrine(m) { return shrineGame(); },
   async wishWell(m) { return wishGame(); },
   async stocking(m) { return stockingGame(m); },
@@ -3100,10 +3283,13 @@ async function stockingGame(m) {
   return showReveal('🎅', '搗蛋雪怪！', lost ? `牠抱著 ${lost} 戰利品跑掉了` : '牠在你臉上丟了一顆雪球就跑了', 'bad', 1200);
 }
 async function runEvent() {
-  const kind = pickW(EVENT_WEIGHTS);
+  const W = isChar('bunny') ? Object.fromEntries(Object.entries(EVENT_WEIGHTS).map(([k, w]) => [k, CASINO.has(k) ? w * 2 : w])) : EVENT_WEIGHTS;
+  const kind = pickW(W);
   const m = floorMult();
   markSeen('event', kind);
-  if (EXTRA_EVENTS[kind]) { await EXTRA_EVENTS[kind](m); }
+  EV_NOW = kind;
+  try { if (EXTRA_EVENTS[kind]) { await EXTRA_EVENTS[kind](m); } }
+  finally { EV_NOW = null; $('modal').classList.remove('casino', 'vn'); }
   stat('events', 1);
   if (R.char === 'gambler') R.eventBonus = Math.round((R.eventBonus + (s3('gambler') ? .08 : .05)) * 100) / 100;
   if (has('gamblerKing')) {
@@ -3140,6 +3326,8 @@ const LINES = {
                 start: '衝鋒！', loot: '哈哈，戰利品！', hurt: '這點傷不算什麼！', collapse: '可惡，撤退！', evac: '凱旋！' },
   kitsune:    { town: ['呵呵，又來找妾身了？', '狐火今天也很溫暖呢。', '人類的小鎮，真熱鬧。'], bond: ['妾身活了千年……第一次想留在誰身邊。', '九條尾巴，都只為你搖喔。'],
                 start: '跟緊妾身。', loot: '呵，算你有眼光。', hurt: '竟敢傷妾身……', collapse: '哎呀，玩過頭了。', evac: '今晚就賞你一杯茶吧。' },
+  bunny:      { town: ['歡迎光臨～今天想玩哪一桌？', '莊家可不會輸喔……大概。', '手氣這種東西，是可以練的♪'], bond: ['你下的每一注，我都想親眼看著。', '這枚籌碼送你。押在我身上，穩贏的。'],
+                start: '牌局開始～', loot: '漂亮的一手！', hurt: '哎呀，手滑了……', collapse: '莊家通殺……這次是我。', evac: '見好就收，才是真正的贏家♪' },
   witch:      { town: ['時間……又偷偷溜走了。', '要我替你倒轉今天嗎？', '滴答、滴答……'], bond: ['我願意為你，停下所有的時間。', '未來的每一刻，都想跟你一起。'],
                 start: '時間開始流動。', loot: '這一刻，值得記住。', hurt: '時間……慢一點……', collapse: '重來一次吧。', evac: '完美的時間點。' },
   sakura:     { town: ['今天的櫻花開得好漂亮！', '要不要一起去看花？', '劍和花，都是我的最愛！'], bond: ['和你一起看的櫻花，最美了。', '這把劍，從今以後也為你而揮！'],
@@ -3174,6 +3362,8 @@ const STORIES = {
                ['hill', [['n', '天邊出現一個巨大的影子——是一頭年輕的龍。'], ['c', '牠一直跟著我們……我以為我不配再有夥伴。'], ['c', '是你讓我重新打開心。'], ['c', '這一次，我們三個一起飛吧。']]]],
   kitsune:    [['street', [['c', '呵呵，妾身活了九百年，第一次覺得人類有趣。'], ['c', '你總是在最危險的時候收手，真是聰明。'], ['c', '……還是說，是因為擔心妾身？'], ['c', '開玩笑的。不過，被擔心的感覺，不壞。']]],
                ['hill', [['n', '九條尾巴在月光下輕輕搖曳。'], ['c', '妾身一直以為，永遠活著是一種詛咒。'], ['c', '現在妾身希望，時間能慢一點。'], ['c', '多陪你一天也好。……這是妾身的真心話。']]]],
+  bunny:      [['street', [['c', '你知道嗎？荷官最厲害的，不是發牌，是看人。'], ['c', '每個坐上賭桌的人，眼睛裡都寫著想要什麼。'], ['c', '可是你……你的眼睛裡只有「平安回家」。'], ['c', '……真是的，害我都不想讓你輸了。']]],
+               ['hill', [['n', '月兔荷官把一枚刻著兔子的金籌碼放進你手心。'], ['c', '這是我唯一一枚不會拿去賭的籌碼。'], ['c', '從今以後，我的運氣分你一半。'], ['c', '所以……下次見好就收的時候，記得帶我一起走。']]]],
   witch:      [['street', [['c', '我可以讓時間停下來，卻停不住任何人離開。'], ['c', '所以我總是一個人。'], ['c', '你是第一個在我停下時間時，還會對我笑的人。'], ['c', '……真奇怪，明明時間停了，心卻跳得好快。']]],
                ['hill', [['n', '時之魔女把懷錶交到你手上。'], ['c', '這是我的時間。從今以後，交給你保管。'], ['c', '我不想再停住時間了。'], ['c', '我想跟你一起，好好地往前走。']]]],
   sakura:     [['street', [['c', '櫻花只開一週，所以每一天都要美美的！'], ['c', '跟你一起冒險的每一天，也像櫻花季一樣。'], ['c', '……欸嘿，這樣說是不是太肉麻了？'], ['c', '不管啦！明年也要一起看櫻花！']]],
@@ -3184,7 +3374,7 @@ const STORIES = {
 
 const storyTitle = (id, ch) => ch === 1 ? `${CHARS[id].name}的夥伴` : `${CHARS[id].name}的知己`;
 function storyArt(id) {
-  const cut = ['kitsune', 'witch', 'sakura', 'noel'].includes(id);
+  const cut = ['kitsune', 'witch', 'sakura', 'noel', 'bunny'].includes(id);
   return cut ? `<img class="st-art hi" src="fx/cut-${id}.png" alt="">` : `<img class="st-art" src="${animUrl(heroSpr(id))}" alt="" style="height:44%">`;
 }
 async function storyScene(id, ch) {
@@ -3252,9 +3442,10 @@ const SKILLS = {
   kitsune:    { name: '狐火照明', desc: '看穿身邊兩圈，吹散迷霧',           act: () => `看穿了 ${revealWhere(nearMe(s2('kitsune') ? 3 : 2))} 格` },
   witch:      { name: '時停',     desc: '量表回到這一層的起點',             act: () => { const m = F.meter; F.meter = Math.max(0, Math.min(F.meter, floorStart(R.floor) - (s2('witch') ? 5 : 0))); return `量表 ${Math.round(m)}% → ${Math.round(F.meter)}%`; } },
   noel:       { name: '聖誕奇蹟', desc: '看穿 5 格，量表 −10%',             act: () => { const two = s2('noel'), n = revealWhere(() => true, two ? 8 : 5), m = two ? 15 : 10; reduceMeter(m, floorStart(R.floor)); return `看穿了 ${n} 格，量表 −${m}%`; } },
+  bunny:      { name: '千術',     desc: '看穿 2 格；下一場賭局可以偷看底牌', act: () => { const n = revealWhere(() => true, s2('bunny') ? 4 : 2); R.peek = true; return `看穿 ${n} 格｜下一場賭局可以偷看`; } },
   sakura:     { name: '千本櫻',   desc: '接下來 5 翻的戰利品 ×2',           act: () => { const n = s2('sakura') ? 8 : 5; F.sakuraBoost = n; return `接下來 ${n} 翻戰利品 ×2`; } },
 };
-const CUTIN_BG = { common: 'cut-common', rare: 'cut-rare', epic: 'cut-epic', legend: 'cut-legend', kitsune: 'cut-kitsune', witch: 'cut-witch', sakura: 'cut-sakura', noel: 'cut-noel', awaken: 'cut-awaken' };
+const CUTIN_BG = { common: 'cut-common', rare: 'cut-rare', epic: 'cut-epic', legend: 'cut-legend', kitsune: 'cut-kitsune', witch: 'cut-witch', sakura: 'cut-sakura', noel: 'cut-noel', bunny: 'cut-bunny', awaken: 'cut-awaken' };
 const CUTIN_TIME = { common: 1000, rare: 1200, epic: 1450, legend: 1700, mythic: 2000 };
 async function skillCutin(id) {
   const S = SKILLS[id], r = CHARS[id].r, myth = r === 'mythic', awake = myStar() >= 5;
@@ -3889,6 +4080,8 @@ const ACH = {
   rich:       { icon: 'ui-vault',         name: '一夜致富',   desc: '單局帶回 1000 以上',                     reward: { ticket: 2 } },
   seven:      { icon: 'ev-bet',           name: '幸運七',     desc: '在地底賭桌押「七」並且贏了',              reward: { ticket: 1 } },
   streak4:    { icon: 'ev-highLow',       name: '四連勝',     desc: '比大小連續猜對 4 次',                    reward: { ticket: 1 } },
+  blackjack:  { icon: 'ev-blackjack',     name: '黑傑克',     desc: '21 點拿到黑傑克',                        reward: { ticket: 1 } },
+  fullHouse:  { icon: 'ev-stud',          name: '葫蘆以上',   desc: '梭哈用葫蘆以上的牌贏',                  reward: { ticket: 1 } },
   devout:     { icon: 'ev-altar',         name: '虔誠',       desc: '在祭壇的正中間放開',                     reward: { coin: 150 } },
   collector:  { icon: 'ui-relic',         name: '收藏家',     desc: '一局拿到 5 件遺物',                      reward: { ticket: 1 } },
   mythHunter: { icon: 'myth',             name: '神話獵人',   desc: '第一次拿到神話',                          reward: { ticket: 2 } },
@@ -4742,7 +4935,7 @@ const gemChip = () => `<span class="chip"><img src="${sprUrl('ui-gem')}" alt="�
 const pityLine = k => Object.entries(POOLS[k].pity).map(([r, n]) => `再 ${n - (poolState(k).since[r] || 0)} 抽必出${RARITY_NAME[r]}`).join('，');
 // 抽獎頁上方的輪播看板：一次大大展示一位，自動換下一位，也可以點下面的圓點
 const SHOWCASE = {
-  get chars() { return XMAS ? ['noel', 'kitsune', 'witch', 'sakura'] : ['kitsune', 'witch', 'sakura']; },
+  get chars() { return XMAS ? ['bunny', 'noel', 'kitsune', 'witch', 'sakura'] : ['bunny', 'kitsune', 'witch', 'sakura']; },
   get outfits() { return XMAS ? ['xkitsune', 'xsakura', 'xwitch', 'xronin', 'kitsune', 'witch'] : ['kitsune', 'witch', 'sakura', 'astrologer', 'dragoon']; },
 };
 function showcaseHtml(k) {
@@ -4932,7 +5125,7 @@ const CODEX_CATS = {
   relic: { name: '遺物', list: () => Object.keys(RELICS), icon: id => SPRITE[RELICS[id].icon] || 'relic-' + id, label: id => RELICS[id].name, title: '遺物收藏家' },
   myth:  { name: '神話', list: () => Object.keys(MYTHS),  icon: id => 'item-myth-' + id, label: id => MYTHS[id].name, title: '神話見證者' },
 };
-const EVENT_NAME = { bet: '骰子賭局', merchant: '流浪商人', altar: '古老祭壇', spring: '回復泉水', relic: '遺物包', cursedChest: '詛咒寶箱', trapped: '被困的冒險者', mirror: '魔鏡', wheel: '命運轉盤', market: '地下黑市', campfire: '營火', seer: '占卜師', highLow: '比大小', greedShrine: '貪婪神龕', wishWell: '許願井', shell: '三杯遊戲', slot: '吃角子老虎', stocking: '聖誕襪' };
+const EVENT_NAME = { bet: '骰子賭局', merchant: '流浪商人', altar: '古老祭壇', spring: '回復泉水', relic: '遺物包', cursedChest: '詛咒寶箱', trapped: '被困的冒險者', mirror: '魔鏡', wheel: '命運轉盤', market: '地下黑市', campfire: '營火', seer: '占卜師', highLow: '比大小', blackjack: '21 點', stud: '梭哈', greedShrine: '貪婪神龕', wishWell: '許願井', shell: '三杯遊戲', slot: '吃角子老虎', stocking: '聖誕襪' };
 const seen = (cat, id) => cat === 'myth' ? !!meta.codex[id] : !!((meta.seen || {})[cat] || {})[id];
 function markSeen(cat, id) { meta.seen = meta.seen || {}; meta.seen[cat] = meta.seen[cat] || {}; if (!meta.seen[cat][id]) { meta.seen[cat][id] = 1; toast(`📖 圖鑑新增：${CODEX_CATS[cat].label(id)}`, 1200); } }
 const codexCount = cat => { const L = CODEX_CATS[cat].list(); return [L.filter(id => seen(cat, id)).length, L.length]; };
