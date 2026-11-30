@@ -4013,7 +4013,7 @@ async function collapse(reason) {
     <tr><td>背在身上（留 ${heartEnd ? 0 : 50}%）</td><td>${Math.round(R.carried)} → ${keptCarried}</td></tr>${bankedRow()}</table>${matsRow(false)}`));
   busy = false; peekMode = false; await camp();
 }
-const FW_COIN = b => 200 + 25 * (b || 0), FW_TICKET = 1;    // 每日首勝獎勵
+const FW_COIN = b => 300 + 40 * (b || 0), FW_TICKET = 0;    // 每日首勝獎勵（模擬後：不給扭蛋幣，抽卡速度才不會翻倍）
 const fwReady = () => meta.runs > 0 && meta.fwDay !== today();
 async function evacuate() {
   if (busy || has('blade')) return;
@@ -4040,7 +4040,7 @@ async function evacuate() {
   if (R.quest && R.quest.done) { meta.vault += R.quest.coin; gachaState().tickets += R.quest.ticket; stat('questDone', 1); }
   if (!R.tower && !R.weekly && meta.fwDay !== today()) {
     meta.fwDay = today(); const fc = FW_COIN(meta.best); meta.vault += fc; gachaState().tickets += FW_TICKET;
-    bonusRow += `<p class="quest-row fw"><img src="${sprUrl('ui-trophy')}" alt="">每日首勝｜<img class="ic" src="${sprUrl('ui-coin')}" alt="">${fc} <img class="ic" src="${sprUrl('ui-gem')}" alt="">${FW_TICKET}</p>`;
+    bonusRow += `<p class="quest-row fw"><img src="${sprUrl('ui-trophy')}" alt="">每日首勝｜<img class="ic" src="${sprUrl('ui-coin')}" alt="">${fc}${FW_TICKET ? ` <img class="ic" src="${sprUrl('ui-gem')}" alt="">${FW_TICKET}` : ''}</p>`;
   }
   store.del('fd.run'); store.set('fd.meta', meta);
   sfx.bank(); buzz([30, 30, 60]);
