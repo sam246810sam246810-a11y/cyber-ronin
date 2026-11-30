@@ -5129,14 +5129,14 @@ const gemChip = () => `<span class="chip"><img src="${sprUrl('ui-gem')}" alt="�
 const pityLine = k => Object.entries(POOLS[k].pity).map(([r, n]) => `再 ${n - (poolState(k).since[r] || 0)} 抽必出${RARITY_NAME[r]}`).join('，');
 // 抽獎頁上方的輪播看板：一次大大展示一位，自動換下一位，也可以點下面的圓點
 const SHOWCASE = {
-  get chars() { return XMAS ? ['bunny', 'noel', 'kitsune', 'witch', 'sakura'] : ['bunny', 'kitsune', 'witch', 'sakura']; },
+  get chars() { return XMAS ? ['bunny', 'noel', 'kitsune', 'witch', 'sakura', 'astrologer', 'dragoon'] : ['bunny', 'kitsune', 'witch', 'sakura', 'astrologer', 'dragoon']; },
   get outfits() { return XMAS ? ['xkitsune', 'xsakura', 'xwitch', 'xronin', 'kitsune', 'witch'] : ['kitsune', 'witch', 'sakura', 'astrologer', 'dragoon']; },
 };
 // 動態立繪（示範）：有影片的角色在看板上會動；抽到有演出影片的神話角色，播放「先一段字 → 影片 → 名牌」的演出
 const LIVE_FIT = { xkitsune: 'fx/live-xkitsune.mp4', xsakura: 'fx/live-xsakura.mp4' };   // 神話服裝的動態立繪
 const LIVE_FIT_BG = {"xkitsune": "#443364,#8a75aa", "xsakura": "#3e305c,#7770a8"};
-const LIVE_BG = {"noel": "#091337,#213070", "kitsune": "#270a43,#260946", "witch": "#21093f,#200740", "sakura": "#280941,#2c0d43", "bunny": "#2a054d,#2e0952"};
-const LIVE = { noel: 'fx/live-noel.mp4', kitsune: 'fx/live-kitsune.mp4', witch: 'fx/live-witch.mp4', sakura: 'fx/live-sakura.mp4', bunny: 'fx/live-bunny.mp4' };   // 動態立繪：影片要先確認角色整個人都在畫面裡才放進來
+const LIVE_BG = {"noel": "#091337,#213070", "kitsune": "#270a43,#260946", "witch": "#21093f,#200740", "sakura": "#280941,#2c0d43", "bunny": "#2a054d,#2e0952", "astrologer": "#1d1f49,#333c7c", "dragoon": "#393453,#3f3a52"};
+const LIVE = { noel: 'fx/live-noel.mp4', kitsune: 'fx/live-kitsune.mp4', witch: 'fx/live-witch.mp4', sakura: 'fx/live-sakura.mp4', bunny: 'fx/live-bunny.mp4', astrologer: 'fx/live-astrologer.mp4', dragoon: 'fx/live-dragoon.mp4' };   // 動態立繪：影片要先確認角色整個人都在畫面裡才放進來
 const PULL_VIDEO = { bunny: 'fx/pull-bunny.mp4' };
 const PULL_LINES = { bunny: ['今夜的賭桌，只為你一人開放。', '——那麼，押上你的命運吧。'] };
 function showcaseHtml(k) {
