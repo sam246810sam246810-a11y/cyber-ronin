@@ -571,6 +571,8 @@ html.time-day .town-fx .glow { opacity: .45; }
 .btn:active:not(:disabled) { transform: translateY(2px); }
 .btn.exit.warn small { color: #ffe0a0; }
 .btn.exit.glow { animation: glow 1s steps(2) infinite; }
+.btn.exit.nudge { animation: nudge .5s ease-in-out 2, glow 1s steps(2) 1s infinite; }
+@keyframes nudge { 0%, 100% { transform: none; } 20% { transform: translateX(-4px) rotate(-3deg); } 40% { transform: translateX(4px) rotate(3deg); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
 @keyframes glow { 50% { filter: brightness(1.35) drop-shadow(0 0 6px var(--danger)); } }
 .btn:focus-visible, .slot:focus-visible, .choice:focus-visible, .relics:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
@@ -1338,8 +1340,8 @@ const TILES = [            // 3.1 / 4.5：出現比例、量表增加
 const GAIN = { treasure: 5, enemy: 6, trap: 15, event: 4, clue: 2, stairs: 3, key: 3, pillar: 7, boss: 8, mythic: 5, fog: 2, gate: 6, sealed: 5, coffin: 5, camera: 0, crystal: 12, iceChest: 10, vent: 0, feather: 3 };
 const ICON = { treasure: '💰', enemy: '👹', trap: '⚠️', event: '❓', clue: '🔍', stairs: '🕳️', key: '🗝️', exit: '🚪', start: '', pillar: '🗿', boss: '👑', mythic: '🔴', closed: '⛔', gate: '👺', sealed: '🔒', coffin: '⚰️', camera: '📹', crystal: '💠', iceChest: '❄️', vent: '🌋', feather: '🪶' };
 const NAME = { treasure: '寶物', enemy: '敵人', trap: '陷阱', event: '事件', clue: '線索', stairs: '下樓口', key: '鑰匙', pillar: '封印柱', boss: '王', mythic: '神話', closed: '關閉的撤離口', gate: '守門者', sealed: '封印格', coffin: '棺材', camera: '監視器', crystal: '深淵結晶', iceChest: '冰封寶箱', vent: '熔岩噴口', feather: '風之羽毛' };
-const GREED = 70, SAFE_ZONE = 20, STEP_COST = 2, FLOOR_MULT = .10;
-const KEEP_FLOOR = .2, KEEP_CARRIED = .5;          // 4.3
+const GREED = 70, SAFE_ZONE = 25, STEP_COST = 2, FLOOR_MULT = .10;
+const KEEP_FLOOR = .2, KEEP_CARRIED = 1;   // 降難度：崩塌只輸這一層，之前樓層的戰利品全部保留          // 4.3
 const RARITY_VALUE = { common: 10, rare: 20, epic: 40, legend: 80 };
 const RARITY_NAME = { common: '普通', rare: '稀有', epic: '史詩', legend: '傳說', mythic: '神話' };
 // 6.3（原型沒有神話：神話的 2% 併入普通）
@@ -1363,7 +1365,7 @@ const CHAIN_FROM = 10, CHAIN_RATE = .3; // 連鎖陷阱：第 10 層起，30% �
 const DOOR_METER = 50;                  // 第 5 節：第 10 層起，量表 ≥ 50% 才能開門
 const ITEM_FROM_RARE = .30;                        // 8.2
 const RELIC_FROM_RARE = .15, RELIC_FROM_EPIC = .50; // 8.8
-const BAG_SIZE = 3, MAX_HP = 12, RADIUS = 3;
+const FIRST_TRAP = 5, BAG_SIZE = 3, MAX_HP = 12, RADIUS = 3;
 const DESCEND_HEAL = 4;                  // 3.4 每下一層回 4 血
 const dmgStep = () => Math.floor((R.floor - 1) / 10);  // 第 11 層起傷害 +1（4.8 平衡）
 
@@ -1415,7 +1417,7 @@ const CHARS = {
   witch:      { r: 'mythic', name: '時之魔女',   desc: '①時之倒轉：每局一次，崩塌時回到 3 步之前。②時之加護：每層起始量表 −3%；穿越時空的機率 ×3。' },
   sakura:     { r: 'mythic', name: '櫻花劍姬',   desc: '①櫻花連舞：連翻加成 ×2。②櫻花護身：每層第一次被攻擊不受傷；寶物價值 +15%；打敵人的戰利品 +25%。' },
   bunny:      { r: 'mythic', name: '月兔荷官',   desc: '①莊家：賭局事件出現機率 ×1.5；賭局贏的錢 +20%、輸了只扣一半。②賭徒直覺：寶物價值 +55%；量表 60% 以上時再 +20%。' },
-  noel:       { r: 'mythic', name: '星夜聖誕姬', desc: '聖誕限定。①聖誕禮物：每層開局收到一份戰利品。②星之祝福：寶物價值 +15%；每層第一個陷阱的量表減半。', limited: 'xmas' },
+  noel:       { r: 'mythic', name: '星夜聖誕姬', desc: '聖誕限定。①聖誕禮物：每層開局收到一份戰利品。②星之祝福：寶物價值 +15%；每層第一個陷阱不漲量表。', limited: 'xmas' },
 };
 const inPool = id => !CHARS[id].limited || XMAS;
 // 稱號：劇情、圖鑑、活動商店拿到；可以挑一個裝備，顯示在角色名旁
@@ -1702,7 +1704,7 @@ function rollRarity(m, noLegend) {
 function baseGain(type, t) {
   if (type === 'enemy' || type === 'gate') return has('warGod') ? -3 : (isChar('dragoon') ? -3 : 0) + Math.round(((t && t.foe ? FOES[t.foe].gain + (t.elite ? 2 : 0) : GAIN[type]) + (has('bloodPact') && !fz('berserker') ? 3 : 0)) * (modv('enemyGainHalf') ? .5 : 1) * (isChar('paladin') ? .5 : 1));
   if (type === 'event') return has('gamblerKing') ? 8 : GAIN.event;
-  if (type === 'trap') return Math.max(0, Math.round((fz('demolition') ? .5 : 1) * (isChar('noel') && !F.noelTrap ? .5 : 1) * (GAIN.trap - gfx('trapCut') - (isChar('miner') ? (s3('miner') ? 6 : 4) : 0)) * modv('trapMult', 1) * zfx('trapMult', 1) * wv('trapMult', 1)));
+  if (type === 'trap') return Math.max(0, Math.round((fz('demolition') ? .5 : 1) * ((F.trapSeen ? GAIN.trap : isChar('noel') ? 0 : FIRST_TRAP) - gfx('trapCut') - (isChar('miner') ? (s3('miner') ? 6 : 4) : 0)) * modv('trapMult', 1) * zfx('trapMult', 1) * wv('trapMult', 1)));
   return GAIN[type] || 0;
 }
 function gainFor(type, t) {
@@ -2669,8 +2671,10 @@ function render() {
   $('vault').textContent = Math.round(meta.vault);
   const risk = shownChance();
   $('risk').textContent = (risk * 100).toFixed(risk < .1 ? 1 : 0) + '%';
-  $('risk').classList.toggle('hot', risk >= .2);
-  $('meterbox').classList.toggle('danger', risk >= .2);
+  $('risk').classList.toggle('hot', risk >= .1);
+  $('meterbox').classList.toggle('danger', risk >= .1);
+  if (risk >= .1 && !F.warned && !SIM) { F.warned = true; buzz([60, 40, 60]); $('btnExit').classList.remove('nudge'); void $('btnExit').offsetWidth; $('btnExit').classList.add('nudge'); }   // 撤離提醒
+  if (risk < .1) $('btnExit').classList.remove('nudge');
   const crackSt = F.meter >= 75 ? 2 : F.meter >= 55 ? 1 : 0;   // 2A 祭壇裂開
   $('altarCrack').className = 'altar-crack s' + crackSt; altarStage = crackSt;
   $('hud').dataset.eyes = risk >= .2 ? 2 : risk >= .1 ? 1 : 0;     // 4A 頭骨眼睛：金→橘→紅
@@ -2710,7 +2714,7 @@ function render() {
   const crownLock = hasM('crown') && F.meter < 60;
   exitBtn.disabled = busy || !!has('blade') || crownLock;
   exitBtn.classList.toggle('warn', over && !has('blade'));
-  exitBtn.classList.toggle('glow', risk >= .2 && !over && !exitBtn.disabled);
+  exitBtn.classList.toggle('glow', risk >= .1 && !over && !exitBtn.disabled);
   $('exitSub').textContent = has('blade') || crownLock ? '' : over ? '爆!' : pct(1 - exitOdds);
   $('btnExit').title = has('blade') ? '無歸之刃：沒有退路' : crownLock ? '貪婪王冠：量表 60% 才能撤離' : `撤離：帶走 ${Math.round(F.loot + R.carried)}，回程崩塌 ${pct(1 - exitOdds)}`;
 
@@ -3972,7 +3976,7 @@ async function openTile(t, primary) {
   // 5.5 深淵壓力
   F.meter = Math.max(0, F.meter + zfx('flipGain') + wv('flipGain'));   // 深淵壓力、天氣
   const g = t.ninja ? 0 : gainFor(type0, t);
-  if (type0 === 'trap' && isChar('noel')) F.noelTrap = true;   // 星夜聖誕姬：每層只有第一個陷阱減半
+  if (type0 === 'trap') F.trapSeen = true;   // 每層第一個陷阱只 +5%（聖誕姬：不漲）
   if (g >= 0) F.meter += g * gainMult + modv('extraGain'); else reduceMeter(-g, 0);
   if (!await checkOverflow()) return false;
 
@@ -4553,6 +4557,12 @@ async function collapse(reason) {
     await showReveal('🫀', '崩塌之心', `${reason}……你帶著全部戰利品掉到了第 ${R.floor} 層`, 'mythic', 2200);
     newFloor(); noelGift(); petFloorStart(); tileMult = 1; busy = false; render(); return;
   }
+  // 護身符：每局第一次崩塌自動擋下，量表退回 50%
+  if (!R.charmUsed && !activeChallenge) {
+    R.charmUsed = true; F.meter = Math.min(F.meter, 50); R.hp = Math.max(R.hp, Math.ceil(R.maxHp / 2));
+    await showReveal('🧿', '護身符碎了', `${reason}……護身符替你擋下，量表退回 50%`, 'legend', 1800);
+    tileMult = 1; busy = false; save(); render(); return;
+  }
   vfxAt('collapse', 'board');
   await boardFx('crumble', 700);                                  // 崩塌：格子一塊一塊掉下去
   const heartEnd = hasM('heart') && R.heartUsed;
@@ -4565,7 +4575,7 @@ async function collapse(reason) {
   R.lastKind = 'collapse';
   const dailyRow = finishDaily(total) + xmasFinish('collapse') + towerFinish('collapse', 0) + weeklyFinish('collapse', 0);
   await modal(summaryHtml('collapse', reason, total, questRow('collapse') + dailyRow + `<table><tr><td>這一層（留 ${Math.round(keepFloor() * 100)}%）</td><td>${Math.round(F.loot)} → ${keptFloor}</td></tr>
-    <tr><td>背在身上（留 ${heartEnd ? 0 : 50}%）</td><td>${Math.round(R.carried)} → ${keptCarried}</td></tr>${bankedRow()}</table>${matsRow(false)}`));
+    <tr><td>背在身上（留 ${heartEnd ? 0 : Math.round(KEEP_CARRIED * 100)}%）</td><td>${Math.round(R.carried)} → ${keptCarried}</td></tr>${bankedRow()}</table>${matsRow(false)}`));
   busy = false; peekMode = false; await camp();
 }
 const FW_COIN = b => 200 + 25 * (b || 0), FW_TICKET = 1;    // 每日首勝獎勵（模擬確認：一天最多 1 枚，占扭蛋幣收入的一小部分）
