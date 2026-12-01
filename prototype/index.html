@@ -1354,12 +1354,12 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 #modal.gachafull .sheet::before, #modal.gachafull .sheet::after { display: none; }
 #modal.gachafull .sheet > .fit { height: 100%; }
 #modal.gachafull .camp { height: 100%; }
-.gx { position: relative; width: 100%; height: 100%; max-width: 520px; margin: 0 auto; overflow: hidden; }
+.gx { position: relative; width: 100%; height: 100%; max-width: max(520px, min(100%, 64vh)); margin: 0 auto; overflow: hidden; container-type: size; }
 .gx .showcase { position: absolute; inset: 0; height: auto; border: 0; border-radius: 0; box-shadow: none; background: none; margin: 0; }
 .gx .sc-slide { position: absolute; inset: 0; background: var(--scbg, #12081f); display: block; }
-.gx .sc-slide .sc-art, .gx .sc-slide .sc-art.sc-live { position: absolute; left: 0; top: auto; bottom: 268px; width: 100%; height: min(100vw, 520px, calc(100% - 290px - env(safe-area-inset-top, 0px))); object-fit: contain; background: none !important; transform: none !important; align-self: auto; }
+.gx .sc-slide .sc-art, .gx .sc-slide .sc-art.sc-live { position: absolute; left: 0; top: auto; bottom: calc(var(--ph, 206px) + var(--nh, 62px)); width: 100%; height: min(100cqw, calc(100% - var(--ph, 206px) - var(--nh, 62px) - 20px - env(safe-area-inset-top, 0px))); object-fit: contain; background: none !important; transform: none !important; align-self: auto; }
 .gx .sc-slide::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 62%; background: linear-gradient(transparent, rgba(10, 4, 20, .55) 35%, rgba(10, 4, 20, .92) 70%); pointer-events: none; }
-.gx .sc-slide .sc-info { position: absolute; z-index: 3; left: 0; right: 0; bottom: 206px !important; top: auto; display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: 0; box-shadow: none; padding: 0 16px; text-align: center; max-width: none; }
+.gx .sc-slide .sc-info { position: absolute; z-index: 3; left: 0; right: 0; bottom: calc(var(--ph, 206px) + 4px) !important; top: auto; display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: 0; box-shadow: none; padding: 0 16px; text-align: center; max-width: none; }
 .gx .sc-info b { order: 2; font-size: 34px; line-height: 1.1; letter-spacing: 4px; background: linear-gradient(#fff6d0, #ffd66b 45%, #c98a1e); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #3a1800) drop-shadow(0 0 8px rgba(255, 190, 80, .45)); }
 .gx .sc-info .sc-tag { order: 1; font-size: 12px; }
 .gx .sc-info small { order: 3; font-size: 12px; color: #e8dcff; text-shadow: 0 1px 2px #000; }
@@ -1378,7 +1378,8 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 .gx-pity b { font-weight: normal; } .gx-pity b.lg { color: #ffd66b; } .gx-pity b.my { color: #ff9ae0; }
 .gx-bar { height: 6px; margin: 5px auto 0; width: 82%; border-radius: 3px; background: rgba(255, 255, 255, .14); box-shadow: inset 0 0 0 1px rgba(255, 214, 107, .35); overflow: hidden; }
 .gx-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ff7ad0, #ffd66b); box-shadow: 0 0 6px #ff9ae0; }
-.gx-pulls { display: grid; grid-template-columns: 1fr 1.45fr; gap: 10px; align-items: center; }
+.gx-pulls { display: grid; grid-template-columns: 1fr 1.45fr; gap: 10px; align-items: center; width: 100%; max-width: 480px; margin: 0 auto; }
+.gx-pity { width: 100%; max-width: 480px; margin: 0 auto; }
 .gx-pull { height: 56px; border: 0; padding: 0 0 2px; background: center / 100% 100% no-repeat; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 20px; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .55); cursor: pointer; }
 .gx-pull .ic { width: 26px; height: 26px; }
 .gx-pull.one { background-image: url("ui/gx-btn-crystal.webp"); }
@@ -2956,11 +2957,20 @@ function modal(html) {
   });
 }
 // 除了小鎮地圖，所有畫面都要一頁放完：內容太高就整個等比例縮小（最多縮到 55%）
+// S2 抽獎頁：量下方按鈕區和名字的實際高度，名字和立繪排在它們上面（不同螢幕高度都不會疊字）
+function gxLayout() {
+  const gx = document.querySelector('.gx'); if (!gx) return;
+  const panel = gx.querySelector('.gx-panel'); if (!panel) return;
+  gx.style.setProperty('--ph', panel.offsetHeight + 'px');
+  const nh = Math.max(...[...gx.querySelectorAll('.sc-info')].map(x => x.offsetHeight), 50);
+  gx.style.setProperty('--nh', nh + 10 + 'px');
+}
 function fitSheet() {
   const sh = $('sheet'), box = sh.querySelector(':scope > .ev-box');
   if (box) return fitBox(box, box.querySelector(':scope > .fit'));
   const f = sh.firstElementChild; if (!f || !f.classList.contains('fit')) return;
-  f.style.zoom = 1; if ($('modal').classList.contains('campfull') || $('modal').classList.contains('gachafull')) return;
+  f.style.zoom = 1; if ($('modal').classList.contains('gachafull')) { gxLayout(); requestAnimationFrame(gxLayout); setTimeout(gxLayout, 400); return; }
+  if ($('modal').classList.contains('campfull')) return;
   const go = () => { for (let k = 0; k < 4; k++) { const need = sh.scrollHeight, have = sh.clientHeight; if (need <= have + 2) break; f.style.zoom = Math.max(.55, (parseFloat(f.style.zoom) || 1) * have / need * .985); } };
   go(); requestAnimationFrame(go); setTimeout(go, 300);   // 圖片載入後高度會變，再算一次
 }
