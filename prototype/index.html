@@ -1404,17 +1404,17 @@ const CHARS = {
   miner:      { r: 'common', name: '礦工',       desc: '陷阱的量表 −4%。' },
   apprentice: { r: 'common', name: '見習法師',   desc: '每層開局看穿 1 格。' },
   thief:      { r: 'rare',   name: '盜賊',       desc: '每層開局看穿 1 格陷阱。' },
-  gambler:    { r: 'rare',   name: '賭徒',       desc: '每完成一個事件，這局寶物價值 +5%（最多 +40%）。' },
+  gambler:    { r: 'rare',   name: '賭徒',       desc: '每完成一個事件，這局寶物價值 +4%（最多 +30%）。' },
   hunter:     { r: 'rare',   name: '獵人',       desc: '打敵人的戰利品 +35%。' },
   ninja:      { r: 'epic',   name: '忍者',       desc: '每層第一次踩到陷阱不漲量表，也不會中斷連翻。' },
   paladin:    { r: 'epic',   name: '聖騎士',     desc: '最大血量 +4；王戰格擋的反擊 +2；打敵人的量表增加減半。' },
   alchemist:  { r: 'epic',   name: '鍊金術士',   desc: '每層起始量表 −3%。' },
   astrologer: { r: 'legend', name: '占星師',     desc: '每層開局看穿 3 格，下樓口一開始就看得到；線索格多看一圈。' },
-  dragoon:    { r: 'legend', name: '龍騎士',     desc: '戰意獲得 ×2；王的戰力 −5；打敵人的量表 −2%、戰利品 +20%。' },
+  dragoon:    { r: 'legend', name: '龍騎士',     desc: '戰意獲得 ×2；王的戰力 −5；打敵人的量表 −3%、戰利品 +35%。' },
   kitsune:    { r: 'mythic', name: '九尾狐巫女', desc: '①九尾替身：崩塌時擋下，每局 2 次。②狐火：每層開局看穿 3 格；寶物價值 +20%。' },
   witch:      { r: 'mythic', name: '時之魔女',   desc: '①時之倒轉：每局一次，崩塌時回到 3 步之前。②時之加護：每層起始量表 −3%；穿越時空的機率 ×3。' },
-  sakura:     { r: 'mythic', name: '櫻花劍姬',   desc: '①櫻花連舞：連翻加成 ×2。②櫻花護身：每層第一次被攻擊不受傷；寶物價值 +10%；打敵人的戰利品 +20%。' },
-  bunny:      { r: 'mythic', name: '月兔荷官',   desc: '①莊家：賭局事件出現機率 ×1.5；賭局贏的錢 +20%、輸了只扣一半。②賭徒直覺：寶物價值 +30%；量表 60% 以上時再 +15%。' },
+  sakura:     { r: 'mythic', name: '櫻花劍姬',   desc: '①櫻花連舞：連翻加成 ×2。②櫻花護身：每層第一次被攻擊不受傷；寶物價值 +15%；打敵人的戰利品 +25%。' },
+  bunny:      { r: 'mythic', name: '月兔荷官',   desc: '①莊家：賭局事件出現機率 ×1.5；賭局贏的錢 +20%、輸了只扣一半。②賭徒直覺：寶物價值 +40%；量表 60% 以上時再 +15%。' },
   noel:       { r: 'mythic', name: '星夜聖誕姬', desc: '聖誕限定。①聖誕禮物：每層開局收到一份戰利品。②星之祝福：寶物價值 +15%；每層第一個陷阱的量表減半。', limited: 'xmas' },
 };
 const inPool = id => !CHARS[id].limited || XMAS;
@@ -1452,7 +1452,7 @@ const STAR_UP = {
   miner:      ['探礦找出 4 個寶物', '被動：陷阱量表 −6%'],
   apprentice: ['火花術量表 −9%', '被動：開局看穿 2 格'],
   thief:      ['順手牽羊 +35%', '被動：開局看穿 2 格陷阱'],
-  gambler:    ['孤注一擲擲出 3 以上就贏', '被動：每個事件寶物 +8%（最多 +60%）'],
+  gambler:    ['孤注一擲擲出 3 以上就贏', '被動：每個事件寶物 +6%（最多 +45%）'],
   hunter:     ['鷹眼也看穿所有陷阱', '被動：敵人戰利品 +50%'],
   ninja:      ['煙遁：接下來 2 翻都不會崩塌', '被動：每層前 2 個陷阱都不漲量表'],
   paladin:    ['聖光回滿血，最大血量再 +1', '被動：最大血量 +6'],
@@ -1700,7 +1700,7 @@ function rollRarity(m, noLegend) {
   return rar;
 }
 function baseGain(type, t) {
-  if (type === 'enemy' || type === 'gate') return has('warGod') ? -3 : (isChar('dragoon') ? -2 : 0) + Math.round(((t && t.foe ? FOES[t.foe].gain + (t.elite ? 2 : 0) : GAIN[type]) + (has('bloodPact') && !fz('berserker') ? 3 : 0)) * (modv('enemyGainHalf') ? .5 : 1) * (isChar('paladin') ? .5 : 1));
+  if (type === 'enemy' || type === 'gate') return has('warGod') ? -3 : (isChar('dragoon') ? -3 : 0) + Math.round(((t && t.foe ? FOES[t.foe].gain + (t.elite ? 2 : 0) : GAIN[type]) + (has('bloodPact') && !fz('berserker') ? 3 : 0)) * (modv('enemyGainHalf') ? .5 : 1) * (isChar('paladin') ? .5 : 1));
   if (type === 'event') return has('gamblerKing') ? 8 : GAIN.event;
   if (type === 'trap') return Math.max(0, Math.round((fz('demolition') ? .5 : 1) * (isChar('noel') && !F.noelTrap ? .5 : 1) * (GAIN.trap - gfx('trapCut') - (isChar('miner') ? (s3('miner') ? 6 : 4) : 0)) * modv('trapMult', 1) * zfx('trapMult', 1) * wv('trapMult', 1)));
   return GAIN[type] || 0;
@@ -1763,7 +1763,7 @@ function reduceMeter(amt, min) {                                  // 逆轉沙�
 }
 const floorMult = () => 1 + FLOOR_MULT * (R.floor - 1);
 function treasureValue(rar, before) {
-  let v = RARITY_VALUE[rar] * floorMult() * (1 + ((before || 0) >= 60 ? gfx('greedHigh') : 0)) * (1 + .1 * has('coin') + .15 * fz('goldBell')) * (fz('abyssGreed') ? 1.25 : 1) * (1 + R.eventBonus) * (1 + zfx('treasure')) * (F && F.timeWarp === 'past' ? 2 : 1) * (1 + gfx('treasure') + modv('treasure') + wv('treasure') + outfitFx('treasure') + facLv('market') * .02 + (isChar('kitsune') ? .2 : 0) + (isChar('noel') ? (s3('noel') ? .2 : .15) : 0) + (isChar('sakura') ? .1 : 0) + (myStar() >= 5 ? .1 : 0) + (s3('ronin') ? .05 : 0) + (isChar('kitsune') && s3('kitsune') ? .1 : 0) + (isChar('bunny') ? .3 + ((before || 0) >= 60 ? .15 : 0) : 0) + bondTreasure(R.char)) * modv('treasureMult', 1);
+  let v = RARITY_VALUE[rar] * floorMult() * (1 + ((before || 0) >= 60 ? gfx('greedHigh') : 0)) * (1 + .1 * has('coin') + .15 * fz('goldBell')) * (fz('abyssGreed') ? 1.25 : 1) * (1 + R.eventBonus) * (1 + zfx('treasure')) * (F && F.timeWarp === 'past' ? 2 : 1) * (1 + gfx('treasure') + modv('treasure') + wv('treasure') + outfitFx('treasure') + facLv('market') * .02 + (isChar('kitsune') ? .2 : 0) + (isChar('noel') ? (s3('noel') ? .2 : .15) : 0) + (isChar('sakura') ? .15 : 0) + (myStar() >= 5 ? .1 : 0) + (s3('ronin') ? .05 : 0) + (isChar('kitsune') && s3('kitsune') ? .1 : 0) + (isChar('bunny') ? .4 + ((before || 0) >= 60 ? .15 : 0) : 0) + bondTreasure(R.char)) * modv('treasureMult', 1);
   if (has('blade')) v *= 2;
   if (has('greedHeart')) v *= Math.max(.2, before / 50);
   if (before >= greedLine() && (!has('calmHeart') || fz('stillMirror'))) v *= 2;
@@ -3479,7 +3479,7 @@ async function runEvent() {
   try { if (EXTRA_EVENTS[kind]) { await EXTRA_EVENTS[kind](m); } }
   finally { EV_NOW = null; $('modal').classList.remove('casino', 'vn'); }
   stat('events', 1);
-  if (R.char === 'gambler') R.eventBonus = Math.min((R.eventBonus || 0) + (s3('gambler') ? .08 : .05), (s3('gambler') ? .6 : .4) + (has('gamblerKing') ? 99 : 0)), R.eventBonus = Math.round(R.eventBonus * 100) / 100;
+  if (R.char === 'gambler') R.eventBonus = Math.min((R.eventBonus || 0) + (s3('gambler') ? .06 : .04), (s3('gambler') ? .45 : .3) + (has('gamblerKing') ? 99 : 0)), R.eventBonus = Math.round(R.eventBonus * 100) / 100;
   if (has('gamblerKing')) {
     R.eventBonus = Math.round((R.eventBonus + .1) * 10) / 10;
     toast(`🃏 賭徒之王：寶物價值 +${Math.round(R.eventBonus * 100)}%`);
@@ -4045,7 +4045,7 @@ async function fightFoe(t, before) {
   if (t.foe === 'mimic') rar = 'epic';
   if (elite) rar = RAR_UP[rar];
   if (d.rarUp) rar = RAR_UP[rar];
-  let mult = (1 + .15 * has('knife') + .25 * fz('knightSet') + gfx('enemyLoot') + (isChar('hunter') ? (s3('hunter') ? .5 : .35) : 0) + (isChar('sakura') ? .2 : 0) + (isChar('dragoon') ? .2 : 0)) * (has('bloodPact') ? 2 : 1) * tileMult * modv('enemyLootMult', 1) * (d.lootMult || 1);
+  let mult = (1 + .15 * has('knife') + .25 * fz('knightSet') + gfx('enemyLoot') + (isChar('hunter') ? (s3('hunter') ? .5 : .35) : 0) + (isChar('sakura') ? .25 : 0) + (isChar('dragoon') ? .35 : 0)) * (has('bloodPact') ? 2 : 1) * tileMult * modv('enemyLootMult', 1) * (d.lootMult || 1);
   if (t.foe === 'mimic') mult *= 1.5;
   if (t.revived) mult *= 2;
   const v = Math.round(treasureValue(rar, before) * mult);
