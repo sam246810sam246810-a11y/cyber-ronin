@@ -1320,9 +1320,9 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 @keyframes bigPulse { 50% { transform: scale(1.06); } }
 .summary .big.done { animation: bigLand .4s cubic-bezier(.2, 1.8, .4, 1); }
 @keyframes bigLand { from { transform: scale(1.35); } to { transform: scale(1); } }
-.rs-record { position: relative; width: min(78vw, 320px); margin: -6px auto -4px; animation: recIn .6s cubic-bezier(.2, 1.6, .4, 1) both; }
+.rs-record { position: relative; width: min(52vw, 210px); margin: -10px auto -8px; animation: recIn .6s cubic-bezier(.2, 1.6, .4, 1) both; }
 .rs-record img { width: 100%; display: block; }
-.rs-record b { position: absolute; left: 0; right: 0; top: 52%; transform: translateY(-50%); text-align: center; font-size: 22px; color: #ffe8a0; letter-spacing: 4px; text-shadow: 0 2px 0 #3a0a4a, 0 0 8px #b04cff; }
+.rs-record b { position: absolute; left: 0; right: 0; top: 52%; transform: translateY(-50%); text-align: center; font-size: 16px; color: #ffe8a0; letter-spacing: 4px; text-shadow: 0 2px 0 #3a0a4a, 0 0 8px #b04cff; }
 @keyframes recIn { from { transform: scale(.3) translateY(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
 .rs-firework { position: fixed; z-index: 9050; pointer-events: none; mix-blend-mode: screen; transform: translate(-50%, -50%) scale(.1); animation: fwBurst 1.3s ease-out forwards; }
 @keyframes fwBurst { 0% { transform: translate(-50%, -50%) scale(.1); opacity: 1; } 60% { opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.1); opacity: 0; } }
@@ -1347,6 +1347,52 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 #modal[data-room]:not([data-room=""]):not([data-room="win"]):not([data-room="lose"]) .sheet .hub-top { padding-left: 9%; padding-right: 11%; }
 .sheet .hub-top .chip { flex-shrink: 0; gap: 4px; padding: 2px 10px 2px 4px; background: rgba(26, 11, 46, .78); border: 2px solid #c99a3a; border-radius: 999px; box-shadow: inset 0 1px 0 rgba(255, 230, 160, .25); color: #ffe9b0; font-size: 16px; line-height: 1; }
 .sheet .hub-top .chip img { width: 24px; height: 24px; }
+
+/* ===== S2 全螢幕抽獎頁 ===== */
+#modal.gachafull { padding: 0; }
+#modal.gachafull .sheet { position: fixed !important; inset: 0 !important; width: 100% !important; max-width: none !important; height: 100% !important; max-height: none !important; padding: 0 !important; margin: 0 !important; border: 0 !important; border-image: none !important; border-radius: 0 !important; background: #12081f !important; box-shadow: none !important; overflow: hidden !important; display: block !important; }
+#modal.gachafull .sheet::before, #modal.gachafull .sheet::after { display: none; }
+#modal.gachafull .sheet > .fit { height: 100%; }
+#modal.gachafull .camp { height: 100%; }
+.gx { position: relative; width: 100%; height: 100%; max-width: 520px; margin: 0 auto; overflow: hidden; }
+.gx .showcase { position: absolute; inset: 0; height: auto; border: 0; border-radius: 0; box-shadow: none; background: none; margin: 0; }
+.gx .sc-slide { position: absolute; inset: 0; background: var(--scbg, #12081f); display: block; }
+.gx .sc-slide .sc-art, .gx .sc-slide .sc-art.sc-live { position: absolute; left: 0; top: auto; bottom: 268px; width: 100%; height: min(100vw, 520px, calc(100% - 290px - env(safe-area-inset-top, 0px))); object-fit: contain; background: none !important; transform: none !important; align-self: auto; }
+.gx .sc-slide::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 62%; background: linear-gradient(transparent, rgba(10, 4, 20, .55) 35%, rgba(10, 4, 20, .92) 70%); pointer-events: none; }
+.gx .sc-slide .sc-info { position: absolute; z-index: 3; left: 0; right: 0; bottom: 206px !important; top: auto; display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: 0; box-shadow: none; padding: 0 16px; text-align: center; max-width: none; }
+.gx .sc-info b { order: 2; font-size: 34px; line-height: 1.1; letter-spacing: 4px; background: linear-gradient(#fff6d0, #ffd66b 45%, #c98a1e); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #3a1800) drop-shadow(0 0 8px rgba(255, 190, 80, .45)); }
+.gx .sc-info .sc-tag { order: 1; font-size: 12px; }
+.gx .sc-info small { order: 3; font-size: 12px; color: #e8dcff; text-shadow: 0 1px 2px #000; }
+.gx .sc-dots { position: absolute; z-index: 4; right: 8px; top: 34%; left: auto; bottom: auto; transform: none; display: flex; flex-direction: column; gap: 8px; }
+.gx .sc-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, .35); }
+.gx .sc-dots i.on { background: #ffd66b; box-shadow: 0 0 6px #ffd66b; }
+.gx-round { position: relative; width: 52px; height: 52px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.gx-round img { width: 100%; height: 100%; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .6)); }
+.gx-round small { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 1px; white-space: nowrap; font-size: 11px; color: #ffe9b0; text-shadow: 0 1px 2px #000; }
+.gx-back { position: absolute; z-index: 5; left: 10px; top: calc(env(safe-area-inset-top, 0px) + 10px); width: 44px; height: 44px; }
+.gx-cur { position: absolute; z-index: 5; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 16px); }
+.gx-cur .chip { gap: 4px; padding: 3px 12px 3px 4px; background: rgba(16, 6, 30, .72); border: 2px solid #c99a3a; border-radius: 999px; color: #ffe9b0; font-size: 16px; }
+.gx-cur .chip img { width: 24px; height: 24px; }
+.gx-panel { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; padding: 0 16px calc(env(safe-area-inset-bottom, 0px) + 22px); display: flex; flex-direction: column; gap: 10px; }
+.gx-pity { text-align: center; font-size: 12px; color: #e8dcff; }
+.gx-pity b { font-weight: normal; } .gx-pity b.lg { color: #ffd66b; } .gx-pity b.my { color: #ff9ae0; }
+.gx-bar { height: 6px; margin: 5px auto 0; width: 82%; border-radius: 3px; background: rgba(255, 255, 255, .14); box-shadow: inset 0 0 0 1px rgba(255, 214, 107, .35); overflow: hidden; }
+.gx-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ff7ad0, #ffd66b); box-shadow: 0 0 6px #ff9ae0; }
+.gx-pulls { display: grid; grid-template-columns: 1fr 1.45fr; gap: 10px; align-items: center; }
+.gx-pull { height: 56px; border: 0; padding: 0 0 2px; background: center / 100% 100% no-repeat; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 20px; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .55); cursor: pointer; }
+.gx-pull .ic { width: 26px; height: 26px; }
+.gx-pull.one { background-image: url("ui/gx-btn-crystal.webp"); }
+.gx-pull.ten { height: 64px; font-size: 24px; background-image: url("ui/gx-btn-gold.webp"); color: #4a2600; text-shadow: 0 1px 0 #fff2b8; animation: gxGlow 2.2s ease-in-out infinite; }
+@keyframes gxGlow { 50% { filter: brightness(1.15) drop-shadow(0 0 10px #ffcf5a); } }
+.gx-pull:disabled { filter: grayscale(.85) brightness(.6); animation: none; }
+.gx-icons { display: flex; justify-content: center; gap: 30px; padding-bottom: 12px; }
+/* 抽獎頁以外的室內畫面：提示往下移，不蓋住標題木牌 */
+body:has(#modal.intown:not([hidden]):not(.gachafull)) .toast { top: calc(env(safe-area-inset-top, 0px) + 84px); }
+body:has(#modal.gachafull:not([hidden])) .toast { top: calc(env(safe-area-inset-top, 0px) + 66px); }
+
+.gx-round:focus, .gx-pull:focus { outline: none; }
+.gx-round:focus-visible, .gx-pull:focus-visible { outline: 2px solid #ffd66b; outline-offset: 2px; border-radius: 999px; }
+.gx .sc-slide .sc-art { -webkit-mask-image: linear-gradient(transparent, #000 7%, #000 82%, transparent), linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(transparent, #000 7%, #000 82%, transparent), linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-composite: intersect; }
 </style>
 
 <div id="app">
@@ -2914,7 +2960,7 @@ function fitSheet() {
   const sh = $('sheet'), box = sh.querySelector(':scope > .ev-box');
   if (box) return fitBox(box, box.querySelector(':scope > .fit'));
   const f = sh.firstElementChild; if (!f || !f.classList.contains('fit')) return;
-  f.style.zoom = 1; if ($('modal').classList.contains('campfull')) return;
+  f.style.zoom = 1; if ($('modal').classList.contains('campfull') || $('modal').classList.contains('gachafull')) return;
   const go = () => { for (let k = 0; k < 4; k++) { const need = sh.scrollHeight, have = sh.clientHeight; if (need <= have + 2) break; f.style.zoom = Math.max(.55, (parseFloat(f.style.zoom) || 1) * have / need * .985); } };
   go(); requestAnimationFrame(go); setTimeout(go, 300);   // 圖片載入後高度會變，再算一次
 }
@@ -4518,6 +4564,7 @@ async function resultFx(total, record, coins = true) {
     const rib = document.createElement('div'); rib.className = 'rs-record';
     rib.innerHTML = '<img src="fx/rs-ribbon.webp" alt=""><b>新紀錄</b>';
     big.parentNode.insertBefore(rib, big);
+    fitSheet(); rib.querySelector('img').addEventListener('load', fitSheet);   // 緞帶插進來後重新縮放，整頁不用往下滑
     sfx.fanfare(); buzz([30, 40, 30, 40, 80]);
     for (let i = 0; i < 5; i++) setTimeout(() => {
       const f = document.createElement('img'); f.className = 'rs-firework'; f.src = 'fx/rs-firework.webp'; f.alt = '';
@@ -5400,7 +5447,7 @@ function showcaseHtml(k) {
     const live = chars ? LIVE[id] : LIVE_FIT[id], liveBg = chars ? LIVE_BG[id] : LIVE_FIT_BG[id];
     const art = live ? `<video class="sc-art sc-live" src="${live}" style="background:linear-gradient(${liveBg || '#0b1636,#0b1636'})" muted loop playsinline autoplay preload="auto"></video>` : chars ? `<img class="sc-art" src="ui/splash-${id}.webp" alt="">` : `<img class="sc-art sprite" src="${animUrl('fit-' + id)}" alt="">`;
     const r = chars ? CHARS[id].r : OUTFITS[id].r;
-    return `<div class="sc-slide ${i ? '' : 'on'}">${art}<div class="sc-info"><span class="sc-tag ${RAR_CLASS[r]}">${RARITY_NAME[r]}</span><b>${chars ? CHARS[id].name : OUTFITS[id].name}</b><small>${(chars ? CHARS[id] : OUTFITS[id]).limited ? '🎄 聖誕限定｜' : ''}${chars ? '專屬技能：' + SKILLS[id].name : CHARS[fitOwner(id)].name + '的服裝'}</small></div></div>`;
+    return `<div class="sc-slide ${i ? '' : 'on'}" style="--scbg:linear-gradient(${liveBg || '#1a0b2e,#1a0b2e'})">${art}<div class="sc-info"><span class="sc-tag ${RAR_CLASS[r]}">${RARITY_NAME[r]}</span><b>${chars ? CHARS[id].name : OUTFITS[id].name}</b><small>${(chars ? CHARS[id] : OUTFITS[id]).limited ? '🎄 聖誕限定｜' : ''}${chars ? '專屬技能：' + SKILLS[id].name : CHARS[fitOwner(id)].name + '的服裝'}</small></div></div>`;
   }).join('')}<div class="sc-dots">${ids.map((_, i) => `<i class="${i ? '' : 'on'}" data-sc="${i}"></i>`).join('')}</div></div>`;
 }
 function showcaseGo(n) {
@@ -5413,18 +5460,26 @@ function showcaseGo(n) {
 let showcaseTouched = 0;
 setInterval(() => { if (!document.hidden && Date.now() - showcaseTouched > 6000) showcaseGo(); }, 3500);
 document.addEventListener('click', e => { const d = e.target.closest('[data-sc]'); if (d) { showcaseTouched = Date.now(); showcaseGo(+d.dataset.sc); } });
+// S2：抽獎頁改成全螢幕主視覺——立繪鋪在上方，名字、保底、抽卡鈕浮在下方
+function pityHtml(k) {
+  const P = POOLS[k].pity, st = poolState(k).since, left = r => P[r] - (st[r] || 0);
+  const pct = Math.min(100, Math.round((st.mythic || 0) / P.mythic * 100));
+  return `<div class="gx-pity"><span>再 <b class="lg">${left('legend')}</b> 抽必出傳說｜再 <b class="my">${left('mythic')}</b> 抽必出神話</span><div class="gx-bar"><i style="width:${pct}%"></i></div></div>`;
+}
 function poolHtml(k) {
   const G = gachaState(), chars = k === 'chars';
-  const stage = showcaseHtml(k);
   const cur = G[POOL_CUR[k]], cic = sprUrl(POOL_ICON[k]);
-  return `<div class="hub-top"><h2>${POOLS[k].name}</h2>${chars ? gemChip() : fitChip()}</div>${stage}
-    <p class="hint">${pityLine(k)}</p>
-    <div class="gacha-btns">
-      <button class="choice primary" data-v="pull:${k}:1" ${cur < 1 ? 'disabled' : ''}>抽 1 次<br><small><img class="ic" src="${cic}" alt="">×1</small></button>
-      <button class="choice primary" data-v="pull:${k}:10" ${cur < 10 ? 'disabled' : ''}>抽 10 次<br><small><img class="ic" src="${cic}" alt="">×10</small></button>
-    </div>
-    <div class="gacha-foot">${chars ? '<button class="choice" data-v="demo:p3" style="grid-column:1 / -1">🎬 神話演出示範（每按一次換一位）</button>' : ''}<button class="choice" data-v="view:rates:${k}">機率</button>${chars ? '<button class="choice" data-v="view:chars">角色一覽</button><button class="choice" data-v="view:dust" style="grid-column:1 / -1"><img class="ic" src="' + sprUrl('ui-starup') + '" alt="">星輝商店（' + (meta.dust || 0) + '）</button>' : '<button class="choice" data-v="view:wardrobe">衣櫃</button>'}</div>
-    <button class="choice back" data-v="view:hub">◀ 返回</button>`;
+  const icon = (v, img, label) => `<button class="gx-round" data-v="${v}" aria-label="${label}"><img src="ui/gx-ic-${img}.webp" alt=""><small>${label}</small></button>`;
+  return `<div class="gx gx-${k}">${showcaseHtml(k)}
+    <button class="gx-round gx-back" data-v="view:hub" aria-label="返回"><img src="ui/gx-ic-back.webp" alt=""></button>
+    <div class="gx-cur">${chars ? gemChip() : fitChip()}</div>
+    <div class="gx-panel">${pityHtml(k)}
+      <div class="gx-pulls">
+        <button class="gx-pull one" data-v="pull:${k}:1" ${cur < 1 ? 'disabled' : ''}><img class="ic" src="${cic}" alt="">×1</button>
+        <button class="gx-pull ten" data-v="pull:${k}:10" ${cur < 10 ? 'disabled' : ''}><img class="ic" src="${cic}" alt="">×10</button>
+      </div>
+      <div class="gx-icons">${icon('view:rates:' + k, 'info', '機率')}${chars ? icon('view:chars', 'roster', '角色') + icon('view:dust', 'shop', `星輝 ${meta.dust || 0}`) : icon('view:wardrobe', 'hanger', '衣櫃')}</div>
+    </div></div>`;
 }
 function ratesHtml(k) {
   const src = k === 'chars' ? CHARS : OUTFITS;
@@ -5568,6 +5623,7 @@ async function revealCinematic(p) {
 async function pullPool(k, n) {
   const G = gachaState(), c = POOL_CUR[k]; if (G[c] < n) return;
   G[c] -= n;
+  $('modal').classList.remove('gachafull'); $('modal').classList.add('intown'); $('modal').dataset.room = k === 'chars' ? 'temple' : 'boutique';   // 抽卡演出和結果：一般的框，背景留在神殿／服裝店
   const prizes = Array.from({ length: n }, () => poolRoll(k));
   const best = [...RAR_ORDER].reverse().find(r => prizes.some(p => p.rar === r));
   // 召喚動畫：光柱的顏色就是這次最高的稀有度
@@ -5712,6 +5768,7 @@ async function camp() {
       : view === 'info' ? (arg[0] === 'gear' ? gearInfoHtml(arg[1]) : arg[0] === 'ach' ? achInfoHtml(arg[1]) : arg[0] === 'char' ? charInfoHtml(arg[1], arg[2]) : infoHtml(...arg)) : hubHtml();
     $('modal').dataset.room = ROOM[view] || '';   // A3：每棟建築自己的室內場景
     $('modal').classList.toggle('campfull', view === 'hub');
+    $('modal').classList.toggle('gachafull', view === 'summon' || view === 'boutique');
     $('modal').classList.toggle('intown', view !== 'hub');
     const shown = modal(`<div class="camp camp-${view}">${html}</div>`);
     if (view === 'hub') { initTownScroll(); townTips(); }
