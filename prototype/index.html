@@ -1330,6 +1330,18 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 #toast.compact { display: flex; align-items: center; justify-content: center; gap: 6px; }
 #toast.compact .ic { width: 30px; height: 30px; }
 #toast .tnum { font-size: 24px; font-weight: normal; color: #ffd66b; text-shadow: 0 2px 0 #3a1800; letter-spacing: 1px; }
+
+/* W1 命運輪盤：舞台背景、兔耳指針、8 格不等寬 */
+#modal.casino.wheelstage .ev-box.felt { background: #1a0610 url("ui/wheel-stage.webp") center 30% / cover no-repeat; }
+.wheel-wrap.big { width: 236px; height: 236px; margin: 30px auto 10px; }
+.wheel-wrap.big .wheel { width: 236px; height: 236px; transition: none; }
+.wheel-wrap.big::after { left: -22px; top: -22px; width: 280px; height: 280px; background-size: 280px 280px; }
+.wheel-wrap.big .pointer { top: -46px; width: 60px; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .6)); }
+.wheel-wrap.big .seg { width: 44px; margin: -22px 0 0 -22px; }
+.wheel-wrap.big .seg img { width: 28px; height: 28px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); }
+.wheel-wrap.big .seg small { font-size: 10px; }
+.wheel-wrap.big .seg.jackpot img { width: 22px; height: 22px; filter: drop-shadow(0 0 6px #fff3a0); }
+.wheel-wrap.big .seg.jackpot small { color: #3a2400; text-shadow: 0 0 3px #fff3a0; font-weight: bold; }
 </style>
 
 <div id="app">
@@ -1783,7 +1795,7 @@ async function rollGem(type) {
   rollSnow(type); rollEgg(type);
   if (!['treasure', 'enemy', 'event', 'gate', 'sealed', 'coffin', 'iceChest', 'crystal'].includes(type)) return;
   if (rnd() >= gemChance(R.floor) * (type === 'gate' || type === 'sealed' ? 3 : 1)) return;
-  gachaState().tickets++; R.gems = (R.gems || 0) + 1; store.set('fd.meta', meta);
+  addGems(1); R.gems = (R.gems || 0) + 1; store.set('fd.meta', meta);
   sfx.epic(); buzz([30, 30, 60]);
   await showReveal('💜', '扭蛋幣 +1', '已經存進口袋，崩塌也不會掉', 'epic', 900);
 }
@@ -3006,7 +3018,7 @@ const DEALER_HI = { bet: '骰子會說話喔～押大還是押小？', highLow: 
 let EV_NOW = null;
 function evWrap(inner) {
   const m = $('modal'), k = EV_NOW, cas = !!k && CASINO.has(k), vn = !!k && !cas && EV_SCENES.has(k);
-  m.classList.toggle('casino', cas); m.classList.toggle('vn', vn);
+  m.classList.toggle('casino', cas); m.classList.toggle('vn', vn); m.classList.toggle('wheelstage', k === 'wheel');
   if (vn) m.style.setProperty('--evbg', `url(ui/evbg-${k}.webp)`); else m.style.removeProperty('--evbg');
   if (cas) return `<div class="dealer"><span class="dl-frame"><img id="dealerImg" src="ui/bustx-bunny.webp" alt="荷官"></span><span class="dl-say" id="dealerSay">${DEALER_HI[k] || '歡迎光臨～'}</span></div><div class="ev-box felt">${inner}</div>`;
   if (vn) return `<img class="vn-hero" src="${animUrl(runSpr())}" alt=""><div class="ev-box vn-box">${inner}</div>`;
@@ -3038,30 +3050,59 @@ const closeScene = () => { $('modal').hidden = true; };
 const lockScene = () => $('sheet').querySelectorAll('button').forEach(b => b.disabled = true);
 
 // 🎡 命運輪盤：轉盤真的會轉，停在哪格就是哪格
+// 🎡 命運輪盤（W1）：8 格不等寬，寬度就是機率；金色大獎格最窄，旁邊兩格常常「差一點」；轉完可以花量表 +5% 再轉
 const WHEEL = [
-  { img: 'ui-coin',         label: '+50%', color: '#c9902a', act: async () => { const g = Math.round(F.loot * .5); F.loot += g; sfx.epic(); return ['大獎！', `戰利品 +${g}`, 'epic']; } },
-  { img: 'ui-heart',        label: '+4',   color: '#a8324a', act: async () => { const h = Math.min(4, R.maxHp - R.hp); R.hp += h; sfx.rare(); return ['回復', `+${h} 血`, 'rare']; } },
-  { img: 'ev-relic',        label: '道具', color: '#2f5fa8', act: async () => { const it = randomItem(); await gainItem(it); return ['道具', ITEMS[it].name, ITEMS[it].rarity]; } },
-  { img: 'item-stabilizer', label: '−15%', color: '#2f8a4a', act: async () => { reduceMeter(15, floorStart(R.floor)); sfx.rare(); return ['平靜', '量表 −15%', 'rare']; } },
-  { img: 'trap',            label: '+20%', color: '#5a2a7a', act: async () => { F.meter += 20; sfx.bad(); buzz(80); return ['震動', '量表 +20%', 'bad']; } },
-  { img: 'chain',           label: '−30%', color: '#3a3a44', act: async () => { const l = Math.round(F.loot * .3); F.loot -= l; sfx.bad(); return ['破財', `戰利品 −${l}`, 'bad']; } },
+  { id: 'jackpot', w: 4,  img: 'item-myth-crown', label: '大獎', color: '#e8b830', act: async () => { const g = Math.round(F.loot); F.loot += g; const G = gachaState(); G.fits += 2; G.tickets += 1; R.gems = (R.gems || 0) + 1; store.set('fd.meta', meta); sfx.fanfare(); buzz([60, 40, 60, 40, 200]); return ['大獎！', `戰利品 ×2（+${g}）｜服裝幣 +2｜扭蛋幣 +1`, 'legend']; } },
+  { id: 'coin',    w: 18, img: 'ui-coin',         label: '+40%', color: '#8a2030', act: async () => { const g = Math.round(F.loot * .4); F.loot += g; sfx.rare(); return ['金幣雨', `戰利品 +${g}`, 'rare']; } },
+  { id: 'item',    w: 16, img: 'ev-relic',        label: '道具', color: '#2a4f9a', act: async () => { const it = randomItem(); await gainItem(it); return ['道具', ITEMS[it].name, ITEMS[it].rarity]; } },
+  { id: 'calm',    w: 16, img: 'item-stabilizer', label: '−20%', color: '#1f7a4a', act: async () => { reduceMeter(20, floorStart(R.floor)); sfx.rare(); return ['平靜', '量表 −20%', 'rare']; } },
+  { id: 'gem',     w: 10, img: 'ui-gem',          label: '+1',   color: '#5a2a8a', act: async () => { addGems(1); R.gems = (R.gems || 0) + 1; store.set('fd.meta', meta); sfx.epic(); return ['扭蛋幣', '扭蛋幣 +1', 'epic']; } },
+  { id: 'heal',    w: 16, img: 'ui-heart',        label: '回滿', color: '#a8325a', act: async () => { const h = R.maxHp - R.hp; R.hp = R.maxHp; sfx.heal(); return ['回復', `+${h} 血`, 'rare']; } },
+  { id: 'relic',   w: 8,  img: 'ui-relic',        label: '遺物', color: '#1f6a7a', act: async () => { const id = randomRelic('rare') || randomRelic('epic'); if (!id) { const g = Math.round(F.loot * .4); F.loot += g; return ['金幣雨', `戰利品 +${g}`, 'rare']; } sfx.epic(); await grantRelic(id); return ['遺物', RELICS[id].name, 'epic']; } },
+  { id: 'skull',   w: 12, img: 'sym-skull',       label: '+15%', color: '#24202c', act: async () => { F.meter += 15; sfx.bad(); buzz(80); return ['骷髏', '量表 +15%', 'bad']; } },
 ];
+const WHEEL_SPIN_COST = 5;
+let wheelRot = 0;
+function wheelPick() {
+  let r = rnd() * 100, i = 0;
+  for (; i < WHEEL.length - 1; i++) { if (r < WHEEL[i].w) break; r -= WHEEL[i].w; }
+  return i;
+}
 async function wheelGame() {
-  const grad = WHEEL.map((s, i) => `${s.color} ${i * 60}deg ${i * 60 + 60}deg`).join(',');
-  scene(`<h2>🎡 命運輪盤</h2><div class="wheel-wrap"><img class="pointer" src="ui/wheel-pointer.webp" alt="">
-    <div class="wheel" id="wheel" style="background: conic-gradient(${grad})">${WHEEL.map((s, i) =>
-      `<div class="seg" style="transform: rotate(${i * 60 + 30}deg) translateY(-62px)"><img src="${sprUrl(s.img)}" alt=""><small>${s.label}</small></div>`).join('')}<div class="hub-cap"></div></div></div>
-    <button class="choice primary" data-v="spin">轉！</button><button class="choice" data-v="n">離開</button>`);
-  if (await waitTap() !== 'spin') return closeScene();
-  lockScene();
-  const r = Math.floor(rnd() * 6), wheel = $('wheel');
-  wheel.style.transform = `rotate(${360 * 6 + 360 - (r * 60 + 30) + (rnd() * 30 - 15)}deg)`;
-  for (let t = 0, d = 50; t < 3300; t += d, d *= 1.09) setTimeout(() => tone(700, .03, 'square', .04), t);   // 越轉越慢的喀喀聲
-  await sleep(3500);
-  buzz([40, 40, 120]);
-  const [label, sub, cls] = await WHEEL[r].act();
-  closeScene();
-  await showReveal('🎡', label, sub, cls, 1000);
+  const starts = []; let acc = 0;
+  for (const s of WHEEL) { starts.push(acc); acc += s.w * 3.6; }
+  const grad = WHEEL.map((s, i) => `${s.color} ${starts[i]}deg ${starts[i] + s.w * 3.6}deg`).join(',');
+  const segs = WHEEL.map((s, i) => { const mid = starts[i] + s.w * 1.8; return `<div class="seg ${s.id}" style="transform: rotate(${mid}deg) translateY(-${s.id === 'jackpot' ? 92 : 80}px)"><img src="${sprUrl(s.img)}" alt=""><small>${s.label}</small></div>`; }).join('');
+  let first = true;
+  for (;;) {
+    const cost = first ? 0 : WHEEL_SPIN_COST, canSpin = F.meter + cost < 100;
+    scene(`<h2>🎡 命運輪盤</h2><div class="wheel-wrap big"><img class="pointer" src="ui/wheel-pointer-bunny.webp" alt="">
+      <div class="wheel" id="wheel" style="background: conic-gradient(${grad}); transform: rotate(${wheelRot}deg)">${segs}<div class="hub-cap"></div></div></div>
+      <button class="choice primary" data-v="spin" ${canSpin ? '' : 'disabled'}>${first ? '轉！' : `再轉一次｜量表 +${cost}%`}</button><button class="choice" data-v="n">${first ? '離開' : '收手'}</button>`);
+    if (await waitTap() !== 'spin') return closeScene();
+    lockScene();
+    if (cost) { F.meter += cost; render(); }
+    const r = wheelPick(), s = WHEEL[r], wheel = $('wheel');
+    // 落點：旁邊是大獎的格子，六成機率停在靠大獎那一側的邊緣（差一點！）
+    const j = WHEEL.findIndex(x => x.id === 'jackpot'), n = WHEEL.length;
+    let f = .15 + rnd() * .7;
+    if (r === (j + 1) % n && rnd() < .6) f = .02 + rnd() * .08;
+    if (r === (j - 1 + n) % n && rnd() < .6) f = .9 + rnd() * .08;
+    const p = starts[r] + s.w * 3.6 * f;
+    wheelRot = wheelRot - (wheelRot % 360) + 360 * 6 + (360 - p);
+    void wheel.offsetWidth;
+    wheel.style.transition = 'transform 4.2s cubic-bezier(.1, .55, .1, 1)';
+    wheel.style.transform = `rotate(${wheelRot}deg)`;
+    for (let t = 0, d = 45; t < 4100; t += d, d *= 1.075) setTimeout(() => playSample('click', 1.4, .35) || tone(700, .03, 'square', .04), t);   // 越轉越慢的喀喀聲
+    await sleep(4400);
+    buzz([40, 40, 120]);
+    const [label, sub, cls] = await s.act();
+    closeScene();
+    await showReveal('🎡', label, sub, cls, s.id === 'jackpot' ? 1800 : 1000);
+    render();
+    first = false;
+    if (F.meter >= 100) return;
+  }
 }
 
 // 🎰 吃角子老虎：押這層的戰利品拉桿，三個轉輪一個一個停（可以自己按停）；777 是大獎，還有扭蛋幣
@@ -3121,7 +3162,7 @@ async function slotGame() {
     F.loot += win; net += win;
     const lines = [];
     if (win) lines.push(`拿回 ${win}`);
-    if (P.gems) { gachaState().tickets += P.gems; gems += P.gems; R.gems = (R.gems || 0) + P.gems; store.set('fd.meta', meta); lines.push(`扭蛋幣 +${P.gems}`); }
+    if (P.gems) { addGems(P.gems); gems += P.gems; R.gems = (R.gems || 0) + P.gems; store.set('fd.meta', meta); lines.push(`扭蛋幣 +${P.gems}`); }
     if (P.calm) { reduceMeter(P.calm, 0); lines.push(`量表 −${P.calm}%`); }
     if (P.heal) { R.hp = R.maxHp; lines.push('血量回滿'); }
     if (P.meter) { F.meter += P.meter; lines.push(`量表 +${P.meter}%`); }
@@ -3592,7 +3633,7 @@ async function stockingGame(m) {
   if (pick.k === 'loot') { F.loot += big; sfx.epic(); return showReveal('🎁', `聖誕禮物 +${big}`, '', 'epic', 1000); }
   if (pick.k === 'snow') { meta.snow = (meta.snow || 0) + 5; R.snow = (R.snow || 0) + 5; sfx.rare(); return showReveal('❄️', '雪花結晶 +5', '已經入帳', 'rare', 900); }
   if (pick.k === 'item') { sfx.rare(); await showReveal('🎁', ITEMS[item].name, '聖誕禮物', 'rare', 800); return gainItem(item); }
-  if (pick.k === 'gem') { gachaState().tickets++; R.gems = (R.gems || 0) + 1; sfx.legend(); return showReveal('💜', '扭蛋幣 +1', '聖誕奇蹟！', 'legend', 1100); }
+  if (pick.k === 'gem') { addGems(1); R.gems = (R.gems || 0) + 1; sfx.legend(); return showReveal('💜', '扭蛋幣 +1', '聖誕奇蹟！', 'legend', 1100); }
   if (pick.k === 'calm') { reduceMeter(15, floorStart(R.floor)); sfx.rare(); return showReveal('🔔', '寧靜的鈴聲', '量表 −15%', 'rare', 900); }
   const lost = Math.round(F.loot * .5); F.loot -= lost; sfx.bad(); buzz([60, 40, 120]);
   return showReveal('🎅', '搗蛋雪怪！', lost ? `牠抱著 ${lost} 戰利品跑掉了` : '牠在你臉上丟了一顆雪球就跑了', 'bad', 1200);
@@ -3604,7 +3645,7 @@ async function runEvent() {
   markSeen('event', kind);
   EV_NOW = kind;
   try { if (EXTRA_EVENTS[kind]) { await EXTRA_EVENTS[kind](m); } }
-  finally { EV_NOW = null; $('modal').classList.remove('casino', 'vn'); }
+  finally { EV_NOW = null; $('modal').classList.remove('casino', 'vn', 'wheelstage'); }
   stat('events', 1);
   if (R.char === 'gambler') R.eventBonus = Math.min((R.eventBonus || 0) + (s3('gambler') ? .06 : .04), (s3('gambler') ? .45 : .3) + (has('gamblerKing') ? 99 : 0)), R.eventBonus = Math.round(R.eventBonus * 100) / 100;
   if (has('gamblerKing')) {
@@ -3717,7 +3758,7 @@ function addBond(id, n) {                                      // 回傳升級�
   const before = bondLv(id);
   meta.bond[id] = Math.min(BOND_LV[5], bondPts(id) + n);
   const after = bondLv(id), got = [];
-  for (let l = before + 1; l <= after; l++) { got.push(BOND_REWARD[l]); if (BOND_GEMS[l]) gachaState().tickets += BOND_GEMS[l]; }
+  for (let l = before + 1; l <= after; l++) { got.push(BOND_REWARD[l]); if (BOND_GEMS[l]) addGems(BOND_GEMS[l]); }
   if (after >= 5) unlockAch('soulmate');
   store.set('fd.meta', meta);
   return got.length ? `${CHARS[id].name}的好感度升到 ${after} 級：${got.join('、')}` : '';
@@ -4422,7 +4463,7 @@ function unlockAch(id) {
   if (meta.ach[id]) return;
   meta.ach[id] = today();
   const a = ACH[id];
-  for (const [k, v] of Object.entries(a.reward)) { if (k === 'coin') meta.vault += v; else gachaState().tickets += v; }
+  for (const [k, v] of Object.entries(a.reward)) { if (k === 'coin') meta.vault += v; else addGems(v); }
   store.set('fd.meta', meta);
   if (R) (R.newAch = R.newAch || []).push(id);
   sfx.legend(); buzz([30, 30, 30, 120]);
@@ -4599,7 +4640,7 @@ function xmasFinish(kind) {
 }
 // 活動商店：用雪花結晶換東西（lim 是整個活動的購買上限）
 const XSHOP = [
-  { id: 'gem1',   icon: 'ui-gem',      name: '扭蛋幣 ×1',     cost: 20,  lim: 30, give: () => { gachaState().tickets += 1; } },
+  { id: 'gem1',   icon: 'ui-gem',      name: '扭蛋幣 ×1',     cost: 20,  lim: 30, give: () => { addGems(1); } },
   { id: 'coin',   icon: 'ui-coin',     name: '金幣 ×500',     cost: 10,  lim: 99, give: () => { meta.vault += 500; } },
   { id: 'ess',    icon: 'mat-essence', name: '魂晶 ×1',       cost: 25,  lim: 10, give: () => { meta.mats.essence = (meta.mats.essence || 0) + 1; } },
   { id: 'xronin', icon: 'fit-xronin',  name: '服裝：雪夜浪人', cost: 150, lim: 1, fit: 'xronin' },
@@ -4634,7 +4675,7 @@ function finishDaily(total) {
   const prevBest = Math.max(0, ...Object.values(meta.daily).map(x => x.score));
   meta.daily[R.challenge] = { score, floor: R.floor, title };
   const tickets = 1 + (score >= 800 ? 1 : 0) + (score >= 2000 ? 1 : 0);
-  gachaState().tickets += tickets;
+  addGems(tickets);
   store.set('fd.meta', meta);
   return `<div class="daily-score"><small>每日挑戰分數</small><b>${score}</b>${score > prevBest && prevBest ? '<small class="good">新紀錄！</small>' : ''}<small>獎勵 <img class="ic" src="${sprUrl('ui-gem')}" alt="">×${tickets}</small></div>`;
 }
@@ -4680,7 +4721,7 @@ async function fightBoss(t, k) {
   await gainItem(it);
   dropMat(ZONE_MAT[zoneOf(R.floor)], 3); dropMat('essence');
   await gainGear(rnd() < .25 ? 'legend' : 'epic');
-  gachaState().tickets++; store.set('fd.meta', meta); toast(`+1 <img class="ic" src="${sprUrl('ui-gem')}" alt="">扭蛋幣`, 1400);   // 5.8 打倒王送扭蛋幣
+  addGems(1); store.set('fd.meta', meta); toast(`+1 <img class="ic" src="${sprUrl('ui-gem')}" alt="">扭蛋幣`, 1400);   // 5.8 打倒王送扭蛋幣
   await chooseRelic('👑 王的遺物');
   F.meter += GAIN.boss;
   if (!await checkOverflow()) return;
@@ -4763,9 +4804,9 @@ async function evacuate() {
   meta.vault += loot + sell; meta.runs++; meta.best = Math.max(meta.best, R.floor);
   // 委託獎勵、每日首勝（每天第一次成功撤離）
   let bonusRow = questRow('evac');
-  if (R.quest && R.quest.done) { meta.vault += R.quest.coin; gachaState().tickets += R.quest.ticket; stat('questDone', 1); }
+  if (R.quest && R.quest.done) { meta.vault += R.quest.coin; addGems(R.quest.ticket); stat('questDone', 1); }
   if (!R.tower && !R.weekly && meta.fwDay !== today()) {
-    meta.fwDay = today(); const fc = FW_COIN(meta.best); meta.vault += fc; gachaState().tickets += FW_TICKET;
+    meta.fwDay = today(); const fc = FW_COIN(meta.best); meta.vault += fc; addGems(FW_TICKET);
     bonusRow += `<p class="quest-row fw"><img src="${sprUrl('ui-trophy')}" alt="">每日首勝｜<img class="ic" src="${sprUrl('ui-coin')}" alt="">${fc}${FW_TICKET ? ` <img class="ic" src="${sprUrl('ui-gem')}" alt="">${FW_TICKET}` : ''}</p>`;
   }
   store.del('fd.run'); store.set('fd.meta', meta);
@@ -4934,7 +4975,7 @@ function towerFinish(kind, loot) {                               // 回傳結算
   const n = R.tower - 1, T = TOWER[n];
   const st = kind !== 'evac' ? 0 : loot >= towerGoal(T, 3) ? 3 : loot >= towerGoal(T, 2) ? 2 : 1;
   const before = towerStars(n);
-  if (st > before) { meta.tower = meta.tower || {}; meta.tower[n] = st; gachaState().tickets += st - before; if (n === TOWER.length - 1 && st) giveTitle('深淵登頂者'); }
+  if (st > before) { meta.tower = meta.tower || {}; meta.tower[n] = st; addGems(st - before); if (n === TOWER.length - 1 && st) giveTitle('深淵登頂者'); }
   store.set('fd.meta', meta);
   return `<p class="gem-row">挑戰塔第 ${n + 1} 關：${st ? '★'.repeat(st) + '☆'.repeat(3 - st) : '失敗'}${st > before ? `｜扭蛋幣 +${st - before}` : ''}</p>`;
 }
@@ -5213,7 +5254,7 @@ function doWish() {
   if (!facLv('well') || meta.wishDay === today()) return;
   meta.wishDay = today(); const l = facLv('well'), g = Math.round((150 + Math.random() * 350) * l);
   meta.vault += g; let msg = `許願池回應了：金幣 +${g}`;
-  if (Math.random() < [0, .1, .2, .3][l]) { gachaState().tickets++; msg += '、扭蛋幣 +1！'; }
+  if (Math.random() < [0, .1, .2, .3][l]) { addGems(1); msg += '、扭蛋幣 +1！'; }
   sfx.epic(); toast(msg, 2200);
 }
 const vaultChip = () => `<span class="chip"><img src="${sprUrl('ui-vault')}" alt="金庫">${Math.round(meta.vault)}</span>`;
@@ -5282,13 +5323,13 @@ async function claimLogin() {
   const r = LOGIN_REWARDS[L.next];
   for (const [k, v] of Object.entries(r)) {
     if (k === 'grand') continue;
-    if (k === 'coin') meta.vault += v; else if (k === 'ticket') gachaState().tickets += v; else meta.mats[k] = (meta.mats[k] || 0) + v;
+    if (k === 'coin') meta.vault += v; else if (k === 'ticket') addGems(v); else meta.mats[k] = (meta.mats[k] || 0) + v;
   }
   // 連續登入：昨天也有領就 +1，斷掉從 1 重來；每天多給金幣，每滿 7 天多 1 扭蛋幣
   const y = new Date(); y.setDate(y.getDate() - 1);
   const yd = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
   L.streak = L.last === yd ? (L.streak || 1) + 1 : 1;
-  const sb = streakBonus(L.streak); meta.vault += sb.coin; gachaState().tickets += sb.ticket;
+  const sb = streakBonus(L.streak); meta.vault += sb.coin; addGems(sb.ticket);
   L.last = today(); L.next = (L.next + 1) % LOGIN_REWARDS.length;
   store.set('fd.meta', meta);
   r.grand ? sfx.legend() : sfx.epic(); buzz([40, 60, 120]);
@@ -5297,7 +5338,10 @@ async function claimLogin() {
 }
 
 // ============ 5.8 抽獎：角色池、外觀池，只能用扭蛋幣（金幣不能抽） ============
-const gachaState = () => (meta.gacha = meta.gacha || { tickets: 0, pulls: 0 });
+const gachaState = () => { const G = (meta.gacha = meta.gacha || { tickets: 0, pulls: 0 }); if (G.fits == null) G.fits = 10; return G; };   // fits：服裝幣（舊存檔補送 10 枚）
+// X2：每拿到 n 枚扭蛋幣，同時拿到 n/2 枚服裝幣（半枚先存著，湊滿一枚才發）
+function addGems(n) { const G = gachaState(); G.tickets += n; G.fitHalf = (G.fitHalf || 0) + n; G.fits += Math.floor(G.fitHalf / 2); G.fitHalf %= 2; }
+const POOL_CUR = { chars: 'tickets', outfits: 'fits' }, POOL_ICON = { chars: 'ui-gem', outfits: 'ui-fit' };
 const POOLS = {
   chars:   { name: '角色召喚', rates: { common: .45, rare: .35, epic: .15, legend: .044, mythic: .006 }, pity: { legend: 50, mythic: 90 } },
   outfits: { name: '服裝抽獎', rates: { rare: .63, epic: .28, legend: .08, mythic: .01 },           pity: { legend: 30, mythic: 80 } },
@@ -5331,6 +5375,7 @@ function applyPull(p) {                                         // 回傳一行�
 }
 const pullImg = p => animUrl(p.pool === 'chars' ? 'hero-' + p.id : 'fit-' + p.id);
 const gemChip = () => `<span class="chip"><img src="${sprUrl('ui-gem')}" alt="扭蛋幣">${gachaState().tickets}</span>`;
+const fitChip = () => `<span class="chip" title="服裝幣：每拿到 2 枚扭蛋幣，同時得到 1 枚"><img src="${sprUrl('ui-fit')}" alt="服裝幣">${gachaState().fits}</span>`;
 const pityLine = k => Object.entries(POOLS[k].pity).map(([r, n]) => `再 ${n - (poolState(k).since[r] || 0)} 抽必出${RARITY_NAME[r]}`).join('，');
 // 抽獎頁上方的輪播看板：一次大大展示一位，自動換下一位，也可以點下面的圓點
 const SHOWCASE = {
@@ -5366,11 +5411,12 @@ document.addEventListener('click', e => { const d = e.target.closest('[data-sc]'
 function poolHtml(k) {
   const G = gachaState(), chars = k === 'chars';
   const stage = showcaseHtml(k);
-  return `<div class="hub-top"><h2>${POOLS[k].name}</h2>${gemChip()}</div>${stage}
+  const cur = G[POOL_CUR[k]], cic = sprUrl(POOL_ICON[k]);
+  return `<div class="hub-top"><h2>${POOLS[k].name}</h2>${chars ? gemChip() : fitChip()}</div>${stage}
     <p class="hint">${pityLine(k)}</p>
     <div class="gacha-btns">
-      <button class="choice primary" data-v="pull:${k}:1" ${G.tickets < 1 ? 'disabled' : ''}>抽 1 次<br><small><img class="ic" src="${sprUrl('ui-gem')}" alt="">×1</small></button>
-      <button class="choice primary" data-v="pull:${k}:10" ${G.tickets < 10 ? 'disabled' : ''}>抽 10 次<br><small><img class="ic" src="${sprUrl('ui-gem')}" alt="">×10</small></button>
+      <button class="choice primary" data-v="pull:${k}:1" ${cur < 1 ? 'disabled' : ''}>抽 1 次<br><small><img class="ic" src="${cic}" alt="">×1</small></button>
+      <button class="choice primary" data-v="pull:${k}:10" ${cur < 10 ? 'disabled' : ''}>抽 10 次<br><small><img class="ic" src="${cic}" alt="">×10</small></button>
     </div>
     <div class="gacha-foot">${chars ? '<button class="choice" data-v="demo:p3" style="grid-column:1 / -1">🎬 神話演出示範（每按一次換一位）</button>' : ''}<button class="choice" data-v="view:rates:${k}">機率</button>${chars ? '<button class="choice" data-v="view:chars">角色一覽</button><button class="choice" data-v="view:dust" style="grid-column:1 / -1"><img class="ic" src="' + sprUrl('ui-starup') + '" alt="">星輝商店（' + (meta.dust || 0) + '）</button>' : '<button class="choice" data-v="view:wardrobe">衣櫃</button>'}</div>
     <button class="choice back" data-v="view:hub">◀ 返回</button>`;
@@ -5515,8 +5561,8 @@ async function revealCinematic(p) {
   el.classList.add('out'); await sleep(350); el.remove();
 }
 async function pullPool(k, n) {
-  const G = gachaState(); if (G.tickets < n) return;
-  G.tickets -= n;
+  const G = gachaState(), c = POOL_CUR[k]; if (G[c] < n) return;
+  G[c] -= n;
   const prizes = Array.from({ length: n }, () => poolRoll(k));
   const best = [...RAR_ORDER].reverse().find(r => prizes.some(p => p.rar === r));
   // 召喚動畫：光柱的顏色就是這次最高的稀有度
@@ -5568,7 +5614,7 @@ function hubHtml() {
     ${B('b-gate', 'go', 'gate', '出發', fwReady())}
     ${XMAS ? B('b-tree', 'view:xmas:quest', 'tree', '聖誕樹：任務和活動商店', xqToday().ids.some(id => !xqToday().done[id]) || XSHOP.some(xshopOk)) : ''}
     ${B('b-summon', 'view:summon', 'summon', '召喚神殿', G.tickets >= 1)}
-    ${B('b-boutique', 'view:boutique', 'boutique', '服裝店', G.tickets >= 1, 'boutique')}
+    ${B('b-boutique', 'view:boutique', 'boutique', '服裝店', G.fits >= 1, 'boutique')}
     ${B('b-forge', 'view:forge', 'forge', '鐵匠鋪', canForge, 'forge')}
     ${B('b-dojo', 'view:upg', 'dojo', '訓練所', canUp, 'dojo')}
     ${B('b-quest', 'view:quests', 'quest', '任務板', !dailyDone())}
@@ -5576,7 +5622,7 @@ function hubHtml() {
     ${B('b-post', 'view:login', 'post', '郵筒', canClaim())}
     ${charStars(id) >= 5 ? `<img class="town-aura" src="${animUrl('aura-awaken')}" alt="">` : ''}${meta.pet && petLv(meta.pet) ? `<img class="town-pet" src="${animUrl(petSprite(meta.pet))}" alt="">` : ''}<button class="town-hero" id="townHero" data-v="view:chars" aria-label="${CHARS[id].name}：角色與服裝" style="left:50%;top:88%;width:26%"><img src="${animUrl(heroSpr(id))}" alt="">${said ? `<span class="town-say">${said}</span>` : ''}</button>
   </div>${districtHtml()}</div><div class="daytint"></div>${SNOWY ? '<img class="town-snow" src="fx/wx-snow.webp" alt="" aria-hidden="true">' : SEASON === 'autumn' ? '<div class="town-snow leaves" aria-hidden="true"></div>' : ''}
-  <div class="town-top">${noCloud() && meta.runs ? `<button class="chip save-warn" data-v="savecode" aria-label="進度沒有備份：點這裡複製存檔碼"><img src="${sprUrl('ui-vault')}" alt=""><b>!</b></button>` : ''}${vaultChip()}${gemChip()}${XMAS ? snowChip() : ''}</div>
+  <div class="town-top">${noCloud() && meta.runs ? `<button class="chip save-warn" data-v="savecode" aria-label="進度沒有備份：點這裡複製存檔碼"><img src="${sprUrl('ui-vault')}" alt=""><b>!</b></button>` : ''}${vaultChip()}${gemChip()}${fitChip()}${XMAS ? snowChip() : ''}</div>
   <div class="town-btns"><button class="snd-mini" data-v="snd" aria-label="聲音">${sndIcon(sndMode())}</button>${isOpen('pets') ? '' : '<!--'}<button class="snd-mini" data-v="view:pets" aria-label="寵物小屋"><img src="${sprUrl('pet-house')}" alt="" style="width:100%;image-rendering:pixelated">${(meta.eggs || []).some(e => !e.left) ? '<i class="dot"></i>' : ''}</button>${isOpen('pets') ? '' : '-->'}${isOpen('build') ? '' : '<!--'}<button class="snd-mini" data-v="view:build" aria-label="小鎮發展"><img src="${sprUrl('ui-build')}" alt="" style="width:100%;image-rendering:pixelated">${Object.entries(FACILITIES).some(([id, f]) => facLv(id) < 3 && meta.vault >= f.cost[facLv(id)] && (meta.best || 0) >= (f.floor[facLv(id)] || 0)) ? '<i class="dot"></i>' : ''}</button>${isOpen('build') ? '' : '-->'}</div>`;
 }
 
@@ -5614,7 +5660,7 @@ function codexHtml(cat = 'foe') {   // G2：攤開的收藏冊，一次兩頁 8 
 function codexClaim(cat, step) {
   if (!codexReady(cat, step)) return;
   meta.codexRw = meta.codexRw || {}; meta.codexRw[cat + step] = 1;
-  gachaState().tickets += step === 'half' ? 2 : 5; sfx.legend();
+  addGems(step === 'half' ? 2 : 5); sfx.legend();
   if (step === 'all') giveTitle(CODEX_CATS[cat].title); else toast('扭蛋幣 +2', 1500);
 }
 function titlesHtml() {
