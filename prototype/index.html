@@ -1452,6 +1452,7 @@ html.text-l .story .st-box { font-size: 19px; } html.text-l .sheet { font-size: 
 @keyframes pfRise { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: var(--o); } 85% { opacity: var(--o); } 100% { transform: translate(var(--sway), -110vh); opacity: 0; } }
 @keyframes pfCloud { from { transform: translate(-40vw, 0); } to { transform: translate(140vw, 0); } }
 #zonePfx.pfx-cloud i { left: 0 !important; top: calc(var(--sway) * 4 + 40vh); }
+.story.vn-main .vn-art.npcx.hero { image-rendering: auto; }
 </style>
 
 <div id="app">
@@ -3923,13 +3924,13 @@ async function storyScene(id, ch) {
 const MAIN_CH = { crypt: 1, neon: 2, abyss: 3, frost: 4, lava: 5, sky: 6 };
 const MAIN_TITLE = ['序章　會呼吸的地城', '第一章　地下墓穴', '第二章　霓虹廢城', '第三章　深淵', '第四章　冰封洞窟', '第五章　熔岩熔爐', '第六章　天空遺跡'];
 const MAIN_STORY = [
-  [['n', '冒險者小鎮的地底下，有一座會呼吸的地城。'], ['n', '每當有人貪心多翻一格，它就會崩塌一次，把貪心的人連同寶物一起吞下去。'], ['n', '沒有人知道它有多深，也沒有人知道最底下有什麼。'], ['v', '……再深一點……再多拿一點……'], ['h', '剛剛……是誰在說話？']],
-  [['n', '地下墓穴，古代王國的長眠之地。'], ['n', '牆縫裡爬滿暗紅色的根，像血管一樣微微跳動。'], ['n', '墓穴深處，骨王的王座上嵌著一塊發光的紅色碎片。'], ['v', '那是……我的一部分。把它帶來給我……'], ['h', '這些根……是從更下面長上來的？']],
-  [['n', '走出墓穴，眼前竟然是一整座霓虹閃爍的城市。'], ['n', '摩天樓被紅色的根纏住，招牌上的字沒有一個看得懂。'], ['h', '這不是我們的時代……地城連「未來」都吞下去了？'], ['v', '每一個貪心的時代，最後都會來到我這裡。']],
-  [['n', '霓虹城的底部裂開了，下面是看不見底的深淵。'], ['n', '在很深很深的地方，一顆巨大的紅色心臟正一下、一下地跳。'], ['v', '你聽見了吧？我靠你們的貪婪活著。'], ['v', '每一次崩塌，都是我在吃飯。'], ['h', '……原來地城崩塌，從來就不是意外。']],
-  [['n', '冰封洞窟裡，有一座被凍住的營地。'], ['n', '營火、帳篷，還有被冰封在柱子裡的冒險者——他們來過這裡。'], ['n', '結冰的日記寫著：「封印失敗了。鑰匙不夠熱，心臟醒得太快。」'], ['h', '上一代的冒險者……想封印那顆心臟？']],
-  [['n', '熔岩熔爐，古代矮人鍛造封印之鑰的地方。'], ['n', '鐵砧上放著一把還沒完成的金色鑰匙，被心臟的熱度烤得發紅。'], ['h', '只要湊齊封印碎片，也許就能完成這把鑰匙。'], ['v', '來吧……走到我面前來。我等你很久了。']],
-  [['n', '一路往下、再往下……最深處，竟然是一片天空。'], ['n', '雲在腳下流動，瀑布往上倒流，巨大的紅色根從頭頂垂下來。'], ['h', '地城的盡頭……是天空？那顆心臟到底是什麼？'], ['v', '你終於來了。我的真面目，就在最後的封印之後。'], ['n', '——主線待續——']],
+  [['n', '冒險者小鎮的地底下，有一座會呼吸的地城。'], ['n', '每當有人貪心多翻一格，它就會崩塌一次，把貪心的人連同寶物一起吞下去。'], ['n', '沒有人知道它有多深，也沒有人知道最底下有什麼。'], ['v', '……再深一點……再多拿一點……'], ['h:nervous', '剛剛……是誰在說話？']],
+  [['n', '地下墓穴，古代王國的長眠之地。'], ['n', '牆縫裡爬滿暗紅色的根，像血管一樣微微跳動。'], ['n', '墓穴深處，骨王的王座上嵌著一塊發光的紅色碎片。'], ['v', '那是……我的一部分。把它帶來給我……'], ['h:nervous', '這些根……是從更下面長上來的？']],
+  [['n', '走出墓穴，眼前竟然是一整座霓虹閃爍的城市。'], ['n', '摩天樓被紅色的根纏住，招牌上的字沒有一個看得懂。'], ['h:hurt', '這不是我們的時代……地城連「未來」都吞下去了？'], ['v', '每一個貪心的時代，最後都會來到我這裡。']],
+  [['n', '霓虹城的底部裂開了，下面是看不見底的深淵。'], ['n', '在很深很深的地方，一顆巨大的紅色心臟正一下、一下地跳。'], ['v', '你聽見了吧？我靠你們的貪婪活著。'], ['v', '每一次崩塌，都是我在吃飯。'], ['h:hurt', '……原來地城崩塌，從來就不是意外。']],
+  [['n', '冰封洞窟裡，有一座被凍住的營地。'], ['n', '營火、帳篷，還有被冰封在柱子裡的冒險者——他們來過這裡。'], ['n', '結冰的日記寫著：「封印失敗了。鑰匙不夠熱，心臟醒得太快。」'], ['h:nervous', '上一代的冒險者……想封印那顆心臟？']],
+  [['n', '熔岩熔爐，古代矮人鍛造封印之鑰的地方。'], ['n', '鐵砧上放著一把還沒完成的金色鑰匙，被心臟的熱度烤得發紅。'], ['h:happy', '只要湊齊封印碎片，也許就能完成這把鑰匙。'], ['v', '來吧……走到我面前來。我等你很久了。']],
+  [['n', '一路往下、再往下……最深處，竟然是一片天空。'], ['n', '雲在腳下流動，瀑布往上倒流，巨大的紅色根從頭頂垂下來。'], ['h:nervous', '地城的盡頭……是天空？那顆心臟到底是什麼？'], ['v', '你終於來了。我的真面目，就在最後的封印之後。'], ['n', '——主線待續——']],
 ];
 // 劇情播放器：n 旁白、v 心臟的低語、h 主角、其他是 NPC 代號；最後一句可以帶選項，回傳選到的值
 async function vnPlay(bg, lines, choices, heroId) {
@@ -3945,7 +3946,11 @@ async function vnPlay(bg, lines, choices, heroId) {
   // 立繪固定在上方舞台、對話框固定在下方；同一個人連續說話時不重畫，換人才淡入淡出，畫面不會跳
   const NX = { joe: ['', 'smile', 'sad', 'surprised'], knight: ['', 'smile', 'pain', 'fierce'], rin: ['', 'happy', 'cry', 'surprised'] }, NCELL = { joe: 433, knight: 416, rin: 411 };
   const npcArt = who => { const [id, ex] = who.split(':'); if (!NPCS[id]) return null; const i = Math.max(0, NX[id].indexOf(ex || '')); return { key: who, strip: `ui/npc-${id}-x.webp`, i, ratio: NCELL[id] / 480 }; };
-  const artOf = who => npcArt(who) || (who === 'h' ? (['kitsune', 'witch', 'sakura', 'noel', 'bunny'].includes(ch) ? { src: `fx/cut-${ch}.png` } : { src: animUrl(heroSpr(ch)), px: true }) : null);
+  // E1：主角用四格表情頭像（平常／受傷／開心／緊張），台詞寫 'h:happy' 這種格式；沒寫就依台詞自動判斷
+  const HX = ['', 'hurt', 'happy', 'nervous'];
+  const heroEx = text => /哈|嘿|欸嘿|♪|～|！$|吧！|呢！/.test(text) ? 'happy' : /對不起|再也|死|沒回來|失去|痛|哭/.test(text) ? 'hurt' : /^……|？$|嗎|吧？|難道/.test(text) ? 'nervous' : '';
+  const heroArt = (ex) => ({ key: 'h:' + ex, strip: `ui/bustx-${ch}.webp`, i: Math.max(0, HX.indexOf(ex)), ratio: 1 });
+  const artOf = (who, text) => npcArt(who) || (who.split(':')[0] === 'h' ? heroArt(who.includes(':') ? who.split(':')[1] : heroEx(text)) : null);
   let curSrc = null;
   const setArt = a => {
     const src = a ? (a.key || a.src) : null; if (src === curSrc) return; curSrc = src;
@@ -3960,8 +3965,8 @@ async function vnPlay(bg, lines, choices, heroId) {
   };
   for (let i = 0; i < lines.length; i++) {
     const [who, text] = lines[i], last = i === lines.length - 1 && choices;
-    const wid = who.split(':')[0], name = who === 'h' ? CHARS[ch].name : who === 'v' ? '心臟的低語' : NPCS[wid] ? NPCS[wid].name : '';
-    setArt(artOf(who));
+    const wid = who.split(':')[0], name = wid === 'h' ? CHARS[ch].name : who === 'v' ? '心臟的低語' : NPCS[wid] ? NPCS[wid].name : '';
+    setArt(artOf(who, text));
     box.className = `st-box ${who === 'n' ? 'nar' : ''} ${who === 'v' ? 'voice' : ''}`;
     if (skip && !last) continue;                                   // 跳過：直接到有選項的那一句（沒有選項就結束）
     box.innerHTML = `${name ? `<span class="st-name">${name}</span>` : ''}<span class="st-text"></span>${last
