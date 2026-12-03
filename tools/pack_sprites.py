@@ -9,7 +9,7 @@ import base64, glob, io, json, os
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'prototype', 'sprites')
-LIMIT = 14000
+LIMIT = 20000
 pack = {}
 for f in sorted(glob.glob(os.path.join(ROOT, '*.png'))):
     if os.path.getsize(f) >= LIMIT:

@@ -1411,6 +1411,7 @@ body:has(#modal.gachafull:not([hidden])) .toast { top: calc(env(safe-area-inset-
 .npc-row { display: flex; align-items: center; gap: 10px; padding: 6px 10px; background: rgba(14, 7, 22, .72); border: 1px solid rgba(255, 214, 107, .35); border-radius: 8px; color: #f6ecff; }
 .npc-row img { width: 54px; height: 54px; object-fit: cover; object-position: top; border-radius: 50%; border: 2px solid #c99a3a; }
 .npc-row b { display: block; font-size: 14px; } .npc-row small { font-size: 12px; color: #d8c8f0; }
+.vs-cut div.vs-foe { aspect-ratio: 1; height: auto; background: url("ui/vs-sheet.webp") 0 0 / 600% 400% no-repeat; }
 </style>
 
 <div id="app">
@@ -4063,13 +4064,16 @@ setInterval(() => {
   $('board').appendChild(p); setTimeout(() => p.remove(), 1300);
 }, 520);
 // 遇到怪物：約 1 秒的對戰斜切特寫（左主角、右怪物，中間撞出火花）；點一下可略過
+// 敵人戰鬥特寫：22 張合成一張圖（遊戲頁有檔案數上限），用背景位置取出
+const VS_IDS = Object.keys(FOES), VS_COLS = 6, VS_ROWS = 4;
+const vsPos = foe => { const i = VS_IDS.indexOf(foe); return `${(i % VS_COLS) / (VS_COLS - 1) * 100}% ${Math.floor(i / VS_COLS) / (VS_ROWS - 1) * 100}%`; };
 async function foeCutin(foe, dmg, elite) {
   if (SIM || matchMedia('(prefers-reduced-motion: reduce)').matches || !FOES[foe]) return;
   const el = document.createElement('div');
   el.className = 'vs-cut' + (elite ? ' elite' : '');
   el.innerHTML = `<div class="vs-band"></div>
     <span class="vs-hero"><img src="ui/bustx-${R.char}.webp" alt=""></span>
-    <img class="vs-foe" src="ui/vs-${foe}.webp" alt="">
+    <div class="vs-foe" style="background-position:${vsPos(foe)}"></div>
     <img class="vs-spark" src="fx/vs-spark.webp" alt="">
     ${dmg ? `<span class="vs-dmg px-text"><img src="${sprUrl('ui-heart')}" alt="">-${dmg}</span>` : ''}`;
   document.body.appendChild(el);
@@ -6045,6 +6049,7 @@ async function camp() {
   }
   if (!ownChar(meta.char)) meta.char = 'ronin';
   atCamp = false;
+  if (!window.__vsPre) { window.__vsPre = new Image(); window.__vsPre.src = 'ui/vs-sheet.webp'; }   // 先在背景載入敵人特寫圖
   await trIn('portal');
   newRun(challenge, tower, weekly); render();
   trOut();
