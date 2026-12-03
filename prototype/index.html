@@ -6051,7 +6051,7 @@ const NPC_TOWN = {
 const townImg = () => XMAS ? 'ui/town-xmas.webp' : SEASON === 'summer' ? 'ui/town-summer.webp' : SEASON === 'autumn' ? 'ui/town-autumn.webp' : 'ui/town-bg.webp';
 const joeDeal = () => { const ids = Object.keys(ITEMS).filter(id => !ITEMS[id].minFloor), d = today(); let h = 0; for (const c of d) h = (h * 31 + c.charCodeAt(0)) >>> 0; const id = ids[h % ids.length]; return { id, price: { rare: 180, epic: 320, legend: 500 }[ITEMS[id].rarity] || 200 }; };
 function townLife() {
-  const walkers = shuffle((meta.chars || []).filter(id => id !== meta.char && CHARS[id])).slice(0, 3);
+  const walkers = [];   // 走動的角色已取消（看起來太粗糙）
   const w = walkers.map((id, i) => `<button class="town-walker ${TOWN_LANES[i]}" data-v="tw:${id}" aria-label="${CHARS[id].name}" style="animation-delay:${-(Math.random() * 20).toFixed(1)}s"><img src="${animUrl(heroSpr(id))}" alt=""></button>`).join('');
   const done = id => (meta.npc && meta.npc[id] && meta.npc[id].step >= 4);
   const n = (done('joe') ? `<img class="town-stall" src="${sprUrl('town-stall')}" alt=""><button class="town-npc tn-joe" data-v="tnpc:joe" aria-label="流浪商人老喬"><img src="${sprUrl('town-joe')}" alt="">${meta.joeDay !== today() ? '<i class="dot"></i>' : ''}</button>` : '')
