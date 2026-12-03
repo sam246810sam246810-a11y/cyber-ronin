@@ -1412,6 +1412,17 @@ body:has(#modal.gachafull:not([hidden])) .toast { top: calc(env(safe-area-inset-
 .npc-row img { width: 54px; height: 54px; object-fit: cover; object-position: top; border-radius: 50%; border: 2px solid #c99a3a; }
 .npc-row b { display: block; font-size: 14px; } .npc-row small { font-size: 12px; color: #d8c8f0; }
 .vs-cut div.vs-foe { aspect-ratio: 1; height: auto; background: url("ui/vs-sheet.webp") 0 0 / 600% 400% no-repeat; }
+
+/* 劇情播放器：立繪舞台固定高度、對話框固定在下方（不跟著內容長短移動） */
+.story.vn-main { display: block; }
+.story.vn-main .vn-stage { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 4%); bottom: 30%; display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
+.story.vn-main .vn-art { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); max-height: 100%; max-width: 94%; width: auto; height: auto; object-fit: contain; filter: drop-shadow(0 0 14px rgba(0, 0, 0, .7)); animation: vnArtIn .26s ease-out both; }
+.story.vn-main .vn-art.px { height: 62%; image-rendering: pixelated; }
+.story.vn-main .vn-art.out { animation: vnArtOut .24s ease-in forwards; }
+@keyframes vnArtIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vnArtOut { to { opacity: 0; } }
+.story.vn-main .st-box { position: absolute; left: 3%; right: 3%; bottom: calc(env(safe-area-inset-bottom, 0px) + 3%); width: auto; margin: 0; min-height: 24%; }
+.story.vn-main .vn-art:not(.px) { -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
 </style>
 
 <div id="app">
@@ -3836,14 +3847,7 @@ function storyArt(id) {
 }
 async function storyScene(id, ch) {
   const [bg, lines] = STORIES[id][ch - 1];
-  const el = document.createElement('div'); el.className = 'story'; el.style.backgroundImage = `url(ui/story-${bg}.webp)`;
-  document.body.appendChild(el);
-  for (const [who, text] of lines) {
-    el.innerHTML = (who === 'c' ? storyArt(id) : '') + `<div class="st-box ${who === 'n' ? 'nar' : ''}">${who === 'c' ? `<span class="st-name">${CHARS[id].name}</span>` : ''}${text}<span class="st-tap">▼</span></div>`;
-    tone(520, .03, 'square', .03);
-    await new Promise(r => el.addEventListener('click', r, { once: true }));
-  }
-  el.remove();
+  await vnPlay(`ui/story-${bg}.webp`, lines.map(([who, text]) => [who === 'c' ? 'h' : who, text]), null, id);   // 角色劇情也用同一個播放器（立繪不會跳）
   meta.story = meta.story || {}; meta.story[id + ':' + ch] = 1;
   giveTitle(storyTitle(id, ch)); store.set('fd.meta', meta);
 }
@@ -3861,18 +3865,30 @@ const MAIN_STORY = [
   [['n', '一路往下、再往下……最深處，竟然是一片天空。'], ['n', '雲在腳下流動，瀑布往上倒流，巨大的紅色根從頭頂垂下來。'], ['h', '地城的盡頭……是天空？那顆心臟到底是什麼？'], ['v', '你終於來了。我的真面目，就在最後的封印之後。'], ['n', '——主線待續——']],
 ];
 // 劇情播放器：n 旁白、v 心臟的低語、h 主角、其他是 NPC 代號；最後一句可以帶選項，回傳選到的值
-async function vnPlay(bg, lines, choices) {
+async function vnPlay(bg, lines, choices, heroId) {
   if (SIM) return choices ? choices[0][0] : null;
-  const ch = (R && R.char) || meta.char || 'ronin';
+  const ch = heroId || (R && R.char) || meta.char || 'ronin';
   const el = document.createElement('div'); el.className = 'story vn-main'; el.style.backgroundImage = `url(${bg})`;
+  el.innerHTML = '<div class="vn-stage"></div><div class="st-box"></div>';
   document.body.appendChild(el);
+  const stage = el.querySelector('.vn-stage'), box = el.querySelector('.st-box');
+  // 立繪固定在上方舞台、對話框固定在下方；同一個人連續說話時不重畫，換人才淡入淡出，畫面不會跳
+  const artOf = who => who === 'h' ? (['kitsune', 'witch', 'sakura', 'noel', 'bunny'].includes(ch) ? { src: `fx/cut-${ch}.png` } : { src: animUrl(heroSpr(ch)), px: true }) : NPCS[who] ? { src: `ui/npc-${who}.webp` } : null;
+  let curSrc = null;
+  const setArt = a => {
+    const src = a ? a.src : null; if (src === curSrc) return; curSrc = src;
+    stage.querySelectorAll('img').forEach(x => { x.classList.add('out'); setTimeout(() => x.remove(), 260); });
+    if (!a) return;
+    const img = new Image(); img.className = 'vn-art' + (a.px ? ' px' : ''); img.alt = ''; img.src = src; stage.appendChild(img);
+  };
   for (let i = 0; i < lines.length; i++) {
     const [who, text] = lines[i], last = i === lines.length - 1 && choices;
-    const art = who === 'h' ? storyArt(ch) : NPCS[who] ? `<img class="st-art hi npc" src="ui/npc-${who}.webp" alt="">` : '';
     const name = who === 'h' ? CHARS[ch].name : who === 'v' ? '心臟的低語' : NPCS[who] ? NPCS[who].name : '';
-    el.innerHTML = art + `<div class="st-box ${who === 'n' ? 'nar' : ''} ${who === 'v' ? 'voice' : ''}">${name ? `<span class="st-name">${name}</span>` : ''}${pixify(text)}${last
+    setArt(artOf(who));
+    box.className = `st-box ${who === 'n' ? 'nar' : ''} ${who === 'v' ? 'voice' : ''}`;
+    box.innerHTML = `${name ? `<span class="st-name">${name}</span>` : ''}${pixify(text)}${last
       ? `<div class="st-choices">${choices.map(([v, l, dis]) => `<button class="choice" data-v="${v}" ${dis ? 'disabled' : ''}>${pixify(l)}</button>`).join('')}</div>`
-      : '<span class="st-tap">▼</span>'}</div>`;
+      : '<span class="st-tap">▼</span>'}`;
     tone(who === 'v' ? 110 : 520, who === 'v' ? .3 : .03, who === 'v' ? 'sine' : 'square', .04);
     if (last) {
       const v = await new Promise(res => el.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b && !b.disabled) res(b.dataset.v); }));
