@@ -1437,6 +1437,21 @@ body:has(#modal.gachafull:not([hidden])) .toast { top: calc(env(safe-area-inset-
 .opt-slider input { width: 100%; accent-color: #ffd66b; } .opt-slider b { color: #ffd66b; font-weight: normal; text-align: right; }
 /* 文字大小：大 */
 html.text-l .story .st-box { font-size: 19px; } html.text-l .sheet { font-size: 17px; } html.text-l .toast { font-size: 16px; } html.text-l .sheet .hint, html.text-l .sheet small { font-size: 14px; }
+
+.story.vn-main .vn-stage { container-type: size; }
+.story.vn-main .vn-art.npcx { background-size: 400% 100%; background-repeat: no-repeat; width: auto; max-width: none; }
+
+#zonePfx { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+#zonePfx i { position: absolute; top: -12%; display: block; background: url("fx/particles.webp") 0 0 / 600% 100% no-repeat; mix-blend-mode: screen; opacity: var(--o); animation-timing-function: linear; animation-iteration-count: infinite; }
+#zonePfx.pfx-drift i { animation-name: pfDrift; } #zonePfx.pfx-snow i { animation-name: pfSnow; }
+#zonePfx.pfx-rain i { animation-name: pfRain; } #zonePfx.pfx-rise i, #zonePfx.pfx-ember i { top: auto; bottom: -10%; animation-name: pfRise; }
+#zonePfx.pfx-cloud i { top: auto; animation-name: pfCloud; }
+@keyframes pfDrift { from { transform: translate(0, 0) rotate(0); } to { transform: translate(var(--sway), 115vh) rotate(260deg); } }
+@keyframes pfSnow { 0% { transform: translate(0, 0); } 50% { transform: translate(var(--sway), 58vh); } 100% { transform: translate(0, 115vh); } }
+@keyframes pfRain { from { transform: translate(0, 0); } to { transform: translate(-30vh, 120vh); } }
+@keyframes pfRise { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: var(--o); } 85% { opacity: var(--o); } 100% { transform: translate(var(--sway), -110vh); opacity: 0; } }
+@keyframes pfCloud { from { transform: translate(-40vw, 0); } to { transform: translate(140vw, 0); } }
+#zonePfx.pfx-cloud i { left: 0 !important; top: calc(var(--sway) * 4 + 40vh); }
 </style>
 
 <div id="app">
@@ -2222,6 +2237,27 @@ function vfxAt(name, where, size = 1.6) {
   setTimeout(() => img.remove(), VFX_MS[name] || 600);
 }
 let lastTile = null, busyHealSkip = false;
+// B2 地城環境粒子：每區一種，畫在棋盤上方、介面下方；fx/particles.webp 一張圖六種粒子
+const ZONE_PFX = { crypt: { i: 0, n: 16, kind: 'drift' }, neon: { i: 1, n: 18, kind: 'rain' }, abyss: { i: 2, n: 18, kind: 'rise' },
+  frost: { i: 3, n: 22, kind: 'snow' }, lava: { i: 4, n: 18, kind: 'ember' }, sky: { i: 5, n: 6, kind: 'cloud' } };
+let zonePfxNow = null;
+function zonePfx(zone) {
+  if (SIM) return;
+  let el = document.getElementById('zonePfx');
+  const want = !atCamp && R && F && zone && ZONE_PFX[zone] && !matchMedia('(prefers-reduced-motion: reduce)').matches ? zone : null;
+  if (want === zonePfxNow && el) return;
+  zonePfxNow = want;
+  if (!el) { el = document.createElement('div'); el.id = 'zonePfx'; document.body.appendChild(el); }
+  el.innerHTML = ''; el.className = want ? 'pfx-' + ZONE_PFX[want].kind : '';
+  if (!want) return;
+  const P = ZONE_PFX[want];
+  for (let k = 0; k < P.n; k++) {
+    const p = document.createElement('i'), sz = P.kind === 'cloud' ? 110 + Math.random() * 110 : P.kind === 'rain' ? 46 + Math.random() * 30 : 16 + Math.random() * 20;
+    p.style.cssText = `left:${Math.random() * 100}%;width:${sz}px;height:${sz}px;background-position:${P.i * 20}% 0;animation-delay:${-Math.random() * 12}s;animation-duration:${(P.kind === 'rain' ? 1.1 : P.kind === 'cloud' ? 40 : 9) * (.7 + Math.random() * .6)}s;--sway:${(Math.random() - .5) * 60}px;--o:${P.kind === 'cloud' ? .28 : .75 + Math.random() * .25}`;
+    el.appendChild(p);
+  }
+}
+
 // 質感提升 D2：翻到好東西時鏡頭往那格拉近、其他格變暗、金光爆發
 function focusTile(k, cls) {
   if (SIM || !k || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -2239,6 +2275,14 @@ function focusTile(k, cls) {
   focusTile.t = setTimeout(() => { b.classList.remove('focus'); cell.classList.remove('focused'); }, cls === 'epic' ? 900 : 1300);
 }
 // 連翻 3 以上：角色頭上跳出「⚡×N」
+// B2：打敵人時主角往敵人衝一下
+function heroLunge(t) {
+  if (SIM || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const h = document.querySelector('#board .hero-spr'), cell = document.querySelector(`#board [data-k="${key(t.q, t.r)}"] .hex`); if (!h || !cell || !h.animate) return;
+  const a = h.getBoundingClientRect(), b = cell.getBoundingClientRect(), ctm = h.ownerSVGElement && h.ownerSVGElement.getScreenCTM(); if (!ctm) return;
+  const dx = (b.left + b.width / 2 - a.left - a.width / 2) / ctm.a * .45 * (F.face || 1), dy = (b.top + b.height / 2 - a.top - a.height / 2) / ctm.d * .45;
+  h.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${dx}px,${dy}px) scale(1.06)`, offset: .45 }, { transform: 'translate(0,0)' }], { duration: 360, easing: 'cubic-bezier(.3,0,.3,1)' });
+}
 function comboBurst(n) {
   if (SIM || n < 3) return;
   const h = document.querySelector('#board .hero-spr'); if (!h) return;
@@ -2930,6 +2974,7 @@ function render() {
   $('hud').dataset.eyes = risk >= .2 ? 2 : risk >= .1 ? 1 : 0;     // 4A 頭骨眼睛：金→橘→紅
   updateBust(risk);
   $('meterNo').textContent = Math.round(F.meter);
+  zonePfx(zoneOf(R.floor));
   const fillW = Math.max(0, Math.min(100, F.meter));
   $('fill').style.width = fillW + '%';
   $('fill').style.backgroundSize = (fillW ? 10000 / fillW : 100) + '% 100%';      // 顏色固定在整條量表上的位置
@@ -3898,17 +3943,24 @@ async function vnPlay(bg, lines, choices, heroId) {
   el.querySelector('.vn-skip').addEventListener('click', e => { e.stopPropagation(); skip = true; el.dispatchEvent(new Event('vnnext')); });
   const stage = el.querySelector('.vn-stage'), box = el.querySelector('.st-box');
   // 立繪固定在上方舞台、對話框固定在下方；同一個人連續說話時不重畫，換人才淡入淡出，畫面不會跳
-  const artOf = who => who === 'h' ? (['kitsune', 'witch', 'sakura', 'noel', 'bunny'].includes(ch) ? { src: `fx/cut-${ch}.png` } : { src: animUrl(heroSpr(ch)), px: true }) : NPCS[who] ? { src: `ui/npc-${who}.webp` } : null;
+  const NX = { joe: ['', 'smile', 'sad', 'surprised'], knight: ['', 'smile', 'pain', 'fierce'], rin: ['', 'happy', 'cry', 'surprised'] }, NCELL = { joe: 433, knight: 416, rin: 411 };
+  const npcArt = who => { const [id, ex] = who.split(':'); if (!NPCS[id]) return null; const i = Math.max(0, NX[id].indexOf(ex || '')); return { key: who, strip: `ui/npc-${id}-x.webp`, i, ratio: NCELL[id] / 480 }; };
+  const artOf = who => npcArt(who) || (who === 'h' ? (['kitsune', 'witch', 'sakura', 'noel', 'bunny'].includes(ch) ? { src: `fx/cut-${ch}.png` } : { src: animUrl(heroSpr(ch)), px: true }) : null);
   let curSrc = null;
   const setArt = a => {
-    const src = a ? a.src : null; if (src === curSrc) return; curSrc = src;
-    stage.querySelectorAll('img').forEach(x => { x.classList.add('out'); setTimeout(() => x.remove(), 260); });
+    const src = a ? (a.key || a.src) : null; if (src === curSrc) return; curSrc = src;
+    stage.querySelectorAll('.vn-art').forEach(x => { x.classList.add('out'); setTimeout(() => x.remove(), 260); });
     if (!a) return;
+    if (a.strip) {   // NPC：一張圖四個表情，用背景位置切換
+      const d = document.createElement('div'); d.className = 'vn-art npcx';
+      d.style.cssText = `background-image:url(${a.strip});background-position:${a.i / 3 * 100}% 0;aspect-ratio:${a.ratio};height:min(100cqh, calc(94cqw / ${a.ratio}))`;
+      stage.appendChild(d); return;
+    }
     const img = new Image(); img.className = 'vn-art' + (a.px ? ' px' : ''); img.alt = ''; img.src = src; stage.appendChild(img);
   };
   for (let i = 0; i < lines.length; i++) {
     const [who, text] = lines[i], last = i === lines.length - 1 && choices;
-    const name = who === 'h' ? CHARS[ch].name : who === 'v' ? '心臟的低語' : NPCS[who] ? NPCS[who].name : '';
+    const wid = who.split(':')[0], name = who === 'h' ? CHARS[ch].name : who === 'v' ? '心臟的低語' : NPCS[wid] ? NPCS[wid].name : '';
     setArt(artOf(who));
     box.className = `st-box ${who === 'n' ? 'nar' : ''} ${who === 'v' ? 'voice' : ''}`;
     if (skip && !last) continue;                                   // 跳過：直接到有選項的那一句（沒有選項就結束）
@@ -3965,44 +4017,44 @@ const mainOpen = ch => ch === 0 || (meta.mainSeen && meta.mainSeen[ch]) || (meta
 // ===== C1 地城 NPC：每位 4 段，越深越後面；幫完 4 段送永久傳家寶 =====
 const NPCS = {
   joe: { name: '流浪商人老喬', heir: 'ledger', steps: [
-    { min: 2, lines: [['n', '一個老商人坐在翻倒的貨車旁，貨物散了一地。'], ['joe', '哎呀呀，年輕人！能不能借老喬一點本錢周轉？'], ['joe', '老喬做生意最講信用，一定加倍奉還！']],
+    { min: 2, lines: [['n', '一個老商人坐在翻倒的貨車旁，貨物散了一地。'], ['joe:sad', '哎呀呀，年輕人！能不能借老喬一點本錢周轉？'], ['joe', '老喬做生意最講信用，一定加倍奉還！']],
       help: ['借他這層 30% 的戰利品', () => F.loot >= 10], pay: () => { const n = Math.round(F.loot * .3); F.loot -= n; npcSt('joe').lent = n; return `借出 ${n}`; },
-      done: [['joe', '好人有好報！下次見面，老喬一定還你！']] },
+      done: [['joe:smile', '好人有好報！下次見面，老喬一定還你！']] },
     { min: 5, pre: () => { const n = Math.max(30, (npcSt('joe').lent || 0) * 2); F.loot += n; return `老喬加倍還你 ${n}`; },
-      lines: [['joe', '又見面啦！上次的錢，加倍奉還！'], ['joe', '不過……我有一箱貨掉進附近的陷阱堆，能幫我撿回來嗎？']],
+      lines: [['joe', '又見面啦！上次的錢，加倍奉還！'], ['joe:sad', '不過……我有一箱貨掉進附近的陷阱堆，能幫我撿回來嗎？']],
       help: ['幫他撿貨（量表 +10%）'], pay: () => { F.meter += 10; return '量表 +10%'; }, reward: async () => { const it = randomItem(); await gainItem(it); return `謝禮：${ITEMS[it].name}`; },
       done: [['joe', '就是這箱！這是謝禮，收下吧！']] },
-    { min: 9, lines: [['joe', '老喬在找一本會發光的帳本，聽說要拿道具去換……'], ['joe', '你背包裡有用不到的道具嗎？']],
+    { min: 9, lines: [['joe:surprised', '老喬在找一本會發光的帳本，聽說要拿道具去換……'], ['joe:smile', '你背包裡有用不到的道具嗎？']],
       help: ['給他一個道具', () => R.bag.length > 0], pay: () => { const it = R.bag.pop(); return `交出${ITEMS[it].name}`; }, reward: async () => { addGems(1); R.gems = (R.gems || 0) + 1; return '扭蛋幣 +1'; },
       done: [['joe', '有了這個，帳本就換到手啦！']] },
-    { min: 14, lines: [['joe', '這是老喬最後一趟生意了，該回家鄉囉。'], ['joe', '這本帳本記著你的每一筆善意，送給你。']],
+    { min: 14, lines: [['joe:smile', '這是老喬最後一趟生意了，該回家鄉囉。'], ['joe:smile', '這本帳本記著你的每一筆善意，送給你。']],
       help: ['收下帳本'], final: true, done: [['joe', '有緣再見啦，好人！']] },
   ] },
   knight: { name: '被詛咒的騎士', heir: 'crest', steps: [
-    { min: 3, lines: [['n', '一名黑甲騎士擋住了去路，鎧甲上的紫色符文微微發光。'], ['knight', '旅人……證明你的勇氣，接我一劍。']],
+    { min: 3, lines: [['n', '一名黑甲騎士擋住了去路，鎧甲上的紫色符文微微發光。'], ['knight:fierce', '旅人……證明你的勇氣，接我一劍。']],
       help: ['接下這一劍（−2 血）', () => R.hp > 2], pay: () => { R.hp -= 2; return '−2 血'; }, reward: async () => { R.valor = Math.min(VALOR_MAX, R.valor + 2); return '戰意 +2'; },
-      done: [['knight', '好劍氣……我好像想起了什麼。']] },
+      done: [['knight:smile', '好劍氣……我好像想起了什麼。']] },
     { min: 7, lines: [['knight', '我叫艾德……曾經是王國的騎士。'], ['knight', '陪我走一段路好嗎？我想找回失去的記憶。']],
       help: ['陪他走（量表 +8%）'], pay: () => { F.meter += 8; return '量表 +8%'; }, reward: async () => { const id = randomRelic('rare') || randomRelic('epic'); if (id) { await grantRelic(id); return `遺物：${RELICS[id].name}`; } const g = Math.round(F.loot * .3); F.loot += g; return `戰利品 +${g}`; },
-      done: [['knight', '謝謝你。這是我身上僅存的東西。']] },
-    { min: 12, lines: [['n', '詛咒發作了，黑色的鎖鏈從地底竄出，纏住騎士。'], ['knight', '斬斷它……趁我還清醒！']],
+      done: [['knight:smile', '謝謝你。這是我身上僅存的東西。']] },
+    { min: 12, lines: [['n', '詛咒發作了，黑色的鎖鏈從地底竄出，纏住騎士。'], ['knight:pain', '斬斷它……趁我還清醒！']],
       help: ['斬斷鎖鏈（−3 血）', () => R.hp > 3], pay: () => { R.hp -= 3; return '−3 血'; }, reward: async () => { R.valor = Math.min(VALOR_MAX, R.valor + 3); const g = Math.round(treasureValue('epic', F.meter)); F.loot += g; return `戰意 +3｜戰利品 +${g}`; },
-      done: [['knight', '鎖鏈……斷了！']] },
-    { min: 17, lines: [['knight', '詛咒終於解除了。艾德這條命，是你撿回來的。'], ['knight', '這枚紋章，願它守護你。']],
-      help: ['收下紋章'], final: true, done: [['knight', '後會有期，我的戰友。']] },
+      done: [['knight:fierce', '鎖鏈……斷了！']] },
+    { min: 17, lines: [['knight:smile', '詛咒終於解除了。艾德這條命，是你撿回來的。'], ['knight:smile', '這枚紋章，願它守護你。']],
+      help: ['收下紋章'], final: true, done: [['knight:fierce', '後會有期，我的戰友。']] },
   ] },
   rin: { name: '迷路的小鈴', heir: 'lantern', steps: [
-    { min: 2, lines: [['n', '角落裡，一個戴紅色斗篷的小女孩抱著娃娃在哭。'], ['rin', '嗚……我找不到回家的路……']],
+    { min: 2, lines: [['n', '角落裡，一個戴紅色斗篷的小女孩抱著娃娃在哭。'], ['rin:cry', '嗚……我找不到回家的路……']],
       help: ['護送她一段（量表 +6%）'], pay: () => { F.meter += 6; return '量表 +6%'; }, reward: async () => { const h = Math.min(2, R.maxHp - R.hp); R.hp += h; return `她給你一顆糖：回 ${h} 血`; },
-      done: [['rin', '謝謝你！這顆糖給你吃～']] },
-    { min: 6, lines: [['rin', '我跌倒了……膝蓋好痛……'], ['rin', '可以……分我一點力氣嗎？']],
+      done: [['rin:happy', '謝謝你！這顆糖給你吃～']] },
+    { min: 6, lines: [['rin:cry', '我跌倒了……膝蓋好痛……'], ['rin', '可以……分我一點力氣嗎？']],
       help: ['分她一點血（−2 血）', () => R.hp > 2], pay: () => { R.hp -= 2; return '−2 血'; }, reward: async () => { const n = revealWhere(() => true, 4); return `她指出 ${n} 個藏寶點`; },
-      done: [['rin', '不痛了！我知道哪裡有寶物喔，跟我來！']] },
-    { min: 10, lines: [['rin', '我的兔子娃娃……被怪物叼走了……'], ['rin', '那是媽媽做給我的……']],
+      done: [['rin:happy', '不痛了！我知道哪裡有寶物喔，跟我來！']] },
+    { min: 10, lines: [['rin:cry', '我的兔子娃娃……被怪物叼走了……'], ['rin:cry', '那是媽媽做給我的……']],
       help: ['幫她搶回來（量表 +10%）'], pay: () => { F.meter += 10; return '量表 +10%'; }, reward: async () => { addGems(1); R.gems = (R.gems || 0) + 1; return '扭蛋幣 +1'; },
-      done: [['rin', '小兔兔！謝謝你，你是我的英雄！']] },
-    { min: 15, lines: [['rin', '我想起來了，我家就在小鎮旁邊！'], ['rin', '這盞提燈送給你，它會幫你照亮地城的路。']],
-      help: ['收下提燈'], final: true, done: [['rin', '下次來我家玩喔！']] },
+      done: [['rin:happy', '小兔兔！謝謝你，你是我的英雄！']] },
+    { min: 15, lines: [['rin:surprised', '我想起來了，我家就在小鎮旁邊！'], ['rin:happy', '這盞提燈送給你，它會幫你照亮地城的路。']],
+      help: ['收下提燈'], final: true, done: [['rin:happy', '下次來我家玩喔！']] },
   ] },
 };
 const npcSt = id => { meta.npc = meta.npc || {}; return (meta.npc[id] = meta.npc[id] || { step: 0 }); };
@@ -4497,6 +4549,7 @@ async function openTreasure(before) {
 // 3.5 各種敵人
 async function fightFoe(t, before) {
   t.foe = t.foe || 'grunt'; markSeen('foe', t.foe);
+  heroLunge(t);
   const d = FOES[t.foe], elite = !!t.elite, name = (elite ? '精英' : '') + d.name;
   const base = d.dmg[0] + Math.floor(rnd() * (d.dmg[1] - d.dmg[0] + 1)) + (d.dmg[1] ? dmgStep() + modv('dmgPlus') + zfx('dmgPlus') : 0) + (elite ? 1 : 0);
   const dmg = Math.max(0, base - has('armor') - has('crest') - fz('knightSet') - gfx('dmgCut')) * (has('warGod') && !fz('berserker') ? 2 : 1);
@@ -6035,7 +6088,7 @@ async function camp() {
   store.del('fd.run');
   maybeTownTalk();
   activeChallenge = null; RNG = Math.random;
-  atCamp = true; updateMusic(); townScrollY = null; heartRisk = 0; $('dangerFrame').style.opacity = 0;
+  atCamp = true; zonePfx(null); updateMusic(); townScrollY = null; heartRisk = 0; $('dangerFrame').style.opacity = 0;
   let view = canClaim() && meta.runs ? 'login' : 'hub', arg = [], challenge = null, tower = null, weekly = false;   // 今天還沒領就先打開簽到（第一次玩先看主畫面）
   for (;;) {
     const html = view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml(arg[0] || 'foe') : view === 'forge' ? forgeHtml() : view === 'fuse' ? fuseHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'daily' ? dailyHtml()
