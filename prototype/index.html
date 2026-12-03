@@ -1453,6 +1453,21 @@ html.text-l .story .st-box { font-size: 19px; } html.text-l .sheet { font-size: 
 @keyframes pfCloud { from { transform: translate(-40vw, 0); } to { transform: translate(140vw, 0); } }
 #zonePfx.pfx-cloud i { left: 0 !important; top: calc(var(--sway) * 4 + 40vh); }
 .story.vn-main .vn-art.npcx.hero { image-rendering: auto; }
+
+/* A2 小鎮：走動的角色、搬進小鎮的 NPC */
+.town-walker, .town-npc { position: absolute; z-index: 2; padding: 0; border: 0; background: none; cursor: pointer; transform: translate(-50%, -100%); }
+.town-walker img, .town-npc img { display: block; width: 100%; image-rendering: pixelated; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .45)); }
+.town-walker { width: 14%; animation: 26s linear infinite; }
+.town-walker img { animation: twBob .5s steps(2) infinite; }
+@keyframes twBob { 50% { transform: translateY(-3%); } }
+.town-walker.lane-a { top: 95%; animation-name: laneA; } .town-walker.lane-b { top: 84%; animation-name: laneB; animation-duration: 21s; } .town-walker.lane-c { left: 50%; animation-name: laneC; animation-duration: 30s; }
+@keyframes laneA { 0% { left: 12%; transform: translate(-50%, -100%) scaleX(1); } 48% { left: 88%; transform: translate(-50%, -100%) scaleX(1); } 50% { left: 88%; transform: translate(-50%, -100%) scaleX(-1); } 98% { left: 12%; transform: translate(-50%, -100%) scaleX(-1); } 100% { left: 12%; transform: translate(-50%, -100%) scaleX(1); } }
+@keyframes laneB { 0% { left: 30%; transform: translate(-50%, -100%) scaleX(1); } 46% { left: 70%; transform: translate(-50%, -100%) scaleX(1); } 50% { left: 70%; transform: translate(-50%, -100%) scaleX(-1); } 96% { left: 30%; transform: translate(-50%, -100%) scaleX(-1); } 100% { left: 30%; transform: translate(-50%, -100%) scaleX(1); } }
+@keyframes laneC { 0% { top: 74%; transform: translate(-50%, -100%) scale(.8); } 45% { top: 36%; transform: translate(-50%, -100%) scale(.62); } 55% { top: 36%; transform: translate(-50%, -100%) scale(.62); } 100% { top: 74%; transform: translate(-50%, -100%) scale(.8); } }
+.town-stall { position: absolute; z-index: 1; left: 16%; top: 97%; width: 22%; transform: translate(-50%, -100%); image-rendering: pixelated; pointer-events: none; }
+.town-npc { width: 11%; } .town-npc .dot { position: absolute; right: 0; top: 0; }
+.town-npc.tn-joe { left: 26%; top: 98%; } .town-npc.tn-rin { left: 63%; top: 80%; width: 9.5%; } .town-npc.tn-knight { left: 86%; top: 90%; }
+.town-npc img { animation: twBob 1.2s steps(2) infinite; }
 </style>
 
 <div id="app">
@@ -2330,6 +2345,7 @@ function newRun(challenge = null, tower = null, weekly = false) {
   if (R.tower) { window._lastHp = null; lastTile = null; R.pet = null; newFloor(); return; }
   if (weekly) { R.weekly = WEEK_ID; R.floor = WEEKLY.floor; }
   for (let i = 0; i < Math.floor((lvl('supply') + 2) / 3) + [0, 1, 1, 2][facLv('tavern')]; i++) if (R.bag.length < bagSize()) R.bag.push(randomItem());
+  if (meta.joeItem && ITEMS[meta.joeItem] && !D) { if (R.bag.length < bagSize()) R.bag.push(meta.joeItem); else R.bag[R.bag.length - 1] = meta.joeItem; meta.joeItem = null; store.set('fd.meta', meta); }   // 老喬的特價品
   if (!D) { R.maxHp += Math.max(0, facLv('tavern') - 1); R.hp = R.maxHp; }
   window._lastHp = null; lastTile = null;
   R.pet = !D && meta.pet && petLv(meta.pet) ? { id: meta.pet, lv: petLv(meta.pet) } : null;
@@ -2602,7 +2618,7 @@ let actx, master, musicBus, sfxBus, musicFilter, noiseBuf;
 const SND_MODES = ['all', 'sfx', 'off'];
 const sndMode = () => (meta && meta.snd) || 'all';
 // E2 設定：音樂／音效音量、震動、快速模式、劇情自動播放、文字大小
-const OPT_DEF = { music: 1, sfx: 1, vib: true, fast: false, auto: false, text: 'm' };
+const OPT_DEF = { music: 1, sfx: 1, amb: .6, vib: true, fast: false, auto: false, text: 'm' };
 const opt = () => { try { return Object.assign({}, OPT_DEF, (meta && meta.opt) || {}); } catch { return OPT_DEF; } };
 const FAST = () => opt().fast;
 function applyOpt() { document.documentElement.classList.toggle('text-l', opt().text === 'l'); applySnd(); }
@@ -2626,6 +2642,7 @@ function applySnd() {
   const m = sndMode(), t = actx.currentTime;
   sfxBus.gain.setTargetAtTime(m === 'off' ? 0 : opt().sfx, t, .02);
   musicBus.gain.setTargetAtTime(m === 'all' ? MUSIC_VOL * opt().music : 0, t, .3);
+  if (AMB.bus) ambBus();
   const b = $('btnSnd'); if (b) { b.innerHTML = sndIcon(m); b.title = SND_NAME[m]; }
 }
 const MUSIC_VOL = 1.4;
@@ -2848,6 +2865,33 @@ function updateMusic(force) {
   MUS.intensity = atCamp || !F ? 0 : Math.min(1, shownChance() / .4);
   musicFilter.frequency.setTargetAtTime(MUS.fileMode !== false ? 20000 : 2200 + MUS.intensity * 6000, actx.currentTime, .5);
   setMusic(name, force);
+  ambSet(atCamp || !R || !F ? (document.documentElement.classList.contains('time-night') ? 'night' : 'day') : zoneOf(R.floor));
+}
+// D1 環境音：每區一段、小鎮分白天／夜晚，墊在音樂底下（sfx/amb.json，第一次用到才下載）
+const AMB = { raw: {}, buf: {}, src: null, gain: null, cur: null, bus: null, ready: null };
+function ambBus() {
+  if (!AMB.bus) { AMB.bus = actx.createGain(); AMB.bus.connect(master); }
+  AMB.bus.gain.setTargetAtTime(sndMode() === 'off' ? 0 : opt().amb * .9, actx.currentTime, .2);
+  return AMB.bus;
+}
+function ambLoad() {
+  return AMB.ready || (AMB.ready = (async () => { try { const r = await fetch('sfx/amb.json'); if (!r.ok) return; const p = await r.json();
+    for (const [k, u] of Object.entries(p)) AMB.raw[k] = Uint8Array.from(atob(u.split(',')[1]), c => c.charCodeAt(0)).buffer; } catch {} })());
+}
+async function ambSet(key) {
+  if (SIM || !actx || key === AMB.cur) return;
+  AMB.cur = key;
+  const old = AMB.src, oldG = AMB.gain;
+  if (old) { oldG.gain.setTargetAtTime(0, actx.currentTime, .6); setTimeout(() => { try { old.stop(); } catch {} }, 3000); AMB.src = null; }
+  if (!key) return;
+  await ambLoad();
+  try {
+    if (!AMB.buf[key] && AMB.raw[key]) { const raw = AMB.raw[key]; delete AMB.raw[key]; AMB.buf[key] = await actx.decodeAudioData(raw); }
+  } catch { return; }
+  if (!AMB.buf[key] || AMB.cur !== key || AMB.src) return;
+  const src = actx.createBufferSource(), g = actx.createGain(); src.buffer = AMB.buf[key]; src.loop = true;
+  g.gain.value = 0; src.connect(g).connect(ambBus()); src.start(); g.gain.setTargetAtTime(1, actx.currentTime, .9);
+  AMB.src = src; AMB.gain = g;
 }
 // 瀏覽器要等玩家第一次點擊才能出聲
 function unlockAudio() {
@@ -4093,7 +4137,7 @@ function settingsHtml() {
   const slider = (k, label) => `<label class="opt-slider"><span>${label}</span><input type="range" min="0" max="100" step="5" value="${Math.round(o[k] * 100)}" data-opt="${k}"><b>${Math.round(o[k] * 100)}</b></label>`;
   return `<div class="hub-top"><h2>設定</h2></div><div class="opt-list">
     <button class="choice opt-row" data-v="sndmode"><span>聲音</span><b>${SND_NAME[sndMode()].replace('聲音：', '')}</b></button>
-    ${slider('music', '音樂音量')}${slider('sfx', '音效音量')}
+    ${slider('music', '音樂音量')}${slider('sfx', '音效音量')}${slider('amb', '環境音量')}
     ${tog('vib', '震動')}${tog('fast', '快速模式（縮短開獎和轉場演出）')}${tog('auto', '劇情自動播放')}
     <button class="choice opt-row" data-v="opt:text:${o.text === 'l' ? 'm' : 'l'}"><span>文字大小</span><b>${o.text === 'l' ? '大' : '標準'}</b></button>
   </div><button class="choice back" data-v="view:hub">◀ 返回</button>`;
@@ -5996,6 +6040,41 @@ function townFx() {
   </div>`;
 }
 let talkLine = '';
+
+// ===== A2 小鎮更熱鬧：抽到的角色在廣場和石階走動；完成劇情的 NPC 搬進小鎮 =====
+const TOWN_LANES = ['lane-a', 'lane-b', 'lane-c'];
+const NPC_TOWN = {
+  joe: [['joe:smile', '回到小鎮真好，老喬決定在這裡開店啦！'], ['joe', '今天也有好貨喔，要不要看看？']],
+  knight: [[['knight:smile', '小鎮的和平，由我來守護。']], [['knight', '地城越深，詛咒越重……你也要小心。']], [['knight:fierce', '遇到強敵的話，記得叫上我。']]],
+  rin: [[['rin:happy', '今天也要去冒險嗎？早點回來喔！']], [['rin', '小兔兔說，地城裡有亮晶晶的東西喔。']], [['rin:happy', '提燈有幫上忙嗎？嘿嘿～']]],
+};
+const townImg = () => XMAS ? 'ui/town-xmas.webp' : SEASON === 'summer' ? 'ui/town-summer.webp' : SEASON === 'autumn' ? 'ui/town-autumn.webp' : 'ui/town-bg.webp';
+const joeDeal = () => { const ids = Object.keys(ITEMS).filter(id => !ITEMS[id].minFloor), d = today(); let h = 0; for (const c of d) h = (h * 31 + c.charCodeAt(0)) >>> 0; const id = ids[h % ids.length]; return { id, price: { rare: 180, epic: 320, legend: 500 }[ITEMS[id].rarity] || 200 }; };
+function townLife() {
+  const walkers = shuffle((meta.chars || []).filter(id => id !== meta.char && CHARS[id])).slice(0, 3);
+  const w = walkers.map((id, i) => `<button class="town-walker ${TOWN_LANES[i]}" data-v="tw:${id}" aria-label="${CHARS[id].name}" style="animation-delay:${-(Math.random() * 20).toFixed(1)}s"><img src="${animUrl(heroSpr(id))}" alt=""></button>`).join('');
+  const done = id => (meta.npc && meta.npc[id] && meta.npc[id].step >= 4);
+  const n = (done('joe') ? `<img class="town-stall" src="${sprUrl('town-stall')}" alt=""><button class="town-npc tn-joe" data-v="tnpc:joe" aria-label="流浪商人老喬"><img src="${sprUrl('town-joe')}" alt="">${meta.joeDay !== today() ? '<i class="dot"></i>' : ''}</button>` : '')
+    + (done('knight') ? `<button class="town-npc tn-knight" data-v="tnpc:knight" aria-label="騎士艾德"><img src="${sprUrl('town-knight')}" alt=""></button>` : '')
+    + (done('rin') ? `<button class="town-npc tn-rin" data-v="tnpc:rin" aria-label="小鈴"><img src="${sprUrl('town-rin')}" alt=""></button>` : '');
+  return w + n;
+}
+async function townWalkerTap(id) {
+  const lines = (LINES[id] && LINES[id].town) || ['今天天氣真好。'];
+  let msg = `${CHARS[id].name}：「${pickOne(lines)}」`;
+  if (meta.twDay !== today() && Math.random() < .5) { meta.twDay = today(); const g = 30 + Math.floor(Math.random() * 50); meta.vault += g; store.set('fd.meta', meta); msg += `　送你 <img class="ic" src="${sprUrl('ui-coin')}" alt="">${g}`; sfx.common(); }
+  toast(msg, 2400);
+}
+async function townNpcTap(id) {
+  if (id === 'joe') {
+    const D = joeDeal(), it = ITEMS[D.id], bought = meta.joeDay === today();
+    const v = await vnPlay(townImg(), [...NPC_TOWN.joe, ['joe', bought ? '今天的特價品已經賣給你啦，明天再來！' : `今天的特價品是「${it.name}」：${it.desc}。只要 ${D.price} 金幣，下一趟冒險一出發就放進背包！`]],
+      [['buy', bought ? '今天已經買過了' : `買下（${D.price} 金幣）`, bought || meta.vault < D.price], ['no', '下次再說']]);
+    if (v === 'buy') { meta.vault -= D.price; meta.joeItem = D.id; meta.joeDay = today(); store.set('fd.meta', meta); sfx.bank(); toast(`${pixify(it.icon)} ${it.name}：下一趟出發時放進背包`, 2000); }
+    return;
+  }
+  await vnPlay(townImg(), pickOne(NPC_TOWN[id]));
+}
 function hubHtml() {
   const id = meta.char, G = gachaState();
   const said = talkLine; talkLine = '';
@@ -6016,7 +6095,7 @@ function hubHtml() {
     ${B('b-quest', 'view:quests', 'quest', '任務板', !dailyDone())}
     ${B('b-library', 'view:codex', 'library', '圖書館', false, 'library')}
     ${B('b-post', 'view:login', 'post', '郵筒', canClaim())}
-    ${charStars(id) >= 5 ? `<img class="town-aura" src="${animUrl('aura-awaken')}" alt="">` : ''}${meta.pet && petLv(meta.pet) ? `<img class="town-pet" src="${animUrl(petSprite(meta.pet))}" alt="">` : ''}<button class="town-hero" id="townHero" data-v="view:chars" aria-label="${CHARS[id].name}：角色與服裝" style="left:50%;top:88%;width:26%"><img src="${animUrl(heroSpr(id))}" alt="">${said ? `<span class="town-say">${said}</span>` : ''}</button>
+    ${charStars(id) >= 5 ? `<img class="town-aura" src="${animUrl('aura-awaken')}" alt="">` : ''}${meta.pet && petLv(meta.pet) ? `<img class="town-pet" src="${animUrl(petSprite(meta.pet))}" alt="">` : ''}${townLife()}<button class="town-hero" id="townHero" data-v="view:chars" aria-label="${CHARS[id].name}：角色與服裝" style="left:50%;top:88%;width:26%"><img src="${animUrl(heroSpr(id))}" alt="">${said ? `<span class="town-say">${said}</span>` : ''}</button>
   </div>${districtHtml()}</div><div class="daytint"></div>${SNOWY ? '<img class="town-snow" src="fx/wx-snow.webp" alt="" aria-hidden="true">' : SEASON === 'autumn' ? '<div class="town-snow leaves" aria-hidden="true"></div>' : ''}
   <div class="town-top">${noCloud() && meta.runs ? `<button class="chip save-warn" data-v="savecode" aria-label="進度沒有備份：點這裡複製存檔碼"><img src="${sprUrl('ui-vault')}" alt=""><b>!</b></button>` : ''}${vaultChip()}${gemChip()}${fitChip()}${XMAS ? snowChip() : ''}</div>
   <div class="town-btns"><button class="snd-mini" data-v="snd" aria-label="聲音">${sndIcon(sndMode())}</button>${isOpen('pets') ? '' : '<!--'}<button class="snd-mini" data-v="view:pets" aria-label="寵物小屋"><img src="${sprUrl('pet-house')}" alt="" style="width:100%;image-rendering:pixelated">${(meta.eggs || []).some(e => !e.left) ? '<i class="dot"></i>' : ''}</button>${isOpen('pets') ? '' : '-->'}${isOpen('build') ? '' : '<!--'}<button class="snd-mini" data-v="view:build" aria-label="小鎮發展"><img src="${sprUrl('ui-build')}" alt="" style="width:100%;image-rendering:pixelated">${Object.entries(FACILITIES).some(([id, f]) => facLv(id) < 3 && meta.vault >= f.cost[facLv(id)] && (meta.best || 0) >= (f.floor[facLv(id)] || 0)) ? '<i class="dot"></i>' : ''}</button>${isOpen('build') ? '' : '-->'}</div>`;
@@ -6166,6 +6245,8 @@ async function camp() {
       }
       view = 'quests'; continue;
     }
+    if (kind === 'tw') { await townWalkerTap(a); continue; }
+    if (kind === 'tnpc') { await townNpcTap(a); continue; }
     if (kind === 'mainch') { await mainStory(+a); view = 'mainstory'; continue; }
     if (kind === 'tutreset') { meta.tut = {}; store.set('fd.meta', meta); toast('教學會在遇到時重新出現', 1600); view = 'hub'; continue; }
     if (kind === 'go') break;
