@@ -1423,6 +1423,20 @@ body:has(#modal.gachafull:not([hidden])) .toast { top: calc(env(safe-area-inset-
 @keyframes vnArtOut { to { opacity: 0; } }
 .story.vn-main .st-box { position: absolute; left: 3%; right: 3%; bottom: calc(env(safe-area-inset-bottom, 0px) + 3%); width: auto; margin: 0; min-height: 24%; }
 .story.vn-main .vn-art:not(.px) { -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+
+/* A1 劇情：背景慢慢推近、跳過鈕 */
+.story.vn-main .vn-bg { position: absolute; inset: 0; background: center / cover no-repeat; animation: vnKen 18s ease-out both; }
+@keyframes vnKen { from { transform: scale(1.12) translateY(2%); } to { transform: scale(1); } }
+.story.vn-main .vn-skip { position: absolute; z-index: 3; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 10px); padding: 6px 12px; font: inherit; font-size: 13px; color: #ffe9b0; background: rgba(16, 6, 30, .7); border: 1px solid #c99a3a; border-radius: 999px; }
+.story.vn-main .vn-stage, .story.vn-main .st-box { z-index: 2; }
+/* E2 設定頁 */
+.opt-list { display: grid; gap: 8px; }
+.opt-row { display: flex; align-items: center; justify-content: space-between; text-align: left; padding-left: 30px !important; padding-right: 30px !important; }
+.opt-row b { color: #ffd66b; font-weight: normal; } .opt-row.on b { color: #8fff9a; }
+.opt-slider { display: grid; grid-template-columns: 6em 1fr 2.5em; align-items: center; gap: 8px; padding: 8px 12px; background: rgba(14, 7, 22, .72); border: 1px solid rgba(255, 214, 107, .35); border-radius: 8px; color: #f6ecff; }
+.opt-slider input { width: 100%; accent-color: #ffd66b; } .opt-slider b { color: #ffd66b; font-weight: normal; text-align: right; }
+/* 文字大小：大 */
+html.text-l .story .st-box { font-size: 19px; } html.text-l .sheet { font-size: 17px; } html.text-l .toast { font-size: 16px; } html.text-l .sheet .hint, html.text-l .sheet small { font-size: 14px; }
 </style>
 
 <div id="app">
@@ -2542,6 +2556,12 @@ const canDescend = () => !R.tower && !R.weekly && (F.boss ? F.boss.dead : F.stai
 let actx, master, musicBus, sfxBus, musicFilter, noiseBuf;
 const SND_MODES = ['all', 'sfx', 'off'];
 const sndMode = () => (meta && meta.snd) || 'all';
+// E2 設定：音樂／音效音量、震動、快速模式、劇情自動播放、文字大小
+const OPT_DEF = { music: 1, sfx: 1, vib: true, fast: false, auto: false, text: 'm' };
+const opt = () => { try { return Object.assign({}, OPT_DEF, (meta && meta.opt) || {}); } catch { return OPT_DEF; } };
+const FAST = () => opt().fast;
+function applyOpt() { document.documentElement.classList.toggle('text-l', opt().text === 'l'); applySnd(); }
+try { document.documentElement.classList.toggle('text-l', opt().text === 'l'); } catch {}
 function audio() {
   if (actx) return actx;
   actx = new (window.AudioContext || window.webkitAudioContext)();
@@ -2559,8 +2579,8 @@ function audio() {
 function applySnd() {
   if (!actx) return;
   const m = sndMode(), t = actx.currentTime;
-  sfxBus.gain.setTargetAtTime(m === 'off' ? 0 : 1, t, .02);
-  musicBus.gain.setTargetAtTime(m === 'all' ? MUSIC_VOL : 0, t, .3);
+  sfxBus.gain.setTargetAtTime(m === 'off' ? 0 : opt().sfx, t, .02);
+  musicBus.gain.setTargetAtTime(m === 'all' ? MUSIC_VOL * opt().music : 0, t, .3);
   const b = $('btnSnd'); if (b) { b.innerHTML = sndIcon(m); b.title = SND_NAME[m]; }
 }
 const MUSIC_VOL = 1.4;
@@ -2618,7 +2638,7 @@ function playSample(k, rate = 1, vol = .55, delay = 0) {
     const s = actx.createBufferSource(), g = actx.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol;
     s.connect(g).connect(sfxBus); s.start(actx.currentTime + delay); return true; } catch { return false; }
 }
-const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
+const buzz = p => { try { if (opt().vib) navigator.vibrate && navigator.vibrate(p); } catch {} };
 const sfx = {
   click() { play(() => voice(1400, at(), .03, .03, 'square')); },
   flip() { play(() => { noise(at(), .09, .18, 2500, 'bandpass', sfxBus, 6000); voice(300, at(.02), .06, .035, 'square', sfxBus, 420); }); },
@@ -2978,6 +2998,7 @@ function toast(msg, ms = 1800) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, ms);
 }
 async function showReveal(icon, label, sub, cls, ms) {
+  if (FAST() && ms) ms = Math.round(ms * .55);   // 快速模式：開獎演出縮短
   const el = $('reveal'), card = el.querySelector('.card');
   if ((cls === 'legend' || cls === 'mythic') && lastTile && !el.classList.contains('show')) {   // 大獎前的慢動作
     focusTile(lastTile, cls); playSample('heart', .8, .6) || (tone(220, .5, 'sawtooth', .04), setTimeout(() => tone(440, .35, 'triangle', .05), 260)); buzz([20, 40, 20, 40]);
@@ -3202,10 +3223,11 @@ async function wheelGame() {
     const p = starts[r] + s.w * 3.6 * f;
     wheelRot = wheelRot - (wheelRot % 360) + 360 * 6 + (360 - p);
     void wheel.offsetWidth;
-    wheel.style.transition = 'transform 4.2s cubic-bezier(.1, .55, .1, 1)';
+    const spinMs = FAST() ? 2200 : 4200;
+    wheel.style.transition = `transform ${spinMs}ms cubic-bezier(.1, .55, .1, 1)`;
     wheel.style.transform = `rotate(${wheelRot}deg)`;
-    for (let t = 0, d = 45; t < 4100; t += d, d *= 1.075) setTimeout(() => playSample('click', 1.4, .35) || tone(700, .03, 'square', .04), t);   // 越轉越慢的喀喀聲
-    await sleep(4400);
+    for (let t = 0, d = 45; t < spinMs - 100; t += d, d *= 1.075) setTimeout(() => playSample('click', 1.4, .35) || tone(700, .03, 'square', .04), t);   // 越轉越慢的喀喀聲
+    await sleep(spinMs + 200);
     buzz([40, 40, 120]);
     const [label, sub, cls] = await s.act();
     closeScene();
@@ -3869,8 +3891,11 @@ async function vnPlay(bg, lines, choices, heroId) {
   if (SIM) return choices ? choices[0][0] : null;
   const ch = heroId || (R && R.char) || meta.char || 'ronin';
   const el = document.createElement('div'); el.className = 'story vn-main'; el.style.backgroundImage = `url(${bg})`;
-  el.innerHTML = '<div class="vn-stage"></div><div class="st-box"></div>';
+  el.style.backgroundImage = 'none';
+  el.innerHTML = `<div class="vn-bg" style="background-image:url(${bg})"></div><div class="vn-stage"></div><div class="st-box"></div><button class="vn-skip">跳過 ▸▸</button>`;
   document.body.appendChild(el);
+  let skip = false;
+  el.querySelector('.vn-skip').addEventListener('click', e => { e.stopPropagation(); skip = true; el.dispatchEvent(new Event('vnnext')); });
   const stage = el.querySelector('.vn-stage'), box = el.querySelector('.st-box');
   // 立繪固定在上方舞台、對話框固定在下方；同一個人連續說話時不重畫，換人才淡入淡出，畫面不會跳
   const artOf = who => who === 'h' ? (['kitsune', 'witch', 'sakura', 'noel', 'bunny'].includes(ch) ? { src: `fx/cut-${ch}.png` } : { src: animUrl(heroSpr(ch)), px: true }) : NPCS[who] ? { src: `ui/npc-${who}.webp` } : null;
@@ -3886,15 +3911,41 @@ async function vnPlay(bg, lines, choices, heroId) {
     const name = who === 'h' ? CHARS[ch].name : who === 'v' ? '心臟的低語' : NPCS[who] ? NPCS[who].name : '';
     setArt(artOf(who));
     box.className = `st-box ${who === 'n' ? 'nar' : ''} ${who === 'v' ? 'voice' : ''}`;
-    box.innerHTML = `${name ? `<span class="st-name">${name}</span>` : ''}${pixify(text)}${last
-      ? `<div class="st-choices">${choices.map(([v, l, dis]) => `<button class="choice" data-v="${v}" ${dis ? 'disabled' : ''}>${pixify(l)}</button>`).join('')}</div>`
-      : '<span class="st-tap">▼</span>'}`;
-    tone(who === 'v' ? 110 : 520, who === 'v' ? .3 : .03, who === 'v' ? 'sine' : 'square', .04);
+    if (skip && !last) continue;                                   // 跳過：直接到有選項的那一句（沒有選項就結束）
+    box.innerHTML = `${name ? `<span class="st-name">${name}</span>` : ''}<span class="st-text"></span>${last
+      ? `<div class="st-choices" hidden>${choices.map(([v, l, dis]) => `<button class="choice" data-v="${v}" ${dis ? 'disabled' : ''}>${pixify(l)}</button>`).join('')}</div>`
+      : '<span class="st-tap" hidden>▼</span>'}`;
+    // A1 打字效果：一個字一個字出現，配輕微的嗶聲；點一下直接顯示整句
+    const span = box.querySelector('.st-text'), full = pixify(text), plain = /<[^>]+>/.test(full);
+    let typing = !plain && !skip;
+    if (plain || skip) span.innerHTML = full;
+    else {
+      const chars = [...text]; let n = 0;
+      await new Promise(done => {
+        const step = () => {
+          if (!typing) { span.innerHTML = full; return done(); }
+          span.textContent = chars.slice(0, ++n).join('');
+          if (n % 2 === 1 && chars[n - 1].trim()) tone(who === 'v' ? 150 : 720 + (n % 3) * 40, .02, who === 'v' ? 'sine' : 'square', .025);
+          if (n >= chars.length) { span.innerHTML = full; typing = false; return done(); }
+          setTimeout(step, who === 'v' ? 70 : 38);
+        };
+        const stop = () => { typing = false; };
+        el.addEventListener('click', stop, { once: true }); el.addEventListener('vnnext', stop, { once: true });
+        step();
+      });
+    }
+    const tapEl = box.querySelector('.st-tap'), chEl = box.querySelector('.st-choices');
+    if (tapEl) tapEl.hidden = false; if (chEl) chEl.hidden = false;
     if (last) {
       const v = await new Promise(res => el.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b && !b.disabled) res(b.dataset.v); }));
       el.remove(); return v;
     }
-    await new Promise(res => el.addEventListener('click', res, { once: true }));
+    if (skip) continue;
+    await new Promise(res => {
+      const go = () => { clearTimeout(t); el.removeEventListener('click', go); el.removeEventListener('vnnext', go); res(); };
+      const t = opt().auto ? setTimeout(go, 1400 + text.length * 45) : null;   // 自動播放
+      setTimeout(() => { el.addEventListener('click', go); el.addEventListener('vnnext', go); }, 30);
+    });
   }
   el.remove(); return null;
 }
@@ -3980,6 +4031,23 @@ async function npcEvent() {
   } else await showReveal('❓', `${N.name}（${st.step}/4）`, notes.join('｜'), 'epic', 1200);
   render(); save();
 }
+function settingsHtml() {
+  const o = opt(), tog = (k, label) => `<button class="choice opt-row ${o[k] ? 'on' : ''}" data-v="opt:${k}:toggle"><span>${label}</span><b>${o[k] ? '開' : '關'}</b></button>`;
+  const slider = (k, label) => `<label class="opt-slider"><span>${label}</span><input type="range" min="0" max="100" step="5" value="${Math.round(o[k] * 100)}" data-opt="${k}"><b>${Math.round(o[k] * 100)}</b></label>`;
+  return `<div class="hub-top"><h2>設定</h2></div><div class="opt-list">
+    <button class="choice opt-row" data-v="sndmode"><span>聲音</span><b>${SND_NAME[sndMode()].replace('聲音：', '')}</b></button>
+    ${slider('music', '音樂音量')}${slider('sfx', '音效音量')}
+    ${tog('vib', '震動')}${tog('fast', '快速模式（縮短開獎和轉場演出）')}${tog('auto', '劇情自動播放')}
+    <button class="choice opt-row" data-v="opt:text:${o.text === 'l' ? 'm' : 'l'}"><span>文字大小</span><b>${o.text === 'l' ? '大' : '標準'}</b></button>
+  </div><button class="choice back" data-v="view:hub">◀ 返回</button>`;
+}
+document.addEventListener('input', e => {   // 音量滑桿：拖動就生效，不必離開設定頁
+  const k = e.target && e.target.dataset && e.target.dataset.opt; if (!k) return;
+  meta.opt = Object.assign({}, opt(), { [k]: +e.target.value / 100 }); applySnd();
+  const b = e.target.parentNode.querySelector('b'); if (b) b.textContent = e.target.value;
+  clearTimeout(document.__optT); document.__optT = setTimeout(() => store.set('fd.meta', meta), 300);
+  if (k === 'sfx') playSample('click', 1, .55);
+});
 function mainStoryHtml() {
   const chs = MAIN_TITLE.map((t, i) => mainOpen(i)
     ? `<button class="tile" data-v="mainch:${i}"><img src="ui/story-ch${i}.webp" alt="" style="object-fit:cover"><span class="nm">${t}</span></button>`
@@ -4084,7 +4152,7 @@ setInterval(() => {
 const VS_IDS = Object.keys(FOES), VS_COLS = 6, VS_ROWS = 4;
 const vsPos = foe => { const i = VS_IDS.indexOf(foe); return `${(i % VS_COLS) / (VS_COLS - 1) * 100}% ${Math.floor(i / VS_COLS) / (VS_ROWS - 1) * 100}%`; };
 async function foeCutin(foe, dmg, elite) {
-  if (SIM || matchMedia('(prefers-reduced-motion: reduce)').matches || !FOES[foe]) return;
+  if (SIM || FAST() || matchMedia('(prefers-reduced-motion: reduce)').matches || !FOES[foe]) return;
   const el = document.createElement('div');
   el.className = 'vs-cut' + (elite ? ' elite' : '');
   el.innerHTML = `<div class="vs-band"></div>
@@ -4764,7 +4832,7 @@ async function resultFx(total, record, coins = true) {
     }, i * 70);
   }
   big.classList.add('rolling');
-  const t0 = performance.now(), dur = Math.min(1400, 500 + total / 2);
+  const t0 = performance.now(), dur = Math.min(1400, 500 + total / 2) * (FAST() ? .4 : 1);
   await new Promise(res => { const step = now => { const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3); big.textContent = '+' + Math.round(total * e); if (p < 1) requestAnimationFrame(step); else res(); }; requestAnimationFrame(step); });
   big.classList.remove('rolling'); void big.offsetWidth; big.classList.add('done');
   if (record) {
@@ -4811,7 +4879,7 @@ function summaryHtml(kind, reason, total, rows) {
 }
 // A3：建築選單的室內場景（背景）和場景裡的物件（卷軸、便條、書…）
 const ROOM = { upg: 'dojo', talent: 'talent', forge: 'forge', fuse: 'forge', quests: 'board', ach: 'board', titles: 'board', daily: 'board', tower: 'tower', weekly: 'board',
-  codex: 'library', titles: 'board', mainstory: 'board', summon: 'temple', rates: 'temple', boutique: 'boutique', wardrobe: 'boutique', login: 'post', pets: 'pets', build: 'build' };
+  codex: 'library', titles: 'board', mainstory: 'board', settings: 'board', summon: 'temple', rates: 'temple', boutique: 'boutique', wardrobe: 'boutique', login: 'post', pets: 'pets', build: 'build' };
 const qt = (k, v, img, nm, dot) => isOpen(k) ? `<button class="tile" data-v="${v}"><img src="${img}" alt=""><span class="nm">${nm}</span>${dot ? '<i class="dot"></i>' : ''}</button>`
   : `<button class="tile locked" data-v="locked:${k}"><img src="${img}" alt=""><span class="nm lock-tag">${lockHint(k)}</span></button>`;
 function questsHtml() {
@@ -5094,7 +5162,7 @@ async function trIn(kind) {
   if (kind === 'portal') sfx.portal(); else if (kind === 'gate') sfx.gate();
   if (kind === 'descend') $('board').classList.add('drop');
   if (kind === 'portal') document.querySelectorAll('.restore-btn').forEach(x => x.remove());   // 進地城就收起「貼上存檔碼」
-  await sleep(TR_MS[kind]);
+  await sleep(TR_MS[kind] * (FAST() ? .5 : 1));
 }
 async function trOut() {
   if (SIM) return;
@@ -5972,7 +6040,7 @@ async function camp() {
   for (;;) {
     const html = view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml(arg[0] || 'foe') : view === 'forge' ? forgeHtml() : view === 'fuse' ? fuseHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'daily' ? dailyHtml()
       : view === 'summon' ? poolHtml('chars') : view === 'boutique' ? poolHtml('outfits') : view === 'rates' ? ratesHtml(arg[0]) : view === 'chars' ? charsHtml() : view === 'wardrobe' ? wardrobeHtml() : view === 'quests' ? questsHtml()
-      : view === 'xmas' ? xmasHtml(arg[0] || 'quest') : view === 'build' ? buildHtml() : view === 'titles' ? titlesHtml() : view === 'mainstory' ? mainStoryHtml()
+      : view === 'xmas' ? xmasHtml(arg[0] || 'quest') : view === 'build' ? buildHtml() : view === 'titles' ? titlesHtml() : view === 'mainstory' ? mainStoryHtml() : view === 'settings' ? settingsHtml()
       : view === 'weekly' ? weeklyHtml() : view === 'dust' ? dustShopHtml() : view === 'talent' ? talentHtml() : view === 'pets' ? petsHtml() : view === 'tower' ? towerHtml(arg[0])
       : view === 'info' ? (arg[0] === 'gear' ? gearInfoHtml(arg[1]) : arg[0] === 'ach' ? achInfoHtml(arg[1]) : arg[0] === 'char' ? charInfoHtml(arg[1], arg[2]) : infoHtml(...arg)) : hubHtml();
     $('modal').dataset.room = ROOM[view] || '';   // A3：每棟建築自己的室內場景
@@ -5985,7 +6053,9 @@ async function camp() {
     const v = await shown;
     $('modal').classList.remove('campfull', 'intown'); $('modal').dataset.room = '';
     const [kind, a, b, c4] = v.split(':');
-    if (kind === 'snd') { cycleSnd(); continue; }
+    if (kind === 'snd') { view = 'settings'; audio(); actx.resume && actx.resume(); continue; }
+    if (kind === 'sndmode') { cycleSnd(); view = 'settings'; continue; }
+    if (kind === 'opt') { meta.opt = Object.assign({}, opt(), { [a]: b === 'toggle' ? !opt()[a] : b }); store.set('fd.meta', meta); applyOpt(); view = 'settings'; continue; }
     if (kind === 'view' && a === 'hub') maybeTownTalk();
     if (kind === 'gift') {
       const [id, m] = [a, b], cost = m === 'essence' ? 1 : 3, pts = m === 'essence' ? 3 : 1;
