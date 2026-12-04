@@ -669,6 +669,11 @@ html.xmas .town { background-image: url("ui/town-xmas.webp"); }
 .town-btns .dot { position: absolute; top: -10px; right: -10px; width: 22px; height: 22px; background: url(fx/badge.webp) center / contain no-repeat; }
 .town-top .chip { font-size: 18px; text-shadow: 2px 2px 0 #000; background: rgba(16, 8, 26, .7); padding: 2px 8px 2px 4px; box-shadow: inset 0 0 0 2px var(--gold-dk); }
 .town-top .chip img { width: 24px; height: 24px; }
+.sta-gate { position: absolute; z-index: 2; left: 55.5%; top: 19.4%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; border: 0; cursor: pointer; font: inherit; font-size: 16px; color: #c8ff6a; text-shadow: 2px 2px 0 #000; background: rgba(16, 8, 26, .78); box-shadow: inset 0 0 0 2px var(--gold-dk); white-space: nowrap; }
+.sta-gate img { width: 22px; height: 22px; }
+.sta-gate small, .sta-big small { font-size: 13px; color: #e8dcc0; margin-left: 2px; }
+.sta-big { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 24px; color: #c8ff6a; }
+.sta-big img { width: 32px; height: 32px; }
 .snd-mini { width: 32px; height: 32px; padding: 4px; border: 0; background: rgba(16, 8, 26, .7); box-shadow: inset 0 0 0 2px var(--gold-dk); cursor: pointer; }
 .snd-mini svg { width: 100%; height: 100%; }
 .bld { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 10px; }
@@ -8170,6 +8175,27 @@ function applyPull(p) {                                         // 回傳一行�
   meta.vault += DUP_COIN[p.rar]; p.coin = DUP_COIN[p.rar]; return `服裝「${OUTFITS[p.id].name}」重複 → 金幣 ${p.coin}`;
 }
 const pullImg = p => animUrl(p.pool === 'chars' ? 'hero-' + p.id : 'fit-' + p.id);
+// 8.68 體力：每開一局（地城、挑戰塔、每週王、每日挑戰）花 1 點；上限 5，每 30 分鐘回 1 點。讀回進行中的那局不花
+const STA_MAX = 5, STA_MS = 30 * 60 * 1000;
+function sta() {
+  const now = Date.now(), s = meta.sta || (meta.sta = { n: STA_MAX, t: now });
+  if (!(s.t <= now)) s.t = now;                                   // 時鐘被往回調
+  if (s.n < STA_MAX) { const k = Math.floor((now - s.t) / STA_MS); if (k > 0) { s.n = Math.min(STA_MAX, s.n + k); s.t += k * STA_MS; } }
+  if (s.n >= STA_MAX) s.t = now;
+  return s;
+}
+const staNext = () => { const s = sta(); return s.n >= STA_MAX ? 0 : STA_MS - (Date.now() - s.t); };
+const staFull = () => { const s = sta(); return s.n >= STA_MAX ? 0 : staNext() + (STA_MAX - 1 - s.n) * STA_MS; };
+const mmss = ms => { const t = Math.ceil(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), x = t % 60; return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${m}:${String(x).padStart(2, '0')}`; };
+const staHtml = () => { const s = sta(); return `<img src="${sprUrl('ui-sta')}" alt="體力"><b>${s.n}/${STA_MAX}</b>${s.n < STA_MAX ? `<small>${mmss(staNext())}</small>` : ''}`; };
+setInterval(() => { document.querySelectorAll('.sta-live').forEach(e => { e.innerHTML = staHtml(); }); }, 1000);
+async function staGate() {                                          // 開局前：有體力就扣 1 點；沒有就說還要等多久
+  if (sta().n >= 1) { meta.sta.n--; if (meta.sta.n === STA_MAX - 1) meta.sta.t = Date.now(); store.set('fd.meta', meta); cloudSave(); return true; }
+  sfx.common && sfx.common(); buzz && buzz(30);
+  await modal(`<div class="info sta-info"><img class="big-ic" src="${sprUrl('ui-sta')}" alt=""><h2>體力不足</h2>
+    <p class="sta-live sta-big">${staHtml()}</p><p>每 30 分鐘回 1 點，全滿還要 ${mmss(staFull())}。</p></div><button class="choice back" data-v="ok">◀ 返回</button>`);
+  return false;
+}
 const gemChip = () => `<span class="chip"><img src="${sprUrl('ui-gem')}" alt="扭蛋幣">${gachaState().tickets}</span>`;
 const fitChip = () => `<span class="chip" title="服裝幣：每拿到 2 枚扭蛋幣，同時得到 1 枚"><img src="${sprUrl('ui-fit')}" alt="服裝幣">${gachaState().fits}</span>`;
 const pityLine = k => Object.entries(POOLS[k].pity).map(([r, n]) => `再 ${n - (poolState(k).since[r] || 0)} 抽必出${RARITY_NAME[r]}`).join('，');
@@ -8455,7 +8481,7 @@ function hubHtml() {
     : `<button class="bld ${cls}" data-v="${v}" aria-label="${label}">${dot(on)}</button>`;
   // 冒險者小鎮：點建築直接進去；角色站在廣場，點角色本人進角色頁
   return `<div class="town-scroll"><div class="town">${townFx()}<div class="town-more" aria-hidden="true">▼</div>
-    ${B('b-gate', 'go', 'gate', '出發', fwReady())}
+    ${B('b-gate', 'go', 'gate', '出發', fwReady())}<button class="sta-gate sta-live" data-v="go" aria-label="體力">${staHtml()}</button>
     ${XMAS ? B('b-tree', 'view:xmas:quest', 'tree', '聖誕樹：任務和活動商店', xqToday().ids.some(id => !xqToday().done[id]) || XSHOP.some(xshopOk)) : ''}
     ${B('b-summon', 'view:summon', 'summon', '召喚神殿', G.tickets >= 1)}
     ${B('b-boutique', 'view:boutique', 'boutique', '服裝店', G.fits >= 1, 'boutique')}
@@ -8584,8 +8610,8 @@ async function camp() {
     if (kind === 'pet') { meta.pet = meta.pet === a ? null : a; sfx.rare(); store.set('fd.meta', meta); continue; }
     if (kind === 'feed') { const l = petLv(a); if (l && l < PET_MAX && meta.vault >= petFeedCost(l)) { meta.vault -= petFeedCost(l); meta.pets[a] = l + 1; petFed = a; sfx.epic(); toast(`${PETS[a].name} 吃得好開心！升到 Lv ${l + 1}`, 1600); store.set('fd.meta', meta); if (l + 1 >= PET_MAX) await petEvolve(a); } store.set('fd.meta', meta); continue; }
     if (kind === 'hatch') { const r = hatchEgg(+a); store.set('fd.meta', meta); if (r) { await hatchScene(r); if (petLv(r.id) >= PET_MAX && !r.isNew) await petEvolve(r.id); } continue; }
-    if (kind === 'tower') { if (towerOpen(+a)) { tower = +a; break; } continue; }
-    if (kind === 'weekly') { weekly = true; break; }
+    if (kind === 'tower') { if (towerOpen(+a) && await staGate()) { tower = +a; break; } continue; }
+    if (kind === 'weekly') { if (await staGate()) { weekly = true; break; } continue; }
     if (kind === 'xbuy') { xbuy(a); store.set('fd.meta', meta); continue; }
     if (kind === 'build') { const f = FACILITIES[a], l = facLv(a); if (f && l < 3 && meta.vault >= f.cost[l] && (meta.best || 0) >= (f.floor[l] || 0)) { meta.vault -= f.cost[l]; meta.fac = meta.fac || {}; meta.fac[a] = l + 1; sfx.bank(); buzz([30, 60, 120]); toast(`${f.name} 升到 Lv ${l + 1}！`, 1800); } store.set('fd.meta', meta); continue; }
     if (kind === 'wish') { doWish(); store.set('fd.meta', meta); if (view !== 'build') view = 'hub'; continue; }
@@ -8628,7 +8654,7 @@ async function camp() {
     if (kind === 'mainch') { await mainStory(+a); view = 'album'; arg = ['main']; continue; }
     if (kind === 'alb') { $('modal').hidden = true; await albPlay(a, b, c4); view = 'album'; arg = [a]; continue; }
     if (kind === 'tutreset') { meta.tut = {}; store.set('fd.meta', meta); toast('教學會在遇到時重新出現', 1600); view = 'hub'; continue; }
-    if (kind === 'go') break;
+    if (kind === 'go') { if (await staGate()) break; continue; }
     if (kind === 'pg') { PG[a] = +b; continue; }
     if (kind === 'jw') { await jwAct(a, b, c4); store.set('fd.meta', meta); view = 'jwshop'; continue; }
     if (kind === 'sp') { await spAct(a, b); store.set('fd.meta', meta); view = 'pass'; continue; }
@@ -8645,7 +8671,7 @@ async function camp() {
     if (kind === 'xfull') { toast('兩個派遣位都在使用中', 1500); continue; }
     if (kind === 'xlock') { toast(`🔒 到過第 ${ZONES[a].from} 層才能派遣到${ZONES[a].name}`, 1800); continue; }
     if (kind === 'locked') { sfx.click && sfx.click(); toast(lockMsg(a), 1800); continue; }
-    if (kind === 'daily') { if (!dailyDone()) { challenge = today(); break; } continue; }
+    if (kind === 'daily') { if (!dailyDone() && await staGate()) { challenge = today(); break; } continue; }
     if (kind === 'claim') { await claimLogin(); view = 'login'; continue; }
     if (kind === 'pull') { await pullPool(a, +b); view = a === 'chars' ? 'summon' : 'boutique'; continue; }
     if (kind === 'wear') { meta.wear = meta.wear || {}; const f = b || a; meta.wear[a] = wornFit(a) === f ? null : f; sfx.rare(); store.set('fd.meta', meta); continue; }
