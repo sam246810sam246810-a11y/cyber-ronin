@@ -566,6 +566,7 @@ html.time-day .town-fx .glow { opacity: .45; }
 .btn img { width: 40px; height: 40px; }
 .btn small { font-size: 13px; }
 .btn.down { background-image: url("ui/btn-green.png"); }
+.tw-note { font-size: 12px; color: #ffe9a8; white-space: nowrap; text-shadow: 0 1px 0 #000; }
 .btn:disabled { background-image: url("ui/btn-grey.png"); cursor: default; }
 .btn:disabled img { opacity: .55; filter: grayscale(1); }
 .btn:active:not(:disabled) { transform: translateY(2px); }
@@ -3780,14 +3781,20 @@ function render() {
   const need = F.need || [];
   const gi = (img, done, tip) => `<img class="${done ? '' : 'todo'}" src="${sprUrl(img)}" alt="${tip}" title="${tip}">${done ? '<span class="ok-mark">✓</span>' : ''}`;
   const NEED_IMG = { key: 'key', gate: 'gate' };
-  $('goal').innerHTML = F.boss
+  const TWR = R.tower ? TOWER[R.tower - 1] : null, loot = Math.round(F.loot + R.carried);
+  $('goal').innerHTML = TWR   // 挑戰塔：只有一層，撤離就過關；目標列顯示星數門檻，不顯示下樓口
+    ? `<span class="tag ${loot >= towerGoal(TWR, 2) ? 'ok' : ''}" title="戰利品到這個數字是 ★★">★★ ${towerGoal(TWR, 2)}</span><span class="tag ${loot >= towerGoal(TWR, 3) ? 'ok' : ''}" title="戰利品到這個數字是 ★★★">★★★ ${towerGoal(TWR, 3)}</span>`
+    : F.boss
     ? `<img src="${sprUrl(SPRITE[BOSSES[F.boss.kind || 'boneKing'].icon])}" alt="王" title="王的戰力">${F.boss.dead ? '<span class="ok-mark">✓</span>' : `<b>${F.boss.strength}</b>`}`
     : need.map(n => n === 'rune' ? gi('rune', needDone(n), NEED_LABEL[n]) + `<span class="tag ${needDone(n) ? 'ok' : ''}">${Math.min(F.runes || 0, RUNE_NEED)}/${RUNE_NEED}</span>` : gi(NEED_IMG[n], needDone(n), NEED_LABEL[n])).join('') + gi('stairs', F.stairsFound, '下樓口');
 
   const down = $('btnDown'), ok = canDescend();
   // 8A 下樓按鈕上直接顯示還缺什麼；達成的亮起來
   const NI = { key: 'key', gate: 'gate', rune: 'rune' };
-  $('downNeeds').innerHTML = (F.boss ? [`<img class="${F.boss.dead ? 'ok' : ''}" src="sprites/boss-${F.boss.kind || 'boneKing'}.png" alt="王" title="擊敗王">`]
+  $('btnDown').classList.toggle('tw-lock', !!R.tower);
+  $('btnDown').title = R.tower ? '挑戰塔只有一層：撤離就過關' : '下樓';
+  if (R.tower) $('downNeeds').innerHTML = '<b class="tw-note">撤離＝過關</b>';
+  else $('downNeeds').innerHTML = (F.boss ? [`<img class="${F.boss.dead ? 'ok' : ''}" src="sprites/boss-${F.boss.kind || 'boneKing'}.png" alt="王" title="擊敗王">`]
     : need.map(n => `<img class="${needDone(n) ? 'ok' : ''}" src="${sprUrl(NI[n])}" alt="${NEED_LABEL[n]}" title="${NEED_LABEL[n]}">`))
     .concat(`<img class="${F.stairsFound ? 'ok' : ''}" src="${sprUrl('stairs')}" alt="下樓口" title="下樓口">`).join('');
   down.disabled = busy || !ok;
@@ -5279,7 +5286,7 @@ async function openTile(t, primary) {
     }
   } else if (t.type === 'stairs') {
     F.stairsFound = true; sfx.rare(); buzz(30);
-    await showReveal('🕳️', '找到下樓口', needsMet() ? '可以往下走了' : '還有過關條件沒達成', 'rare', 800);
+    await showReveal('🕳️', '找到下樓口', R.tower ? '挑戰塔只有一層：撤離就過關' : needsMet() ? '可以往下走了' : '還有過關條件沒達成', 'rare', 800);
   } else if (t.type === 'pillar') {
     const B = BOSSES[F.boss.kind || 'boneKing'];
     F.boss.strength = Math.max(0, F.boss.strength - B.cut); F.boss.broken = (F.boss.broken || 0) + 1;
