@@ -349,6 +349,14 @@ html[data-zone="neon"] .board .mist { filter: hue-rotate(260deg) saturate(2); op
 #modal[data-room="fac-tavern"] { background: #120a1c url("ui/room-tavern.webp") center / cover no-repeat; }
 #modal[data-room="fac-well"] { background: #120a1c url("ui/room-well.webp") center / cover no-repeat; }
 #modal[data-room="fac-market"] { background: #120a1c url("ui/room-market.webp") center / cover no-repeat; }
+.empty-st { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 18px auto; padding: 18px 26px; background: rgba(14, 7, 22, .72); border-radius: 10px; box-shadow: inset 0 0 0 2px var(--gold-dk); }
+.empty-st img { width: 72px; height: 72px; image-rendering: pixelated; filter: grayscale(.6) brightness(.8); } .empty-st b { color: var(--gold); font-weight: normal; font-size: 16px; } .empty-st small { color: var(--muted); }
+#modal[data-room="temple"] .shop-row { background: rgba(14, 7, 22, .86); box-shadow: inset 0 0 0 2px var(--gold-dk); border-radius: 6px; }
+.bd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 2px; }
+.bd-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px 8px; background: rgba(14, 7, 22, .78); border: 0; box-shadow: inset 0 0 0 2px var(--gold-dk), 0 4px 0 rgba(0, 0, 0, .45); border-radius: 6px; cursor: pointer; color: var(--fg); }
+.bd-tile img { width: 100%; aspect-ratio: 1.15; object-fit: contain; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .4)); }
+.bd-tile.empty img { opacity: .8; } .bd-tile b { font-size: 15px; color: var(--gold); font-weight: normal; }
+.bd-tile .dot { position: absolute; right: 6px; top: 6px; }
 .fac-card { display: flex; gap: 12px; align-items: center; margin: 8px 4px; padding: 12px 14px; background: rgba(14, 7, 22, .8); box-shadow: inset 0 0 0 2px var(--gold-dk), 0 4px 0 rgba(0, 0, 0, .4); }
 .fac-card .fac-ic { width: 64px; height: 64px; image-rendering: pixelated; flex: none; }
 .fac-card b { font-size: 20px; color: var(--gold); margin-right: 8px; }
@@ -712,6 +720,14 @@ html.time-day .town-fx .glow { opacity: .45; }
 html.xmas .modal.intown { background: linear-gradient(rgba(6, 10, 24, .72), rgba(6, 10, 24, .72)), url("ui/town-xmas.webp") center / cover; }
 html.xmas .town { background-image: url("ui/town-xmas.webp"); }
 /* 降雪蓋在整個小鎮畫面上（不跟著捲動），往下滑到新開發區也一樣有雪 */
+.town-snow2, .town-snow2::before { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.town-snow2 { background-image: radial-gradient(circle at 12px 18px, #fff 1.4px, transparent 2.2px), radial-gradient(circle at 70px 64px, #fff 1.2px, transparent 2px), radial-gradient(circle at 128px 30px, rgba(255,255,255,.85) 1.6px, transparent 2.4px), radial-gradient(circle at 96px 122px, #fff 1.1px, transparent 1.9px), radial-gradient(circle at 34px 104px, rgba(255,255,255,.8) 1.3px, transparent 2px);
+  background-size: 150px 150px; animation: snowA 14s linear infinite; opacity: .9; }
+.town-snow2::before { content: ''; background-image: radial-gradient(circle at 40px 40px, rgba(255,255,255,.9) 2.2px, transparent 3.2px), radial-gradient(circle at 150px 170px, rgba(255,255,255,.75) 2px, transparent 3px), radial-gradient(circle at 200px 60px, rgba(255,255,255,.8) 2.4px, transparent 3.4px);
+  background-size: 240px 240px; animation: snowB 10s linear infinite; filter: blur(.4px); }
+@keyframes snowA { from { background-position: 0 0; } to { background-position: 40px 150px; } }
+@keyframes snowB { from { background-position: 0 0; } to { background-position: -60px 240px; } }
+@media (prefers-reduced-motion: reduce) { .town-snow2, .town-snow2::before { animation: none; } }
 .town-snow.leaves { background: url(fx/leaves.webp) 0 0 / 45% auto repeat; opacity: .9; }
 .town-snow { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .85; pointer-events: none; z-index: 2; }
 .modal.campfull { padding: 0; background: #120a1c; }
@@ -723,7 +739,7 @@ html.xmas .town { background-image: url("ui/town-xmas.webp"); }
 .town-top { position: absolute; z-index: 3; top: 8px; left: 10px; right: 10px; display: flex; align-items: center; gap: 10px; justify-content: flex-end; }
 .town-btns { position: absolute; z-index: 3; top: 48px; right: 10px; display: flex; flex-direction: column; gap: 8px; }
 .town-btns .snd-mini { width: 40px; height: 40px; padding: 5px; position: relative; }
-.town-btns .dot { position: absolute; top: -10px; right: -10px; width: 22px; height: 22px; background: url(fx/badge.webp) center / contain no-repeat; }
+.town-btns .dot { position: absolute; top: -9px; right: -6px; width: 22px; height: 22px; background: url(fx/badge.webp) center / contain no-repeat; }
 .town-top .chip { font-size: 18px; text-shadow: 2px 2px 0 #000; background: rgba(16, 8, 26, .7); padding: 2px 8px 2px 4px; box-shadow: inset 0 0 0 2px var(--gold-dk); }
 .town-top .chip img { width: 24px; height: 24px; }
 .town-prof { position: absolute; z-index: 4; top: 6px; left: 8px; }
@@ -778,6 +794,7 @@ html.xmas .town { background-image: url("ui/town-xmas.webp"); }
 .b-library  { left: 62%; top: 52%; width: 24%; height: 18%; }
 .b-post     { left: 87%; top: 61%; width: 11%; height: 9%; }
 .b-post span { bottom: -40%; }
+.b-boutique .dot, .b-dojo .dot { right: auto; left: 6%; }   /* 右邊兩棟的驚嘆號放左上，不會被螢幕右緣切掉 */
 @keyframes doorbreath { from { opacity: .35; } to { opacity: 1; } }
 .town-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .town-fx img { position: absolute; image-rendering: pixelated; pointer-events: none; }
@@ -7329,7 +7346,7 @@ function summaryHtml(kind, reason, total, rows) {
 }
 // A3：建築選單的室內場景（背景）和場景裡的物件（卷軸、便條、書…）
 const ROOM = { album: 'library', upg: 'dojo', talent: 'talent', forge: 'forge', fuse: 'forge', kfcards: 'forge', kfrates: 'forge', grates: 'forge', gearbook: 'forge', quests: 'board', ach: 'board', titles: 'board', daily: 'board', tower: 'tower', weekly: 'board',
-  codex: 'library', titles: 'board', mainstory: 'board', settings: 'board', summon: 'temple', rates: 'temple', boutique: 'boutique', wardrobe: 'boutique', login: 'post', pets: 'petpen', build: 'build', exped: 'board', beast: 'library' };
+  codex: 'library', titles: 'board', mainstory: 'board', settings: 'board', summon: 'temple', rates: 'temple', boutique: 'boutique', wardrobe: 'boutique', login: 'post', dust: 'temple', prof: 'board', pets: 'petpen', build: 'build', exped: 'board', beast: 'library' };
 const qt = (k, v, img, nm, dot) => isOpen(k) ? `<button class="tile" data-v="${v}"><img src="${img}" alt=""><span class="nm">${nm}</span>${dot ? '<i class="dot"></i>' : ''}</button>`
   : `<button class="tile locked" data-v="locked:${k}"><img src="${img}" alt=""><span class="nm lock-tag">${lockHint(k)}</span></button>`;
 function questsHtml() {
@@ -8038,16 +8055,13 @@ const FACILITIES = {
   market: { icon: 'fac-market', name: '市集',   cost: [3000, 15000, 35000], floor: [0, 10, 18], fx: l => `寶物價值 +${l * 2}%、黑市打 ${10 - l * 1.5} 折`, x: 80, y: 99 },
 };
 const facLv = id => (meta.fac || {})[id] || 0;
-function buildHtml() {
-  const wishOk = facLv('well') && meta.wishDay !== today();
-  const rows = Object.entries(FACILITIES).map(([id, f]) => {
-    const l = facLv(id), max = l >= 3, cost = f.cost[l], gate = f.floor[l] || 0, gated = !max && (meta.best || 0) < gate;
-    return `<div class="fac-row"><img src="${sprUrl(f.icon)}" alt=""><div><b>${f.name} ${l ? 'Lv ' + l : '（未建造）'}</b><small>${l ? f.fx(l) : f.fx(1)}${max ? '' : `<br>下一級：${f.fx(l + 1)}`}</small></div>
-      ${max ? '<small>MAX</small>' : `<button class="choice" data-v="build:${id}" ${gated || meta.vault < cost ? 'disabled' : ''}>${gated ? `B${gate}` : `<img class="ic" src="${sprUrl('ui-coin')}" alt="">${cost}`}</button>`}</div>`;
-  });
-  const P = paged('build', rows, 2);
-  return `<div class="hub-top"><h2>小鎮發展</h2>${vaultChip()}</div>` + P.list.join('') + P.nav + (facLv('well') ? `<button class="choice primary" data-v="wish" ${wishOk ? '' : 'disabled'}>${wishOk ? '向許願池許願' : '今天已經許過願了'}</button>` : '') +
-    `<p class="hint">用金庫的金幣捐款建造；蓋好的設施會出現在小鎮下方的新開發區（往下滑），升到 3 級會變成豪華版</p><button class="choice back" data-v="view:hub">◀ 返回</button>`;
+function buildHtml() {   // 小鎮發展總覽：四塊地的建築圖，點進去就是那棟自己的畫面
+  const tiles = Object.entries(FACILITIES).map(([id, f]) => {
+    const l = facLv(id), up = l < 3 && meta.vault >= f.cost[l] && (meta.best || 0) >= (f.floor[l] || 0);
+    const todo = id === 'well' ? l && meta.wishDay !== today() : id === 'spring' ? l && meta.soakDay !== today() : id === 'tavern' ? l && meta.drinkDay !== today() : false;
+    return `<button class="bd-tile ${l ? '' : 'empty'}" data-v="view:fac:${id}"><img src="ui/${l ? `bd-${id}${l >= 3 ? 3 : 1}` : 'bd-site'}${SNOWY ? '-x' : ''}.webp" alt=""><b>${f.name}</b><span class="fac-pips">${[1, 2, 3].map(k => `<i class="${k <= l ? 'on' : ''}"></i>`).join('')}</span>${up || todo ? '<i class="dot"></i>' : ''}</button>`;
+  }).join('');
+  return `<div class="hub-top"><h2>小鎮發展</h2>${vaultChip()}</div><div class="bd-grid">${tiles}</div><button class="choice back" data-v="view:hub">◀ 返回</button>`;
 }
 // 8.71 每棟設施自己的畫面：點小鎮下方的建築就進那棟，效果、專屬功能、升級都在裡面
 const DRINKS = {
@@ -8570,7 +8584,7 @@ function hubHtml() {
     ${B('b-library', 'view:codex', 'library', '圖書館', false, 'library')}
     ${B('b-post', 'view:login', 'post', '郵筒', canClaim())}
     ${charStars(id) >= 5 ? `<img class="town-aura" src="${animUrl('aura-awaken')}" alt="">` : ''}${meta.pet && petLv(meta.pet) ? `<img class="town-pet" src="${animUrl(petSprite(meta.pet))}" alt="">` : ''}${townLife()}<button class="town-hero" id="townHero" data-v="view:chars" aria-label="${CHARS[id].name}：角色與服裝" style="left:50%;top:88%;width:26%"><img src="${animUrl(heroSpr(id))}" alt="">${said ? `<span class="town-say">${said}</span>` : ''}</button>
-  </div>${districtHtml()}</div><div class="daytint"></div>${SNOWY ? '<img class="town-snow" src="fx/wx-snow.webp" alt="" aria-hidden="true">' : SEASON === 'autumn' ? '<div class="town-snow leaves" aria-hidden="true"></div>' : ''}
+  </div>${districtHtml()}</div><div class="daytint"></div>${SNOWY ? '<div class="town-snow2" aria-hidden="true"></div>' : SEASON === 'autumn' ? '<div class="town-snow leaves" aria-hidden="true"></div>' : ''}
   ${profHtml()}<div class="town-top">${staChip()}${noCloud() && meta.runs ? `<button class="chip save-warn" data-v="savecode" aria-label="進度沒有備份：點這裡複製存檔碼"><img src="${sprUrl('ui-vault')}" alt=""><b>!</b></button>` : ''}${vaultChip()}${gemChip()}${fitChip()}${XMAS ? snowChip() : ''}</div>
   <div class="town-btns"><button class="snd-mini" data-v="snd" aria-label="聲音">${sndIcon(sndMode())}</button>${isOpen('river') ? `<button class="snd-mini" data-v="view:river" aria-label="河畔營地"><img src="${sprUrl('ui-river')}" alt="" style="width:100%">${fishLeft() >= FISH_DAILY ? '<i class="dot"></i>' : ''}</button>` : ''}${isOpen('home') ? `<button class="snd-mini" data-v="view:home" aria-label="我的家"><img src="${sprUrl('ui-home')}" alt="" style="width:100%"></button>` : ''}${isOpen('pets') ? '' : '<!--'}<button class="snd-mini" data-v="view:pets" aria-label="寵物小屋"><img src="${sprUrl('pet-house')}" alt="" style="width:100%;image-rendering:pixelated">${(meta.eggs || []).some(e => !e.left) ? '<i class="dot"></i>' : ''}</button>${isOpen('pets') ? '' : '-->'}${isOpen('build') ? '' : '<!--'}<button class="snd-mini" data-v="view:build" aria-label="小鎮發展"><img src="${sprUrl('ui-build')}" alt="" style="width:100%;image-rendering:pixelated">${Object.entries(FACILITIES).some(([id, f]) => facLv(id) < 3 && meta.vault >= f.cost[facLv(id)] && (meta.best || 0) >= (f.floor[facLv(id)] || 0)) ? '<i class="dot"></i>' : ''}</button>${isOpen('build') ? '' : '-->'}</div>`;
 }
@@ -8616,8 +8630,8 @@ function codexClaim(cat, step) {
 function titlesHtml() {
   const T = meta.titles || [];
   return `<div class="hub-top"><h2>稱號 ${T.length}</h2></div><div class="tabs">${Object.entries(CODEX_CATS).map(([k, c]) => `<button data-v="view:codex:${k}">${c.name}</button>`).join('')}<button class="on" data-v="view:titles">稱號</button></div>` +
-    (T.length ? T.map(t => `<div class="quest-row"><img src="${sprUrl('ui-title')}" alt=""><div><b>${t}</b></div><button class="choice ${meta.title === t ? 'primary' : ''}" data-v="title:${t}">${meta.title === t ? '裝備中' : '裝備'}</button></div>`).join('')
-      : '<p class="hint">看角色劇情、收齊圖鑑、在聖誕商店都能拿到稱號</p>') + `<button class="choice back" data-v="view:quests">◀ 返回</button>`;
+    (T.length ? (P => P.list.join('') + P.nav)(paged('titles', T.map(t => `<div class="quest-row"><img src="${sprUrl('ui-title')}" alt=""><div><b>${t}</b></div><button class="choice ${meta.title === t ? 'primary' : ''}" data-v="title:${t}">${meta.title === t ? '裝備中' : '裝備'}</button></div>`), 6))
+      : `<div class="empty-st"><img src="${sprUrl('ui-title')}" alt=""><b>還沒有稱號</b><small>角色劇情・收齊圖鑑・聖誕商店</small></div>`) + `<button class="choice back" data-v="view:quests">◀ 返回</button>`;
 }
 function infoHtml(kind, id) {
   if (kind === 'char') {
