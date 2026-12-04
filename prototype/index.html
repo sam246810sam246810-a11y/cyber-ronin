@@ -1812,6 +1812,28 @@ html.text-l .story .st-box { font-size: 19px; } html.text-l .sheet { font-size: 
 .gr-hero { width: 84px; height: 84px; object-fit: contain; }
 .gr-slot { display: flex; flex-direction: column; align-items: center; width: 56px; padding: 4px; border-radius: 10px; border: 2px solid var(--rb, #555); background: rgba(0, 0, 0, .35); }
 .gr-slot img { width: 44px; height: 44px; } .gr-slot small { font-size: 9px; color: #ffd66b; white-space: nowrap; }
+
+/* ===== D2 回憶相簿 ===== */
+.alb { position: relative; width: min(100%, 600px, calc((100dvh - 120px) * .5625)); aspect-ratio: 9 / 16; margin: 0 auto; background: #2a1430 center / 100% 100% no-repeat; border-radius: 10px; overflow: hidden; container-type: inline-size; box-shadow: 0 10px 22px rgba(0, 0, 0, .6); }
+.alb-head { position: absolute; left: 50%; top: 14.6%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; color: #ffe9b0; font-size: clamp(12px, 4cqw, 16px); text-shadow: 0 1px 2px #000; }
+.alb-head img { width: 7cqw; }
+.alb-tabs { position: absolute; left: 0; top: 24%; display: flex; flex-direction: column; gap: 2.5cqw; z-index: 2; }
+.alb-tab { width: 15cqw; padding: 1.6cqw 0 1cqw; border: 2px solid #c99a3a; border-left: 0; border-radius: 0 12px 12px 0; background: linear-gradient(90deg, #4a1f3a, #6b2d55); display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; box-shadow: 2px 3px 6px rgba(0, 0, 0, .5); }
+.alb-tab img { width: 8cqw; height: 8cqw; object-fit: contain; }
+.alb-tab small { font-size: clamp(9px, 2.6cqw, 12px); color: #ffe9b0; white-space: nowrap; }
+.alb-tab.on { background: linear-gradient(90deg, #b8862e, #f0c060); transform: translateX(3px); } .alb-tab.on small { color: #3a1800; font-weight: 700; }
+.alb-grid { position: absolute; left: 19%; right: 8%; top: 20%; bottom: 27.5%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); gap: 3cqw 3.5cqw; align-items: center; }
+.alb-ph { position: relative; display: flex; flex-direction: column; align-items: stretch; padding: 1.6cqw 1.6cqw .6cqw; background: #fbf4e4; border: 0; border-radius: 3px; box-shadow: 0 3px 8px rgba(40, 20, 0, .45); cursor: pointer; transition: transform .15s; }
+.alb-ph.l { transform: rotate(-2deg); } .alb-ph.r { transform: rotate(1.6deg); }
+.alb-ph:not(.lock):active { transform: scale(.96); }
+.alb-ph::before { content: ""; position: absolute; z-index: 2; left: -1.5cqw; top: -1.5cqw; width: 7cqw; height: 7cqw; background: linear-gradient(135deg, #b0294a 50%, transparent 50%); border-radius: 3px 0 0 0; filter: drop-shadow(1px 1px 1px rgba(0, 0, 0, .4)); }
+.alb-pic { position: relative; display: block; aspect-ratio: 4 / 3; background: #222 center / cover no-repeat; overflow: hidden; }
+.alb-pic img { position: absolute; left: 50%; bottom: 0; height: 88%; transform: translateX(-50%); image-rendering: pixelated; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6)); }
+.alb-ph small { padding: .8cqw 0 .2cqw; text-align: center; font-size: clamp(10px, 3cqw, 13px); color: #5a3418; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.alb-ph.lock .alb-pic { filter: grayscale(1) brightness(.35) sepia(.4) hue-rotate(230deg); }
+.alb-ph.lock .lk { position: absolute; left: 50%; top: 34%; width: 22%; transform: translate(-50%, -50%); filter: drop-shadow(0 2px 3px #000); }
+.alb-nav { position: absolute; left: 19%; right: 8%; bottom: 19.6%; display: flex; justify-content: center; }
+.alb-nav .pager { margin: 0; }
 </style>
 
 <div id="app">
@@ -5238,6 +5260,32 @@ document.addEventListener('input', e => {   // 音量滑桿：拖動就生效，
   if (k === 'sfx') playSample('click', 1, .55);
   if (k === 'voice') { clearTimeout(document.__vT); document.__vT = setTimeout(() => playVoice(meta.char + '.start'), 250); }
 });
+// ===== D2 回憶相簿：主線、角色劇情、地城 NPC 看過的場景收成照片，點開重播；沒看過的上鎖 =====
+let ALB = {}; const albImg = n => ALB[n] || '';
+const ALB_TABS = { main: ['主線', () => sprUrl('ui-story')], char: ['角色', () => sprUrl('ui-heart')], npc: ['旅人', () => 'ui/npc-joe.webp'] };
+function albItems(tab) {
+  if (tab === 'main') return MAIN_TITLE.map((t, ch) => ({ bg: `ui/story-ch${ch}.webp`, title: t.split('　').pop(), seen: !!(meta.mainSeen || {})[ch], v: `alb:main:${ch}` }));
+  if (tab === 'char') return Object.keys(STORIES).filter(id => CHARS[id]).flatMap(id => [1, 2].map(ch => ({ bg: `ui/story-${STORIES[id][ch - 1][0]}.webp`, fg: sprUrl('hero-' + id), title: `${CHARS[id].name}・${ch === 1 ? '一' : '二'}`, seen: !!(meta.story || {})[id + ':' + ch], v: `alb:char:${id}:${ch}` })));
+  return Object.keys(NPCS).flatMap(id => NPCS[id].steps.map((S, i) => ({ bg: `ui/story-ch${ZONES[zoneOf(S.min)].no}.webp`, fg: `ui/npc-${id}.webp`, title: `${NPCS[id].name.slice(-2)}・${i + 1}`, seen: ((meta.npc || {})[id] || { step: 0 }).step > i, v: `alb:npc:${id}:${i}` })));
+}
+function albumHtml(tab) {
+  tab = ALB_TABS[tab] ? tab : 'main';
+  const all = Object.keys(ALB_TABS).flatMap(albItems), items = albItems(tab), P = paged('alb-' + tab, items, 6);
+  const photo = (x, i) => x.seen
+    ? `<button class="alb-ph ${i % 2 ? 'r' : 'l'}" data-v="${x.v}"><span class="alb-pic" style="background-image:url(${x.bg})">${x.fg ? `<img src="${x.fg}" alt="">` : ''}</span><small>${x.title}</small></button>`
+    : `<div class="alb-ph lock ${i % 2 ? 'r' : 'l'}"><span class="alb-pic" style="background-image:url(${x.bg})"></span><img class="lk" src="ui/lock.webp" alt=""><small>？？？</small></div>`;
+  return `<div class="alb" style="background-image:url(${albImg('bg-album')})">
+    <div class="alb-head"><img src="${sprUrl('ui-story')}" alt=""><b>${all.filter(x => x.seen).length}/${all.length}</b></div>
+    <div class="alb-tabs">${Object.entries(ALB_TABS).map(([k, [nm, ic]]) => `<button class="alb-tab ${k === tab ? 'on' : ''}" data-v="view:album:${k}" aria-label="${nm}"><img src="${ic()}" alt=""><small>${nm} ${albItems(k).filter(x => x.seen).length}/${albItems(k).length}</small></button>`).join('')}</div>
+    <div class="alb-grid">${P.list.map(photo).join('')}</div><div class="alb-nav">${P.nav}</div>
+  </div><button class="choice back" data-v="view:hub">◀ 返回</button>`;
+}
+async function albPlay(kind, id, n) {
+  if (kind === 'main') return mainStory(+id);
+  if (kind === 'char') return storyScene(id, +n);
+  const S = NPCS[id] && NPCS[id].steps[+n]; if (!S) return;
+  await vnPlay(`ui/story-ch${ZONES[zoneOf(S.min)].no}.webp`, [...S.lines, ...S.done]);
+}
 function mainStoryHtml() {
   const chs = MAIN_TITLE.map((t, i) => mainOpen(i)
     ? `<button class="tile" data-v="mainch:${i}"><img src="ui/story-ch${i}.webp" alt="" style="object-fit:cover"><span class="nm">${t}</span></button>`
@@ -6080,7 +6128,7 @@ function summaryHtml(kind, reason, total, rows) {
     <button class="choice primary" data-v="new">回小鎮</button>`;
 }
 // A3：建築選單的室內場景（背景）和場景裡的物件（卷軸、便條、書…）
-const ROOM = { upg: 'dojo', talent: 'talent', forge: 'forge', fuse: 'forge', kfcards: 'forge', kfrates: 'forge', grates: 'forge', gearbook: 'forge', quests: 'board', ach: 'board', titles: 'board', daily: 'board', tower: 'tower', weekly: 'board',
+const ROOM = { album: 'library', upg: 'dojo', talent: 'talent', forge: 'forge', fuse: 'forge', kfcards: 'forge', kfrates: 'forge', grates: 'forge', gearbook: 'forge', quests: 'board', ach: 'board', titles: 'board', daily: 'board', tower: 'tower', weekly: 'board',
   codex: 'library', titles: 'board', mainstory: 'board', settings: 'board', summon: 'temple', rates: 'temple', boutique: 'boutique', wardrobe: 'boutique', login: 'post', pets: 'pets', build: 'build', exped: 'board', beast: 'library' };
 const qt = (k, v, img, nm, dot) => isOpen(k) ? `<button class="tile" data-v="${v}"><img src="${img}" alt=""><span class="nm">${nm}</span>${dot ? '<i class="dot"></i>' : ''}</button>`
   : `<button class="tile locked" data-v="locked:${k}"><img src="${img}" alt=""><span class="nm lock-tag">${lockHint(k)}</span></button>`;
@@ -6093,7 +6141,7 @@ function questsHtml() {
     ${qt('tower', 'view:tower', sprUrl('ui-tower'), '挑戰塔')}
     ${qt('exped', 'view:exped', sprUrl('ui-exped'), '派遣', expReady())}
     ${qt('weekly', 'view:weekly', sprUrl('boss-' + WEEKLY.kind), '每週王')}
-    <button class="tile" data-v="view:mainstory"><img src="${sprUrl('ui-story')}" alt=""><span class="nm">主線劇情</span></button>
+    <button class="tile" data-v="view:album"><img src="${sprUrl('ui-story')}" alt=""><span class="nm">回憶相簿</span></button>
     <button class="tile" data-v="tutreset"><img src="${sprUrl(TUT_GUIDE)}" alt=""><span class="nm">重看教學</span></button>
     <button class="tile" data-v="savecode"><img src="${sprUrl('ui-vault')}" alt=""><span class="nm">存檔碼</span></button>
     <button class="tile" data-v="wipe"><img src="${sprUrl('trap')}" alt=""><span class="nm">重置存檔</span></button></div>
@@ -7284,8 +7332,10 @@ async function camp() {
     if (view === 'exped' || view === 'beast') GUILD = await bigPack('guild');
     if (view === 'home' || view === 'cook' || view === 'river') HOME = await bigPack('home');
     if (view === 'forge') view = 'kforge';
+    if (view === 'mainstory') { view = 'album'; arg = ['main']; }
+    if (view === 'album') ALB = await bigPack('album');
     if (view === 'kforge' || view === 'gsum') { gearMigrate(); KF = await bigPack('kf'); }
-    const html = view === 'kforge' ? kforgeHtml() : view === 'gsum' ? gsumHtml() : view === 'kfcards' ? kfCardsHtml() : view === 'kfrates' ? kfRatesHtml() : view === 'grates' ? gratesHtml() : view === 'gearbook' ? gearbookHtml() : view === 'home' ? homeHtml(arg[0]) : view === 'river' ? riverHtml() : view === 'cook' ? cookHtml(arg[0]) : view === 'exped' ? expedHtml(arg[0], arg[1]) : view === 'beast' ? beastHtml(arg[0]) : view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml(arg[0] || 'foe') : view === 'forge' ? forgeHtml() : view === 'fuse' ? fuseHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'daily' ? dailyHtml()
+    const html = view === 'album' ? albumHtml(arg[0]) : view === 'kforge' ? kforgeHtml() : view === 'gsum' ? gsumHtml() : view === 'kfcards' ? kfCardsHtml() : view === 'kfrates' ? kfRatesHtml() : view === 'grates' ? gratesHtml() : view === 'gearbook' ? gearbookHtml() : view === 'home' ? homeHtml(arg[0]) : view === 'river' ? riverHtml() : view === 'cook' ? cookHtml(arg[0]) : view === 'exped' ? expedHtml(arg[0], arg[1]) : view === 'beast' ? beastHtml(arg[0]) : view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml(arg[0] || 'foe') : view === 'forge' ? forgeHtml() : view === 'fuse' ? fuseHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'daily' ? dailyHtml()
       : view === 'summon' ? poolHtml('chars') : view === 'boutique' ? poolHtml('outfits') : view === 'rates' ? ratesHtml(arg[0]) : view === 'chars' ? charsHtml() : view === 'wardrobe' ? wardrobeHtml() : view === 'quests' ? questsHtml()
       : view === 'xmas' ? xmasHtml(arg[0] || 'quest') : view === 'build' ? buildHtml() : view === 'titles' ? titlesHtml() : view === 'mainstory' ? mainStoryHtml() : view === 'settings' ? settingsHtml()
       : view === 'weekly' ? weeklyHtml() : view === 'dust' ? dustShopHtml() : view === 'talent' ? talentHtml() : view === 'pets' ? petsHtml() : view === 'tower' ? towerHtml(arg[0])
@@ -7358,7 +7408,8 @@ async function camp() {
     }
     if (kind === 'tw') { await townWalkerTap(a); continue; }
     if (kind === 'tnpc') { await townNpcTap(a); continue; }
-    if (kind === 'mainch') { await mainStory(+a); view = 'mainstory'; continue; }
+    if (kind === 'mainch') { await mainStory(+a); view = 'album'; arg = ['main']; continue; }
+    if (kind === 'alb') { $('modal').hidden = true; await albPlay(a, b, c4); view = 'album'; arg = [a]; continue; }
     if (kind === 'tutreset') { meta.tut = {}; store.set('fd.meta', meta); toast('教學會在遇到時重新出現', 1600); view = 'hub'; continue; }
     if (kind === 'go') break;
     if (kind === 'pg') { PG[a] = +b; continue; }
