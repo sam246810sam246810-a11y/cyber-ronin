@@ -2336,10 +2336,36 @@ const RELICS = {
   starCrown: { r: 'legend', min: 40, icon: '⟪starCrown⟫', name: '星辰王冠', school: '情報', desc: '每層開局看穿 4 格、戰意 +2', fx: { reveal: 4, floorValor: 2 } },
   bloodMoon: { r: 'legend', curse: 1, min: 30, icon: '⟪bloodMoon⟫', name: '血月聖杯', school: '戰鬥', desc: '寶物價值 +60%；打倒敵人回 2 血', cost: '每層開局 −2 血（不會低於 1）', fx: { treasure: .6, killHeal: 2 } },
   chaosDice: { r: 'legend', curse: 1, min: 25, icon: '⟪chaosDice⟫', name: '混沌骰', school: '貪婪', desc: '每翻一格有 20% 機率，這層戰利品多 10%', cost: '每翻一格有 15% 機率量表 +6%', fx: { chaosLoot: .1 } },
+  // 8.62 第二波擴充遺物
+  luckyClover: { r: 'rare', min: 1, icon: '⟪luckyClover⟫', name: '四葉草', desc: '寶物價值 +5%、扭蛋幣掉率 +5%（每個）', fx: { treasure: .05, gemRate: .05 } },
+  fangNecklace: { r: 'rare', min: 5, icon: '⟪fangNecklace⟫', name: '獠牙項鍊', desc: '敵人的獎勵 +12%（每個）', fx: { enemyLoot: .12 } },
+  gemPouch: { r: 'rare', min: 10, icon: '⟪gemPouch⟫', name: '寶石袋', desc: '寶石掉率 +15%（每個）', fx: { jwRate: .15 } },
+  iceShard: { r: 'rare', min: 16, icon: '⟪iceShard⟫', name: '冰晶碎片', desc: '每層起始量表 −2%（每個）', fx: { startMeter: -2 } },
+  campStove: { r: 'rare', min: 22, icon: '⟪campStove⟫', name: '隨身爐', desc: '下樓時多回 1 血（每個）', fx: { heal: 1 } },
+  pearlEarring: { r: 'rare', min: 31, icon: '⟪pearlEarring⟫', name: '珍珠耳環', desc: '撤離時戰利品 +5%（每個）', fx: { evacBonus: .05 } },
+  scoutLens: { r: 'rare', min: 35, icon: '⟪scoutLens⟫', name: '斥候望遠鏡', desc: '每層開局，隨機看穿 1 格（每個）', fx: { reveal: 1 } },
+  clockKey: { r: 'rare', min: 36, icon: '⟪clockKey⟫', name: '發條鑰匙', desc: '每翻 10 格，量表 −1%（每個）', fx: { tenCalm: 1 } },
+  mercenaryBadge: { r: 'epic', min: 10, icon: '⟪mercenaryBadge⟫', name: '傭兵合約', school: '戰鬥', desc: '打倒敵人時戰意多 +1；每層開局戰意 +1', fx: { valorBonus: 1, floorValor: 1 } },
+  frostCloak: { r: 'epic', min: 16, icon: '⟪frostCloak⟫', name: '冰霜披風', school: '通用', desc: '每層起始量表 −4%；每場戰鬥少扣 1 血', fx: { startMeter: -4, dmgCut: 1 } },
+  alchemyFlask: { r: 'epic', min: 22, icon: '⟪alchemyFlask⟫', name: '煉金燒瓶', school: '通用', desc: '素材掉落 +40%；翻到陷阱時撿到一小筆戰利品', fx: { matRate: .4, trapLoot: .8 } },
+  mermaidScale: { r: 'epic', min: 31, icon: '⟪mermaidScale⟫', name: '人魚之鱗', school: '通用', desc: '最大血量 +2；下樓時多回 1 血', fx: { maxHp: 2, heal: 1 } },
+  treasureHound: { r: 'epic', min: 40, icon: '⟪treasureHound⟫', name: '尋寶犬項圈', school: '情報', desc: '每層開局看穿 1 格寶物；寶物價值 +10%', fx: { treasureReveal: 1, treasure: .1 } },
+  gamblerCoin: { r: 'epic', min: 41, icon: '⟪gamblerCoin⟫', name: '千面骰', school: '事件', desc: '每完成一個事件，量表 −3%；寶物價值 +12%', fx: { eventCalm: 3, treasure: .12 } },
+  spiritLantern: { r: 'epic', min: 45, icon: '⟪spiritLantern⟫', name: '引魂燈', school: '戰鬥', desc: '打倒敵人時量表 −2%，30% 機率回 1 血', fx: { killCalm: 2, killHealCh: .3 } },
+  pharaohMask: { r: 'epic', min: 51, icon: '⟪pharaohMask⟫', name: '法老面具', school: '深潛', desc: '每深 10 層，寶物價值 +6%；崩塌時多保住 8% 戰利品', fx: { deepLoot: .06, keep: .08 } },
+  thunderRing: { r: 'epic', min: 66, icon: '⟪thunderRing⟫', name: '雷霆之戒', school: '戰鬥', desc: '王戰的攻擊 +2；完美格擋多反擊 1', fx: { bossDmg: 2, counter: 1 } },
+  titanBelt: { r: 'legend', min: 50, icon: '⟪titanBelt⟫', name: '泰坦腰帶', school: '戰鬥', desc: '最大血量 +6；每場戰鬥少扣 1 血；打倒精英回 2 血', fx: { maxHp: 6, dmgCut: 1, eliteHeal: 2 } },
+  moonVeil: { r: 'legend', min: 60, icon: '⟪moonVeil⟫', name: '月影面紗', school: '情報', desc: '每層開局看穿 3 格、第一個陷阱不漲量表、起始量表 −4%', fx: { reveal: 3, firstTrapFree: 1, startMeter: -4 } },
+  sunDisk: { r: 'legend', min: 70, icon: '⟪sunDisk⟫', name: '太陽圓盤', school: '貪婪', desc: '寶物價值 +30%；量表 60% 以上時寶物再 +20%', fx: { treasure: .3, greedHigh: .2 } },
+  heartCrystal: { r: 'legend', min: 90, icon: '⟪heartCrystal⟫', name: '心之結晶', school: '通用', desc: '每翻 10 格量表 −4%；完成事件、打倒敵人各回 1 血', fx: { tenCalm: 4, eventHeal: 1, killHeal: 1 } },
+  glassCannon: { r: 'legend', curse: 1, min: 40, icon: '⟪glassCannon⟫', name: '玻璃大砲', school: '戰鬥', desc: '王戰的攻擊 +5；敵人的獎勵 +80%', cost: '最大血量 −4', fx: { maxHp: -4, bossDmg: 5, enemyLoot: .8 } },
+  hungerRing: { r: 'legend', curse: 1, min: 55, icon: '⟪hungerRing⟫', name: '飢餓之戒', school: '貪婪', desc: '寶物價值 +70%', cost: '每翻 12 格 −1 血（不會低於 1）', fx: { treasure: .7 } },
+  shadowContract: { r: 'legend', curse: 1, min: 65, icon: '⟪shadowContract⟫', name: '影之契約', school: '情報', desc: '每層開局看穿 6 格、看穿 2 格寶物', cost: '每層起始量表 +10%', fx: { reveal: 6, treasureReveal: 2, startMeter: 10 } },
   voidEye:     { r: 'legend', curse: 1, icon: '⟪voidEye⟫',   name: '虛空之眼', school: '情報', desc: '每層開局看穿所有陷阱', cost: '每翻一格，量表多 +2%' },
 };
-const NEW_RELIC_IDS = ['lockpick', 'bandage', 'bellCharm', 'miningPick', 'trapBag', 'starDust', 'spikedShield', 'warDrum', 'duelGlove', 'deepCoin', 'jadeFrog', 'loyalBadge', 'smokeBomb', 'vampFang', 'moonCharm', 'goldenScale', 'hunterMark', 'crystalBall', 'lastStand', 'tortoise', 'kingsHelm', 'abyssLamp', 'pilgrim', 'mirrorShield', 'treasureMap', 'soulJar', 'timeCrystal', 'dragonHeart', 'fortuneWheel', 'ironWill', 'starCrown', 'bloodMoon', 'chaosDice'];
-const relicFx = key => { let v = 0; if (R && R.relics) for (const [id, n] of Object.entries(R.relics)) { const f = RELICS[id] && RELICS[id].fx; if (f && f[key]) v += f[key] * n; } return v; };
+const NEW_RELIC_IDS = ['luckyClover', 'fangNecklace', 'gemPouch', 'iceShard', 'campStove', 'pearlEarring', 'scoutLens', 'clockKey', 'mercenaryBadge', 'frostCloak', 'alchemyFlask', 'mermaidScale', 'treasureHound', 'gamblerCoin', 'spiritLantern', 'pharaohMask', 'thunderRing', 'titanBelt', 'moonVeil', 'sunDisk', 'heartCrystal', 'glassCannon', 'hungerRing', 'shadowContract', 'lockpick', 'bandage', 'bellCharm', 'miningPick', 'trapBag', 'starDust', 'spikedShield', 'warDrum', 'duelGlove', 'deepCoin', 'jadeFrog', 'loyalBadge', 'smokeBomb', 'vampFang', 'moonCharm', 'goldenScale', 'hunterMark', 'crystalBall', 'lastStand', 'tortoise', 'kingsHelm', 'abyssLamp', 'pilgrim', 'mirrorShield', 'treasureMap', 'soulJar', 'timeCrystal', 'dragonHeart', 'fortuneWheel', 'ironWill', 'starCrown', 'bloodMoon', 'chaosDice'];
+const relicFx = key => { let v = 0; if (R && R.relics) for (const [id, n] of Object.entries(R.relics)) { const f = RELICS[id] && RELICS[id].fx; if (f && f[key]) v += f[key] * n; }
+  if (R && R.fused) for (const id of Object.keys(R.fused)) { const f = FUSIONS[id] && FUSIONS[id].fx; if (f && f[key]) v += f[key]; } return v; };
 async function phoenixSave() {                                    // 不死鳥之羽：血量歸零時復活一次
   if (!has('phoenix') || R.phoenixUsed) return false;
   R.phoenixUsed = true; R.hp = Math.min(3, R.maxHp); sfx.legend(); buzz([40, 60, 40, 60, 200]);
@@ -2359,9 +2385,32 @@ const FUSIONS = {
   dealerBless: { a: 'rabbitFoot', b: 'casinoBox',  r: 'legend', name: '荷官的祝福', desc: '賭局贏的錢再 +30%；21 點和梭哈輸了只扣一半',    cost: { coin: 500 } },
   demolition:  { a: 'trapHunter', b: 'chainFuse',  r: 'mythic', name: '爆破專家',   desc: '陷阱的量表增加減半',                              cost: { coin: 900, essence: 2 } },
   berserker:   { a: 'bloodPact',  b: 'warGod',     r: 'mythic', name: '狂戰士之魂', desc: '戰神旗的詛咒消失；敵人的獎勵再 +40%',                    cost: { coin: 900, essence: 2 } },
+  // 8.62 第二波配方：效果寫在 fx（合成後加總），lift 表示抵銷那件遺物的詛咒
+  cloverCoin: { a: 'luckyClover', b: 'coin', r: 'epic', name: '金葉幣', desc: '寶物價值再 +12%；扭蛋幣掉率 +10%', cost: { coin: 300 }, fx: { treasure: .12, gemRate: .1 } },
+  scoutHawk: { a: 'scoutLens', b: 'oldMap', r: 'epic', name: '鷹眼', desc: '每層開局再看穿 2 格', cost: { coin: 300 }, fx: { reveal: 2 } },
+  perpetualClock: { a: 'clockKey', b: 'candle', r: 'epic', name: '永動時計', desc: '每翻 10 格量表再 −3%', cost: { coin: 300 }, fx: { tenCalm: 3 } },
+  herbStew: { a: 'campStove', b: 'herbPouch', r: 'epic', name: '營火藥膳', desc: '下樓時再多回 2 血', cost: { coin: 300 }, fx: { heal: 2 } },
+  tideCrown: { a: 'pearlEarring', b: 'mermaidScale', r: 'epic', name: '潮汐冠', desc: '撤離時戰利品再 +10%；最大血量 +2', cost: { coin: 300 }, fx: { evacBonus: .1, maxHp: 2 } },
+  mercBanner: { a: 'mercenaryBadge', b: 'loyalBadge', r: 'epic', name: '傭兵團旗', desc: '每層開局戰意再 +2', cost: { coin: 300 }, fx: { floorValor: 2 } },
+  sageWorkshop: { a: 'alchemyFlask', b: 'miningPick', r: 'epic', name: '賢者工坊', desc: '素材掉落再 +50%；寶石掉率 +20%', cost: { coin: 300 }, fx: { matRate: .5, jwRate: .2 } },
+  gemCrown: { a: 'gemPouch', b: 'starDust', r: 'epic', name: '寶石王冠', desc: '寶石掉率再 +20%；扭蛋幣掉率 +20%', cost: { coin: 300 }, fx: { jwRate: .2, gemRate: .2 } },
+  hunterPack: { a: 'fangNecklace', b: 'hunterMark', r: 'legend', name: '狩獵王', desc: '敵人的獎勵再 +35%；打倒敵人回 1 血', cost: { coin: 500 }, fx: { enemyLoot: .35, killHeal: 1 } },
+  frostAegis: { a: 'iceShard', b: 'frostCloak', r: 'legend', name: '冰晶聖鎧', desc: '起始量表再 −5%；每場戰鬥再少扣 1 血', cost: { coin: 500 }, fx: { startMeter: -5, dmgCut: 1 } },
+  netherLamp: { a: 'spiritLantern', b: 'soulJar', r: 'legend', name: '冥燈', desc: '打倒敵人時量表再 −3%；打倒精英回 2 血', cost: { coin: 500 }, fx: { killCalm: 3, eliteHeal: 2 } },
+  goldenHound: { a: 'treasureHound', b: 'treasureMap', r: 'legend', name: '黃金獵犬', desc: '每層開局再看穿 2 格寶物；寶物價值再 +15%', cost: { coin: 500 }, fx: { treasureReveal: 2, treasure: .15 } },
+  stormHammer: { a: 'thunderRing', b: 'warDrum', r: 'legend', name: '雷神之鎚', desc: '王戰的攻擊再 +3；完美格擋再多反擊 2', cost: { coin: 500 }, fx: { bossDmg: 3, counter: 2 } },
+  fateDice: { a: 'gamblerCoin', b: 'pilgrim', r: 'legend', name: '天命骰', desc: '完成事件時量表再 −3%、回 1 血；寶物價值 +10%', cost: { coin: 500 }, fx: { eventCalm: 3, eventHeal: 1, treasure: .1 } },
+  sunPharaoh: { a: 'pharaohMask', b: 'abyssLamp', r: 'mythic', name: '太陽王的遺產', desc: '每深 10 層寶物價值再 +10%；崩塌時再多保住 10%', cost: { coin: 900, essence: 2 }, fx: { deepLoot: .1, keep: .1 } },
+  moonEye: { a: 'moonVeil', b: 'crystalBall', r: 'mythic', name: '月之眼', desc: '每層開局再看穿 3 格、看穿 2 格寶物', cost: { coin: 900, essence: 2 }, fx: { reveal: 3, treasureReveal: 2 } },
+  titanShell: { a: 'titanBelt', b: 'tortoise', r: 'mythic', name: '泰坦龜甲', desc: '最大血量再 +4；每場戰鬥再少扣 1 血', cost: { coin: 900, essence: 2 }, fx: { maxHp: 4, dmgCut: 1 } },
+  goldenSun: { a: 'sunDisk', b: 'goldenScale', r: 'mythic', name: '黃金太陽', desc: '撤離時戰利品再 +15%；量表 60% 以上寶物再 +20%', cost: { coin: 900, essence: 2 }, fx: { evacBonus: .15, greedHigh: .2 } },
+  siegeCannon: { a: 'glassCannon', b: 'kingsHelm', r: 'mythic', name: '破城砲', desc: '玻璃大砲的詛咒消失；王的血再 −10', cost: { coin: 900, essence: 2 }, fx: { maxHp: 4, bossCut: 10 }, lift: 'glassCannon' },
+  feastRing: { a: 'hungerRing', b: 'vampFang', r: 'mythic', name: '饗宴之戒', desc: '飢餓之戒的詛咒消失；寶物價值再 +15%、打倒敵人再回 1 血', cost: { coin: 900, essence: 2 }, fx: { treasure: .15, killHeal: 1 }, lift: 'hungerRing' },
+  shadowPact: { a: 'shadowContract', b: 'smokeBomb', r: 'mythic', name: '影之密約', desc: '影之契約的詛咒消失；每層第一個陷阱不漲量表', cost: { coin: 900, essence: 2 }, fx: { startMeter: -10, firstTrapFree: 1 }, lift: 'shadowContract' },
   abyssGreed:  { a: 'greedHeart', b: 'deepDiver',  r: 'mythic', name: '深淵之貪',   desc: '寶物價值再 ×1.25；貪婪之心的詛咒消失',               cost: { coin: 900, essence: 2 } },
 };
 for (const [id, f] of Object.entries(FUSIONS)) f.icon = `⟪${id}⟫`;
+const lifted = id => Object.keys(FUSIONS).some(f => FUSIONS[f].lift === id && fz(f));   // 詛咒被合成抵銷了
 const fz = id => (R && R.fused && R.fused[id]) ? 1 : 0;
 const fuseKnown = id => !!(meta.recipes || {})[id];
 async function checkFusion() {
@@ -2369,6 +2418,7 @@ async function checkFusion() {
   for (const [id, f] of Object.entries(FUSIONS)) {
     if (fz(id) || !fuseKnown(id) || !has(f.a) || !has(f.b)) continue;
     (R.fused = R.fused || {})[id] = 1; (meta.fuseSeen = meta.fuseSeen || {})[id] = 1;
+    if (f.fx && f.fx.maxHp) { R.maxHp += f.fx.maxHp; R.hp = Math.max(1, Math.min(R.maxHp, R.hp + f.fx.maxHp)); }
     sfx.legend(); buzz([40, 60, 40, 60, 200]);
     await showReveal(f.icon, `合成！${f.name}`, `${RELICS[f.a].name}＋${RELICS[f.b].name}｜${f.desc}`, f.r, 1800);
   }
@@ -2856,6 +2906,7 @@ Object.assign(SPRITE, Object.fromEntries(['ghost', 'scorpion', 'cloaker', 'repai
     '⟪dreamcatcher⟫': 'dreamcatcher', '⟪heartShard⟫': 'heartShard', '⟪boss-nightmareLord⟫': 'boss-nightmareLord', '⟪boss-dungeonHeart⟫': 'boss-dungeonHeart' },
   { '⟪heir-ledger⟫': 'heir-ledger', '⟪heir-crest⟫': 'heir-crest', '⟪heir-lantern⟫': 'heir-lantern' });   // B1 新敵人、C1 傳家寶
 Object.assign(SPRITE, Object.fromEntries(NEW_RELIC_IDS.map(id => ['⟪' + id + '⟫', 'relic-' + id])));
+Object.assign(SPRITE, Object.fromEntries(Object.keys(FUSIONS).filter(id => FUSIONS[id].fx).map(id => ['⟪' + id + '⟫', 'relic-' + id])));
 // 165 張小圖示打包在 sprites/pack.json（遊戲頁有檔案數上限）；讀不到圖包時（例如本機直接開檔）退回個別的 PNG
 let SPRP = {};
 const sprUrl = name => SPRP[name] || `sprites/${name}.png`;
@@ -4848,7 +4899,7 @@ async function grantRelic(id) {
   R.relics[id] = has(id) + 1;
   if (Object.keys(R.relics).length >= 5) unlockAch('collector');
   if (d.r === 'legend') { if (d.curse) R.cursed = id; else R.legend = id; }
-  if (d.fx && d.fx.maxHp) { R.maxHp += d.fx.maxHp; R.hp += d.fx.maxHp; }
+  if (d.fx && d.fx.maxHp) { R.maxHp = Math.max(1, R.maxHp + d.fx.maxHp); R.hp = Math.max(1, Math.min(R.maxHp, R.hp + d.fx.maxHp)); }
   if (id === 'midasHand') { R.maxHp = Math.max(1, R.maxHp - 3); R.hp = Math.min(R.hp, R.maxHp); }
   const ms = await fanfare(d.r);
   if (d.curse) { sfx.bad(); buzz([80, 60, 160]); }
@@ -6331,7 +6382,8 @@ async function flip(k) {
 async function openTile(t, primary) {
   const before = F.meter, type0 = t.type;
   t.open = true; F.flips++; lastTile = key(t.q, t.r);
-  if (gfx('tenCalm') && F.flips % 10 === 0) { reduceMeter(gfx('tenCalm'), 0); toast(`⏳ 時之結晶：量表 −${gfx('tenCalm')}%`, 1000); }
+  if (gfx('tenCalm') && F.flips % 10 === 0) { reduceMeter(gfx('tenCalm'), 0); toast(`⏳ 量表 −${gfx('tenCalm')}%`, 1000); }
+  if (has('hungerRing') && !lifted('hungerRing') && F.flips % 12 === 0 && R.hp > 1) { R.hp--; sfx.bad(); toast('💍 飢餓之戒：−1 血', 1100); }
   if (has('candle') && F.flips % (fz('seerLamp') ? 5 : 8) === 0) { reduceMeter((fz('seerLamp') ? 3 : 2) * has('candle'), 0); toast('🕯️ 守夜蠟燭：量表降了一點', 900); }
   fxSet(key(t.q, t.r), 'flipin', 450); render(); await sleep(primary ? 260 : 200);   // 翻牌動畫，停一下再開獎
   if (t.type === 'mythic') {
