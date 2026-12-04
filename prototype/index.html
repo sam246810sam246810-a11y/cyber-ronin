@@ -313,6 +313,37 @@ html[data-zone="neon"] .board .mist { filter: hue-rotate(260deg) saturate(2); op
 #modal[data-room="boutique"] { background: #120a1c url("ui/room-boutique.webp") center / cover no-repeat; }
 #modal[data-room="post"] { background: #120a1c url("ui/room-post.webp") center / cover no-repeat; }
 #modal[data-room="pets"] { background: #120a1c url("ui/room-pets.webp") center / cover no-repeat; }
+#modal[data-room="petpen"] { background: #120a1c url("ui/room-petpen.webp") center / cover no-repeat; }
+#modal[data-room="petpen"] .sheet { height: calc(100dvh - 24px); max-height: none; display: flex; flex-direction: column; }
+#modal[data-room="petpen"] .sheet > .fit { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+#modal[data-room="petpen"] .fit > .camp { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+#modal[data-room="petpen"] .camp > * { flex: none; } #modal[data-room="petpen"] .camp > .pen { flex: 1; }
+.pen { flex: 1; position: relative; min-height: 0; }
+.pen-pet { outline: 0; box-shadow: none !important; min-width: 0; min-height: 0; position: absolute; width: 23%; aspect-ratio: 1; transform: translate(-50%, -78%); background: none; border: 0; padding: 0; cursor: pointer; }
+.pen-pet .cush { position: absolute; left: 0; bottom: -18%; width: 100%; image-rendering: pixelated; filter: drop-shadow(0 4px 0 rgba(0,0,0,.35)); }
+.pen-pet .pp { position: absolute; left: 12%; bottom: 8%; width: 76%; image-rendering: pixelated; filter: drop-shadow(0 3px 0 rgba(0,0,0,.35)); }
+.pen-pet.rug { width: 34%; } .pen-pet.rug .pp { left: 6%; width: 88%; bottom: 0; filter: drop-shadow(0 0 10px rgba(255, 214, 107, .7)); }
+.pen-pet.locked .pp, .pet-info .pi-face.locked img { filter: brightness(0) drop-shadow(0 0 1px #ffe9b0) drop-shadow(0 0 1px #ffe9b0); opacity: .75; } .pen-pet.locked::after { content: '?'; position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); font-size: 22px; color: #ffe9b0; text-shadow: 0 2px 0 #3a1e08; }
+.pen-arrow { position: absolute; left: 50%; top: -14%; transform: translateX(-50%); color: var(--gold); font-style: normal; font-size: 18px; text-shadow: 0 2px 0 #3a1e08; animation: penbob .8s ease-in-out infinite alternate; }
+@keyframes penbob { to { top: -4%; } }
+.pen-pet:not(.locked) .pp { animation: penidle 2.6s ease-in-out infinite; transform-origin: center bottom; } .pen-pet:nth-child(2n) .pp { animation-delay: -1.1s; } .pen-pet:nth-child(3n) .pp { animation-delay: -1.9s; }
+@keyframes penidle { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, .97); } }
+.pen-pet.sel:not(.locked) .pp { animation: penhop 1.2s ease-in-out infinite; }
+@keyframes penhop { 50% { transform: translateY(-5%); } }
+.pen-nest { outline: 0; box-shadow: none !important; position: absolute; right: 2%; top: 2%; width: 26%; aspect-ratio: 1; background: none; border: 0; padding: 0; cursor: pointer; }
+.pen-nest > img:first-child { width: 100%; image-rendering: pixelated; }
+.pen-nest .egg { position: absolute; width: 34%; image-rendering: pixelated; top: 18%; } .pen-nest .e0 { left: 33%; } .pen-nest .e1 { left: 14%; top: 24%; } .pen-nest .e2 { left: 52%; top: 24%; }
+.pen-nest.ready .egg { animation: eggwob .9s ease-in-out infinite; } .pen-nest.ready { filter: drop-shadow(0 0 8px #ffd66b); }
+@keyframes eggwob { 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
+.pen-nest b { position: absolute; right: 4%; bottom: 8%; background: var(--gold); color: #3a1e08; font-size: 12px; min-width: 20px; padding: 1px 4px; border-radius: 10px; box-shadow: 0 2px 0 #3a1e08; }
+.pet-info { display: flex; gap: 10px; align-items: center; margin: 6px 2px; padding: 10px 12px; background: #f3dfb4; color: #3a2410; box-shadow: inset 0 0 0 3px #8a5a22, inset 0 0 0 5px #e9c98a, 0 4px 0 rgba(0,0,0,.45); border-radius: 6px; }
+.pet-info .pi-face img { width: 100%; height: 100%; image-rendering: pixelated; } .pet-info .pi-face { width: 60px; height: 60px; flex: none; background: #e2c48c; border-radius: 6px; box-shadow: inset 0 0 0 2px #8a5a22; }
+.pi-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; } .pi-txt b { font-size: 16px; text-shadow: 1px 1px 0 #3a2410; }
+#modal .pet-info .pi-txt small { font-size: 11px; line-height: 1.35; color: #5a3410; } #modal .pet-info .pi-txt .pi-next { color: #8a6a3a; }
+.pi-pips { display: flex; gap: 3px; } .pi-pips i { width: 12px; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 9L1 5a2.2 2.2 0 014-3 2.2 2.2 0 014 3z' fill='%23c9b089'/%3E%3C/svg%3E") center / contain no-repeat; }
+.pi-pips i.on { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 9L1 5a2.2 2.2 0 014-3 2.2 2.2 0 014 3z' fill='%23e0405a'/%3E%3C/svg%3E"); }
+.pi-btns { flex: none; display: flex; flex-direction: column; gap: 5px; } .pi-btns .choice { margin: 0; padding: 6px 8px; min-width: 76px; font-size: 13px; } .pi-btns .choice img.ic { width: 16px; height: 16px; vertical-align: -3px; margin-right: 2px; }
+.pi-max { text-align: center; font-weight: bold; color: #b8860b; }
 #modal[data-room="build"] { background: #120a1c url("ui/room-build.webp") center / cover no-repeat; }
 #modal[data-room="fac-spring"] { background: #120a1c url("ui/room-spring.webp") center / cover no-repeat; }
 #modal[data-room="fac-tavern"] { background: #120a1c url("ui/room-tavern.webp") center / cover no-repeat; }
@@ -473,9 +504,9 @@ html[data-zone="neon"] .board .mist { filter: hue-rotate(260deg) saturate(2); op
 .actions .btn:disabled img { opacity: 1; }
 /* 寵物互動 */
 .pet-card img.pat { cursor: pointer; }
-.pet-card img.pat.pop { animation: petpop .5s steps(4); }
+.pet-card img.pat.pop, .pen-pet img.pat.pop { animation: petpop .5s steps(4); }
 @keyframes petpop { 30% { transform: translateY(-10px) scale(1.12, .9); } 60% { transform: translateY(0) scale(.92, 1.1); } }
-.pet-card img.fed { animation: munch .9s steps(6); }
+.pet-card img.fed, .pen-pet img.fed { animation: munch .9s steps(6); }
 @keyframes munch { 20%, 60% { transform: scale(1.1, .88); } 40%, 80% { transform: scale(.94, 1.06); } }
 .heart-pop { position: fixed; width: 26px; height: 26px; pointer-events: none; z-index: 95; image-rendering: pixelated; animation: heartup .9s ease-out forwards; }
 @keyframes heartup { from { transform: translate(-50%, 0) scale(.6); opacity: 1; } to { transform: translate(-50%, -60px) scale(1.2); opacity: 0; } }
@@ -7298,7 +7329,7 @@ function summaryHtml(kind, reason, total, rows) {
 }
 // A3：建築選單的室內場景（背景）和場景裡的物件（卷軸、便條、書…）
 const ROOM = { album: 'library', upg: 'dojo', talent: 'talent', forge: 'forge', fuse: 'forge', kfcards: 'forge', kfrates: 'forge', grates: 'forge', gearbook: 'forge', quests: 'board', ach: 'board', titles: 'board', daily: 'board', tower: 'tower', weekly: 'board',
-  codex: 'library', titles: 'board', mainstory: 'board', settings: 'board', summon: 'temple', rates: 'temple', boutique: 'boutique', wardrobe: 'boutique', login: 'post', pets: 'pets', build: 'build', exped: 'board', beast: 'library' };
+  codex: 'library', titles: 'board', mainstory: 'board', settings: 'board', summon: 'temple', rates: 'temple', boutique: 'boutique', wardrobe: 'boutique', login: 'post', pets: 'petpen', build: 'build', exped: 'board', beast: 'library' };
 const qt = (k, v, img, nm, dot) => isOpen(k) ? `<button class="tile" data-v="${v}"><img src="${img}" alt=""><span class="nm">${nm}</span>${dot ? '<i class="dot"></i>' : ''}</button>`
   : `<button class="tile locked" data-v="locked:${k}"><img src="${img}" alt=""><span class="nm lock-tag">${lockHint(k)}</span></button>`;
 function questsHtml() {
@@ -7908,14 +7939,22 @@ function hatchEgg(i) {
   meta.pets[id] = Math.min(PET_MAX, petLv(id) + 1); if (!meta.pet) meta.pet = id;
   return { id, isNew };
 }
+// 寵物小屋（概念 B）：出戰的那隻坐在中央地毯，其他在墊子上；右上蛋籃；點寵物看下面的資訊卡，再點一次摸摸牠
+const PEN_SPOTS = [[22, 30], [78, 50], [20, 62], [80, 80], [24, 92], [50, 30]];   // 地毯以外的墊子位置（%）
+let petSel = null;
 function petsHtml() {
-  const eggs = meta.eggs || [];
-  const cards = [...eggs.map((e, i) => `<div class="pet-card"><img src="${sprUrl(e.left ? 'pet-egg' : 'pet-egg-crack')}" alt=""><div><b>寵物蛋</b><small>${e.left ? `再冒險 ${e.left} 趟就會孵化` : '快要孵出來了！'}</small></div><div class="btns"><button class="choice primary" data-v="hatch:${i}" ${e.left ? 'disabled' : ''}>孵化</button></div></div>`),
-    ...Object.entries(PETS).map(([id, P]) => { const l = petLv(id), on = meta.pet === id;
-      return `<div class="pet-card ${on ? 'on' : ''}"><img class="${l ? 'pat' : ''} ${petFed === id ? 'fed' : ''}" src="${l ? animUrl(petSprite(id)) : sprUrl('pet-' + id)}" alt="${l ? '摸摸' + P.name : ''}" ${l ? '' : 'style="filter:brightness(0) opacity(.5)"'}><div><b class="${RAR_CLASS[P.r]}">${l ? P.name + '　Lv ' + l : '？？？'}</b><small>${RARITY_NAME[P.r]}｜${l ? P.text(l) : '從蛋裡孵出來'}</small></div>
-        ${l ? `<div class="btns"><button class="choice ${on ? '' : 'primary'}" data-v="pet:${id}">${on ? '休息' : '出戰'}</button>${l < PET_MAX ? `<button class="choice" data-v="feed:${id}" ${meta.vault >= petFeedCost(l) ? '' : 'disabled'}><img class="ic" src="${sprUrl('ui-coin')}" alt="">${petFeedCost(l)}</button>` : '<small>MAX</small>'}</div>` : ''}</div>`; })];
-  const P = paged('pets', cards, 4);
-  return `<div class="hub-top"><h2>寵物小屋</h2>${vaultChip()}</div>${P.list.join('')}${P.nav}<p class="hint">點寵物摸摸牠；重複孵到或餵金幣會升級，5 級進化</p><button class="choice back" data-v="view:hub">◀ 返回</button>`;
+  const eggs = meta.eggs || [], ready = eggs.findIndex(e => !e.left), ids = Object.keys(PETS).filter(id => !PETS[id].limited || petLv(id));
+  if (!petSel || !PETS[petSel]) petSel = meta.pet || ids.find(petLv) || ids[0];
+  const others = ids.filter(id => id !== meta.pet);
+  const pet = (id, x, y, rug) => { const l = petLv(id), sel = id === petSel;
+    return `<button class="pen-pet ${rug ? 'rug' : ''} ${sel ? 'sel' : ''} ${l ? '' : 'locked'}" ${sel && l ? '' : `data-v="psel:${id}"`} aria-label="${l ? PETS[id].name : '？？？'}" style="left:${x}%;top:${y}%">${rug ? '' : `<img class="cush" src="${sprUrl('pet-cushion')}" alt="">`}<img class="pp ${sel && l ? 'pat' : ''} ${petFed === id ? 'fed' : ''}" src="${animUrl(petSprite(id))}" alt="">${sel ? '<i class="pen-arrow">▼</i>' : ''}</button>`; };
+  const nest = `<button class="pen-nest ${ready >= 0 ? 'ready' : ''}" data-v="${ready >= 0 ? 'hatch:' + ready : 'nest'}" aria-label="寵物蛋"><img src="${sprUrl('pet-nest')}" alt="">${eggs.slice(0, 3).map((e, i) => `<img class="egg e${i}" src="${sprUrl(e.left ? 'pet-egg' : 'pet-egg-crack')}" alt="">`).join('')}${eggs.length ? `<b>${eggs.length}</b>` : ''}</button>`;
+  const id = petSel, P = PETS[id], l = petLv(id), on = meta.pet === id;
+  const pips = Array.from({ length: PET_MAX }, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('');
+  const card = `<div class="pet-info"><span class="pi-face ${l ? '' : 'locked'}"><img src="${animUrl(petSprite(id))}" alt=""></span>
+    <div class="pi-txt"><b class="${RAR_CLASS[P.r]}">${l ? P.name : '？？？'}</b><span class="pi-pips">${pips}</span><small>${l ? P.text(l) : RARITY_NAME[P.r] + '・從蛋裡孵出來'}</small>${l && l < PET_MAX ? `<small class="pi-next">Lv ${l + 1}：${P.text(l + 1)}</small>` : ''}</div>
+    ${l ? `<div class="pi-btns"><button class="choice ${on ? '' : 'primary'}" data-v="pet:${id}">${on ? '休息' : '出戰'}</button>${l < PET_MAX ? `<button class="choice" data-v="feed:${id}" ${meta.vault >= petFeedCost(l) ? '' : 'disabled'}><img class="ic" src="${sprUrl('ui-coin')}" alt="">${petFeedCost(l)}</button>` : '<span class="pi-max">MAX</span>'}</div>` : ''}</div>`;
+  return `<div class="hub-top"><h2>寵物小屋</h2>${vaultChip()}</div><div class="pen">${meta.pet && petLv(meta.pet) ? pet(meta.pet, 50, 63, true) : ''}${others.slice(0, PEN_SPOTS.length).map((k, i) => pet(k, ...PEN_SPOTS[i])).join('')}${nest}</div>${card}<button class="choice back" data-v="view:hub">◀ 返回</button>`;
 }
 async function hatchScene(r) {
   const P = PETS[r.id];
@@ -8649,8 +8688,10 @@ async function camp() {
     if (kind === 'tal') { if (talUsed() < talPts() && talLv(a) < 5) { meta.tal = meta.tal || {}; meta.tal[a] = talLv(a) + 1; sfx.rare(); buzz(20); } store.set('fd.meta', meta); continue; }
     if (kind === 'talreset') { meta.tal = {}; sfx.common(); store.set('fd.meta', meta); continue; }
     if (kind === 'pet') { meta.pet = meta.pet === a ? null : a; sfx.rare(); store.set('fd.meta', meta); continue; }
+    if (kind === 'psel') { petSel = a; tone(700, .05, 'triangle', .04); continue; }
+    if (kind === 'nest') { const e = meta.eggs || []; toast(e.length ? `🥚 ×${e.length}　最快再冒險 ${Math.min(...e.map(x => x.left))} 趟孵化` : '🥚 冒險時打倒敵人、開寶箱可能撿到蛋', 1800); continue; }
     if (kind === 'feed') { const l = petLv(a); if (l && l < PET_MAX && meta.vault >= petFeedCost(l)) { meta.vault -= petFeedCost(l); meta.pets[a] = l + 1; petFed = a; sfx.epic(); toast(`${PETS[a].name} 吃得好開心！升到 Lv ${l + 1}`, 1600); store.set('fd.meta', meta); if (l + 1 >= PET_MAX) await petEvolve(a); } store.set('fd.meta', meta); continue; }
-    if (kind === 'hatch') { const r = hatchEgg(+a); store.set('fd.meta', meta); if (r) { await hatchScene(r); if (petLv(r.id) >= PET_MAX && !r.isNew) await petEvolve(r.id); } continue; }
+    if (kind === 'hatch') { const r = hatchEgg(+a); store.set('fd.meta', meta); if (r) { petSel = r.id; await hatchScene(r); if (petLv(r.id) >= PET_MAX && !r.isNew) await petEvolve(r.id); } continue; }
     if (kind === 'tower') { if (towerOpen(+a) && await staGate()) { tower = +a; break; } continue; }
     if (kind === 'weekly') { if (await staGate()) { weekly = true; break; } continue; }
     if (kind === 'xbuy') { xbuy(a); store.set('fd.meta', meta); continue; }
@@ -8764,7 +8805,7 @@ function preloadTown() {
   return Promise.race([Promise.all(list.map(one)), sleep(6000)]).then(() => { const l = $('loader'); if (l) { l.classList.add('done'); setTimeout(() => l.remove(), 600); } });
 }
 document.addEventListener('click', e => {                         // 寵物小屋：點寵物摸摸牠
-  const im = e.target.closest('.pet-card img.pat'); if (!im) return;
+  const im = e.target.closest('.pet-card img.pat, .pen-pet.sel img.pat'); if (!im) return;
   im.classList.remove('pop'); void im.offsetWidth; im.classList.add('pop');
   tone(880 + Math.random() * 300, .06, 'triangle', .05); setTimeout(() => tone(1100 + Math.random() * 300, .06, 'triangle', .05), 90);
   const r = im.getBoundingClientRect(), h = document.createElement('img');
