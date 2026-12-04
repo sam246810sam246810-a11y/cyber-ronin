@@ -1539,6 +1539,83 @@ html.text-l .story .st-box { font-size: 19px; } html.text-l .sheet { font-size: 
 .set-mid b { color: #ffe39a; font-size: 14px; } .set-mid small { color: #a596b8; font-size: 12px; } .set-mid small.lit { color: #b8f0a0; }
 .set-slots { display: flex; align-items: center; } .set-slots img { width: 24px; height: 24px; opacity: .3; filter: grayscale(1); } .set-slots img.got { opacity: 1; filter: none; }
 .set-slots i { width: 10px; }
+/* B3 怪物圖鑑熟練度：卡片星星＋銅銀金框；圖鑑書詳細頁 */
+.binder .cx-card .cx-st { display: flex; gap: 0; font-size: clamp(8px, 2.2vw, 12px); line-height: 1; }
+.cx-st i, .bk-st i { font-style: normal; color: #4a3a2a; text-shadow: none; }
+.cx-st i.on, .bk-st i.on { color: #ffd34d; text-shadow: 0 0 4px #ff9d00, 0 1px 0 #5a3000; }
+.binder .cx-card.fk-b { box-shadow: 0 0 0 2px #c07a3a, 0 0 8px #c07a3a99; }
+.binder .cx-card.fk-s { box-shadow: 0 0 0 2px #dfe6ef, 0 0 10px #dfe6efaa; }
+.binder .cx-card.fk-g { box-shadow: 0 0 0 2px #ffd34d, 0 0 14px #ffb300; animation: fkGlow 2s ease-in-out infinite; }
+@keyframes fkGlow { 50% { box-shadow: 0 0 0 2px #fff1a8, 0 0 22px #ffcf33; } }
+.bk { position: relative; width: min(100%, 440px, 50vh); aspect-ratio: 600 / 796; margin: 0 auto; background: center / 100% 100% no-repeat; container-type: inline-size; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .6)); }
+.bk-l, .bk-r { position: absolute; top: 13%; bottom: 24%; display: flex; flex-direction: column; align-items: center; gap: 1.6cqw; color: #3b2412; text-align: center; }
+.bk-l { left: 8%; width: 37%; }
+.bk-r { left: 54%; width: 37%; bottom: 31%; }
+.bk p, .bk small { text-shadow: none; }
+.bk-por { width: 100%; aspect-ratio: 1; border-radius: 6px; background: url("ui/vs-sheet.webp") 0 0 / 600% 400% no-repeat; box-shadow: 0 0 0 2px #6b4420, inset 0 0 14px rgba(0, 0, 0, .5); }
+.bk-por.fk-b { box-shadow: 0 0 0 3px #c07a3a, 0 0 10px #c07a3a; }
+.bk-por.fk-s { box-shadow: 0 0 0 3px #e8eef5, 0 0 12px #b9c6d6; }
+.bk-por.fk-g { box-shadow: 0 0 0 3px #ffd34d, 0 0 18px #ffb300; animation: fkGlow 2s ease-in-out infinite; }
+.bk-nm { font-size: 5.4cqw; line-height: 1.1; }
+.bk-st { font-size: 5cqw; letter-spacing: -.5cqw; }
+.bk .bk-l small { font-size: 3.2cqw; line-height: 1.4; color: #4a2c14; }
+.bk .bk-kill { display: flex; align-items: center; gap: 1.5cqw; margin: 0; font-size: 7cqw; font-weight: bold; color: #3b2412; }
+.bk-kill img { width: 8cqw; image-rendering: pixelated; }
+.bk-bar { width: 100%; height: 2.6cqw; border-radius: 99px; background: #00000030; box-shadow: inset 0 1px 2px #0006; overflow: hidden; }
+.bk-bar i { display: block; height: 100%; background: linear-gradient(90deg, #c9761a, #ffd34d); }
+.bk .bk-next { font-size: 3.4cqw; margin-top: -1cqw; color: #5a3410; font-weight: bold; }
+.bk .bk-lore { margin: 0; font-size: 3.6cqw; line-height: 1.5; color: #3b2412; }
+.bk-bn { list-style: none; margin: auto 0 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 1.2cqw; }
+.bk-bn li { display: flex; align-items: center; gap: 1.5cqw; font-size: 3.3cqw; padding: .8cqw 1.5cqw; border-radius: 5px; background: #00000018; color: #8a7560; }
+.bk-bn li b { color: #9a8a78; }
+.bk-bn li.on { background: #fff1c4; color: #3b2412; box-shadow: 0 0 0 1px #c9a24a; }
+.bk-bn li.on b { color: #c97a00; }
+/* B1 派遣：世界地圖＋兩個派遣位 */
+.exmap { position: relative; width: min(100%, 420px, 39vh); aspect-ratio: 540 / 965; margin: 0 auto; background: center / 100% 100% no-repeat; border-radius: 10px; box-shadow: 0 0 0 2px #b8862e, 0 10px 22px rgba(0, 0, 0, .6); container-type: size; }
+.ex-pin:focus, .ex-slot:focus, .ex-ch:focus, .ex-dur:focus { outline: none; }
+.ex-pin { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 2px; padding: 0; border: 0; background: none; cursor: pointer; }
+.ex-pin b { display: flex; align-items: center; gap: 2px; padding: 2px 8px; font-size: clamp(11px, 6cqw, 16px); white-space: nowrap; color: #fff4d0; background: linear-gradient(#7a1a20, #4a0a10); border: 2px solid #ffd66b; border-radius: 99px; box-shadow: 0 2px 6px #000a; text-shadow: 0 1px 0 #000; }
+.ex-pin.on b { background: linear-gradient(#e0a020, #9a5a00); animation: exPulse 1s ease-in-out infinite; }
+.ex-pin.lk b { color: #cfc6bd; background: #2a2420dd; border-color: #6b5a4a; }
+.ex-pin.lk b img { width: 14px; image-rendering: pixelated; }
+.ex-who { width: clamp(26px, 13cqw, 44px); margin-left: -4px; filter: drop-shadow(0 2px 2px #000a); image-rendering: pixelated; animation: exBob 1.2s ease-in-out infinite; }
+@keyframes exPulse { 50% { transform: scale(1.08); } }
+@keyframes exBob { 50% { transform: translateY(-3px); } }
+.ex-panel { position: absolute; left: 4%; right: 4%; bottom: 3%; padding: 8px; border-radius: 10px; background: linear-gradient(#2a1608f2, #140a04f2); border: 2px solid #ffd66b; box-shadow: 0 6px 18px #000c; animation: exUp .25s ease-out; }
+@keyframes exUp { from { transform: translateY(20px); opacity: 0; } }
+.ex-ph { display: flex; align-items: center; gap: 6px; color: #ffe9a8; font-size: clamp(13px, 7cqw, 18px); margin-bottom: 6px; }
+.ex-ph b { flex: 1; }
+.ex-ph .ex-face { width: 34px; }
+.ex-x { border: 0; background: #ffffff22; color: #fff; width: 30px; height: 30px; border-radius: 50%; font-size: 15px; cursor: pointer; }
+.ex-chars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; max-height: 44cqh; overflow: hidden; }
+.ex-ch { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 2px; border-radius: 8px; border: 2px solid #6b5a4a; background: #00000055; color: #fff; cursor: pointer; }
+.ex-ch.r-rare { border-color: #4aa8ff; } .ex-ch.r-epic { border-color: #b46bff; } .ex-ch.r-legend { border-color: #ffb300; } .ex-ch.r-mythic { border-color: #ff5ad1; }
+.ex-ch img { width: 80%; image-rendering: pixelated; }
+.ex-ch small { font-size: clamp(9px, 4.4cqw, 12px); white-space: nowrap; }
+.ex-durs { display: flex; flex-direction: column; gap: 6px; }
+.ex-dur { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px; border: 2px solid #c99a3a; background: linear-gradient(#5a3a12, #2e1c08); color: #fff4d0; cursor: pointer; font-size: clamp(13px, 6.6cqw, 17px); }
+.ex-dur b { width: 2.6em; font-size: 1.15em; color: #ffd66b; text-align: left; }
+.ex-dur span { display: flex; align-items: center; gap: 3px; }
+.ex-dur img { width: 20px; image-rendering: pixelated; }
+.ex-slots { display: flex; gap: 8px; width: min(100%, 440px); margin: 8px auto 0; }
+.ex-slot { position: relative; flex: 1; display: flex; align-items: center; gap: 6px; min-height: 58px; padding: 5px 8px; border-radius: 10px; border: 2px solid #6b5a4a; background: #1c120acc; color: #fff; cursor: pointer; text-align: left; }
+.ex-slot.empty { justify-content: center; border-style: dashed; color: #8a7a6a; font-size: 24px; cursor: default; }
+.ex-face { width: 42px; image-rendering: pixelated; }
+.ex-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ex-info b { font-size: 14px; color: #ffe9a8; }
+.ex-bar { height: 7px; border-radius: 99px; background: #00000080; overflow: hidden; }
+.ex-bar i { display: block; height: 100%; background: linear-gradient(90deg, #3a9a4a, #8be08b); transition: width 1s linear; }
+.ex-t { font-size: 13px; color: #d8cbb8; font-variant-numeric: tabular-nums; }
+.ex-get { display: none; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); padding: 5px 10px; border-radius: 8px; background: linear-gradient(#ffd66b, #e09a10); color: #3a1c00; font-weight: bold; font-size: 14px; box-shadow: 0 0 12px #ffcf33; animation: exPulse 1s ease-in-out infinite; }
+.ex-slot.done { border-color: #ffd66b; box-shadow: 0 0 12px #ffb30088; }
+.ex-slot.done .ex-get { display: block; }
+.ex-slot.done .ex-bar i { background: linear-gradient(90deg, #e0a020, #ffd66b); }
+.exback .ex-hero { position: relative; width: 120px; image-rendering: pixelated; filter: drop-shadow(0 0 12px #ffd66b); animation: exBob 1s ease-in-out infinite; }
+.ex-rw { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.ex-rw span { display: flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 99px; background: #00000066; border: 1px solid #ffd66b88; color: #fff4d0; font-size: 18px; font-weight: bold; animation: sbLit .5s both; }
+.ex-rw img { width: 24px; image-rendering: pixelated; }
+.ex-up { color: #ff9ad1 !important; }
+@media (min-width: 700px) { .ex-info b { font-size: 17px; } .ex-t { font-size: 15px; } .ex-face { width: 54px; } .ex-slot { min-height: 72px; } }
 </style>
 
 <div id="app">
@@ -1985,6 +2062,130 @@ async function secretRoom(before) {
   return checkOverflow();
 }
 
+// ===== B3 怪物圖鑑熟練度：同一種怪打越多，星越高，打牠時有專屬加成 =====
+const FK_STEP = [3, 10, 25, 50, 100];
+const foeKills = id => ((meta.fk || {})[id] || 0);
+function foeStar(id) { const n = foeKills(id); let s = 0; while (s < 5 && n >= FK_STEP[s]) s++; return s; }
+const FOE_LORE = {
+  grunt: '地城最常見的居民。沒人知道牠們從哪來，只知道寶物附近一定有牠們。',
+  thief: '原本是冒險者，後來發現偷冒險者比冒險輕鬆多了。',
+  bomber: '身體裡裝滿了地城的瘴氣，一激動就會炸開。',
+  skeleton: '墓穴的守衛，散成骨頭後過一會兒又會自己拼回去。',
+  mimic: '模仿寶箱模仿了一千年，連自己都忘了原本長什麼樣子。',
+  drone: '霓虹城沒人關掉的警衛程式，仍在巡邏早已不存在的街道。',
+  tentacle: '深淵的一小部分。真正的本體，誰也沒見過。',
+  yeti: '把冰封洞窟當成自己的家，非常討厭吵鬧的訪客。',
+  magma: '熔爐溢出來的岩漿有了意識，摸起來非常燙。',
+  harpy: '天空遺跡的哨兵，喜歡收集亮晶晶的東西。',
+  ghost: '在墓穴迷路的靈魂。牠不想傷人，只想有人陪牠說話。',
+  scorpion: '用陪葬品的骨頭當外殼，尾巴的毒能讓人麻痺。',
+  cloaker: '光學迷彩讓牠看起來像寶物，貪心的人最容易上當。',
+  repairBot: '一直在修理廢城，修好的東西卻沒有人用。',
+  devourer: '什麼都吃，連金幣也不放過。肚子裡偶爾有好東西。',
+  watcher: '深淵睜開的一隻眼，被牠看過的地方再也藏不住秘密。',
+  iceWisp: '寒氣凝成的小精靈，所到之處時間彷彿都變慢了。',
+  wolf: '雪狼從不單獨行動，打退一隻，另一隻馬上補上。',
+  fireElem: '火焰本身。靠近牠很危險，但牠守著的寶物也燒得特別亮。',
+  salamander: '在岩漿裡游泳的蜥蜴，血液有療傷的效果。',
+  thunderbird: '展翅時會落下雷電，據說打倒牠能得到勇氣。',
+  sentinel: '天空遺跡最後的守護者，只對最強的冒險者讓路。',
+};
+function foeKill(id) {                                            // 打倒一隻；升星時跳提示，五星給稱號和扭蛋幣
+  meta.fk = meta.fk || {}; const s0 = foeStar(id); meta.fk[id] = foeKills(id) + 1; const s1 = foeStar(id);
+  if (s1 > s0 && !SIM) {
+    setTimeout(() => { sfx.epic(); toast(`★${s1} ${FOES[id].name}熟練度｜${s1 === 3 ? '量表增加 −2%' : s1 === 5 ? '傷害 −1' : '戰利品 +' + 5 * s1 + '%'}`, 2400); }, 900);
+    if (s1 === 5) { giveTitle(`${FOES[id].name}剋星`); addGems(2); }
+  }
+}
+const starRow = (s, n = 5) => Array.from({ length: n }, (_, i) => `<i class="${i < s ? 'on' : ''}">★</i>`).join('');
+const fkTier = s => s >= 5 ? 'fk-g' : s >= 3 ? 'fk-s' : s >= 1 ? 'fk-b' : '';
+let GUILD = {};
+function beastHtml(id) {
+  const d = FOES[id], s = foeStar(id), n = foeKills(id), next = FK_STEP[s];
+  const prev = s ? FK_STEP[s - 1] : 0, pct = next ? Math.round((n - prev) / (next - prev) * 100) : 100;
+  const B = (on, lv, t) => `<li class="${on ? 'on' : ''}"><b>★${lv}</b>${t}</li>`;
+  return `<div class="hub-top"><h2>${d.name}</h2></div>
+    <div class="bk" style="background-image:url(${GUILD.book || ''})">
+      <div class="bk-l"><div class="bk-por ${fkTier(s)}" style="background-position:${vsPos(id)}"></div><b class="bk-nm">${d.name}</b><span class="bk-st">${starRow(s)}</span><small>${d.desc}</small></div>
+      <div class="bk-r"><p class="bk-kill"><img src="${sprUrl('ui-swords')}" alt="">${n}</p>
+        <div class="bk-bar"><i style="width:${pct}%"></i></div><small class="bk-next">${next ? `${n} / ${next}` : 'MAX'}</small>
+        <p class="bk-lore">${s ? FOE_LORE[id] || '' : '？？？'}</p>
+        <ul class="bk-bn">${B(s >= 1, 1, `戰利品 +${5 * Math.max(1, s)}%`)}${B(s >= 3, 3, '量表 −2%')}${B(s >= 5, 5, '傷害 −1')}</ul></div>
+    </div><button class="choice back" data-v="view:codex:foe">◀ 返回</button>`;
+}
+
+// ===== B1 派遣：把沒出戰的角色派去到過的區域，過一段時間帶金幣和素材回來 =====
+const EXP_DUR = { 1: { gold: 60, mat: [1, 1], gem: 0 }, 4: { gold: 200, mat: [2, 3], gem: 0 }, 8: { gold: 380, mat: [4, 4], gem: .3 } };
+const EXP_RAR = { common: 1, rare: 1.15, epic: 1.3, legend: 1.5, mythic: 1.8 };
+const EXP_PIN = { crypt: [37, 14], neon: [66, 26], abyss: [27, 38], frost: [76, 46], lava: [35, 61], sky: [58, 75] };
+const EXP_SLOTS = 2;
+const expList = () => (meta.exped = meta.exped || []);
+const expAway = id => (meta.exped || []).some(e => e.c === id);
+const expDone = e => Date.now() >= e.end;
+const expReady = () => (meta.exped || []).some(expDone);
+const zoneOpen = z => (meta.best || 0) >= ZONES[z].from;
+const expGold = (z, h, c) => Math.round(EXP_DUR[h].gold * ZONES[z].no * EXP_RAR[CHARS[c].r]);
+const expFree = () => (meta.chars || []).filter(c => c !== meta.char && !expAway(c));
+const fmtLeft = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+  return h ? `${h}:${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${m}:${String(s % 60).padStart(2, '0')}`; };
+function expStart(z, c, h) {
+  if (!EXP_DUR[h] || expList().length >= EXP_SLOTS || expAway(c) || c === meta.char || !ownChar(c) || !ZONES[z] || !zoneOpen(z)) return false;
+  expList().push({ z, c, h: +h, end: Date.now() + h * 3600e3 });
+  if (meta.partner === c) meta.partner = null;
+  sfx.rare(); buzz([20, 40, 20]); toast(`${CHARS[c].name}出發前往${ZONES[z].name}`, 1600); return true;
+}
+function expedHtml(z, c) {
+  const L = expList(), pick = z && ZONES[z] && zoneOpen(z);
+  const pins = Object.entries(ZONES).map(([k, Z]) => { const [x, y] = EXP_PIN[k] || [50, 50], op = zoneOpen(k), who = L.filter(e => e.z === k);
+    return `<button class="ex-pin ${op ? '' : 'lk'} ${z === k ? 'on' : ''}" style="left:${x}%;top:${y}%" data-v="${op ? (L.length < EXP_SLOTS ? 'view:exped:' + k : 'xfull') : 'xlock:' + k}">` +
+      `<b>${op ? Z.name : `<img src="${sprUrl('ui-stairs')}" alt="">B${Z.from}`}</b>${who.map(e => `<img class="ex-who" src="${animUrl(heroSpr(e.c))}" alt="">`).join('')}</button>`; }).join('');
+  const slots = Array.from({ length: EXP_SLOTS }, (_, i) => { const e = L[i];
+    if (!e) return `<div class="ex-slot empty"><span>＋</span></div>`;
+    const done = expDone(e), tot = e.h * 3600e3;
+    return `<button class="ex-slot ${done ? 'done' : ''}" data-v="xcol:${i}" data-end="${e.end}" data-tot="${tot}"><img class="ex-face" src="${animUrl(heroSpr(e.c))}" alt="">` +
+      `<div class="ex-info"><b>${ZONES[e.z].name}</b><div class="ex-bar"><i style="width:${Math.min(100, 100 - (e.end - Date.now()) / tot * 100)}%"></i></div><small class="ex-t">${done ? '' : fmtLeft(e.end - Date.now())}</small></div>` +
+      `<span class="ex-get">領取</span></button>`; }).join('');
+  let panel = '';
+  if (pick && !c) {
+    const free = expFree();
+    panel = `<div class="ex-panel"><div class="ex-ph"><b>${ZONES[z].name}</b><button class="ex-x" data-v="view:exped" aria-label="關閉">✕</button></div>` +
+      (free.length ? `<div class="ex-chars">${free.map(id => `<button class="ex-ch ${RAR_CLASS[CHARS[id].r]}" data-v="xpc:${z}:${id}"><img src="${animUrl(heroSpr(id))}" alt=""><small>${CHARS[id].name}</small></button>`).join('')}</div>`
+        : `<p class="hint">出戰中的角色不能派遣；再多抽到一位角色就能派遣了</p>`) + `</div>`;
+  } else if (pick && c && ownChar(c)) {
+    const Z = ZONES[z], m = ZONE_MAT[z];
+    panel = `<div class="ex-panel"><div class="ex-ph"><img class="ex-face" src="${animUrl(heroSpr(c))}" alt=""><b>${CHARS[c].name} → ${Z.name}</b><button class="ex-x" data-v="view:exped:${z}" aria-label="返回">✕</button></div><div class="ex-durs">` +
+      Object.entries(EXP_DUR).map(([h, D]) => `<button class="ex-dur" data-v="xgo:${z}:${c}:${h}"><b>${h}h</b>` +
+        `<span><img src="${sprUrl('ui-coin')}" alt="">${expGold(z, h, c)}</span><span><img src="${sprUrl('mat-' + m)}" alt="">${D.mat[0] === D.mat[1] ? D.mat[0] : D.mat.join('–')}</span>` +
+        (D.gem ? `<span><img src="${sprUrl('ui-gem')}" alt="">${D.gem * 100}%</span>` : '') + `</button>`).join('') + `</div></div>`;
+  }
+  return `<div class="hub-top"><h2>派遣 ${L.length}/${EXP_SLOTS}</h2></div>
+    <div class="exmap" style="background-image:url(${GUILD.map || ''})">${pins}${panel}</div><div class="ex-slots">${slots}</div>
+    <button class="choice back" data-v="view:quests">◀ 返回</button>`;
+}
+async function expCollect(i) {
+  const e = expList()[i]; if (!e) return;
+  if (!expDone(e)) { toast(`還要 ${fmtLeft(e.end - Date.now())}`, 1400); return; }
+  const D = EXP_DUR[e.h], gold = expGold(e.z, e.h, e.c), m = ZONE_MAT[e.z], n = D.mat[0] + Math.floor(Math.random() * (D.mat[1] - D.mat[0] + 1)), gem = Math.random() < D.gem ? 1 : 0;
+  meta.vault += gold; meta.mats[m] = (meta.mats[m] || 0) + n; if (gem) addGems(1);
+  expList().splice(i, 1); const up = addBond(e.c, 1); store.set('fd.meta', meta);
+  sfx.legend(); buzz([30, 50, 30, 50, 160]);
+  const el = xsOpen('setban exback'); el.style.background = `radial-gradient(#2a124088, #05020ae0), url(${GUILD.map || ''}) center / cover`;
+  el.innerHTML = `<div class="sb-card"><div class="sb-rays"></div><img class="ex-hero" src="${animUrl(heroSpr(e.c))}" alt="">` +
+    `<div class="sb-ribbon">派遣歸來</div><p>${CHARS[e.c].name}從${ZONES[e.z].name}回來了</p>` +
+    `<div class="ex-rw"><span><img src="${sprUrl('ui-coin')}" alt="">+${gold}</span><span><img src="${sprUrl('mat-' + m)}" alt="">+${n}</span>${gem ? `<span><img src="${sprUrl('ui-gem')}" alt="">+1</span>` : ''}<span><img src="${sprUrl('ui-heart')}" alt="">+1</span></div>` +
+    (up ? `<p class="ex-up">♥ ${up}</p>` : '') +
+    `<div class="sb-coins">${Array.from({ length: 14 }, (_, k) => `<img src="${sprUrl('ui-coin')}" style="left:${4 + (k * 37) % 92}%;--d:${(k * .13) % 1.2}s" alt="">`).join('')}</div></div>`;
+  await new Promise(res => { const done = () => { el.removeEventListener('click', done); xsClose(el); res(); }; el.addEventListener('click', done); setTimeout(done, 3200); });
+}
+setInterval(() => {                                               // 派遣倒數：每秒更新畫面上的時間和進度條
+  document.querySelectorAll('.ex-slot[data-end]').forEach(b => {
+    const left = +b.dataset.end - Date.now(), tot = +b.dataset.tot;
+    b.querySelector('.ex-t').textContent = left > 0 ? fmtLeft(left) : '';
+    b.querySelector('.ex-bar i').style.width = Math.min(100, 100 - Math.max(0, left) / tot * 100) + '%';
+    b.classList.toggle('done', left <= 0);
+  });
+}, 1000);
+
 // 第 7 節 神話：條件達成才進候選池；量表 80% 以上時，每翻一格有 6% 機率讓一格蓋著的格子「甦醒」成神話格
 const MYTH_SPAWN = .06;
 const MYTHS = {
@@ -2099,7 +2300,7 @@ function rollRarity(m, noLegend) {
   return rar;
 }
 function baseGain(type, t) {
-  if (type === 'enemy' || type === 'gate') return has('warGod') ? -3 : (isChar('dragoon') ? -3 : 0) + Math.round(((t && t.foe ? FOES[t.foe].gain + (t.elite ? 2 : 0) : GAIN[type]) + (has('bloodPact') && !fz('berserker') ? 3 : 0)) * (modv('enemyGainHalf') ? .5 : 1) * (isChar('paladin') ? .5 : 1));
+  if (type === 'enemy' || type === 'gate') return has('warGod') ? -3 : (isChar('dragoon') ? -3 : 0) + Math.round(((t && t.foe ? FOES[t.foe].gain + (t.elite ? 2 : 0) - (foeStar(t.foe) >= 3 ? 2 : 0) : GAIN[type]) + (has('bloodPact') && !fz('berserker') ? 3 : 0)) * (modv('enemyGainHalf') ? .5 : 1) * (isChar('paladin') ? .5 : 1));
   if (type === 'event') return has('gamblerKing') ? 8 : GAIN.event;
   if (type === 'trap') return Math.max(0, Math.round((fz('demolition') ? .5 : 1) * ((F.trapSeen ? GAIN.trap : isChar('noel') ? 0 : FIRST_TRAP) - gfx('trapCut') - (isChar('miner') ? (s3('miner') ? 6 : 4) : 0)) * modv('trapMult', 1) * zfx('trapMult', 1) * wv('trapMult', 1)));
   return GAIN[type] || 0;
@@ -4546,6 +4747,7 @@ const UNLOCKS = {
   pets:     { best: 5, egg: true, sel: '.town-btns [data-v="view:pets"]', name: '寵物小屋', text: '寵物小屋開放了！地城撿到的蛋冒險 2 趟就會孵化，寵物會跟著你冒險。' },
   tower:    { best: 8, name: '深淵挑戰塔' },
   weekly:   { best: 10, name: '每週王' },
+  exped:    { runs: 4, name: '派遣' },
 };
 const isOpen = k => { const u = UNLOCKS[k]; if (!u) return true;
   return (meta.runs || 0) >= (u.runs || 0) && (meta.best || 0) >= (u.best || 0) || (u.egg && ((meta.eggs || []).length || Object.keys(meta.pets || {}).length)); };
@@ -4816,7 +5018,7 @@ async function fightFoe(t, before) {
   heroLunge(t);
   const d = FOES[t.foe], elite = !!t.elite, name = (elite ? '精英' : '') + d.name;
   const base = d.dmg[0] + Math.floor(rnd() * (d.dmg[1] - d.dmg[0] + 1)) + (d.dmg[1] ? dmgStep() + modv('dmgPlus') + zfx('dmgPlus') : 0) + (elite ? 1 : 0);
-  const dmg = Math.max(0, base - has('armor') - has('crest') - fz('knightSet') - gfx('dmgCut')) * (has('warGod') && !fz('berserker') ? 2 : 1);
+  const dmg = Math.max(0, base - has('armor') - has('crest') - fz('knightSet') - gfx('dmgCut') - (foeStar(t.foe) >= 5 ? 1 : 0)) * (has('warGod') && !fz('berserker') ? 2 : 1);
   const notes = [];
   if (t.foe === 'mimic' && !t.revealedMimic) { t.revealedMimic = true; sfx.bad(); buzz([30, 30, 90]); await showReveal('📦', '寶箱……張開了嘴！', '是寶箱怪', 'bad', 900); }
   if (d.disguise && !t.revealedMimic) { t.revealedMimic = true; sfx.bad(); buzz([30, 30, 90]); await showReveal(d.icon, '寶物……拔出了刀！', `是${d.name}`, 'bad', 900); }
@@ -4851,13 +5053,14 @@ async function fightFoe(t, before) {
   let mult = (1 + .15 * has('knife') + .25 * fz('knightSet') + gfx('enemyLoot') + (isChar('hunter') ? (s3('hunter') ? .5 : .35) : 0) + (isChar('sakura') ? .25 : 0) + (isChar('dragoon') ? .35 : 0)) * (has('bloodPact') ? 2 : 1) * tileMult * modv('enemyLootMult', 1) * (d.lootMult || 1);
   if (t.foe === 'mimic') mult *= 1.5;
   if (t.revived) mult *= 2;
+  mult *= 1 + .05 * foeStar(t.foe);                                // B3 熟練度：每顆星戰利品 +5%
   const v = Math.round(treasureValue(rar, before) * mult);
   F.loot += v;
   const valorGain = ((elite ? 2 : 1) + (t.revived ? 1 : 0) + gfx('valorBonus') + (d.valor || 0)) * (isChar('dragoon') ? 2 : 1);
   const before0 = R.valor;
   R.valor = Math.min(VALOR_MAX, R.valor + valorGain);
   if (elite && gfx('eliteHeal')) R.hp = Math.min(R.maxHp, R.hp + gfx('eliteHeal'));
-  stat('kills', 1); meta.kills = (meta.kills || 0) + 1; if (meta.kills >= 100) unlockAch('hundred');
+  stat('kills', 1); meta.kills = (meta.kills || 0) + 1; foeKill(t.foe); if (meta.kills >= 100) unlockAch('hundred');
   if (R.valor > before0) notes.push(`⚔️ 戰意 ${R.valor}（下一個王 −${VALOR_CUT * R.valor}）`);
   // B1 新敵人打倒後的效果
   if (d.calm) { reduceMeter(d.calm, floorStart(R.floor)); notes.push(`量表 −${d.calm}%`); }
@@ -5196,7 +5399,7 @@ function summaryHtml(kind, reason, total, rows) {
 }
 // A3：建築選單的室內場景（背景）和場景裡的物件（卷軸、便條、書…）
 const ROOM = { upg: 'dojo', talent: 'talent', forge: 'forge', fuse: 'forge', quests: 'board', ach: 'board', titles: 'board', daily: 'board', tower: 'tower', weekly: 'board',
-  codex: 'library', titles: 'board', mainstory: 'board', settings: 'board', summon: 'temple', rates: 'temple', boutique: 'boutique', wardrobe: 'boutique', login: 'post', pets: 'pets', build: 'build' };
+  codex: 'library', titles: 'board', mainstory: 'board', settings: 'board', summon: 'temple', rates: 'temple', boutique: 'boutique', wardrobe: 'boutique', login: 'post', pets: 'pets', build: 'build', exped: 'board', beast: 'library' };
 const qt = (k, v, img, nm, dot) => isOpen(k) ? `<button class="tile" data-v="${v}"><img src="${img}" alt=""><span class="nm">${nm}</span>${dot ? '<i class="dot"></i>' : ''}</button>`
   : `<button class="tile locked" data-v="locked:${k}"><img src="${img}" alt=""><span class="nm lock-tag">${lockHint(k)}</span></button>`;
 function questsHtml() {
@@ -5206,6 +5409,7 @@ function questsHtml() {
     <button class="tile" data-v="view:codex:foe"><img src="${sprUrl('ui-codex')}" alt=""><span class="nm">圖鑑</span>${Object.keys(CODEX_CATS).some(k => codexReady(k, 'half') || codexReady(k, 'all')) ? '<i class="dot"></i>' : ''}</button>
     <button class="tile" data-v="view:titles"><img src="${sprUrl('ui-title')}" alt=""><span class="nm">稱號</span></button>
     ${qt('tower', 'view:tower', sprUrl('ui-tower'), '挑戰塔')}
+    ${qt('exped', 'view:exped', sprUrl('ui-exped'), '派遣', expReady())}
     ${qt('weekly', 'view:weekly', sprUrl('boss-' + WEEKLY.kind), '每週王')}
     <button class="tile" data-v="view:mainstory"><img src="${sprUrl('ui-story')}" alt=""><span class="nm">主線劇情</span></button>
     <button class="tile" data-v="tutreset"><img src="${sprUrl(TUT_GUIDE)}" alt=""><span class="nm">重看教學</span></button>
@@ -6308,7 +6512,7 @@ function hubHtml() {
     ${B('b-boutique', 'view:boutique', 'boutique', '服裝店', G.fits >= 1, 'boutique')}
     ${B('b-forge', 'view:forge', 'forge', '鐵匠鋪', canForge, 'forge')}
     ${B('b-dojo', 'view:upg', 'dojo', '訓練所', canUp, 'dojo')}
-    ${B('b-quest', 'view:quests', 'quest', '任務板', !dailyDone())}
+    ${B('b-quest', 'view:quests', 'quest', '任務板', !dailyDone() || isOpen('exped') && expReady())}
     ${B('b-library', 'view:codex', 'library', '圖書館', false, 'library')}
     ${B('b-post', 'view:login', 'post', '郵筒', canClaim())}
     ${charStars(id) >= 5 ? `<img class="town-aura" src="${animUrl('aura-awaken')}" alt="">` : ''}${meta.pet && petLv(meta.pet) ? `<img class="town-pet" src="${animUrl(petSprite(meta.pet))}" alt="">` : ''}${townLife()}<button class="town-hero" id="townHero" data-v="view:chars" aria-label="${CHARS[id].name}：角色與服裝" style="left:50%;top:88%;width:26%"><img src="${animUrl(heroSpr(id))}" alt="">${said ? `<span class="town-say">${said}</span>` : ''}</button>
@@ -6345,7 +6549,8 @@ function codexHtml(cat = 'foe') {   // G2：攤開的收藏冊，一次兩頁 8 
     `<button class="choice cx-rw ${codexClaimed(cat, st) ? 'done' : ''}" data-v="codexrw:${cat}:${st}" ${codexReady(cat, st) ? '' : 'disabled'}><img class="ic" src="${sprUrl('ui-codex')}" alt="">${t}｜<img class="ic" src="${sprUrl('ui-gem')}" alt="">${g}${codexClaimed(cat, st) ? ' ✓' : ''}</button>`).join('');
   const P = paged('codex-' + cat, C.list(), 8);
   const slots = P.list.map((id, k) => { const [x, y] = BINDER_SLOTS[k], ok = seen(cat, id);
-    return `<button class="cx-card ${ok ? 'tarot t-common' : 'empty'}" style="left:${x}%;top:${y}%" data-v="${cat === 'myth' ? 'info:myth:' + id : 'view:codex:' + cat}"><img src="${sprUrl(C.icon(id))}" alt=""><small>${ok ? C.label(id) : '？'}</small></button>`; }).join('');
+    const fs = cat === 'foe' && ok ? foeStar(id) : 0;
+    return `<button class="cx-card ${ok ? 'tarot t-common ' + fkTier(fs) : 'empty'}" style="left:${x}%;top:${y}%" data-v="${cat === 'myth' ? 'info:myth:' + id : cat === 'foe' && ok ? 'view:beast:' + id : 'view:codex:' + cat}"><img src="${sprUrl(C.icon(id))}" alt=""><small>${ok ? C.label(id) : '？'}</small>${cat === 'foe' && ok ? `<span class="cx-st">${starRow(fs)}</span>` : ''}</button>`; }).join('');
   return `<div class="hub-top"><h2>圖鑑 ${a}/${n}</h2></div>${tabs}<div class="binder">${slots}</div>${P.nav}<div class="cx-rws">${rw}</div><button class="choice back" data-v="view:quests">◀ 返回</button>`;
 }
 function codexClaim(cat, step) {
@@ -6391,7 +6596,8 @@ async function camp() {
   atCamp = true; zonePfx(null); updateMusic(); townScrollY = null; heartRisk = 0; $('dangerFrame').style.opacity = 0;
   let view = canClaim() && meta.runs ? 'login' : 'hub', arg = [], challenge = null, tower = null, weekly = false;   // 今天還沒領就先打開簽到（第一次玩先看主畫面）
   for (;;) {
-    const html = view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml(arg[0] || 'foe') : view === 'forge' ? forgeHtml() : view === 'fuse' ? fuseHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'daily' ? dailyHtml()
+    if (view === 'exped' || view === 'beast') GUILD = await bigPack('guild');
+    const html = view === 'exped' ? expedHtml(arg[0], arg[1]) : view === 'beast' ? beastHtml(arg[0]) : view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml(arg[0] || 'foe') : view === 'forge' ? forgeHtml() : view === 'fuse' ? fuseHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'daily' ? dailyHtml()
       : view === 'summon' ? poolHtml('chars') : view === 'boutique' ? poolHtml('outfits') : view === 'rates' ? ratesHtml(arg[0]) : view === 'chars' ? charsHtml() : view === 'wardrobe' ? wardrobeHtml() : view === 'quests' ? questsHtml()
       : view === 'xmas' ? xmasHtml(arg[0] || 'quest') : view === 'build' ? buildHtml() : view === 'titles' ? titlesHtml() : view === 'mainstory' ? mainStoryHtml() : view === 'settings' ? settingsHtml()
       : view === 'weekly' ? weeklyHtml() : view === 'dust' ? dustShopHtml() : view === 'talent' ? talentHtml() : view === 'pets' ? petsHtml() : view === 'tower' ? towerHtml(arg[0])
@@ -6416,6 +6622,7 @@ async function camp() {
       store.set('fd.meta', meta); continue;
     }
     if (kind === 'dust') { dustBuy(a, b); store.set('fd.meta', meta); continue; }
+    if ((kind === 'partner' || kind === 'char') && expAway(a)) { toast(`${CHARS[a].name}正在派遣中`, 1500); continue; }
     if (kind === 'partner') { meta.partner = meta.partner === a ? null : a; sfx.rare(); store.set('fd.meta', meta); continue; }
     if (kind === 'tal') { if (talUsed() < talPts() && talLv(a) < 5) { meta.tal = meta.tal || {}; meta.tal[a] = talLv(a) + 1; sfx.rare(); buzz(20); } store.set('fd.meta', meta); continue; }
     if (kind === 'talreset') { meta.tal = {}; sfx.common(); store.set('fd.meta', meta); continue; }
@@ -6469,6 +6676,11 @@ async function camp() {
     if (kind === 'pg') { PG[a] = +b; continue; }
     if (kind === 'demo') { const ids = Object.keys(P3), id = ids[(PG.demo = ((PG.demo ?? -1) + 1) % ids.length)]; await revealCinematic({ pool: OUTFITS[id] && !CHARS[id] ? 'outfits' : 'chars', id, rar: 'mythic' }); continue; }
     if (kind === 'talsel') { talSel = [a, +b]; sfx.click && sfx.click(); continue; }
+    if (kind === 'xpc') { view = 'exped'; arg = [a, b]; sfx.click && sfx.click(); continue; }
+    if (kind === 'xgo') { expStart(a, b, +c4); store.set('fd.meta', meta); view = 'exped'; arg = []; continue; }
+    if (kind === 'xcol') { await expCollect(+a); view = 'exped'; arg = []; continue; }
+    if (kind === 'xfull') { toast('兩個派遣位都在使用中', 1500); continue; }
+    if (kind === 'xlock') { toast(`🔒 到過第 ${ZONES[a].from} 層才能派遣到${ZONES[a].name}`, 1800); continue; }
     if (kind === 'locked') { sfx.click && sfx.click(); toast(lockMsg(a), 1800); continue; }
     if (kind === 'daily') { if (!dailyDone()) { challenge = today(); break; } continue; }
     if (kind === 'claim') { await claimLogin(); view = 'login'; continue; }
