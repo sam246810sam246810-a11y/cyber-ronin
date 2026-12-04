@@ -7473,10 +7473,7 @@ async function fightBoss(t, k) {
   if (busy || F.boss.dead) return;
   const B = BOSSES[F.boss.kind || 'boneKing'];
   if (peekMode) { toast('透視看不穿王'); return; }
-  const v = await modal(`<h2>${iconHtml(B.icon)} 挑戰${B.name}</h2><div class="info"><img class="big-ic" src="${sprUrl(SPRITE[B.icon])}" alt=""></div>
-    <p class="hint">戰力 ${F.boss.strength}（就是它的血量）。王會把下一擊的範圍標紅：走開、打弱點，或站著格擋。</p>
-    <button class="choice primary" data-v="y">迎戰</button><button class="choice" data-v="n">先不要</button>`);
-  if (v !== 'y') { toast(`點${B.name}開戰，或按撤離離開`, 1800); return; }
+  toast(`${B.name}｜戰力 ${F.boss.strength}`, 1400);   // 不再問要不要打：到王層直接開戰（之前按「先不要」會卡住）
   busy = true; render();
   const before = F.meter;
   if (rnd() < riskAt(before)) {
@@ -8734,6 +8731,7 @@ if (saved && saved.R && saved.F) {
   R.bag = R.bag.filter(it => ITEMS[it]);                         // 舊存檔裡已移除的道具
   if (!F.need) { F.need = floorNeeds(R.floor); F.gateDone = false; }
   render();
+  setTimeout(bossEnter, 600);                                     // 存檔停在王層、王還活著：直接開戰
 } else {
   newRun(); render();
   camp();
