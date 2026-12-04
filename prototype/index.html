@@ -1734,6 +1734,20 @@ html.text-l .story .st-box { font-size: 19px; } html.text-l .sheet { font-size: 
 .fx-pop b { position: relative; font-size: 24px; } .fx-pop small { position: relative; font-size: 15px; color: #ffe08a; }
 .fx-pop.r-rare { border-color: #4aa8ff; } .fx-pop.r-epic { border-color: #b46bff; } .fx-pop.r-legend { border-color: #ffb300; box-shadow: 0 0 30px #ffb300; }
 @keyframes fxJump { from { transform: translate(-50%, 40%) scale(.3); opacity: 0; } }
+/* 河畔營地 */
+.rv { position: relative; width: min(100%, 440px, 46vh); aspect-ratio: 540 / 965; margin: 0 auto; background: #2a1608 center / 100% 100% no-repeat; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 2px #b8862e, 0 10px 22px rgba(0, 0, 0, .6); container-type: inline-size; }
+.rv-spot { position: absolute; transform: translate(-50%, -50%); border: 0; background: none; cursor: pointer; padding: 0; }
+.rv-spot:focus { outline: none; }
+.rv-fire { left: 15%; top: 49%; width: 30%; aspect-ratio: 1; }
+.rv-pier { left: 74%; top: 44%; width: 42%; aspect-ratio: 1.3; }
+.rv-glow { position: absolute; inset: 10%; border-radius: 50%; background: radial-gradient(#ffd66b55, transparent 70%); animation: rvGlow 1.8s ease-in-out infinite; }
+@keyframes rvGlow { 50% { transform: scale(1.15); opacity: .5; } }
+.rv-spot .hm-tag { bottom: 4%; transform: translate(-50%, 0); font-size: clamp(12px, 4cqw, 17px); }
+.rv-meal { position: absolute; left: 50%; top: -14%; width: 52%; transform: translateX(-50%); filter: drop-shadow(0 0 10px #ffcf33); animation: exBob 1.4s ease-in-out infinite; }
+.rv-hero { position: absolute; left: 46%; bottom: 14%; width: 26%; transform: translateX(-50%); image-rendering: pixelated; filter: drop-shadow(0 4px 4px #0009); pointer-events: none; }
+.rv-pet { position: absolute; left: 64%; bottom: 13%; width: 14%; transform: translateX(-50%); image-rendering: pixelated; pointer-events: none; }
+.rv-now { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 3px 10px 3px 3px; white-space: nowrap; border-radius: 99px; background: #140a04d9; border: 1px solid #ffd66b; color: #ffe9a8; font-size: clamp(11px, 3.6cqw, 15px); }
+.rv-now img { width: clamp(22px, 7cqw, 32px); }
 </style>
 
 <div id="app">
@@ -2400,15 +2414,24 @@ function homeHtml(sel) {
       (own ? `<button class="choice ${on ? '' : 'primary'}" data-v="fuput:${sel}">${on ? '收起' : '放上'}</button>`
         : `<button class="choice primary" data-v="fubuy:${sel}" ${meta.vault >= f.cost ? '' : 'disabled'}><img class="ic" src="${sprUrl('ui-coin')}" alt="">${f.cost}</button>`) +
       `<button class="hm-x" data-v="view:home" aria-label="關閉">✕</button></div>`; }
-  const meal = meta.meal && DISHES[meta.meal] ? `<img class="hm-meal" src="${homeImg('d-' + meta.meal)}" alt="${DISHES[meta.meal].name}">` : '';
   return `<div class="hub-top"><h2>我的家</h2>${vaultChip()}</div>
     <div class="hm-room" style="background-image:url(${homeImg('bg-room')})">${fu}
-      <button class="hm-hearth" data-v="view:cook" aria-label="料理">${meal}<span class="hm-tag"><img src="${homeImg('d-skewer')}" alt="">料理</span></button>
-      <button class="hm-rod" data-v="fish" aria-label="釣魚"><img src="${homeImg('rod')}" alt=""><span class="hm-tag"><img src="${homeImg('f-salmon')}" alt="">${fishLeft()}/${FISH_DAILY}</span></button>
       <img class="hm-hero" src="${animUrl(heroSpr(meta.char))}" alt="">${pet}
       <div class="hm-cf"><b>♥ ${cf}</b>${COMFORT.map(([n, , t]) => `<i class="${cf >= n ? 'on' : ''}" title="${t}">${n}</i>`).join('')}${next ? `<small>${next[0]}：${next[2]}</small>` : '<small>全部加成都有了</small>'}</div>
       ${panel}</div>
     <div class="hm-tray">${tray}</div>
+    <button class="choice back" data-v="view:hub">◀ 返回</button>`;
+}
+function riverHtml() {                                           // 河畔營地：點營火煮料理、點碼頭釣魚
+  const meal = meta.meal && DISHES[meta.meal];
+  const pet = meta.pet && petLv(meta.pet) ? `<img class="rv-pet" src="${animUrl(petSprite(meta.pet))}" alt="">` : '';
+  return `<div class="hub-top"><h2>河畔營地</h2></div>
+    <div class="rv" style="background-image:url(${homeImg('bg-camp')})">
+      <button class="rv-spot rv-fire" data-v="view:cook" aria-label="營火料理"><i class="rv-glow"></i>${meal ? `<img class="rv-meal" src="${homeImg('d-' + meta.meal)}" alt="">` : ''}<span class="hm-tag"><img src="${homeImg('d-skewer')}" alt="">料理</span></button>
+      <button class="rv-spot rv-pier" data-v="fish" aria-label="釣魚"><i class="rv-glow"></i><span class="hm-tag"><img src="${homeImg('f-salmon')}" alt="">${fishLeft()}/${FISH_DAILY}</span></button>
+      <img class="rv-hero" src="${animUrl(heroSpr(meta.char))}" alt="">${pet}
+      ${meal ? `<div class="rv-now"><img src="${homeImg('d-' + meta.meal)}" alt="">${meal.name}｜${meal.text}</div>` : ''}
+    </div>
     <button class="choice back" data-v="view:hub">◀ 返回</button>`;
 }
 function cookHtml(sel) {
@@ -2418,13 +2441,13 @@ function cookHtml(sel) {
   const list = Object.entries(DISHES).map(([k, d]) => `<button class="ck-card ${k === id ? 'on' : ''}" data-v="view:cook:${k}"><img src="${homeImg('d-' + k)}" alt="">${canCook(k) ? '<i class="dot"></i>' : ''}<small>${d.name}</small></button>`).join('');
   const now = meta.meal && DISHES[meta.meal] ? `<div class="ck-now"><img src="${homeImg('d-' + meta.meal)}" alt="">${DISHES[meta.meal].name}</div>` : '';
   return `<div class="hub-top"><h2>料理</h2></div>
-    <div class="ck" style="background-image:url(${homeImg('bg-kitchen')})">${now}
+    <div class="ck" style="background-image:url(${homeImg('bg-campfire')})">${now}
       <div class="ck-slots">${slots}</div>
       ${id ? `<div class="ck-res"><img src="${homeImg('d-' + id)}" alt=""><b>${D.name}</b><small>${D.text}</small></div>
         <button class="choice primary ck-go" data-v="cookgo:${id}" ${canCook(id) ? '' : 'disabled'}>🔥 煮</button>` : '<p class="ck-hint">選一道料理</p>'}
     </div>
     <div class="ck-list">${list}</div>
-    <button class="choice back" data-v="view:home">◀ 返回</button>`;
+    <button class="choice back" data-v="view:river">◀ 返回</button>`;
 }
 async function cookGo(id) {
   if (!canCook(id)) return;
@@ -2432,7 +2455,7 @@ async function cookGo(id) {
   for (const [k, n] of ings) payIng(k, n);
   meta.meal = id; meta.cooked = (meta.cooked || 0) + 1; store.set('fd.meta', meta);
   sfx.rare(); buzz([20, 40, 20]);
-  const el = xsOpen('cookfx', homeImg('bg-kitchen'));
+  const el = xsOpen('cookfx', homeImg('bg-campfire'));
   el.innerHTML = `<div class="cf-ings">${ings.map(([k], i) => `<img src="${ingIcon(k)}" style="--i:${i};--n:${ings.length}" alt="">`).join('')}</div>` +
     `<div class="cf-steam"></div><div class="cf-dish"><div class="sb-rays"></div><img src="${homeImg('d-' + id)}" alt=""><div class="sb-ribbon">${D.name}</div><p>${D.text}</p><small>下一趟冒險有效</small></div>`;
   setTimeout(() => { sfx.epic(); buzz([30, 50, 120]); el.classList.add('done'); }, 1500);
@@ -5062,7 +5085,8 @@ const UNLOCKS = {
   tower:    { best: 8, name: '深淵挑戰塔' },
   weekly:   { best: 10, name: '每週王' },
   exped:    { runs: 4, name: '派遣' },
-  home:     { runs: 2, sel: '.town-btns [data-v="view:home"]', name: '我的家', text: '我的家開放了！可以釣魚、煮料理，還能買家具布置房間。' },
+  river:    { runs: 2, sel: '.town-btns [data-v="view:river"]', name: '河畔營地', text: '河畔營地開放了！在碼頭釣魚，用魚和素材在營火煮料理，出發前吃一道。' },
+  home:     { runs: 3, sel: '.town-btns [data-v="view:home"]', name: '我的家', text: '我的家開放了！用金幣買家具布置房間，舒適度越高加成越多。' },
 };
 const isOpen = k => { const u = UNLOCKS[k]; if (!u) return true;
   return (meta.runs || 0) >= (u.runs || 0) && (meta.best || 0) >= (u.best || 0) || (u.egg && ((meta.eggs || []).length || Object.keys(meta.pets || {}).length)); };
@@ -6833,7 +6857,7 @@ function hubHtml() {
     ${charStars(id) >= 5 ? `<img class="town-aura" src="${animUrl('aura-awaken')}" alt="">` : ''}${meta.pet && petLv(meta.pet) ? `<img class="town-pet" src="${animUrl(petSprite(meta.pet))}" alt="">` : ''}${townLife()}<button class="town-hero" id="townHero" data-v="view:chars" aria-label="${CHARS[id].name}：角色與服裝" style="left:50%;top:88%;width:26%"><img src="${animUrl(heroSpr(id))}" alt="">${said ? `<span class="town-say">${said}</span>` : ''}</button>
   </div>${districtHtml()}</div><div class="daytint"></div>${SNOWY ? '<img class="town-snow" src="fx/wx-snow.webp" alt="" aria-hidden="true">' : SEASON === 'autumn' ? '<div class="town-snow leaves" aria-hidden="true"></div>' : ''}
   <div class="town-top">${noCloud() && meta.runs ? `<button class="chip save-warn" data-v="savecode" aria-label="進度沒有備份：點這裡複製存檔碼"><img src="${sprUrl('ui-vault')}" alt=""><b>!</b></button>` : ''}${vaultChip()}${gemChip()}${fitChip()}${XMAS ? snowChip() : ''}</div>
-  <div class="town-btns"><button class="snd-mini" data-v="snd" aria-label="聲音">${sndIcon(sndMode())}</button>${isOpen('home') ? `<button class="snd-mini" data-v="view:home" aria-label="我的家"><img src="${sprUrl('ui-home')}" alt="" style="width:100%">${fishLeft() >= FISH_DAILY ? '<i class="dot"></i>' : ''}</button>` : ''}${isOpen('pets') ? '' : '<!--'}<button class="snd-mini" data-v="view:pets" aria-label="寵物小屋"><img src="${sprUrl('pet-house')}" alt="" style="width:100%;image-rendering:pixelated">${(meta.eggs || []).some(e => !e.left) ? '<i class="dot"></i>' : ''}</button>${isOpen('pets') ? '' : '-->'}${isOpen('build') ? '' : '<!--'}<button class="snd-mini" data-v="view:build" aria-label="小鎮發展"><img src="${sprUrl('ui-build')}" alt="" style="width:100%;image-rendering:pixelated">${Object.entries(FACILITIES).some(([id, f]) => facLv(id) < 3 && meta.vault >= f.cost[facLv(id)] && (meta.best || 0) >= (f.floor[facLv(id)] || 0)) ? '<i class="dot"></i>' : ''}</button>${isOpen('build') ? '' : '-->'}</div>`;
+  <div class="town-btns"><button class="snd-mini" data-v="snd" aria-label="聲音">${sndIcon(sndMode())}</button>${isOpen('river') ? `<button class="snd-mini" data-v="view:river" aria-label="河畔營地"><img src="${sprUrl('ui-river')}" alt="" style="width:100%">${fishLeft() >= FISH_DAILY ? '<i class="dot"></i>' : ''}</button>` : ''}${isOpen('home') ? `<button class="snd-mini" data-v="view:home" aria-label="我的家"><img src="${sprUrl('ui-home')}" alt="" style="width:100%"></button>` : ''}${isOpen('pets') ? '' : '<!--'}<button class="snd-mini" data-v="view:pets" aria-label="寵物小屋"><img src="${sprUrl('pet-house')}" alt="" style="width:100%;image-rendering:pixelated">${(meta.eggs || []).some(e => !e.left) ? '<i class="dot"></i>' : ''}</button>${isOpen('pets') ? '' : '-->'}${isOpen('build') ? '' : '<!--'}<button class="snd-mini" data-v="view:build" aria-label="小鎮發展"><img src="${sprUrl('ui-build')}" alt="" style="width:100%;image-rendering:pixelated">${Object.entries(FACILITIES).some(([id, f]) => facLv(id) < 3 && meta.vault >= f.cost[facLv(id)] && (meta.best || 0) >= (f.floor[facLv(id)] || 0)) ? '<i class="dot"></i>' : ''}</button>${isOpen('build') ? '' : '-->'}</div>`;
 }
 
 function upgHtml() {
@@ -6912,8 +6936,8 @@ async function camp() {
   let view = canClaim() && meta.runs ? 'login' : 'hub', arg = [], challenge = null, tower = null, weekly = false;   // 今天還沒領就先打開簽到（第一次玩先看主畫面）
   for (;;) {
     if (view === 'exped' || view === 'beast') GUILD = await bigPack('guild');
-    if (view === 'home' || view === 'cook') HOME = await bigPack('home');
-    const html = view === 'home' ? homeHtml(arg[0]) : view === 'cook' ? cookHtml(arg[0]) : view === 'exped' ? expedHtml(arg[0], arg[1]) : view === 'beast' ? beastHtml(arg[0]) : view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml(arg[0] || 'foe') : view === 'forge' ? forgeHtml() : view === 'fuse' ? fuseHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'daily' ? dailyHtml()
+    if (view === 'home' || view === 'cook' || view === 'river') HOME = await bigPack('home');
+    const html = view === 'home' ? homeHtml(arg[0]) : view === 'river' ? riverHtml() : view === 'cook' ? cookHtml(arg[0]) : view === 'exped' ? expedHtml(arg[0], arg[1]) : view === 'beast' ? beastHtml(arg[0]) : view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml(arg[0] || 'foe') : view === 'forge' ? forgeHtml() : view === 'fuse' ? fuseHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'daily' ? dailyHtml()
       : view === 'summon' ? poolHtml('chars') : view === 'boutique' ? poolHtml('outfits') : view === 'rates' ? ratesHtml(arg[0]) : view === 'chars' ? charsHtml() : view === 'wardrobe' ? wardrobeHtml() : view === 'quests' ? questsHtml()
       : view === 'xmas' ? xmasHtml(arg[0] || 'quest') : view === 'build' ? buildHtml() : view === 'titles' ? titlesHtml() : view === 'mainstory' ? mainStoryHtml() : view === 'settings' ? settingsHtml()
       : view === 'weekly' ? weeklyHtml() : view === 'dust' ? dustShopHtml() : view === 'talent' ? talentHtml() : view === 'pets' ? petsHtml() : view === 'tower' ? towerHtml(arg[0])
@@ -6996,7 +7020,7 @@ async function camp() {
     if (kind === 'fubuy') { const f = FURN[a]; if (f && !furnOwned(a) && meta.vault >= f.cost) { meta.vault -= f.cost; (meta.furn = meta.furn || {})[a] = 1; homeSet()[f.slot] = a; sfx.bank(); buzz([30, 60, 120]); toast(`${f.name} 放進房間了！舒適度 ${comfort()}`, 1800); } store.set('fd.meta', meta); view = 'home'; arg = []; continue; }
     if (kind === 'fuput') { const f = FURN[a]; if (f && furnOwned(a)) { const H = homeSet(); if (H[f.slot] === a) delete H[f.slot]; else H[f.slot] = a; sfx.rare(); } store.set('fd.meta', meta); view = 'home'; arg = []; continue; }
     if (kind === 'cookgo') { await cookGo(a); view = 'cook'; arg = [a]; continue; }
-    if (kind === 'fish') { await fishGame(); view = 'home'; arg = []; continue; }
+    if (kind === 'fish') { await fishGame(); view = 'river'; arg = []; continue; }
     if (kind === 'xpc') { view = 'exped'; arg = [a, b]; sfx.click && sfx.click(); continue; }
     if (kind === 'xgo') { expStart(a, b, +c4); store.set('fd.meta', meta); view = 'exped'; arg = []; continue; }
     if (kind === 'xcol') { await expCollect(+a); view = 'exped'; arg = []; continue; }
@@ -7074,7 +7098,7 @@ $('modChip').addEventListener('click', () => { if (F.mod && !busy) { const M = m
 
 SPR_READY.then(() => {   // 等小圖示圖包載好才開始畫畫面
 preloadTown();
-setTimeout(() => bigPack("dng"), 6000); setTimeout(() => isOpen("home") && bigPack("home"), 12000);                             // 地城新功能的圖（岔路門、密室）先在背景下載
+setTimeout(() => bigPack("dng"), 6000); setTimeout(() => (isOpen("river") || isOpen("home")) && bigPack("home"), 12000);                             // 地城新功能的圖（岔路門、密室）先在背景下載
 const saved = store.get('fd.run');
 if (saved && saved.R && saved.F) {
   R = Object.assign({ relics: {}, legend: null, eventBonus: 0, banked: 0, maxHp: MAX_HP, char: 'ronin', mythics: [], events: 0, hourglassUsed: false, heartUsed: false, valor: 0, mats: {}, gear: {} }, saved.R);
