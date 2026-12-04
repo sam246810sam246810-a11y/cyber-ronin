@@ -826,6 +826,12 @@ h2.r-rare { color: var(--r-rare) !important; } h2.r-epic { color: var(--r-epic) 
 .prize.r-epic { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px var(--r-epic); background: #3a2050; }
 .prize.r-legend { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px var(--r-legend); background: #4a3418; }
 .rates td { padding: 6px 0; font-size: 16px; }
+table.rates { width: calc(100% - 12px); margin: 0 6px; border-collapse: collapse; background: rgba(10, 5, 18, .62); border-radius: 10px; }
+table.rates td:first-child { white-space: nowrap; padding-left: 10px; padding-right: 6px; }
+table.rates td:nth-child(2) { white-space: nowrap; padding-right: 6px; }
+table.rates td:last-child { padding-right: 10px; }
+.daily-hero > div { min-width: 0; }
+.daily-hero small.hint { display: block; margin: 3px 0 0; }
 .relics img.gear { background: #2e1c42; box-shadow: inset 0 0 0 2px var(--gold-dk); }
 .relics img.gear.r-rare { box-shadow: inset 0 0 0 2px var(--r-rare); }
 .relics img.gear.r-epic { box-shadow: inset 0 0 0 2px var(--r-epic); }
@@ -1315,24 +1321,22 @@ svg .flood { fill: #2a8cc8; fill-opacity: .5; stroke: #8ee0ff; stroke-width: .05
 #trans.on { display: block; }
 #trans .tr-bg { position: absolute; inset: 0; background: #07030f; opacity: 0; transition: opacity .35s ease; }
 #trans .tr-img { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-#trans.portal .tr-img { width: 150vmax; height: 150vmax; mix-blend-mode: screen; -webkit-mask-image: radial-gradient(circle, #000 45%, transparent 70%); mask-image: radial-gradient(circle, #000 45%, transparent 70%); animation: trVortex .9s cubic-bezier(.5, 0, .7, 1) forwards; }
-#trans.portal.in .tr-bg { opacity: 1; transition-delay: .35s; }
-#trans.portal.out .tr-img { animation: trVortexOut .5s ease-out forwards; }
-@keyframes trVortex { from { transform: translate(-50%, -50%) scale(.05) rotate(0); opacity: 0; } 30% { opacity: 1; } to { transform: translate(-50%, -50%) scale(1.3) rotate(540deg); opacity: 1; } }
-@keyframes trVortexOut { from { transform: translate(-50%, -50%) scale(1.3) rotate(540deg); opacity: 1; } to { transform: translate(-50%, -50%) scale(3) rotate(720deg); opacity: 0; } }
-#trans.descend .tr-bg { background: radial-gradient(ellipse at 50% 100%, #3a2410 0%, #07030f 65%); }
-#trans.descend.in .tr-bg { opacity: 1; transition-delay: .25s; }
-.board.drop { transition: transform .5s cubic-bezier(.5, 0, .9, .6), opacity .5s ease-in, filter .5s; transform: perspective(700px) rotateX(28deg) translateY(45%) scale(.75); opacity: 0; filter: brightness(.4); }
-#trans.gate .tr-img { width: min(92vw, 520px); animation: trGate .8s cubic-bezier(.2, .7, .3, 1) forwards; filter: drop-shadow(0 0 40px #ffcf5a); }
-#trans.gate .tr-bg { background: radial-gradient(circle at 50% 55%, #fff6d0 0%, #ffcf5a 30%, #3a2408 80%); }
-#trans.gate.in .tr-bg { opacity: 1; transition: opacity .45s ease .45s; }
-@keyframes trGate { from { transform: translate(-50%, -50%) scale(.55); opacity: 0; } 40% { opacity: 1; } to { transform: translate(-50%, -50%) scale(1.5); opacity: 1; } }
+#trans.portal .tr-bg, #trans.descend .tr-bg, #trans.gate .tr-bg { background: #07030f; transition: opacity .24s ease; }
+#trans.portal.in .tr-bg, #trans.descend.in .tr-bg, #trans.gate.in .tr-bg { opacity: 1; }
+#trans.out .tr-bg { transition: opacity .3s ease !important; }
+body.atcamp { background: #0a0512; }
+body.atcamp #app > :not(#loader) { visibility: hidden; }
+.packwait { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 40px 0; }
+.packwait img { width: min(60vw, 260px); image-rendering: pixelated; }
+.packwait .ld-bar { width: min(60vw, 260px); height: 8px; border-radius: 4px; background: #241634; overflow: hidden; }
+.packwait .ld-bar i { display: block; height: 100%; width: 40%; background: #ffcf5a; animation: packwait 1s ease-in-out infinite alternate; }
+@keyframes packwait { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 #trans.crack .tr-img { width: 100vw; height: 100vh; object-fit: cover; mix-blend-mode: screen; animation: trCrack .55s steps(1) forwards; }
 #trans.crack .tr-bg { background: #4a0008; }
 #trans.crack.in .tr-bg { opacity: .55; transition: opacity .12s; }
 @keyframes trCrack { 0% { opacity: 0; transform: translate(-50%, -50%) scale(1.05); } 10% { opacity: 1; } 40% { transform: translate(-51%, -49%) scale(1.05); } 60% { transform: translate(-49%, -51%) scale(1.05); } 100% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); } }
 #trans.out .tr-bg { opacity: 0 !important; transition: opacity .45s ease !important; }
-#trans.out.crack .tr-img, #trans.out.gate .tr-img { opacity: 0; transition: opacity .45s; animation: none; transform: translate(-50%, -50%) scale(1.5); }
+#trans.out.crack .tr-img { opacity: 0; transition: opacity .45s; animation: none; transform: translate(-50%, -50%) scale(1.5); }
 
 /* 質感提升 D2：大獎聚焦、光芒、連翻徽章 */
 .board.focus { transition: transform .45s cubic-bezier(.2, .8, .3, 1), filter .45s; transform: scale(var(--fz, 1.12)); }
@@ -1462,7 +1466,7 @@ body:has(#modal.gachafull:not([hidden])) .toast { top: calc(env(safe-area-inset-
 .jw-acts .gx-pull { height: 50px; font-size: 17px; border-radius: 14px; background: linear-gradient(#8e4fd0, #4b1f86); box-shadow: inset 0 0 0 2px #e0b6ff, 0 3px 0 #2a0f4a; }
 .jw-acts .jw-fuseall { background: linear-gradient(#ffd66b, #c98a1e); color: #4a2600; text-shadow: 0 1px 0 #fff2b8; box-shadow: inset 0 0 0 2px #fff2b8, 0 3px 0 #6a3a00; }
 /* 8.52 F3 冒險季票 */
-.spx { display: flex; flex-direction: column; gap: 6px; padding: calc(env(safe-area-inset-top, 0px) + 60px) 14px calc(env(safe-area-inset-bottom, 0px) + 12px); }
+.spx { box-sizing: border-box; width: 100%; display: flex; flex-direction: column; gap: 6px; padding: calc(env(safe-area-inset-top, 0px) + 60px) 14px calc(env(safe-area-inset-bottom, 0px) + 12px); }
 .spx::before { content: ""; position: absolute; inset: 0; background: rgba(40, 20, 6, .25); pointer-events: none; }
 .spx > * { position: relative; z-index: 2; }
 .spx > .gx-back { position: absolute; z-index: 5; }
@@ -1560,7 +1564,7 @@ body:has(#modal.gachafull:not([hidden])) .toast { top: calc(env(safe-area-inset-
 .story .st-art.npc { height: 52%; bottom: 24%; image-rendering: auto; }
 .story .st-box.voice { color: #ffe0e8; text-shadow: 0 0 6px #ff2a5a, 0 0 2px #ff2a5a; letter-spacing: 1px; }
 .story .st-box.voice .st-name { background: #4a0a1a; border-color: #ff5a7a; color: #ffd0d8; }
-.story .st-chapter { display: block; text-align: center; font-size: 20px; font-style: normal; color: #ffe08a; letter-spacing: 3px; text-shadow: 0 2px 0 #3a1800; }
+.story .st-chapter { display: block; text-align: center; font-size: clamp(16px, 5vw, 20px); font-style: normal; color: #ffe08a; letter-spacing: 1px; word-break: keep-all; text-wrap: balance; text-shadow: 0 2px 0 #3a1800; }
 .story .st-choices { display: grid; gap: 8px; margin-top: 12px; }
 .story .st-choices .choice { min-height: 44px; }
 .main-chs { grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -1730,7 +1734,7 @@ html.text-l .story .st-box { font-size: 19px; } html.text-l .sheet { font-size: 
 .bk-bn li.on { background: #fff1c4; color: #3b2412; box-shadow: 0 0 0 1px #c9a24a; }
 .bk-bn li.on b { color: #c97a00; }
 /* B1 派遣：世界地圖＋兩個派遣位 */
-.exmap { position: relative; width: min(100%, 420px, 39vh); aspect-ratio: 540 / 965; margin: 0 auto; background: center / 100% 100% no-repeat; border-radius: 10px; box-shadow: 0 0 0 2px #b8862e, 0 10px 22px rgba(0, 0, 0, .6); container-type: size; }
+.exmap { position: relative; overflow: hidden; width: min(100%, 420px, 39vh); aspect-ratio: 540 / 965; margin: 0 auto; background: center / 100% 100% no-repeat; border-radius: 10px; box-shadow: 0 0 0 2px #b8862e, 0 10px 22px rgba(0, 0, 0, .6); container-type: size; }
 .ex-pin:focus, .ex-slot:focus, .ex-ch:focus, .ex-dur:focus { outline: none; }
 .ex-pin { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 2px; padding: 0; border: 0; background: none; cursor: pointer; }
 .ex-pin b { display: flex; align-items: center; gap: 2px; padding: 2px 8px; font-size: clamp(11px, 6cqw, 16px); white-space: nowrap; color: #fff4d0; background: linear-gradient(#7a1a20, #4a0a10); border: 2px solid #ffd66b; border-radius: 99px; box-shadow: 0 2px 6px #000a; text-shadow: 0 1px 0 #000; }
@@ -1911,7 +1915,7 @@ html.text-l .story .st-box { font-size: 19px; } html.text-l .sheet { font-size: 
 /* ===== 8.48 王者鍛爐＋裝備召喚 ===== */
 .gx.kf, .gx.gs { background: #120a1c center / cover no-repeat; }
 .rb-common { --rb: #9aa3ad; } .rb-rare { --rb: #4aa8ff; } .rb-epic { --rb: #b468ff; } .rb-legend { --rb: #ffb52e; } .rb-mythic { --rb: #ff4f8b; }
-.kf-wheel { position: absolute; z-index: 3; left: 50%; top: 40%; width: min(84cqw, 50cqh); aspect-ratio: 1; transform: translate(-50%, -50%); }
+.kf-wheel { position: absolute; z-index: 3; left: 50%; top: calc((100cqh - var(--ph, 40cqh) + 56px) / 2); width: min(84cqw, 50cqh, calc(100cqh - var(--ph, 40cqh) - 76px)); aspect-ratio: 1; transform: translate(-50%, -50%); }
 .kf-ring { position: absolute; inset: 9%; border-radius: 50%; border: 3px dashed rgba(255, 200, 110, .45); box-shadow: 0 0 30px rgba(255, 140, 40, .25) inset; animation: kfRing 30s linear infinite; }
 @keyframes kfRing { to { transform: rotate(360deg); } }
 .kf-slot { position: absolute; width: 17%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 12px; background: rgba(14, 6, 26, .82); border: 3px solid var(--rb, #888); box-shadow: 0 0 8px var(--rb, #888); display: flex; align-items: center; justify-content: center; transition: transform .08s; }
@@ -1930,7 +1934,7 @@ html.text-l .story .st-box { font-size: 19px; } html.text-l .sheet { font-size: 
 .gx-pull.kf-king:disabled { filter: grayscale(.7) brightness(.7); box-shadow: none; }
 .gx-pull .ic { width: 22px; height: 22px; vertical-align: middle; }
 .kf-cur { display: flex; gap: 6px; }
-.kfc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.kfc-grid { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 @media (min-width: 600px) { .kfc-grid { grid-template-columns: repeat(4, 1fr); } }
 .kfc { position: relative; display: flex; flex-direction: column; align-items: center; padding: 6px 4px; border-radius: 10px; background: rgba(14, 6, 26, .92); border: 2px solid var(--rb); text-align: center; }
 .kfc img { width: 40px; height: 40px; } .kfc b { font-size: 13px; } .kfc small { font-size: 11px; color: #ffe9b0; } .kfc span { font-size: 11px; color: #d8cdee; line-height: 1.2; }
@@ -2439,7 +2443,12 @@ function applyZoneBg() {
   const z = document.documentElement.dataset.zone, st = document.documentElement.style;
   if (ZPACKED.has(z) && ZIMG['bg-' + z]) st.setProperty('--bg-img', `url(${ZIMG['bg-' + z]})`); else if (!ZPACKED.has(z)) st.removeProperty('--bg-img');
 }
-const bigPack = name => BIGP[name] || (BIGP[name] = fetch(`ui/${name}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({})));
+const BIGOK = {};
+const bigPack = name => BIGP[name] || (BIGP[name] = fetch(`ui/${name}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(p => (BIGOK[name] = 1, p)));
+async function campPack(name) {                                      // 城鎮裡等圖包：先蓋一層讀取畫面，不要露出後面的地城
+  if (!BIGOK[name]) { $('sheet').innerHTML = '<div class="packwait"><img src="ui/loading.webp" alt=""></div>'; $('modal').classList.add('intown'); $('modal').hidden = false; }
+  return bigPack(name);
+}
 function xsOpen(cls, bg) {                                         // 全螢幕場景（岔路門、密室⋯⋯）
   const el = document.createElement('div'); el.className = 'xs ' + cls;
   if (bg) el.style.backgroundImage = `url(${bg})`;
@@ -7564,8 +7573,8 @@ async function evacuate() {
 }
 
 // 質感提升 C2：轉場。trIn 蓋住畫面（等它播完再換畫面），trOut 淡出
-const TR_IMG = { portal: 'fx/tr-vortex.webp', gate: 'fx/tr-gate.webp', crack: 'fx/tr-crack.webp' };
-const TR_MS = { portal: 900, descend: 550, gate: 800, crack: 550 };
+const TR_IMG = { crack: 'fx/tr-crack.webp' };   // 進傳送門／下樓／魔王門：單純黑幕淡入淡出
+const TR_MS = { portal: 260, descend: 260, gate: 260, crack: 550 };
 async function trIn(kind) {
   if (SIM) return;
   let el = $('trans');
@@ -7574,7 +7583,6 @@ async function trIn(kind) {
   el.innerHTML = `<div class="tr-bg"></div>${TR_IMG[kind] ? `<img class="tr-img" src="${TR_IMG[kind]}" alt="">` : ''}`;
   void el.offsetWidth; el.classList.add('in');
   if (kind === 'portal') sfx.portal(); else if (kind === 'gate') sfx.gate();
-  if (kind === 'descend') $('board').classList.add('drop');
   if (kind === 'portal') document.querySelectorAll('.restore-btn').forEach(x => x.remove());   // 進地城就收起「貼上存檔碼」
   await sleep(TR_MS[kind] * (FAST() ? .5 : 1));
 }
@@ -8025,7 +8033,7 @@ function forgeHtml() {
 }
 // O1：合成配方書。一頁 4 個配方；材料一直看得到，合成結果要學會（或合成過）才看得到
 function fuseHtml() {
-  const ids = Object.keys(FUSIONS), { list, nav } = paged('fuse', ids, 4);
+  const ids = Object.keys(FUSIONS), { list, nav } = paged('fuse', ids, 3);
   const ic = (id, sil) => `<span class="fu-ic ${sil ? 'sil' : ''}"><img src="${sprUrl('relic-' + id)}" alt=""></span>`;
   const rows = list.map(id => {
     const f = FUSIONS[id], known = fuseKnown(id), seen = known || (meta.fuseSeen || {})[id];
@@ -8497,15 +8505,15 @@ async function camp() {
   store.del('fd.run');
   maybeTownTalk();
   activeChallenge = null; RNG = Math.random;
-  atCamp = true; zonePfx(null); updateMusic(); townScrollY = null; heartRisk = 0; $('dangerFrame').style.opacity = 0;
+  atCamp = true; document.body.classList.add('atcamp'); zonePfx(null); updateMusic(); townScrollY = null; heartRisk = 0; $('dangerFrame').style.opacity = 0;
   let view = canClaim() && meta.runs ? 'login' : 'hub', arg = [], challenge = null, tower = null, weekly = false;   // 今天還沒領就先打開簽到（第一次玩先看主畫面）
   for (;;) {
-    if (view === 'exped' || view === 'beast') GUILD = await bigPack('guild');
-    if (view === 'home' || view === 'cook' || view === 'river') HOME = await bigPack('home');
+    if (view === 'exped' || view === 'beast') GUILD = await campPack('guild');
+    if (view === 'home' || view === 'cook' || view === 'river') HOME = await campPack('home');
     if (view === 'forge') view = 'kforge';
     if (view === 'mainstory') { view = 'album'; arg = ['main']; }
-    if (view === 'album') ALB = await bigPack('kf');                      // 相簿背景和鍛爐圖放在同一包（發布檔案數有上限）
-    if (view === 'kforge' || view === 'gsum' || view === 'jwshop' || view === 'pass') { gearMigrate(); KF = await bigPack('kf'); }
+    if (view === 'album') ALB = await campPack('kf');                      // 相簿背景和鍛爐圖放在同一包（發布檔案數有上限）
+    if (view === 'kforge' || view === 'gsum' || view === 'jwshop' || view === 'pass') { gearMigrate(); KF = await campPack('kf'); }
     const html = view === 'album' ? albumHtml(arg[0]) : view === 'jwshop' ? jwShopHtml() : view === 'pass' ? passHtml() : view === 'kforge' ? kforgeHtml() : view === 'gsum' ? gsumHtml() : view === 'kfcards' ? kfCardsHtml() : view === 'kfrates' ? kfRatesHtml() : view === 'grates' ? gratesHtml() : view === 'gearbook' ? gearbookHtml() : view === 'home' ? homeHtml(arg[0]) : view === 'river' ? riverHtml() : view === 'cook' ? cookHtml(arg[0]) : view === 'exped' ? expedHtml(arg[0], arg[1]) : view === 'beast' ? beastHtml(arg[0]) : view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml(arg[0] || 'foe') : view === 'forge' ? forgeHtml() : view === 'fuse' ? fuseHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'daily' ? dailyHtml()
       : view === 'summon' ? poolHtml('chars') : view === 'boutique' ? poolHtml('outfits') : view === 'rates' ? ratesHtml(arg[0]) : view === 'chars' ? charsHtml() : view === 'wardrobe' ? wardrobeHtml() : view === 'quests' ? questsHtml()
       : view === 'xmas' ? xmasHtml(arg[0] || 'quest') : view === 'build' ? buildHtml() : view === 'titles' ? titlesHtml() : view === 'mainstory' ? mainStoryHtml() : view === 'settings' ? settingsHtml()
@@ -8623,6 +8631,7 @@ async function camp() {
   atCamp = false;
   if (!window.__vsPre) { window.__vsPre = new Image(); window.__vsPre.src = 'ui/vs-sheet.webp'; }   // 先在背景載入敵人特寫圖
   await trIn('portal');
+  document.body.classList.remove('atcamp');
   newRun(challenge, tower, weekly); render();
   trOut();
   if (weekly) { toast(`每週王：${BOSSES[WEEKLY.kind].name}！打倒牠再撤離`, 2200); await bossEnter(); return; }
