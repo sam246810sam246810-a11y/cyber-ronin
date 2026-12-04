@@ -1807,9 +1807,9 @@ const TILES = [            // 3.1 / 4.5：出現比例、量表增加
   { type: 'event',    p: .15, gain: 4 },
   { type: 'clue',     p: .15, gain: 2 },
 ];
-const GAIN = { treasure: 5, enemy: 6, trap: 15, event: 4, clue: 2, stairs: 3, key: 3, pillar: 7, boss: 8, mythic: 5, fog: 2, gate: 6, sealed: 5, coffin: 5, camera: 0, crystal: 12, iceChest: 10, vent: 0, feather: 3, crack: 6 };
-const ICON = { treasure: '💰', enemy: '👹', trap: '⚠️', event: '❓', clue: '🔍', stairs: '🕳️', key: '🗝️', exit: '🚪', start: '', pillar: '🗿', boss: '👑', mythic: '🔴', closed: '⛔', gate: '👺', sealed: '🔒', coffin: '⚰️', camera: '📹', crystal: '💠', iceChest: '❄️', vent: '🌋', feather: '🪶', crack: '🧱' };
-const NAME = { treasure: '寶物', enemy: '敵人', trap: '陷阱', event: '事件', clue: '線索', stairs: '下樓口', key: '鑰匙', pillar: '封印柱', boss: '王', mythic: '神話', closed: '關閉的撤離口', gate: '守門者', sealed: '封印格', coffin: '棺材', camera: '監視器', crystal: '深淵結晶', iceChest: '冰封寶箱', vent: '熔岩噴口', feather: '風之羽毛', crack: '裂開的牆' };
+const GAIN = { treasure: 5, enemy: 6, trap: 15, event: 4, clue: 2, stairs: 3, key: 3, rune: 3, pillar: 7, boss: 8, mythic: 5, fog: 2, gate: 6, sealed: 5, coffin: 5, camera: 0, crystal: 12, iceChest: 10, vent: 0, feather: 3, crack: 6 };
+const ICON = { treasure: '💰', enemy: '👹', trap: '⚠️', event: '❓', clue: '🔍', stairs: '🕳️', key: '🗝️', rune: '🪬', exit: '🚪', start: '', pillar: '🗿', boss: '👑', mythic: '🔴', closed: '⛔', gate: '👺', sealed: '🔒', coffin: '⚰️', camera: '📹', crystal: '💠', iceChest: '❄️', vent: '🌋', feather: '🪶', crack: '🧱' };
+const NAME = { treasure: '寶物', enemy: '敵人', trap: '陷阱', event: '事件', clue: '線索', stairs: '下樓口', key: '鑰匙', rune: '符文石', pillar: '封印柱', boss: '王', mythic: '神話', closed: '關閉的撤離口', gate: '守門者', sealed: '封印格', coffin: '棺材', camera: '監視器', crystal: '深淵結晶', iceChest: '冰封寶箱', vent: '熔岩噴口', feather: '風之羽毛', crack: '裂開的牆' };
 const GREED = 70, SAFE_ZONE = 25, STEP_COST = 2, FLOOR_MULT = .10;
 const KEEP_FLOOR = .2, KEEP_CARRIED = 1;   // 降難度：崩塌只輸這一層，之前樓層的戰利品全部保留          // 4.3
 const RARITY_VALUE = { common: 10, rare: 20, epic: 40, legend: 80 };
@@ -1832,7 +1832,7 @@ const ITEM_SELL = { rare: 10, epic: 25 };          // 8.4
 const FOG_FROM = 4, FOG_RATE = .15;     // 迷霧格：第 4 層起，一般格子有 15% 蓋著迷霧
 const SEAL_FROM = 7;                    // 封印格：第 7 層起每層一格
 const CHAIN_FROM = 10, CHAIN_RATE = .3; // 連鎖陷阱：第 10 層起，30% 的陷阱會連鎖
-const DOOR_METER = 50;                  // 第 5 節：第 10 層起，量表 ≥ 50% 才能開門
+const RUNE_NEED = 3;                    // 第 5 節：第 10 層起，翻到這層 3 塊符文石才能開門
 const ITEM_FROM_RARE = .30;                        // 8.2
 const RELIC_FROM_RARE = .15, RELIC_FROM_EPIC = .50; // 8.8
 const FIRST_TRAP = 5, BAG_SIZE = 3, MAX_HP = 12, RADIUS = 3;
@@ -2533,7 +2533,7 @@ const SPRITE = {
   '⟪rabbitFoot⟫': 'relic-rabbitFoot', '⟪compass⟫': 'relic-compass', '⟪candle⟫': 'relic-candle', '⟪whetstone⟫': 'relic-whetstone',
   '⟪goldBell⟫': 'relic-goldBell', '⟪knightSet⟫': 'relic-knightSet', '⟪stillMirror⟫': 'relic-stillMirror', '⟪starCompass⟫': 'relic-starCompass', '⟪seerLamp⟫': 'relic-seerLamp',
   '⟪shadowStep⟫': 'relic-shadowStep', '⟪dealerBless⟫': 'relic-dealerBless', '⟪demolition⟫': 'relic-demolition', '⟪berserker⟫': 'relic-berserker', '⟪abyssGreed⟫': 'relic-abyssGreed',
-  '💰': 'treasure', '⚠️': 'trap', '💀': 'chain', '❓': 'event', '🔍': 'clue', '🕳️': 'stairs', '🗝️': 'key', '🔒': 'sealed',
+  '💰': 'treasure', '⚠️': 'trap', '💀': 'chain', '❓': 'event', '🔍': 'clue', '🕳️': 'stairs', '🗝️': 'key', '🪬': 'rune', '🔒': 'sealed',
   '✨': 'ui-star', '💜': 'ui-gem', '🦊': 'hero-kitsune', '🌸': 'hero-sakura', '🥷': 'hero-ninja', '❄️': 'iceChest', '🌋': 'vent', '🪶': 'feather', '🧦': 'ev-stocking', '🎁': 'gift-gold', '🎅': 'foe-snowgob', '🔔': 'ui-bell', '🧊': 'crystal', '♨️': 'pillar', '💨': 'feather', '☄️': 'w-meteor', '⚡️': 'w-storm',
   '⛄': 'boss-frostGiant', '🗻': 'boss-lavaGolem', '🦁': 'boss-skyGuardian', '🐻‍❄️': 'yeti', '🟠': 'magma', '🦅': 'harpy',
   '🌫️': 'fog', '⚰️': 'coffin', '📹': 'camera', '💠': 'crystal', '🚪': 'exit', '🗿': 'pillar', '🔱': 'pillar', '🔌': 'node', '🔴': 'myth',
@@ -2708,11 +2708,11 @@ function floorNeeds(f) {
   if (isBossFloor(f) || f <= 3) return [];
   if (f <= 6) return ['key'];
   if (f <= 9) return ['key', 'gate'];
-  if (f <= 12) return ['door'];
-  return shuffle(['key', 'gate', 'door']).slice(0, 2);          // 13 層以後：隨機抽 2 種
+  if (f <= 12) return ['rune'];
+  return shuffle(['key', 'gate', 'rune']).slice(0, 2);          // 13 層以後：隨機抽 2 種
 }
-const NEED_LABEL = { key: '🗝️ 鑰匙', gate: '👺 守門者', door: `量表 ≥${DOOR_METER}%` };
-const needDone = n => n === 'key' ? F.keyFound : n === 'gate' ? F.gateDone : n === 'door' ? F.meter >= DOOR_METER : true;
+const NEED_LABEL = { key: '🗝️ 鑰匙', gate: '👺 守門者', rune: `🪬 符文石 ×${RUNE_NEED}` };
+const needDone = n => n === 'key' ? F.keyFound : n === 'gate' ? F.gateDone : n === 'rune' ? (F.runes || 0) >= RUNE_NEED : true;   // 舊存檔的 'door' 視為已達成
 const needsMet = () => (F.need || []).every(needDone);
 function randomItem() {
   const pool = Object.fromEntries(Object.entries(ITEMS).filter(([, d]) => !d.minFloor || R.floor >= d.minFloor));
@@ -3162,6 +3162,7 @@ function newFloor() {
   const need = floorNeeds(f);
   if (need.includes('key')) pickOne(rest.filter(t => !t.type)).type = 'key';
   if (need.includes('gate')) pickOne(rest.filter(t => !t.type)).type = 'gate';
+  if (need.includes('rune')) for (let i = 0; i < RUNE_NEED; i++) pickOne(rest.filter(t => !t.type && hexDist(t, start) >= 1)).type = 'rune';
   if (f >= SEAL_FROM && !boss) { const t = pickOne(rest.filter(t => !t.type)); t.type = 'sealed'; t.known = true; }
   if (!boss) for (let i = 0; i < SPECIAL_PER_FLOOR; i++) {      // 5.5 各區的專屬格子
     const c = rest.filter(t => !t.type && hexDist(t, start) >= 2);
@@ -3209,7 +3210,7 @@ function newFloor() {
   if (has('voidEye')) for (const t of Object.values(tiles)) if (t.type === 'trap') t.known = true;   // 虛空之眼：看穿所有陷阱
   // 有封印格的樓層，一定有一個寶物格藏著封印鑰（翻開就拿到），不用靠運氣掉落
   if (Object.values(tiles).some(t => t.type === 'sealed')) { const tr = Object.values(tiles).filter(t => t.type === 'treasure'); if (tr.length) pickOne(tr).skey = true; }
-  F = { tiles, mod, weather, meter: Math.max(0, floorStart(f) + (MF.startMeter || 0) + (WF.startMeter || 0)), loot: 0, player: startK, exit: exitK, keyFound: false, stairsFound: false, flips: 0, need, gateDone: false,
+  F = { tiles, mod, weather, meter: Math.max(0, floorStart(f) + (MF.startMeter || 0) + (WF.startMeter || 0)), loot: 0, player: startK, exit: exitK, keyFound: false, runes: 0, stairsFound: false, flips: 0, need, gateDone: false,
         boss: boss ? { kind: ZONES[zoneOf(f)].boss, broken: 0, strength: Math.max(0, bossPower(f) - VALOR_CUT * (R.valor || 0) - gfx('bossCut') - (R.char === 'dragoon' ? (myStar() >= 3 ? 10 : 5) : 0)), max: bossPower(f), valorCut: VALOR_CUT * (R.valor || 0), dead: false } : null, echoUsed: false, rerollUsed: false,
         clues: 0, greedStreak: 0, myth: null, cluesDead: false, flash: false };
   if (TW && TW.start) F.meter = TW.start;
@@ -3781,11 +3782,11 @@ function render() {
   const NEED_IMG = { key: 'key', gate: 'gate' };
   $('goal').innerHTML = F.boss
     ? `<img src="${sprUrl(SPRITE[BOSSES[F.boss.kind || 'boneKing'].icon])}" alt="王" title="王的戰力">${F.boss.dead ? '<span class="ok-mark">✓</span>' : `<b>${F.boss.strength}</b>`}`
-    : need.map(n => n === 'door' ? `<span class="tag ${needDone(n) ? 'ok' : ''}" title="量表要到 ${DOOR_METER}%">≥${DOOR_METER}%</span>` : gi(NEED_IMG[n], needDone(n), NEED_LABEL[n])).join('') + gi('stairs', F.stairsFound, '下樓口');
+    : need.map(n => n === 'rune' ? gi('rune', needDone(n), NEED_LABEL[n]) + `<span class="tag ${needDone(n) ? 'ok' : ''}">${Math.min(F.runes || 0, RUNE_NEED)}/${RUNE_NEED}</span>` : gi(NEED_IMG[n], needDone(n), NEED_LABEL[n])).join('') + gi('stairs', F.stairsFound, '下樓口');
 
   const down = $('btnDown'), ok = canDescend();
   // 8A 下樓按鈕上直接顯示還缺什麼；達成的亮起來
-  const NI = { key: 'key', gate: 'gate', door: 'exit' };
+  const NI = { key: 'key', gate: 'gate', rune: 'rune' };
   $('downNeeds').innerHTML = (F.boss ? [`<img class="${F.boss.dead ? 'ok' : ''}" src="sprites/boss-${F.boss.kind || 'boneKing'}.png" alt="王" title="擊敗王">`]
     : need.map(n => `<img class="${needDone(n) ? 'ok' : ''}" src="${sprUrl(NI[n])}" alt="${NEED_LABEL[n]}" title="${NEED_LABEL[n]}">`))
     .concat(`<img class="${F.stairsFound ? 'ok' : ''}" src="${sprUrl('stairs')}" alt="下樓口" title="下樓口">`).join('');
@@ -5291,6 +5292,9 @@ async function openTile(t, primary) {
   } else if (t.type === 'key') {
     F.keyFound = true; sfx.rare(); buzz(30);
     await showReveal('🗝️', '找到鑰匙', '', 'rare', 700);
+  } else if (t.type === 'rune') {
+    F.runes = (F.runes || 0) + 1; sfx.rare(); buzz(30);
+    await showReveal('🪬', `符文石 ${F.runes}/${RUNE_NEED}`, F.runes >= RUNE_NEED ? '封印解開了，門可以通過' : '', 'rare', 700);
   }
 
   await rollGem(type0);
@@ -6090,7 +6094,7 @@ async function descend() {
   const notes = {
     4: '從這層起要先找到 🗝️ 鑰匙；有些格子會蓋著 🌫️ 迷霧。',
     7: '從這層起還要擊敗 👺 守門者；🔒 封印格要用 🔑 封印鑰打開。',
-    10: `從這層起量表要 ≥${DOOR_METER}% 才能開門；小心 💀 連鎖陷阱。`,
+    10: `從這層起要翻到 ${RUNE_NEED} 塊 🪬 符文石才能開門；小心 💀 連鎖陷阱。`,
     13: '從這層起過關條件隨機抽 2 種。',
   };
   const note = isBossFloor(R.floor) ? `👑 王層！擊敗${BOSSES[F.boss.kind].name}才能下樓。` : notes[R.floor] || '';
