@@ -669,20 +669,38 @@ html.xmas .town { background-image: url("ui/town-xmas.webp"); }
 .town-btns .dot { position: absolute; top: -10px; right: -10px; width: 22px; height: 22px; background: url(fx/badge.webp) center / contain no-repeat; }
 .town-top .chip { font-size: 18px; text-shadow: 2px 2px 0 #000; background: rgba(16, 8, 26, .7); padding: 2px 8px 2px 4px; box-shadow: inset 0 0 0 2px var(--gold-dk); }
 .town-top .chip img { width: 24px; height: 24px; }
-.town-prof { position: absolute; z-index: 4; top: 6px; left: 8px; display: flex; align-items: flex-start; gap: 6px; }
-.pf-av { position: relative; width: 62px; height: 62px; padding: 0; border: 0; background: none; cursor: pointer; flex: none; }
-.pf-face { position: absolute; left: 13%; top: 13%; width: 74%; height: 74%; object-fit: cover; background: #2a1840; image-rendering: pixelated; }
+.town-prof { position: absolute; z-index: 4; top: 6px; left: 8px; }
+.pf-av { position: relative; width: 62px; height: 62px; padding: 0; border: 0; background: none; cursor: pointer; display: block; }
+.pf-face { position: absolute; left: 14%; top: 14%; width: 72%; height: 72%; object-fit: cover; background: #2a1840; image-rendering: pixelated; }
 .pf-frame { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
 .pf-lv { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); min-width: 50px; padding: 1px 6px; font-size: 13px; line-height: 16px; color: #fff3c4; text-shadow: 1px 1px 0 #000; white-space: nowrap;
   background: linear-gradient(90deg, #8a3fd1 var(--xp), #1a0f28 var(--xp)); box-shadow: inset 0 0 0 2px var(--gold-dk), 0 2px 0 #000; }
-.pf-sta { display: flex; align-items: center; gap: 4px; margin-top: 40px; padding: 2px 8px 2px 3px; border: 0; cursor: pointer; font: inherit; font-size: 15px; color: #c8ff6a; text-shadow: 1px 1px 0 #000; background: rgba(16, 8, 26, .78); box-shadow: inset 0 0 0 2px var(--gold-dk); white-space: nowrap; }
-.pf-sta img { width: 22px; height: 22px; }
-.pf-sta .pips { display: flex; gap: 2px; }
-.pf-sta .pips i { width: 7px; height: 12px; background: #2b2238; box-shadow: inset 0 0 0 1px #000; }
+/* 右上：體力＋貨幣排成三欄格子，圖示和數字都對齊 */
+.town-top { left: 78px !important; display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 6px !important; justify-content: stretch !important; }
+.town-top .chip { justify-content: flex-start; height: 28px; box-sizing: border-box; padding: 2px 6px 2px 3px !important; min-width: 0; overflow: hidden; }
+.town-top .chip.save-warn { justify-content: center; }
+.town-btns { top: 80px !important; }
+.pf-sta { border: 0; cursor: pointer; font: inherit; }
+.pf-sta .pips { display: flex; gap: 2px; flex: 1; }
+.pf-sta .pips i { flex: 1; max-width: 9px; height: 13px; background: #2b2238; box-shadow: inset 0 0 0 1px #000; }
 .pf-sta .pips i.on { background: linear-gradient(#d8ff7a, #5fc22a); }
-.pf-sta small { font-size: 12px; color: #e8dcc0; }
-.town-top { left: 76px !important; gap: 6px !important; }
-.town-top .chip { padding: 2px 6px 2px 3px !important; }
+.pf-sta b { color: #c8ff6a; font-size: 14px; }
+.pf-page { display: flex; flex-direction: column; gap: 8px; }
+.pf-head { display: flex; align-items: center; gap: 14px; }
+.pf-big { position: relative; width: 104px; height: 104px; flex: none; }
+.pf-info { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.pf-info b { font-size: 22px; color: var(--gold); }
+.pf-xp { height: 10px; background: #1a0f28; box-shadow: inset 0 0 0 2px var(--gold-dk); }
+.pf-xp i { display: block; height: 100%; background: #8a3fd1; }
+.pf-info small { font-size: 12px; color: var(--muted, #bba); }
+.pf-page h3 { margin: 4px 0 0; }
+.pf-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.pf-pick { position: relative; aspect-ratio: 1; padding: 0; border: 0; background: none; cursor: pointer; }
+.pf-pick:focus { outline: none; }
+.pf-pick.sel { outline: 3px solid #c8ff6a; outline-offset: 1px; }
+.pf-pick.lock .pf-face, .pf-pick.lock .pf-frame { filter: grayscale(1) brightness(.45); }
+.pf-lock { position: absolute; left: 0; right: 0; bottom: 2px; font-size: 11px; color: #fff3c4; text-shadow: 1px 1px 0 #000; text-align: center; }
+.sta-buy small { display: block; font-size: 12px; opacity: .85; }
 .sta-big small { font-size: 13px; color: #e8dcc0; margin-left: 2px; }
 .sta-big { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 24px; color: #c8ff6a; }
 .sta-big img { width: 32px; height: 32px; }
@@ -2430,7 +2448,7 @@ const FUSIONS = {
   starCompass: { a: 'compass',    b: 'oldMap',     r: 'epic',   name: '星圖羅盤',   desc: '每層開局再看穿 3 格',                              cost: { coin: 300 } },
   seerLamp:    { a: 'candle',     b: 'prophet',    r: 'legend', name: '先知提燈',   desc: '守夜蠟燭改成每翻 5 格就生效，量表 −3%',           cost: { coin: 500 } },
   shadowStep:  { a: 'boots',      b: 'deepDiver',  r: 'legend', name: '幽影步',     desc: '回程再多 2 步不漲量表；深潛者入袋再 +10%',     cost: { coin: 500 } },
-  dealerBless: { a: 'rabbitFoot', b: 'casinoBox',  r: 'legend', name: '荷官的祝福', desc: '賭局贏的錢再 +30%；21 點和梭哈輸了只扣一半',    cost: { coin: 500 } },
+  dealerBless: { a: 'rabbitFoot', b: 'casinoBox',  r: 'legend', name: '荷官的祝福', desc: '賭局贏的錢再 +30%；賭局輸了只扣一半',    cost: { coin: 500 } },
   demolition:  { a: 'trapHunter', b: 'chainFuse',  r: 'mythic', name: '爆破專家',   desc: '陷阱的量表增加減半',                              cost: { coin: 900, essence: 2 } },
   berserker:   { a: 'bloodPact',  b: 'warGod',     r: 'mythic', name: '狂戰士之魂', desc: '戰神旗的詛咒消失；敵人的獎勵再 +40%',                    cost: { coin: 900, essence: 2 } },
   // 8.62 第二波配方：效果寫在 fx（合成後加總），lift 表示抵銷那件遺物的詛咒
@@ -5000,7 +5018,7 @@ function showRelicList() {
 // 3.6 事件（權重越高越常出現）
 const EVENT_WEIGHTS = {
   bet: 2, merchant: 1.5, altar: 1.5, spring: 1, relic: 1.5,
-  cursedChest: 1.2, trapped: 1, stocking: XMAS ? 3 : 0, mirror: 1, wheel: 1.2, market: 1, campfire: 1, seer: 1, highLow: 1.2, greedShrine: .8, wishWell: 1, shell: 1.2, slot: 1.4, blackjack: 1.3, stud: 1.1,
+  cursedChest: 1.2, trapped: 1, stocking: XMAS ? 3 : 0, mirror: 1, wheel: 1.2, market: 1, campfire: 1, seer: 1, highLow: 1.2, greedShrine: .8, wishWell: 1, shell: 1.2, slot: 1.4,
   // 8.57 擴充事件
   library: 1, ghostSmith: .9, fairyBottle: 1, riddleStatue: 1, chestHill: 1, duelist: .9, soulForge: .8, timeRift: .8, ghostMerchant: .9, starAltar: .8, hotSpring: 1, pixieThief: .8,
 };
@@ -5010,9 +5028,9 @@ function randomRelic(rarity) { const pool = relicPool(rarity); return pool.lengt
 // ============ 3.7 互動事件：真的轉、真的擲、真的翻 ============
 function scene(html) { $('sheet').innerHTML = evWrap('<div class="fit">' + pixify(html) + '</div>'); $('modal').hidden = false; $('sheet').onclick = null; fitSheet(); }
 // ===== 事件畫面：賭局在荷官的牌桌上（I1）；其他事件是一張場景插畫＋主角＋下方對話框（L2） =====
-const CASINO = new Set(['bet', 'highLow', 'wheel', 'shell', 'slot', 'blackjack', 'stud']);
+const CASINO = new Set(['bet', 'highLow', 'wheel', 'shell', 'slot']);
 const EV_SCENES = new Set(['library', 'ghostSmith', 'fairyBottle', 'riddleStatue', 'chestHill', 'duelist', 'soulForge', 'timeRift', 'ghostMerchant', 'starAltar', 'hotSpring', 'pixieThief', 'merchant', 'altar', 'spring', 'relic', 'cursedChest', 'trapped', 'mirror', 'market', 'campfire', 'seer', 'greedShrine', 'wishWell', 'stocking']);
-const DEALER_HI = { bet: '骰子會說話喔～押大還是押小？', highLow: '下一張，比較大還是比較小？', wheel: '轉一圈，看看命運站哪邊♪', shell: '眼睛跟緊囉，球在哪個杯子裡？', slot: '拉一把試試手氣？', blackjack: '21 點，越接近越好，超過就爆囉。', stud: '五張牌，一張一張開。敢跟嗎？' };
+const DEALER_HI = { bet: '骰子會說話喔～押大還是押小？', highLow: '下一張，比較大還是比較小？', wheel: '轉一圈，看看命運站哪邊♪', shell: '眼睛跟緊囉，球在哪個杯子裡？', slot: '拉一把試試手氣？' };
 let EV_NOW = null;
 function evWrap(inner) {
   const m = $('modal'), k = EV_NOW, cas = !!k && CASINO.has(k), vn = !!k && !cas && EV_SCENES.has(k);
@@ -5265,108 +5283,6 @@ async function highLowGame() {
     if (streak >= STEPS.length) { unlockAch('streak4'); const g = winBoost(Math.round(base * STEPS[streak - 1])); F.loot += g; await dealerEnd(true, '四連勝！？你是不是會讀心……'); closeScene(); return showReveal('🎴', '四連勝！', `戰利品 +${g}`, 'legend', 1300); }
     cur = next; curS = nextS;
   }
-}
-
-// 🂡 21 點（J1）：押這層的戰利品；加牌／停牌／加倍；超過 21 就爆。黑傑克（兩張就 21）贏 1.5 倍
-const drawCard = () => ({ n: 1 + Math.floor(rnd() * 13), s: Math.floor(rnd() * 4) });
-function bjTotal(h) { let t = 0, a = 0; for (const c of h) { t += Math.min(10, c.n); if (c.n === 1) a++; } while (a-- > 0 && t + 10 <= 21) t += 10; return t; }
-const handHtml = (h, hide) => h.map((c, i) => cardHtml(c.n, hide && i === 1, c.s)).join('');
-async function blackjackGame(m) {
-  if (F.loot < 10) { F.loot += Math.round(5 * m); return showReveal('🂡', '牌桌打烊了', `荷官塞給你 ${Math.round(5 * m)} 當小費`, '', 800); }
-  const stakes = [['q', .25, '¼'], ['h', .5, '½'], ['a', 1, '全部']];
-  scene(`<h2>🂡 21 點</h2><div class="cards">${cardHtml(1, 0, 0)}${cardHtml(13, 0, 1)}</div><p class="hint">押這一層的戰利品（目前 ${Math.round(F.loot)}）</p>
-    <div class="row3">${stakes.map(([k, f, l]) => `<button class="choice" data-v="${k}">${l}<br><small>${Math.round(F.loot * f)}</small></button>`).join('')}</div><button class="choice" data-v="n">不玩</button>`);
-  const sv = await waitTap(); if (sv === 'n') return closeScene();
-  let stake = Math.round(F.loot * stakes.find(x => x[0] === sv)[1]);
-  const me = [drawCard(), drawCard()], dl = [drawCard(), drawCard()];
-  let peek = usePeek(), first = true;
-  const draw = (msg, btns) => {
-    scene(`<h2>🂡 押 ${stake}</h2>
-      <div class="bj-row"><span class="bj-who">莊家</span><div class="cards sm">${handHtml(dl, !peek && btns)}</div><b class="bj-tot">${btns && !peek ? '?' : bjTotal(dl)}</b></div>
-      <div class="bj-row me"><span class="bj-who">你</span><div class="cards">${handHtml(me)}</div><b class="bj-tot ${bjTotal(me) > 21 ? 'bust' : ''}">${bjTotal(me)}</b></div>
-      <p class="hint">${msg}</p>${btns || ''}`);
-  };
-  sfx.flip();
-  for (;;) {
-    const t = bjTotal(me);
-    if (t >= 21) break;
-    const canDouble = first && F.loot >= stake * 2;
-    draw(peek ? `🐰 偷看：莊家暗牌是 ${CARD_FACE(dl[1].n)}` : '加牌還是停牌？', `<div class="row3"><button class="choice primary" data-v="hit">🂠 加牌</button><button class="choice" data-v="stand">✋ 停牌</button><button class="choice buy" data-v="dbl" ${canDouble ? '' : 'disabled'}>×2 加倍</button></div>`);
-    if (t >= 17) dealer('happy', '這麼大還要加？膽子不小喔～'); else if (first) dealer('', DEALER_HI.blackjack);
-    const v = await waitTap(); lockScene();
-    if (v === 'stand') break;
-    if (v === 'dbl') stake *= 2;
-    me.push(drawCard()); tone(500, .06, 'square', .05); first = false;
-    if (v === 'dbl') break;
-  }
-  const mt = bjTotal(me), natural = mt === 21 && me.length === 2;
-  if (mt > 21) {
-    draw('爆了！', ''); stake = lossCut(stake); F.loot -= stake; F.meter += 8; sfx.bad(); buzz([60, 40, 60]);
-    await sleep(700); await dealerEnd(false, '爆牌～莊家收下囉♪'); closeScene(); return showReveal('🂡', `${mt}……爆牌`, `−${stake}｜量表 +8%`, 'bad', 1100);
-  }
-  peek = true; draw('莊家開牌……', ''); dealer('nervous'); await sleep(700);
-  while (bjTotal(dl) < 17 && !natural) { dl.push(drawCard()); tone(420, .06, 'square', .05); draw('莊家補牌……', ''); await sleep(650); }
-  const dt = bjTotal(dl);
-  const res = natural && !(dt === 21 && dl.length === 2) ? 'bj' : dt > 21 || mt > dt ? 'win' : mt === dt ? 'push' : 'lose';
-  if (res === 'push') { draw('平手', ''); await sleep(600); dealer('', '平手，這把不算～'); await sleep(800); closeScene(); return showReveal('🂡', `${mt} 對 ${dt}，平手`, '賭注退回', '', 900); }
-  if (res === 'lose') { stake = lossCut(stake); F.loot -= stake; sfx.bad(); draw('莊家贏了', ''); await sleep(600); await dealerEnd(false); closeScene(); return showReveal('🂡', `${mt} 對 ${dt}，輸了`, `−${stake}`, 'bad', 1000); }
-  const g = winBoost(res === 'bj' ? Math.round(stake * 1.5) : stake); F.loot += g; sfx.epic(); buzz([40, 60, 120]);
-  if (res === 'bj') unlockAch('blackjack');
-  draw(res === 'bj' ? '黑傑克！' : '你贏了！', ''); await sleep(600);
-  await dealerEnd(true, res === 'bj' ? '黑傑克……今天你是主角。' : null); closeScene();
-  return showReveal('🂡', res === 'bj' ? '黑傑克！' : `${mt} 對 ${dt > 21 ? '爆牌' : dt}，贏了`, `戰利品 +${g}`, res === 'bj' ? 'legend' : 'rare', 1100);
-}
-
-// 🃏 梭哈（K1）：跟荷官比五張牌。各發一張暗牌，之後每發一張明牌可以加注、跟或棄牌；牌型越大，贏的倍率越高
-const HAND_NAME = ['高牌', '一對', '兩對', '三條', '順子', '同花', '葫蘆', '鐵支', '同花順'];
-const HAND_PAY = [1, 1, 1.5, 2, 3, 4, 5, 8, 12];
-function handRank(h) {
-  const v = h.map(c => c.n === 1 ? 14 : c.n).sort((a, b) => b - a), cnt = {};
-  v.forEach(x => cnt[x] = (cnt[x] || 0) + 1);
-  const groups = Object.entries(cnt).map(([x, c]) => [c, +x]).sort((a, b) => b[0] - a[0] || b[1] - a[1]);
-  const flush = h.every(c => c.s === h[0].s), uniq = groups.length === 5;
-  let top = v[0], straight = uniq && v[0] - v[4] === 4;
-  if (uniq && v.join() === '14,5,4,3,2') { straight = true; top = 5; }
-  const cat = straight && flush ? 8 : groups[0][0] === 4 ? 7 : groups[0][0] === 3 && groups[1][0] === 2 ? 6 : flush ? 5 : straight ? 4 : groups[0][0] === 3 ? 3 : groups[0][0] === 2 && groups[1][0] === 2 ? 2 : groups[0][0] === 2 ? 1 : 0;
-  return [cat, ...(straight ? [top] : groups.map(g => g[1]))];
-}
-const cmpRank = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); i++) { const d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; };
-async function studGame(m) {
-  if (F.loot < 12) { F.loot += Math.round(5 * m); return showReveal('🃏', '牌桌打烊了', `荷官塞給你 ${Math.round(5 * m)} 當小費`, '', 800); }
-  const antes = [['q', .2, '小注'], ['h', .35, '大注']];
-  scene(`<h2>🃏 梭哈</h2><div class="cards">${[13, 13, 13, 7, 7].map((n, i) => cardHtml(n, 0, i % 4)).join('')}</div>
-    <p class="hint">跟荷官比五張牌。每開一張可以加注。<br>贏了照牌型加倍：兩對 ×1.5、三條 ×2、順子 ×3、同花 ×4、葫蘆 ×5、鐵支 ×8、同花順 ×12</p>
-    <div class="row2">${antes.map(([k, f, l]) => `<button class="choice" data-v="${k}">${l}<br><small>${Math.round(F.loot * f)}</small></button>`).join('')}</div><button class="choice" data-v="n">不玩</button>`);
-  const sv = await waitTap(); if (sv === 'n') return closeScene();
-  const ante = Math.round(F.loot * antes.find(x => x[0] === sv)[1]);
-  const deck = shuffle([...Array(52)].map((_, i) => ({ n: i % 13 + 1, s: Math.floor(i / 13) })));
-  const me = [deck.pop(), deck.pop()], dl = [deck.pop(), deck.pop()];
-  let stake = ante, raised = 0;
-  const peek = usePeek();
-  const draw = (msg, btns, open) => scene(`<h2>🃏 彩池 ${stake * 2}</h2>
-    <div class="bj-row"><span class="bj-who">莊家</span><div class="cards sm">${dl.map((c, i) => cardHtml(c.n, i === 0 && !open && !peek, c.s)).join('')}</div></div>
-    ${open ? `<p class="hand-name ${cmpRank(handRank(me), handRank(dl)) > 0 ? 'win' : ''}">${HAND_NAME[handRank(dl)[0]]} 對 ${HAND_NAME[handRank(me)[0]]}</p>` : `<p class="hand-name">${me.length === 5 ? HAND_NAME[handRank(me)[0]] : ''}</p>`}
-    <div class="bj-row me"><span class="bj-who">你</span><div class="cards sm">${me.map(c => cardHtml(c.n, 0, c.s)).join('')}</div></div>
-    <p class="hint">${msg}</p>${btns || ''}`);
-  sfx.flip();
-  while (me.length < 5) {
-    const canRaise = raised < 2 && F.loot >= stake + Math.round(ante / 2);
-    draw(peek ? `🐰 偷看：莊家暗牌是 ${CARD_FACE(dl[0].n)}${SUITS[dl[0].s]}` : `還有 ${5 - me.length} 張｜加注一次 +${Math.round(ante / 2)}`,
-      `<div class="row3"><button class="choice buy" data-v="raise" ${canRaise ? '' : 'disabled'}>⬆ 加注</button><button class="choice primary" data-v="call">● 跟</button><button class="choice" data-v="fold">✕ 棄牌</button></div>`);
-    dealer(me.length === 2 ? '' : me.length === 4 ? 'nervous' : '', me.length === 2 ? DEALER_HI.stud : me.length === 4 ? '最後一張了……' : '下一張～');
-    const v = await waitTap(); lockScene();
-    if (v === 'fold') { F.loot -= stake; sfx.bad(); await dealerEnd(false, '棄牌了？可惜～'); closeScene(); return showReveal('🃏', '棄牌', `−${stake}`, 'bad', 900); }
-    if (v === 'raise') { stake += Math.round(ante / 2); raised++; dealer('nervous', '喔？加注了。'); }
-    me.push(deck.pop()); dl.push(deck.pop()); tone(520, .06, 'square', .05); await sleep(250);
-  }
-  draw('開牌！', '', true); await sleep(900);
-  const rm = handRank(me), rd = handRank(dl), c = cmpRank(rm, rd);
-  if (c === 0) { await dealerEnd(false, '一模一樣？平手～'); closeScene(); return showReveal('🃏', '平手', '賭注退回', '', 900); }
-  if (c < 0) { stake = lossCut(stake); F.loot -= stake; sfx.bad(); await dealerEnd(false); closeScene(); return showReveal('🃏', `${HAND_NAME[rd[0]]} 贏了你的${HAND_NAME[rm[0]]}`, `−${stake}`, 'bad', 1100); }
-  const g = winBoost(Math.round(stake * HAND_PAY[rm[0]])); F.loot += g; sfx.epic(); buzz([40, 60, 120]);
-  if (rm[0] >= 6) unlockAch('fullHouse');
-  await dealerEnd(true, rm[0] >= 4 ? `${HAND_NAME[rm[0]]}！？我認輸……` : null); closeScene();
-  return showReveal('🃏', `${HAND_NAME[rm[0]]}！贏了`, `戰利品 +${g}${HAND_PAY[rm[0]] > 1 ? `（×${HAND_PAY[rm[0]]}）` : ''}`, rm[0] >= 6 ? 'legend' : rm[0] >= 3 ? 'epic' : 'rare', 1200);
 }
 
 // 🪙 許願池：把錢幣丟進去，看水面怎麼回應
@@ -5737,8 +5653,6 @@ const EXTRA_EVENTS = {
   async campfire(m) { return campfireGame(); },
   async seer(m) { return seerGame(); },
   async highLow(m) { return highLowGame(); },
-  async blackjack(m) { return blackjackGame(m); },
-  async stud(m) { return studGame(m); },
   async greedShrine(m) { return shrineGame(); },
   async wishWell(m) { return wishGame(); },
   async stocking(m) { return stockingGame(m); },
@@ -7240,8 +7154,6 @@ const ACH = {
   rich:       { icon: 'ui-vault',         name: '一夜致富',   desc: '單局帶回 1000 以上',                     reward: { ticket: 2 } },
   seven:      { icon: 'ev-bet',           name: '幸運七',     desc: '在地底賭桌押「七」並且贏了',              reward: { ticket: 1 } },
   streak4:    { icon: 'ev-highLow',       name: '四連勝',     desc: '比大小連續猜對 4 次',                    reward: { ticket: 1 } },
-  blackjack:  { icon: 'ev-blackjack',     name: '黑傑克',     desc: '21 點拿到黑傑克',                        reward: { ticket: 1 } },
-  fullHouse:  { icon: 'ev-stud',          name: '葫蘆以上',   desc: '梭哈用葫蘆以上的牌贏',                  reward: { ticket: 1 } },
   devout:     { icon: 'ev-altar',         name: '虔誠',       desc: '在祭壇的正中間放開',                     reward: { coin: 150 } },
   collector:  { icon: 'ui-relic',         name: '收藏家',     desc: '一局拿到 5 件遺物',                      reward: { ticket: 1 } },
   mythHunter: { icon: 'myth',             name: '神話獵人',   desc: '第一次拿到神話',                          reward: { ticket: 2 } },
@@ -7574,7 +7486,7 @@ async function collapse(reason) {
   await sleep(500);
   if (R.floor === 1) unlockAch('oops');
   R.lastKind = 'collapse';
-  const dailyRow = finishDaily(total) + xmasFinish('collapse') + towerFinish('collapse', 0) + weeklyFinish('collapse', 0);
+  const dailyRow = staRefundRow() + finishDaily(total) + xmasFinish('collapse') + towerFinish('collapse', 0) + weeklyFinish('collapse', 0);
   setTimeout(() => resultFx(total, false, false), 30);
   await modal(summaryHtml('collapse', reason, total, questRow('collapse') + dailyRow + `<table><tr><td>這一層（留 ${Math.round(keepFloor() * 100)}%）</td><td>${Math.round(F.loot)} → ${keptFloor}</td></tr>
     <tr><td>背在身上（留 ${heartEnd ? 0 : Math.round(KEEP_CARRIED * 100)}%）</td><td>${Math.round(R.carried)} → ${keptCarried}</td></tr>${bankedRow()}</table>${matsRow(false)}${jwRow(false)}`));
@@ -8200,7 +8112,7 @@ const staNext = () => { const s = sta(); return s.n >= STA_MAX ? 0 : STA_MS - (D
 const staFull = () => { const s = sta(); return s.n >= STA_MAX ? 0 : staNext() + (STA_MAX - 1 - s.n) * STA_MS; };
 const mmss = ms => { const t = Math.ceil(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), x = t % 60; return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${m}:${String(x).padStart(2, '0')}`; };
 const staHtml = () => { const s = sta(); return `<img src="${sprUrl('ui-sta')}" alt="體力"><b>${s.n}/${STA_MAX}</b>${s.n < STA_MAX ? `<small>${mmss(staNext())}</small>` : ''}`; };
-const staPips = () => { const s = sta(); return `<img src="${sprUrl('ui-sta')}" alt="體力"><span class="pips">${Array.from({ length: Math.max(STA_MAX, s.n) }, (_, i) => `<i class="${i < s.n ? 'on' : ''}"></i>`).join('')}</span><b>${s.n}/${STA_MAX}</b>${s.n < STA_MAX ? `<small>${mmss(staNext())}</small>` : ''}`; };
+const staPips = () => { const s = sta(); return `<img src="${sprUrl('ui-sta')}" alt="體力"><span class="pips">${Array.from({ length: STA_MAX }, (_, i) => `<i class="${i < s.n ? 'on' : ''}"></i>`).join('')}</span>${s.n > STA_MAX ? '<b>+</b>' : ''}`; };
 // 8.69 冒險者等級：每局結束拿經驗（越深越多，撤離 ×1.5）；升級時體力回滿
 const LV_NEED = l => 60 + 40 * l;
 function lvInfo() {
@@ -8213,18 +8125,50 @@ function gainXp(n) {
   if (b > a) { const s = sta(); s.n = Math.max(s.n, STA_MAX); s.t = Date.now(); meta.lvUp = b; }
 }
 const runXp = evac => Math.round((10 + 4 * (R.floor || 1)) * (evac ? 1.5 : 1));
-const profHtml = () => { const L = lvInfo(), id = ownChar(meta.char) ? meta.char : 'ronin';
-  return `<div class="town-prof"><button class="pf-av" data-v="view:chars" aria-label="冒險者 Lv ${L.l}"><img class="pf-face" src="${sprUrl('face-' + id)}" alt=""><img class="pf-frame" src="${sprUrl('ui-frame')}" alt="">
-    <span class="pf-lv" style="--xp:${Math.round(L.x / L.need * 100)}%">Lv ${L.l}</span></button>
-    <button class="pf-sta sta-pips" data-v="stainfo" aria-label="體力">${staPips()}</button></div>`; };
-setInterval(() => { document.querySelectorAll('.sta-live').forEach(e => { e.innerHTML = staHtml(); }); document.querySelectorAll('.sta-pips').forEach(e => { e.innerHTML = staPips(); }); }, 1000);
-async function staGate() {                                          // 開局前：有體力就扣 1 點；沒有就說還要等多久
-  if (sta().n >= 1) { meta.sta.n--; if (meta.sta.n === STA_MAX - 1) meta.sta.t = Date.now(); store.set('fd.meta', meta); cloudSave(); return true; }
-  sfx.common && sfx.common(); buzz && buzz(30);
-  await modal(`<div class="info sta-info"><img class="big-ic" src="${sprUrl('ui-sta')}" alt=""><h2>體力不足</h2>
-    <p class="sta-live sta-big">${staHtml()}</p><p>每 30 分鐘回 1 點，全滿還要 ${mmss(staFull())}。</p></div><button class="choice back" data-v="ok">◀ 返回</button>`);
-  return false;
+// 8.70 頭貼和邊框：頭貼是擁有角色的大頭照，邊框隨冒險者等級解鎖；沒選邊框時自動用解鎖的最高級
+const FRAMES = [{ id: 'wood', name: '木框', lv: 1 }, { id: 'silver', name: '銀騎士', lv: 5 }, { id: 'gold', name: '紫金', lv: 10 }, { id: 'crimson', name: '赤龍', lv: 20 }, { id: 'abyss', name: '深淵', lv: 30 }, { id: 'prism', name: '天光', lv: 50 }];
+const pfFace = () => { const f = meta.pf && meta.pf.face; return f && ownChar(f) ? f : ownChar(meta.char) ? meta.char : 'ronin'; };
+const pfFrame = () => { const l = lvInfo().l, f = meta.pf && FRAMES.find(x => x.id === meta.pf.frame && x.lv <= l); return (f || FRAMES.filter(x => x.lv <= l).pop()).id; };
+const avHtml = (face, frame) => `<img class="pf-face" src="${sprUrl('face-' + face)}" alt=""><img class="pf-frame" src="${sprUrl('pf-' + frame)}" alt="">`;
+const profHtml = () => { const L = lvInfo();
+  return `<div class="town-prof"><button class="pf-av" data-v="view:prof" aria-label="冒險者 Lv ${L.l}：換頭貼和邊框">${avHtml(pfFace(), pfFrame())}
+    <span class="pf-lv" style="--xp:${Math.round(L.x / L.need * 100)}%">Lv ${L.l}</span></button></div>`; };
+const staChip = () => `<button class="chip pf-sta sta-pips" data-v="stainfo" aria-label="體力">${staPips()}</button>`;
+function profPageHtml() {
+  const L = lvInfo(), face = pfFace(), frame = pfFrame(), nx = FRAMES.find(f => f.lv > L.l);
+  const faces = Object.keys(CHARS).filter(ownChar).map(id => `<button class="pf-pick ${id === face ? 'sel' : ''}" data-v="pfface:${id}" aria-label="${CHARS[id].name}">${avHtml(id, 'wood')}</button>`).join('');
+  const frames = FRAMES.map(f => { const ok = f.lv <= L.l; return `<button class="pf-pick fr ${f.id === frame ? 'sel' : ''} ${ok ? '' : 'lock'}" data-v="pfframe:${f.id}" aria-label="${f.name}${ok ? '' : `（Lv ${f.lv} 解鎖）`}"><img class="pf-face" src="${sprUrl('face-' + face)}" alt=""><img class="pf-frame" src="${sprUrl('pf-' + f.id)}" alt="">${ok ? '' : `<span class="pf-lock">Lv ${f.lv}</span>`}</button>`; }).join('');
+  return `<div class="hub-top"><h2>冒險者</h2></div><div class="pf-page">
+    <div class="pf-head"><div class="pf-big">${avHtml(face, frame)}</div><div class="pf-info"><b>Lv ${L.l}</b><div class="pf-xp"><i style="width:${Math.round(L.x / L.need * 100)}%"></i></div><small>經驗 ${L.x} / ${L.need}${nx ? `｜Lv ${nx.lv} 解鎖「${nx.name}」` : ''}</small><small>升級時體力回滿</small></div></div>
+    <h3>頭貼</h3><div class="pf-grid">${faces}</div><h3>邊框</h3><div class="pf-grid">${frames}</div></div>
+    <button class="choice back" data-v="view:hub">◀ 返回</button>`;
 }
+setInterval(() => { document.querySelectorAll('.sta-live').forEach(e => { e.innerHTML = staHtml(); }); document.querySelectorAll('.sta-pips').forEach(e => { e.innerHTML = staPips(); }); }, 1000);
+// 體力瓶：用扭蛋幣買，+5（可以超過上限），一天最多 3 瓶
+const STA_BUY = 2, STA_BUY_MAX = 3;
+const staBuys = () => meta.staBuy && meta.staBuy.d === today() ? meta.staBuy.n : 0;
+async function staShop(empty) {
+  const G = gachaState(), left = STA_BUY_MAX - staBuys(), ok = left > 0 && G.tickets >= STA_BUY, s = sta();
+  const v = await modal(`<div class="info sta-info"><img class="big-ic" src="${sprUrl('ui-sta')}" alt=""><h2>${empty ? '體力不足' : '體力'}</h2>
+    <p class="sta-live sta-big">${staHtml()}</p><p>每開一局花 1 點，每 30 分鐘回 1 點${s.n < STA_MAX ? `，全滿還要 ${mmss(staFull())}` : ''}。冒險者升級時體力回滿；第 1–2 層就倒下會退回體力。</p></div>
+    <button class="choice primary sta-buy" data-v="buy" ${ok ? '' : 'disabled'}>體力瓶 <img class="ic" src="${sprUrl('ui-sta')}" alt="">+5｜<img class="ic" src="${sprUrl('ui-gem')}" alt="扭蛋幣">${STA_BUY}<small>今天還能買 ${left} 瓶・你有 ${G.tickets} 枚</small></button>
+    <button class="choice back" data-v="no">◀ 返回</button>`);
+  if (v !== 'buy' || !ok) return false;
+  G.tickets -= STA_BUY; meta.staBuy = { d: today(), n: staBuys() + 1 }; sta().n += 5;
+  store.set('fd.meta', meta); cloudSave(); sfx.rare && sfx.rare(); buzz([30, 60]); toast(`體力 +5（${sta().n}）`, 1400);
+  return true;
+}
+async function staGate() {                                          // 開局前：有體力就扣 1 點；沒有就開體力瓶的視窗，買了直接出發
+  if (sta().n < 1 && !await staShop(true)) return false;
+  const s = sta(); if (s.n >= STA_MAX) s.t = Date.now(); s.n--; staPaid = true;
+  store.set('fd.meta', meta); cloudSave(); return true;
+}
+let staPaid = false;
+const staRefundRow = () => {                                        // 第 1–2 層就倒下：退回 1 點體力
+  if (!R.staPaid || R.floor - (R.f0 || 1) > 1) return '';
+  R.staPaid = false; sta().n += 1; store.set('fd.meta', meta);
+  return `<p class="quest-row ok"><img src="${sprUrl('ui-sta')}" alt="">倒得太早，體力退回 1 點</p>`;
+};
 const gemChip = () => `<span class="chip"><img src="${sprUrl('ui-gem')}" alt="扭蛋幣">${gachaState().tickets}</span>`;
 const fitChip = () => `<span class="chip" title="服裝幣：每拿到 2 枚扭蛋幣，同時得到 1 枚"><img src="${sprUrl('ui-fit')}" alt="服裝幣">${gachaState().fits}</span>`;
 const pityLine = k => Object.entries(POOLS[k].pity).map(([r, n]) => `再 ${n - (poolState(k).since[r] || 0)} 抽必出${RARITY_NAME[r]}`).join('，');
@@ -8521,7 +8465,7 @@ function hubHtml() {
     ${B('b-post', 'view:login', 'post', '郵筒', canClaim())}
     ${charStars(id) >= 5 ? `<img class="town-aura" src="${animUrl('aura-awaken')}" alt="">` : ''}${meta.pet && petLv(meta.pet) ? `<img class="town-pet" src="${animUrl(petSprite(meta.pet))}" alt="">` : ''}${townLife()}<button class="town-hero" id="townHero" data-v="view:chars" aria-label="${CHARS[id].name}：角色與服裝" style="left:50%;top:88%;width:26%"><img src="${animUrl(heroSpr(id))}" alt="">${said ? `<span class="town-say">${said}</span>` : ''}</button>
   </div>${districtHtml()}</div><div class="daytint"></div>${SNOWY ? '<img class="town-snow" src="fx/wx-snow.webp" alt="" aria-hidden="true">' : SEASON === 'autumn' ? '<div class="town-snow leaves" aria-hidden="true"></div>' : ''}
-  ${profHtml()}<div class="town-top">${noCloud() && meta.runs ? `<button class="chip save-warn" data-v="savecode" aria-label="進度沒有備份：點這裡複製存檔碼"><img src="${sprUrl('ui-vault')}" alt=""><b>!</b></button>` : ''}${vaultChip()}${gemChip()}${fitChip()}${XMAS ? snowChip() : ''}</div>
+  ${profHtml()}<div class="town-top">${staChip()}${noCloud() && meta.runs ? `<button class="chip save-warn" data-v="savecode" aria-label="進度沒有備份：點這裡複製存檔碼"><img src="${sprUrl('ui-vault')}" alt=""><b>!</b></button>` : ''}${vaultChip()}${gemChip()}${fitChip()}${XMAS ? snowChip() : ''}</div>
   <div class="town-btns"><button class="snd-mini" data-v="snd" aria-label="聲音">${sndIcon(sndMode())}</button>${isOpen('river') ? `<button class="snd-mini" data-v="view:river" aria-label="河畔營地"><img src="${sprUrl('ui-river')}" alt="" style="width:100%">${fishLeft() >= FISH_DAILY ? '<i class="dot"></i>' : ''}</button>` : ''}${isOpen('home') ? `<button class="snd-mini" data-v="view:home" aria-label="我的家"><img src="${sprUrl('ui-home')}" alt="" style="width:100%"></button>` : ''}${isOpen('pets') ? '' : '<!--'}<button class="snd-mini" data-v="view:pets" aria-label="寵物小屋"><img src="${sprUrl('pet-house')}" alt="" style="width:100%;image-rendering:pixelated">${(meta.eggs || []).some(e => !e.left) ? '<i class="dot"></i>' : ''}</button>${isOpen('pets') ? '' : '-->'}${isOpen('build') ? '' : '<!--'}<button class="snd-mini" data-v="view:build" aria-label="小鎮發展"><img src="${sprUrl('ui-build')}" alt="" style="width:100%;image-rendering:pixelated">${Object.entries(FACILITIES).some(([id, f]) => facLv(id) < 3 && meta.vault >= f.cost[facLv(id)] && (meta.best || 0) >= (f.floor[facLv(id)] || 0)) ? '<i class="dot"></i>' : ''}</button>${isOpen('build') ? '' : '-->'}</div>`;
 }
 
@@ -8539,7 +8483,7 @@ const CODEX_CATS = {
   relic: { name: '遺物', list: () => Object.keys(RELICS), icon: id => SPRITE[RELICS[id].icon] || 'relic-' + id, label: id => RELICS[id].name, title: '遺物收藏家' },
   myth:  { name: '神話', list: () => Object.keys(MYTHS),  icon: id => 'item-myth-' + id, label: id => MYTHS[id].name, title: '神話見證者' },
 };
-const EVENT_NAME = { library: '失落的圖書館', ghostSmith: '幽靈鐵匠', fairyBottle: '瓶中妖精', riddleStatue: '謎之石像', chestHill: '寶箱山', duelist: '流浪劍士', soulForge: '靈魂熔爐', timeRift: '時間裂縫', ghostMerchant: '幽靈商人', starAltar: '星之祭壇', hotSpring: '地底秘湯', pixieThief: '小偷妖精', npc: '地城的旅人', bet: '骰子賭局', merchant: '流浪商人', altar: '古老祭壇', spring: '回復泉水', relic: '遺物包', cursedChest: '詛咒寶箱', trapped: '被困的冒險者', mirror: '魔鏡', wheel: '命運轉盤', market: '地下黑市', campfire: '營火', seer: '占卜師', highLow: '比大小', blackjack: '21 點', stud: '梭哈', greedShrine: '貪婪神龕', wishWell: '許願井', shell: '三杯遊戲', slot: '吃角子老虎', stocking: '聖誕襪' };
+const EVENT_NAME = { library: '失落的圖書館', ghostSmith: '幽靈鐵匠', fairyBottle: '瓶中妖精', riddleStatue: '謎之石像', chestHill: '寶箱山', duelist: '流浪劍士', soulForge: '靈魂熔爐', timeRift: '時間裂縫', ghostMerchant: '幽靈商人', starAltar: '星之祭壇', hotSpring: '地底秘湯', pixieThief: '小偷妖精', npc: '地城的旅人', bet: '骰子賭局', merchant: '流浪商人', altar: '古老祭壇', spring: '回復泉水', relic: '遺物包', cursedChest: '詛咒寶箱', trapped: '被困的冒險者', mirror: '魔鏡', wheel: '命運轉盤', market: '地下黑市', campfire: '營火', seer: '占卜師', highLow: '比大小', greedShrine: '貪婪神龕', wishWell: '許願井', shell: '三杯遊戲', slot: '吃角子老虎', stocking: '聖誕襪' };
 const seen = (cat, id) => cat === 'myth' ? !!meta.codex[id] : !!((meta.seen || {})[cat] || {})[id];
 function markSeen(cat, id) { meta.seen = meta.seen || {}; meta.seen[cat] = meta.seen[cat] || {}; if (!meta.seen[cat][id]) { meta.seen[cat][id] = 1; toast(`📖 圖鑑新增：${CODEX_CATS[cat].label(id)}`, 1200); } }
 const codexCount = cat => { const L = CODEX_CATS[cat].list(); return [L.filter(id => seen(cat, id)).length, L.length]; };
@@ -8610,7 +8554,7 @@ async function camp() {
     const html = view === 'album' ? albumHtml(arg[0]) : view === 'jwshop' ? jwShopHtml() : view === 'pass' ? passHtml() : view === 'kforge' ? kforgeHtml() : view === 'gsum' ? gsumHtml() : view === 'kfcards' ? kfCardsHtml() : view === 'kfrates' ? kfRatesHtml() : view === 'grates' ? gratesHtml() : view === 'gearbook' ? gearbookHtml() : view === 'home' ? homeHtml(arg[0]) : view === 'river' ? riverHtml() : view === 'cook' ? cookHtml(arg[0]) : view === 'exped' ? expedHtml(arg[0], arg[1]) : view === 'beast' ? beastHtml(arg[0]) : view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml(arg[0] || 'foe') : view === 'forge' ? forgeHtml() : view === 'fuse' ? fuseHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'daily' ? dailyHtml()
       : view === 'summon' ? poolHtml('chars') : view === 'boutique' ? poolHtml('outfits') : view === 'rates' ? ratesHtml(arg[0]) : view === 'chars' ? charsHtml() : view === 'wardrobe' ? wardrobeHtml() : view === 'quests' ? questsHtml()
       : view === 'xmas' ? xmasHtml(arg[0] || 'quest') : view === 'build' ? buildHtml() : view === 'titles' ? titlesHtml() : view === 'mainstory' ? mainStoryHtml() : view === 'settings' ? settingsHtml()
-      : view === 'weekly' ? weeklyHtml() : view === 'dust' ? dustShopHtml() : view === 'talent' ? talentHtml() : view === 'pets' ? petsHtml() : view === 'tower' ? towerHtml(arg[0])
+      : view === 'prof' ? profPageHtml() : view === 'weekly' ? weeklyHtml() : view === 'dust' ? dustShopHtml() : view === 'talent' ? talentHtml() : view === 'pets' ? petsHtml() : view === 'tower' ? towerHtml(arg[0])
       : view === 'info' ? (arg[0] === 'gear' ? gearInfoHtml(arg[1]) : arg[0] === 'ach' ? achInfoHtml(arg[1]) : arg[0] === 'char' ? charInfoHtml(arg[1], arg[2]) : infoHtml(...arg)) : hubHtml();
     $('modal').dataset.room = ROOM[view] || '';   // A3：每棟建築自己的室內場景
     $('modal').classList.toggle('campfull', view === 'hub');
@@ -8685,7 +8629,9 @@ async function camp() {
     if (kind === 'alb') { $('modal').hidden = true; await albPlay(a, b, c4); view = 'album'; arg = [a]; continue; }
     if (kind === 'tutreset') { meta.tut = {}; store.set('fd.meta', meta); toast('教學會在遇到時重新出現', 1600); view = 'hub'; continue; }
     if (kind === 'go') { if (await staGate()) break; continue; }
-    if (kind === 'stainfo') { const s = sta(); toast(s.n >= STA_MAX ? '體力全滿｜每開一局花 1 點' : `下一點 ${mmss(staNext())}｜全滿 ${mmss(staFull())}`, 1800); continue; }
+    if (kind === 'stainfo') { await staShop(false); continue; }
+    if (kind === 'pfface') { if (ownChar(a)) { meta.pf = Object.assign({}, meta.pf, { face: a }); sfx.rare && sfx.rare(); store.set('fd.meta', meta); } continue; }
+    if (kind === 'pfframe') { const f = FRAMES.find(x => x.id === a); if (f && f.lv <= lvInfo().l) { meta.pf = Object.assign({}, meta.pf, { frame: a }); sfx.rare && sfx.rare(); store.set('fd.meta', meta); } else if (f) toast(`冒險者 Lv ${f.lv} 解鎖`, 1300); continue; }
     if (kind === 'pg') { PG[a] = +b; continue; }
     if (kind === 'jw') { await jwAct(a, b, c4); store.set('fd.meta', meta); view = 'jwshop'; continue; }
     if (kind === 'sp') { await spAct(a, b); store.set('fd.meta', meta); view = 'pass'; continue; }
@@ -8728,7 +8674,7 @@ async function camp() {
   if (!window.__vsPre) { window.__vsPre = new Image(); window.__vsPre.src = 'ui/vs-sheet.webp'; }   // 先在背景載入敵人特寫圖
   await trIn('portal');
   document.body.classList.remove('atcamp');
-  newRun(challenge, tower, weekly); render();
+  newRun(challenge, tower, weekly); R.staPaid = staPaid; R.f0 = R.floor; staPaid = false; render();
   trOut();
   if (weekly) { toast(`每週王：${BOSSES[WEEKLY.kind].name}！打倒牠再撤離`, 2200); await bossEnter(); return; }
   if (tower != null) { const T = TOWER[tower]; await modal(`<div class="info"><img class="big-ic" src="${sprUrl('ui-tower')}" alt=""><h2>挑戰塔第 ${tower + 1} 關：${T.name}</h2><p>${towerRule(T)}</p><p class="hint">★★ ${towerGoal(T, 2)}　★★★ ${towerGoal(T, 3)}</p></div><button class="choice primary" data-v="ok">開始</button>`); await announceMod(); return; }
