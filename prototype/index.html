@@ -1325,6 +1325,7 @@ svg .flood { fill: #2a8cc8; fill-opacity: .5; stroke: #8ee0ff; stroke-width: .05
 #trans.portal.in .tr-bg, #trans.descend.in .tr-bg, #trans.gate.in .tr-bg { opacity: 1; }
 #trans.out .tr-bg { transition: opacity .3s ease !important; }
 body.atcamp { background: #0a0512; }
+#modal.busy { pointer-events: none; }
 body.atcamp #app > :not(#loader) { visibility: hidden; }
 .packwait { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 40px 0; }
 .packwait img { width: min(60vw, 260px); image-rendering: pixelated; }
@@ -1915,12 +1916,22 @@ html.text-l .story .st-box { font-size: 19px; } html.text-l .sheet { font-size: 
 /* ===== 8.48 王者鍛爐＋裝備召喚 ===== */
 .gx.kf, .gx.gs { background: #120a1c center / cover no-repeat; }
 .rb-common { --rb: #9aa3ad; } .rb-rare { --rb: #4aa8ff; } .rb-epic { --rb: #b468ff; } .rb-legend { --rb: #ffb52e; } .rb-mythic { --rb: #ff4f8b; }
-.kf-wheel { position: absolute; z-index: 3; left: 50%; top: calc((100cqh - var(--ph, 40cqh) + 56px) / 2); width: min(84cqw, 50cqh, calc(100cqh - var(--ph, 40cqh) - 76px)); aspect-ratio: 1; transform: translate(-50%, -50%); }
-.kf-ring { position: absolute; inset: 9%; border-radius: 50%; border: 3px dashed rgba(255, 200, 110, .45); box-shadow: 0 0 30px rgba(255, 140, 40, .25) inset; animation: kfRing 30s linear infinite; }
-@keyframes kfRing { to { transform: rotate(360deg); } }
-.kf-slot { position: absolute; width: 17%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 12px; background: rgba(14, 6, 26, .82); border: 3px solid var(--rb, #888); box-shadow: 0 0 8px var(--rb, #888); display: flex; align-items: center; justify-content: center; transition: transform .08s; }
-.kf-slot img { width: 82%; height: 82%; object-fit: contain; }
-.kf-slot.hot { transform: translate(-50%, -50%) scale(1.28); background: #fff3c4; box-shadow: 0 0 22px 6px var(--rb), 0 0 4px #fff; z-index: 2; }
+.kf-wheel { --kw: min(84cqw, 50cqh, calc((100cqh - var(--ph, 40cqh) - 80px) / 1.26)); position: absolute; z-index: 3; left: 50%; width: var(--kw); aspect-ratio: 1; transform: translate(-50%, -50%);
+  top: calc(56px + var(--kw) * .26 + (100cqh - var(--ph, 40cqh) - 76px - var(--kw) * 1.26) / 2 + var(--kw) / 2); }   /* 上面留金爪的位置，輪盤放在剩下空間的正中間 */
+.kf-dial { position: absolute; inset: 0; transform: rotate(var(--rot, 0deg)); }
+.kf-ringimg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .65)); pointer-events: none; }
+.kf-slot { position: absolute; width: 18%; aspect-ratio: 140 / 210; transform-origin: 50% 66%; transform: translate(-50%, -66%) rotate(calc(var(--rot, 0deg) * -1)); }
+.kf-slot .kfs-bg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .7)); }
+.kf-slot .kfs-ic { position: absolute; left: 50%; top: 66%; width: 62%; transform: translate(-50%, -50%); image-rendering: pixelated; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .85)); }
+.kf-slot.r-common .kfs-bg { filter: brightness(.82) drop-shadow(0 2px 3px rgba(0, 0, 0, .7)); }
+.kf-slot.r-legend .kfs-bg { filter: drop-shadow(0 0 6px rgba(255, 150, 40, .85)); }
+.kf-slot.r-mythic .kfs-bg { animation: kfMyth 2.4s ease-in-out infinite; }
+@keyframes kfMyth { 50% { filter: drop-shadow(0 0 10px rgba(255, 220, 255, .95)) brightness(1.12); } }
+.kf-slot.hot { z-index: 2; transform: translate(-50%, -66%) rotate(calc(var(--rot, 0deg) * -1)) scale(1.3); }
+.kf-slot.hot .kfs-bg { filter: drop-shadow(0 0 12px #fff2b0) drop-shadow(0 0 22px #ffb52e) brightness(1.15); }
+.kf-claw { position: absolute; left: 50%; top: -24%; width: 15%; transform: translateX(-50%); z-index: 3; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .7)); pointer-events: none; }
+.kf-wheel.tick .kf-claw { animation: kfTick .12s ease-out; }
+@keyframes kfTick { 40% { transform: translateX(-50%) rotate(-9deg); } }
 .kf-ptr { position: absolute; left: 50%; top: 50%; width: 22%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(#ffe7a0, #ff9a2e 55%, transparent 72%); opacity: .55; animation: kfPulse 1.4s ease-in-out infinite; pointer-events: none; }
 @keyframes kfPulse { 50% { opacity: .9; transform: translate(-50%, -50%) scale(1.12); } }
 .kf-wheel.strike .kf-ptr { animation: kfStrike .42s ease-out; }
@@ -3471,11 +3482,11 @@ function kforgeHtml() {
   if (!kfWheel) kfWheel = shuffle(Object.keys(KF_CARDS)).slice(0, 12);
   const N = kfWheel.length;
   const slots = kfWheel.map((id, i) => { const a = i / N * Math.PI * 2 - Math.PI / 2, [, r, key] = KF_CARDS[id];
-    return `<div class="kf-slot ${RAR_CLASS[r]} rb-${r}" data-i="${i}" style="left:${50 + 41 * Math.cos(a)}%;top:${50 + 41 * Math.sin(a)}%"><img src="${sprUrl(KF_IC[key])}" alt=""></div>`; }).join('');
+    return `<div class="kf-slot r-${r}" data-i="${i}" style="left:${50 + 39.5 * Math.cos(a)}%;top:${50 + 39.5 * Math.sin(a)}%"><img class="kfs-bg" src="${kfImg('kfs-' + r)}" alt=""><img class="kfs-ic" src="${sprUrl(KF_IC[key])}" alt=""></div>`; }).join('');
   return `<div class="gx kf" style="background-image:url(${kfImg('bg-kforge')})">
     <button class="gx-round gx-back" data-v="view:hub" aria-label="返回"><img src="ui/gx-ic-back.webp" alt=""></button>
     <div class="gx-cur kf-cur">${vaultChip()}<span class="chip"><img src="${sprUrl('ui-kcoin')}" alt="王者幣">${S.kc}</span></div>
-    <div class="kf-wheel"><div class="kf-ring"></div>${slots}<div class="kf-ptr"></div></div>
+    <div class="kf-wheel"><div class="kf-dial" style="--rot:${kfRot}deg"><img class="kf-ringimg" src="${kfImg('kf-ring')}" alt="">${slots}</div><div class="kf-ptr"></div><img class="kf-claw" src="${kfImg('kf-ptr')}" alt=""></div>
     <div class="gx-panel kf-panel">
       <div class="kf-bar" title="每強化 ${KF_COIN_EVERY} 次得 1 枚王者幣">${Array.from({ length: KF_COIN_EVERY }, (_, i) => `<i class="${i < seg ? 'on' : ''}"></i>`).join('')}<img src="${sprUrl('ui-kcoin')}" alt=""></div>
       <div class="gx-pulls">
@@ -3680,21 +3691,32 @@ function kfRatesHtml() {
   return `<div class="hub-top"><h2>王者鍛爐</h2></div><table class="rates">` + Object.entries(KF_RATES).map(([r, p]) => `<tr><td class="${RAR_CLASS[r]}">${RARITY_NAME[r]}</td><td>${Math.round(p * 1000) / 10}%</td><td><small>${Object.keys(KF_CARDS).filter(id => KF_CARDS[id][1] === r).length} 張｜最高 ${KF_MAX[r]} 級</small></td></tr>`).join('') +
     `</table><p class="hint">金幣強化：抽一張強化卡 +1 級，${Math.round(KF_CRIT * 100)}% 大成功 +2 級。費用每次都會變貴（下一次 ${kfCost()}）。<br>每強化 ${KF_COIN_EVERY} 次得 1 枚王者幣；${KF_KING} 枚王者幣＝王者強化：必出傳說，20% 神話。<br>全部滿級後抽到的變成「超限」：寶物價值 +0.1%，沒有上限。挑戰塔不吃這些加成。</p><button class="choice back" data-v="view:kforge">◀ 返回</button>`;
 }
-// 轉盤演出：亮光繞一圈慢下來，停在結果那格；鐵鎚敲下、卡片跳出來
+// 轉盤演出（8.64 C 版）：整個金色輪盤轉起來、越轉越慢，停在頂端金爪指的那格；鐵鎚敲下、卡片跳出來
+let kfRot = 0;
 async function kfSpin(results) {
   const wheel = document.querySelector('.kf-wheel'); if (!wheel || SIM) return;
-  const slots = [...wheel.querySelectorAll('.kf-slot')], N = slots.length;
+  const dial = wheel.querySelector('.kf-dial'), slots = [...wheel.querySelectorAll('.kf-slot')], N = slots.length, step = 360 / N;
   const first = results.find(x => x.id);
   const target = Math.floor(rnd() * N);
-  if (first) { const [, r, key] = KF_CARDS[first.id]; const s = slots[target]; s.className = `kf-slot ${RAR_CLASS[r]} rb-${r}`; s.querySelector('img').src = sprUrl(KF_IC[key]); kfWheel[target] = first.id; }
-  const fast = results.length > 1, steps = (fast ? 1 : 2) * N + target;
-  let i = 0;
-  for (; i <= steps; i++) {
-    slots.forEach(s => s.classList.remove('hot')); slots[i % N].classList.add('hot');
-    tone(600 + (i % N) * 30, .02, 'square', .03);
-    await sleep(fast ? 22 : 30 + Math.pow(i / steps, 3) * 220);
-  }
-  wheel.classList.add('strike'); sfx.epic(); buzz([30, 30, 90]); await sleep(420); wheel.classList.remove('strike');
+  if (first) { const [, r, key] = KF_CARDS[first.id]; const s = slots[target]; s.className = `kf-slot r-${r}`; s.querySelector('.kfs-bg').src = kfImg('kfs-' + r); s.querySelector('.kfs-ic').src = sprUrl(KF_IC[key]); kfWheel[target] = first.id; }
+  slots.forEach(s => s.classList.remove('hot'));
+  const fast = results.length > 1 || FAST(), from = kfRot;
+  const to = from + (((-target * step - from) % 360) + 360) % 360 + 360 * (fast ? 1 : 2);
+  const dur = fast ? 1300 : 3000, t0 = performance.now();
+  let last = null;
+  await new Promise(done => {
+    const frame = now => {
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4);
+      kfRot = from + (to - from) * e; dial.style.setProperty('--rot', kfRot + 'deg');
+      const at = ((Math.round(-kfRot / step) % N) + N) % N;
+      if (at !== last) { last = at; tone(620 + at * 25, .02, 'square', .03); wheel.classList.remove('tick'); void wheel.offsetWidth; wheel.classList.add('tick'); }
+      k < 1 ? requestAnimationFrame(frame) : done();
+    };
+    requestAnimationFrame(frame);
+  });
+  kfRot = to % 360; dial.style.setProperty('--rot', kfRot + 'deg');
+  slots[target].classList.add('hot');
+  wheel.classList.add('strike'); sfx.epic(); buzz([30, 30, 90]); await sleep(520); wheel.classList.remove('strike');
 }
 async function kfShow(results, coins) {
   if (SIM) return;
@@ -4822,7 +4844,7 @@ async function showReveal(icon, label, sub, cls, ms) {
   el.classList.remove('show');
 }
 function modal(html) {
-  $('sheet').innerHTML = evWrap('<div class="fit">' + pixify(html) + '</div>'); $('modal').hidden = false; fitSheet();
+  $('sheet').innerHTML = evWrap('<div class="fit">' + pixify(html) + '</div>'); $('modal').classList.remove('busy'); $('modal').hidden = false; fitSheet();
   return new Promise(res => {
     $('sheet').onclick = e => { const b = e.target.closest('[data-v]'); if (b && !b.disabled) { $('modal').hidden = true; res(b.dataset.v); } };
     $('sheet').scrollTop = 0;
@@ -8527,7 +8549,8 @@ async function camp() {
     if (view === 'hub') { initTownScroll(); townTips(); }
     if (view === 'weekly') lbFill().then(fitSheet);
     const v = await shown;
-    $('modal').classList.remove('campfull', 'intown'); $('modal').dataset.room = '';
+    $('modal').hidden = false; $('modal').classList.add('busy');   // 小鎮裡按下去：畫面先留著（轉盤、抽卡演出在這頁上播），下一頁畫出來才換
+
     const [kind, a, b, c4] = v.split(':');
     if (kind === 'snd') { view = 'settings'; audio(); actx.resume && actx.resume(); continue; }
     if (kind === 'sndmode') { cycleSnd(); view = 'settings'; continue; }
@@ -8628,6 +8651,7 @@ async function camp() {
     store.set('fd.meta', meta);
   }
   if (!ownChar(meta.char)) meta.char = 'ronin';
+  $('modal').hidden = true; $('modal').classList.remove('busy', 'campfull', 'intown', 'gachafull'); $('modal').dataset.room = '';
   atCamp = false;
   if (!window.__vsPre) { window.__vsPre = new Image(); window.__vsPre.src = 'ui/vs-sheet.webp'; }   // 先在背景載入敵人特寫圖
   await trIn('portal');
