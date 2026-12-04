@@ -7787,7 +7787,9 @@ const LB = { db: null, user: null, uid: null, rows: null, err: '' };
 // 新裝置先檢查雲端；雲端進度比較多就問要不要讀回，問完之前不會把這台的空白進度傳上去
 var CLOUD = { db: null, uid: null, ready: false, checked: false, last: 0, timer: 0 };
 // 沒有雲端存檔（沒登入 claude.ai、或用連結進來只有檢視權限）：有些瀏覽器對嵌入的頁面只暫存資料，跳出去就清掉，要提醒玩家用存檔碼備份
-const noCloud = () => CLOUD.checked && !CLOUD.ready;
+// App 版（iOS）：資料存在 App 自己的空間不會被清掉，不用提醒備份
+const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const noCloud = () => !NATIVE && CLOUD.checked && !CLOUD.ready;
 setTimeout(() => { CLOUD.checked = true; }, 10000);   // var：開場就可能有人存檔，避免還沒宣告就被用到
 const cloudRef = () => CLOUD.db.doc('data/users/' + CLOUD.uid + '/save');
 function cloudSave(now) {
@@ -7877,7 +7879,7 @@ async function lbSubmit(score) {
 }
 async function lbFill() {
   const box = document.getElementById('lbList'); if (!box) return;
-  if (!LB.db) { box.innerHTML = '<p class="hint">在 claude.ai 開啟這個遊戲時，會顯示大家的排行榜。</p>'; return; }
+  if (!LB.db) { box.innerHTML = `<p class="hint">${NATIVE ? '排行榜之後會接上 Game Center。' : '在 claude.ai 開啟這個遊戲時，會顯示大家的排行榜。'}</p>`; return; }
   box.innerHTML = '<p class="hint">讀取排行榜……</p>';
   try {
     const snap = await LB.db.collection('lb').where('week', '==', WEEK_ID).orderBy('score', 'desc').limit(20).get();

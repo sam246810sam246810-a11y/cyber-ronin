@@ -2441,6 +2441,15 @@ python3 tools/sim_meter.py --runs 100000    # 增加模擬次數
 - 改法：拿掉這個選擇，到王層直接開戰，只顯示一行「王名｜戰力」提示。
 - 存檔停在王層而且王還活著的話（例如之前已經按過「先不要」的玩家），重新打開遊戲會直接進入王戰，不會再卡住。
 
+### 8.67 iOS App（TestFlight 第一步）
+
+- `ios-app/`：Capacitor 7 包住 `prototype/`（`npm run sync` 會複製遊戲到 `www/`，排除 `ui/src`，並補上 doctype、編碼與 viewport —— claude.ai 會自動包，App 裡要自己補）。
+- 只支援 iPhone、直向、iOS 15 起；`ITSAppUsesNonExemptEncryption=false` 讓 TestFlight 不用每次回答加密問題。
+- App 圖示（Higgsfield）、啟動畫面改成深紫底＋圖示。
+- App 內 `NATIVE` 為真時：不提醒備份存檔（App 本機資料不會被清）；排行榜顯示「之後會接上 Game Center」。
+- `.github/workflows/ios.yml`：每次推送在雲端 Mac 編譯檢查；commit 含 `[testflight]` 或手動執行、且設好 4 個密鑰時，簽章並上傳 TestFlight（build 號＝執行次數＋100）。
+- 申請與設定步驟：`docs/ios-testflight.md`。之後：Game Center、iCloud 存檔、內購。
+
 ## 9. 手機體驗
 
 - **單指點擊翻牌**，翻牌的瞬間給短暫的停頓、音效和震動，製造「開獎感」。
