@@ -27,18 +27,18 @@
 :root[data-zone="frost"] { --bg: #0a1824; --panel: #152a3c; --muted: #a8c8dc; --bg-img: url("ui/bg-frost.webp"); }
 :root[data-zone="lava"]  { --bg: #1c0a06; --panel: #321410; --muted: #d8a890; --bg-img: url("ui/bg-lava.webp"); }
 :root[data-zone="sky"]   { --bg: #121a34; --panel: #1e2a4e; --muted: #b8c4e8; --bg-img: url("ui/bg-sky.webp"); }
-:root[data-zone="sunken"] { --bg: #061a22; --panel: #0e2c36; --muted: #9cc8d0; --bg-img: url("ui/bg-sunken.webp"); }
-:root[data-zone="clock"]  { --bg: #1a1208; --panel: #2e2214; --muted: #d4bc90; --bg-img: url("ui/bg-clock.webp"); }
-:root[data-zone="fairy"]  { --bg: #10180e; --panel: #1e2e1a; --muted: #c4dcb0; --bg-img: url("ui/bg-fairy.webp"); }
-:root[data-zone="void"]    { --bg: #0a0818; --panel: #1a1634; --muted: #b8b0e0; --bg-img: url("ui/bg-void.webp"); }
-:root[data-zone="pyramid"] { --bg: #1c1408; --panel: #34260e; --muted: #e0c890; --bg-img: url("ui/bg-pyramid.webp"); }
-:root[data-zone="swamp"]   { --bg: #0c140a; --panel: #1a2614; --muted: #b0cc98; --bg-img: url("ui/bg-swamp.webp"); }
-:root[data-zone="maze"]      { --bg: #0e1220; --panel: #1c2438; --muted: #b8d4ec; --bg-img: url("ui/bg-maze.webp"); }
-:root[data-zone="canyon"]    { --bg: #100c1c; --panel: #221a36; --muted: #c4b8ec; --bg-img: url("ui/bg-canyon.webp"); }
-:root[data-zone="ghostship"] { --bg: #08141a; --panel: #142630; --muted: #a8d8d4; --bg-img: url("ui/bg-ghostship.webp"); }
-:root[data-zone="mines"]     { --bg: #120e1a; --panel: #241c30; --muted: #e0c4ec; --bg-img: url("ui/bg-mines.webp"); }
-:root[data-zone="castle"]    { --bg: #16060a; --panel: #2c0e16; --muted: #e8b0b8; --bg-img: url("ui/bg-castle.webp"); }
-:root[data-zone="lair"]      { --bg: #1a0c06; --panel: #321a0c; --muted: #f0c890; --bg-img: url("ui/bg-lair.webp"); }
+:root[data-zone="sunken"] { --bg: #061a22; --panel: #0e2c36; --muted: #9cc8d0; }
+:root[data-zone="clock"]  { --bg: #1a1208; --panel: #2e2214; --muted: #d4bc90; }
+:root[data-zone="fairy"]  { --bg: #10180e; --panel: #1e2e1a; --muted: #c4dcb0; }
+:root[data-zone="void"]    { --bg: #0a0818; --panel: #1a1634; --muted: #b8b0e0; }
+:root[data-zone="pyramid"] { --bg: #1c1408; --panel: #34260e; --muted: #e0c890; }
+:root[data-zone="swamp"]   { --bg: #0c140a; --panel: #1a2614; --muted: #b0cc98; }
+:root[data-zone="maze"]      { --bg: #0e1220; --panel: #1c2438; --muted: #b8d4ec; }
+:root[data-zone="canyon"]    { --bg: #100c1c; --panel: #221a36; --muted: #c4b8ec; }
+:root[data-zone="ghostship"] { --bg: #08141a; --panel: #142630; --muted: #a8d8d4; }
+:root[data-zone="mines"]     { --bg: #120e1a; --panel: #241c30; --muted: #e0c4ec; }
+:root[data-zone="castle"]    { --bg: #16060a; --panel: #2c0e16; --muted: #e8b0b8; }
+:root[data-zone="lair"]      { --bg: #1a0c06; --panel: #321a0c; --muted: #f0c890; }
 svg .rubble { fill: #1a1410; fill-opacity: .78; stroke: #6a5a48; stroke-width: .06; pointer-events: none; }
 svg .bolt { fill: #ffe14a; fill-opacity: .42; stroke: #fff7b0; stroke-width: .1; pointer-events: none; animation: boltBlink .45s steps(2) infinite; }
 @keyframes boltBlink { 50% { fill-opacity: .12; } }
@@ -2374,6 +2374,19 @@ async function checkFusion() {
 
 // ===== 新功能的大圖：每個功能一包 JSON（ui/<包名>.json），用到才下載，不佔遊戲頁的檔案數 =====
 const BIGP = {};
+// 第 7 區以後的場景圖（背景、祭壇、地面花紋、王）每區打成一包 ui/z-<區>.json，進到該區才下載
+const ZIMG = {}, ZPACKED = new Set(['sunken', 'clock', 'fairy', 'void', 'pyramid', 'swamp', 'maze', 'canyon', 'ghostship', 'mines', 'castle', 'lair']);
+const zpacked = name => { const z = name.replace(/^(bg|altar|dec)-/, '').replace(/-\d$/, ''); return ZPACKED.has(z) || (name.startsWith('loom-') && ZPACKED.has(Object.keys(ZONES).find(k => ZONES[k].boss === name.slice(5)))); };
+const zimg = name => ZIMG[name] || (zpacked(name) ? '' : 'ui/' + name + '.webp');   // 還沒下載完的包先回空字串，載完會重畫
+const ZLOAD = {};
+function ensureZone(zone) {
+  if (!ZPACKED.has(zone)) return Promise.resolve();
+  return ZLOAD[zone] || (ZLOAD[zone] = bigPack('z-' + zone).then(p => { Object.assign(ZIMG, p); if (R && F && zoneOf(R.floor) === zone) { applyZoneBg(); render(); } }).catch(() => { delete ZLOAD[zone]; }));
+}
+function applyZoneBg() {
+  const z = document.documentElement.dataset.zone, st = document.documentElement.style;
+  if (ZPACKED.has(z) && ZIMG['bg-' + z]) st.setProperty('--bg-img', `url(${ZIMG['bg-' + z]})`); else if (!ZPACKED.has(z)) st.removeProperty('--bg-img');
+}
 const bigPack = name => BIGP[name] || (BIGP[name] = fetch(`ui/${name}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({})));
 function xsOpen(cls, bg) {                                         // 全螢幕場景（岔路門、密室⋯⋯）
   const el = document.createElement('div'); el.className = 'xs ' + cls;
@@ -4029,8 +4042,9 @@ const ALTAR_FACE = {   // 各區祭壇上表面內框的範圍（原圖像素 x0
 };
 function placeAltar() {
   const a = $('altar'), b = $('board'), cells = $('svg').querySelectorAll('.cell'); if (!a || !cells.length) return;
-  const boss = !!F.boss, zone = boss ? 'boss' : zoneOf(R.floor), src = `ui/altar-${zone}.webp`;
-  if (!a.src.endsWith(src)) { a.classList.remove('on'); a.src = src; a.onload = () => { placeAltar(); }; return; }
+  const boss = !!F.boss, zone = boss ? 'boss' : zoneOf(R.floor), src = zimg(`altar-${zone}`);
+  if (!src) { a.classList.remove('on'); return; }
+  if (a.dataset.src !== src) { a.dataset.src = src; a.classList.remove('on'); a.src = src; a.onload = () => { placeAltar(); }; return; }
   if (!a.naturalWidth) return;
   // 用地圖本身的座標換算（不用格子的畫面位置，否則走路、翻牌動畫時祭壇會跟著晃）
   const svg = $('svg'), vb = svg.viewBox.baseVal, sr = svg.getBoundingClientRect(), [bx0, by0, bx1, by1] = svg._bounds || [vb.x, vb.y, vb.x + vb.width, vb.y + vb.height];
@@ -4046,8 +4060,8 @@ function placeAltar() {
   // 9A 王層：巨大的王從平台後方探出來，雙手搭在平台後緣
   const lm = $('bossLoom');
   if (boss) {
-    const kind = F.boss.kind || 'boneKing', lsrc = `ui/loom-${kind}.webp`;
-    if (!lm.src.endsWith(lsrc)) lm.src = lsrc;
+    const kind = F.boss.kind || 'boneKing', lsrc = zimg(`loom-${kind}`);
+    if (lsrc && lm.dataset.src !== lsrc) { lm.dataset.src = lsrc; lm.src = lsrc; }
     const faceTop = y0 - my - br.top, lw = Math.min((x1 - x0) * 1.05, Math.max(0, faceTop + 40) / .9);   // 王的頭最多稍微伸到上方面板後面
     Object.assign(lm.style, { width: lw + 'px', left: Math.round((x0 + x1) / 2 - br.left - lw / 2) + 'px', top: Math.round(faceTop - lw * .9) + 'px' });
     lm.classList.add('on'); lm.classList.toggle('gone', !!F.boss.dead);
@@ -4498,8 +4512,8 @@ const DECAL_OP = { 0: .7, 1: .48, 2: .5 };
 function decalFor(t, zone) {
   const h = ((t.q * 73856093) ^ (t.r * 19349663) ^ (R.floor * 83492791)) >>> 0, v = h % 4;
   if (!v) return '';
-  const rot = (h >> 3) % 6 * 60;
-  return `<image class="decal" href="ui/dec-${zone}-${v - 1}.webp" x="-.66" y="-.72" width="1.32" height="1.32" clip-path="url(#hexclip)" opacity="${DECAL_OP[v - 1]}" transform="rotate(${rot} 0 -.06)"/>`;
+  const rot = (h >> 3) % 6 * 60, href = zimg(`dec-${zone}-${v - 1}`); if (!href) return '';
+  return `<image class="decal" href="${href}" x="-.66" y="-.72" width="1.32" height="1.32" clip-path="url(#hexclip)" opacity="${DECAL_OP[v - 1]}" transform="rotate(${rot} 0 -.06)"/>`;
 }
 function render() {
   updateMusic();
@@ -4557,7 +4571,8 @@ function render() {
   const f = R.floor;
   $('floorNo').textContent = f;
   const Z = ZONES[zoneOf(f)];
-  document.documentElement.dataset.zone = zoneOf(f);
+  document.documentElement.dataset.zone = zoneOf(f); applyZoneBg();
+  ensureZone(zoneOf(f)); if (f % ZONE_LEN === 0) ensureZone(zoneOf(f + 1));   // 區末先預載下一區
   $('floorTag').textContent = `${Z.icon} ${Z.name}` + (f > 1 ? `｜寶物 +${Math.round(FLOOR_MULT * (f - 1) * 100)}%` : '');
   updateDanger();
   if (window._lastHp != null && R.hp > window._lastHp && !busyHealSkip) setTimeout(() => vfxAt('heal', 'hero', 1.5), 40);
@@ -6873,6 +6888,7 @@ const arBonus = () => gfx('bossDmg') + (R.bossBuff || 0);   // 王戰攻擊加�
 async function bossDuel(B, kind) {
   const z = duelTier(R.floor), D = 3 + Math.floor(z / 2), rule = AR_BOSS_RULE[kind] || {};
   const max = Math.max(F.boss.strength, 1), zone = zoneOf(R.floor);
+  await ensureZone(zone);
   const all = [];
   for (let q = -AR_R; q <= AR_R; q++) for (let r = -AR_R; r <= AR_R; r++) if (Math.abs(q + r) <= AR_R) all.push(arKey(q, r));
   const bossCells = new Set([AR_BOSS, ...arNb(AR_BOSS)]);
@@ -6899,11 +6915,11 @@ async function bossDuel(B, kind) {
     if (S.phase === 2 && M.hits) arShuffle(S.cellsWhere(k => !S.hitCells.has(k))).slice(0, 3).forEach(k => S.hitCells.add(k));
   };
   const dmgOf = M => Math.max(0, M.dmg(D) + (S.phase === 2 ? 1 : 0));
-  const m = $('modal'); m.hidden = false; m.classList.add('arena'); m.style.setProperty('--arbg', `url(ui/bg-${zone}.webp)`);
+  const m = $('modal'); m.hidden = false; m.classList.add('arena'); m.style.setProperty('--arbg', `url(${zimg(`bg-${zone}`)})`);
   const pts = [...Array(6)].map((_, i) => { const a = Math.PI / 180 * (60 * i - 30); return `${(.94 * Math.cos(a)).toFixed(3)},${(.94 * Math.sin(a)).toFixed(3)}`; }).join(' ');
   const draw = () => {
     const M = S.intent, reachable = new Set(arNb(S.me));
-    let g = `<image class="ar-loom" href="ui/loom-${kind}.webp" x="-3.6" y="-8.6" width="7.2" height="7.2"/>`;
+    let g = `<image class="ar-loom" href="${zimg(`loom-${kind}`)}" x="-3.6" y="-8.6" width="7.2" height="7.2"/>`;
     for (const k of all.filter(k => k !== S.me).concat(S.me)) {
       const [x, y] = arXY(k), boss = bossCells.has(k), hz = S.haz[k], here = k === S.me, adj = reachable.has(k);
       const tap = !busyAr && ((adj && (S.walk(k) || boss || (hz && hz.t === 'minion'))) || here);
