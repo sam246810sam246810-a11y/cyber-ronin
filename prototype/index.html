@@ -1961,30 +1961,46 @@ html.text-l .story .st-box { font-size: 19px; } html.text-l .sheet { font-size: 
 .kfx-coin { position: relative; z-index: 2; display: flex; align-items: center; gap: 6px; font-size: 18px; color: #e2c2ff; margin: 0; } .kfx-coin img { width: 30px; height: 30px; }
 .kfx-tap { position: absolute; z-index: 2; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); left: 0; right: 0; text-align: center; color: #fff9; font-size: 13px; margin: 0; animation: kfPulse2 1.4s infinite; }
 @keyframes kfPulse2 { 50% { opacity: .4; } }
-.gs-banner { position: absolute; z-index: 3; left: 50%; top: 20%; transform: translateX(-50%); width: min(90cqw, 420px); display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 16px; background: linear-gradient(90deg, rgba(60, 10, 40, .88), rgba(20, 6, 36, .7)); border: 2px solid #ff4f8b; box-shadow: 0 0 22px rgba(255, 79, 139, .45); }
-.gs-banner img { width: 30%; max-width: 120px; aspect-ratio: 1; filter: drop-shadow(0 0 10px #ff4f8b); animation: gsFloat 2.4s ease-in-out infinite; }
+.gs-banner { position: absolute; z-index: 3; left: 50%; top: 18%; transform: translateX(-50%); width: min(94cqw, 440px); aspect-ratio: 720 / 338; background: center / 100% 100% no-repeat; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .6)); }
+.gs-banner img { position: absolute; left: 7.5%; top: 31%; width: 22%; aspect-ratio: 1; image-rendering: pixelated; filter: drop-shadow(0 0 8px #fff) drop-shadow(0 2px 3px rgba(0, 0, 0, .8)); animation: gsFloat 2.4s ease-in-out infinite; }
 @keyframes gsFloat { 50% { transform: translateY(-6px); } }
-.gs-banner div { display: flex; flex-direction: column; gap: 2px; } .gs-banner small { color: #ff9cc0; font-size: 12px; } .gs-banner b { font-size: 24px; color: #fff; text-shadow: 0 0 8px #ff4f8b; } .gs-banner span { font-size: 13px; color: #f0e4ff; }
+.gs-banner div { position: absolute; left: 38%; right: 8%; top: 27%; bottom: 13%; display: flex; flex-direction: column; justify-content: center; gap: 2px; } .gs-banner small { margin-left: 6px; padding: 1px 6px; border-radius: 8px; vertical-align: middle; background: rgba(255, 79, 139, .35); color: #ffd0e0; font-size: 11px; text-shadow: none; } .gs-banner b { font-size: clamp(18px, 6cqw, 24px); color: #fff; text-shadow: 0 0 8px #ff4f8b; } .gs-banner span { font-size: clamp(11px, 3.3cqw, 13px); color: #f0e4ff; line-height: 1.3; }
 .gs-pity { position: relative; height: 20px; border-radius: 10px; background: rgba(0, 0, 0, .5); border: 1px solid #ffb52e88; overflow: hidden; }
 .gs-pity i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #a5651a, #ffb52e); }
 .gs-pity span { position: relative; display: block; text-align: center; font-size: 12px; line-height: 18px; color: #fff; text-shadow: 0 1px 2px #000; }
-.gbook .tile { border: 2px solid var(--rb); } .gbook .stars { color: #ffd66b; font-size: 11px; letter-spacing: -1px; }
+.gbook { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 2px; flex: none; }
+/* 8.65 稀有度卡框（Higgsfield）：裝備召喚結果、裝備圖鑑共用 */
+.gcf { position: relative; display: block; container-type: inline-size; aspect-ratio: 195 / 262; padding: 0; border: 0; background: none; box-shadow: none; color: #fff; text-align: center; cursor: pointer; }
+.gcf .gcf-bg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .7)); }
+.gcf .gcf-ic { position: absolute; left: 50%; top: 41%; width: 48%; max-width: none; aspect-ratio: 1; transform: translate(-50%, -50%); image-rendering: pixelated; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .85)); }
+.gcf .gcf-ic.sil { filter: brightness(0) opacity(.55); }
+.gcf b { position: absolute; left: 20%; right: 20%; top: 81.5%; height: 10%; display: flex; align-items: center; justify-content: center; font-size: clamp(8px, 11.5cqw, 18px); font-weight: normal; line-height: 1; white-space: nowrap; overflow: hidden; color: #fff2c4; }
+.gcf small { position: absolute; left: 0; right: 0; top: 64.5%; font-size: clamp(7px, 10cqw, 14px); color: #ffd66b; letter-spacing: -1px; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.gcf.r-common .gcf-bg { filter: brightness(.85) drop-shadow(0 2px 3px rgba(0, 0, 0, .7)); }
+.gcf.unknown .gcf-bg { filter: grayscale(.35) brightness(.72); }
+.gcf:focus, .gcf:focus-visible { outline: none; }
+.gcf.r-legend .gcf-bg { filter: drop-shadow(0 0 6px rgba(255, 150, 40, .8)); }
+.gcf.r-mythic .gcf-bg { animation: kfMyth 2.4s ease-in-out infinite; }
+.gr-sock { position: relative; display: block; width: 100%; aspect-ratio: 140 / 210; }
+.gr-sock .gcf-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gr-sock .gcf-ic { position: absolute; left: 50%; top: 66%; width: 62%; height: auto; transform: translate(-50%, -50%); image-rendering: pixelated; }
+.gr-slot.empty .gcf-bg { filter: brightness(.55); } .gr-slot.empty .gcf-ic { opacity: .5; }
 .gres { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background-color: #0c0614; }
 .gres::before { content: ""; position: absolute; inset: 0; background: rgba(8, 3, 16, .35); }
 .gr-grid { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: min(96vw, 520px, 62vh); padding: 0 8px; }
 .gr-grid.one { grid-template-columns: 1fr; width: 170px; }
-.gr-card { position: relative; display: flex; flex-direction: column; align-items: center; padding: 6px 2px; border-radius: 10px; background: rgba(16, 6, 30, .9); border: 2px solid var(--rb); box-shadow: 0 0 10px var(--rb); text-align: center; animation: grFlip .5s ease-out backwards; }
-.gr-card img { width: 100%; max-width: 64px; aspect-ratio: 1; } .gr-grid.one .gr-card img { max-width: 120px; }
-.gr-card b { font-size: 11px; line-height: 1.15; } .gr-grid.one .gr-card b { font-size: 20px; } .gr-card small { font-size: 10px; color: #ffd66b; }
+.gr-card { animation: grFlip .5s ease-out backwards; }
+
+
 .gr-card.r-legend, .gr-card.r-mythic { animation-name: grFlip, grGlow; animation-duration: .5s, 1.6s; animation-iteration-count: 1, infinite; }
 @keyframes grFlip { from { opacity: 0; transform: rotateY(90deg) scale(.7); } }
-@keyframes grGlow { 50% { box-shadow: 0 0 22px 4px var(--rb); } }
-.gr-new, .gr-up { position: absolute; top: -7px; right: -4px; font-style: normal; font-size: 9px; font-weight: 900; padding: 0 4px; border-radius: 6px; background: #ff3d5a; color: #fff; }
+@keyframes grGlow { 50% { filter: drop-shadow(0 0 12px var(--rb)); } }
+.gr-new, .gr-up { position: absolute; z-index: 2; top: 8%; right: 0; font-style: normal; font-size: 9px; font-weight: 900; padding: 0 4px; border-radius: 6px; background: #ff3d5a; color: #fff; }
 .gr-up { background: #2a9d5c; }
 .gr-loadout { position: relative; z-index: 2; display: flex; align-items: flex-end; gap: 10px; padding: 8px 14px; border-radius: 16px; background: rgba(14, 6, 26, .7); border: 1px solid #c99a3a88; }
 .gr-hero { width: 84px; height: 84px; object-fit: contain; }
-.gr-slot { display: flex; flex-direction: column; align-items: center; width: 56px; padding: 4px; border-radius: 10px; border: 2px solid var(--rb, #555); background: rgba(0, 0, 0, .35); }
-.gr-slot img { width: 44px; height: 44px; } .gr-slot small { font-size: 9px; color: #ffd66b; white-space: nowrap; }
+.gr-slot { display: flex; flex-direction: column; align-items: center; width: 54px; }
+.gr-slot small { font-size: 9px; color: #ffd66b; white-space: nowrap; }
 
 /* ===== D2 回憶相簿 ===== */
 .alb { position: relative; width: min(100%, 600px, calc((100dvh - 120px) * .5625)); aspect-ratio: 9 / 16; margin: 0 auto; background: #2a1430 center / 100% 100% no-repeat; border-radius: 10px; overflow: hidden; container-type: inline-size; box-shadow: 0 10px 22px rgba(0, 0, 0, .6); }
@@ -3776,7 +3792,7 @@ function gsumHtml() {
   return `<div class="gx gs" style="background-image:url(${kfImg('bg-gsum')})">
     <button class="gx-round gx-back" data-v="view:kforge" aria-label="返回"><img src="ui/gx-ic-back.webp" alt=""></button>
     <div class="gx-cur"><span class="chip"><img src="${sprUrl('ui-gticket')}" alt="鍛造券">${t}</span></div>
-    <div class="gs-banner r-mythic"><img src="${sprUrl('gear-' + feat)}" alt=""><div><small>本週神話</small><b>${E.name}</b><span>${E.text}</span></div></div>
+    <div class="gs-banner r-mythic" style="background-image:url(${kfImg('gs-banner')})"><img src="${sprUrl('gear-' + feat)}" alt=""><div><b>${E.name}<small>本週神話</small></b><span>${E.text}</span></div></div>
     <div class="gx-panel">
       <div class="gs-pity"><i style="width:${(GT_PITY - left) / GT_PITY * 100}%"></i><span>${left} 抽內必出傳說</span></div>
       <div class="gx-pulls">
@@ -3794,17 +3810,17 @@ function gearbookHtml() {
   const order = ['mythic', 'legend', 'epic', 'rare', 'common'];
   const ids = Object.keys(EQUIP).sort((a, b) => Object.keys(SLOTS).indexOf(EQUIP[a].slot) - Object.keys(SLOTS).indexOf(EQUIP[b].slot) || order.indexOf(gTier(a)) - order.indexOf(gTier(b)));
   const P = paged('gbook', ids.map(id => { const st = gStar(id), r = gTier(id);
-    return `<button class="tile ${RAR_CLASS[r]} rb-${r} ${st ? '' : 'unknown'}" data-v="info:gear:${id}"><img class="${st ? '' : 'sil'}" src="${sprUrl('gear-' + id)}" alt=""><span class="nm">${EQUIP[id].name}</span><small class="stars">${st ? '★'.repeat(st) + '☆'.repeat(5 - st) : RARITY_NAME[r]}</small></button>`; }), 12);
-  return `<div class="hub-top"><h2>裝備</h2><span class="chip"><img src="${sprUrl('ui-gticket')}" alt="">${meta.gt || 0}</span></div><div class="grid4 gbook">${P.list.join('')}</div>${P.nav}<button class="choice back" data-v="view:gsum">◀ 返回</button>`;
+    return `<button class="gb-card gcf r-${r} ${st ? '' : 'unknown'}" data-v="info:gear:${id}"><img class="gcf-bg" src="${kfImg('gcard-' + r)}" alt=""><img class="gcf-ic ${st ? '' : 'sil'}" src="${sprUrl('gear-' + id)}" alt=""><b>${EQUIP[id].name}</b><small>${st ? '★'.repeat(st) + '☆'.repeat(5 - st) : RARITY_NAME[r]}</small></button>`; }), 12);
+  return `<div class="hub-top"><h2>裝備</h2><span class="chip"><img src="${sprUrl('ui-gticket')}" alt="">${meta.gt || 0}</span></div><div class="gbook">${P.list.join('')}</div>${P.nav}<button class="choice back" data-v="view:gsum">◀ 返回</button>`;
 }
 // D：十連結果。卡片一張一張翻開；下面是三個欄位目前最強的裝備
 async function gtShow(res) {
   if (SIM || !res) return;
   const top = ['mythic', 'legend', 'epic', 'rare', 'common'].find(r => res.some(p => p.r === r));
   const el = xsOpen('gres r-' + top, kfImg('bg-gres'));
-  const card = (p, i) => `<div class="gr-card ${RAR_CLASS[p.r]} rb-${p.r}" style="animation-delay:${i * (res.length > 1 ? .12 : 0) + .2}s">${p.isNew ? '<i class="gr-new">NEW</i>' : p.star ? '<i class="gr-up">★+1</i>' : ''}<img src="${sprUrl('gear-' + p.id)}" alt=""><b>${EQUIP[p.id].name}</b><small>${p.star ? '★'.repeat(p.star) : p.conv ? (p.conv.coin ? `金幣 +${p.conv.coin}` : `王者幣 +${p.conv.kc}`) : ''}</small></div>`;
+  const card = (p, i) => `<div class="gr-card gcf ${RAR_CLASS[p.r]} rb-${p.r}" style="animation-delay:${i * (res.length > 1 ? .12 : 0) + .2}s"><img class="gcf-bg" src="${kfImg('gcard-' + p.r)}" alt="">${p.isNew ? '<i class="gr-new">NEW</i>' : p.star ? '<i class="gr-up">★+1</i>' : ''}<img class="gcf-ic" src="${sprUrl('gear-' + p.id)}" alt=""><b>${EQUIP[p.id].name}</b><small>${p.star ? '★'.repeat(p.star) : p.conv ? (p.conv.coin ? `金幣 +${p.conv.coin}` : `王者幣 +${p.conv.kc}`) : ''}</small></div>`;
   const best = s => Object.keys(meta.gstar).filter(id => EQUIP[id].slot === s).sort((a, b) => ['common', 'rare', 'epic', 'legend', 'mythic'].indexOf(gTier(b)) - ['common', 'rare', 'epic', 'legend', 'mythic'].indexOf(gTier(a)) || gStar(b) - gStar(a))[0];
-  const slotBox = s => { const id = best(s); return `<div class="gr-slot ${id ? RAR_CLASS[gTier(id)] + ' rb-' + gTier(id) : ''}"><img src="${sprUrl(id ? 'gear-' + id : 'slot-' + s)}" alt=""><small>${id ? '★'.repeat(gStar(id)) : SLOTS[s]}</small></div>`; };
+  const slotBox = s => { const id = best(s), r = id ? gTier(id) : 'common'; return `<div class="gr-slot ${id ? '' : 'empty'}"><span class="gr-sock"><img class="gcf-bg" src="${kfImg('kfs-' + r)}" alt=""><img class="gcf-ic" src="${sprUrl(id ? 'gear-' + id : 'slot-' + s)}" alt=""></span><small>${id ? '★'.repeat(gStar(id)) : SLOTS[s]}</small></div>`; };
   el.innerHTML = `<div class="sb-rays"></div><div class="gr-grid ${res.length > 1 ? '' : 'one'}">${res.map(card).join('')}</div>
     <div class="gr-loadout"><img class="gr-hero" src="${animUrl(heroSpr(meta.char || 'ronin'))}" alt="">${Object.keys(SLOTS).map(slotBox).join('')}</div><p class="kfx-tap">點一下繼續</p>`;
   if (top === 'legend' || top === 'mythic') { sfx.fanfare && sfx.fanfare(); buzz([60, 40, 60, 40, 200]); } else sfx.epic();
@@ -8535,7 +8551,7 @@ async function camp() {
     if (view === 'forge') view = 'kforge';
     if (view === 'mainstory') { view = 'album'; arg = ['main']; }
     if (view === 'album') ALB = await campPack('kf');                      // 相簿背景和鍛爐圖放在同一包（發布檔案數有上限）
-    if (view === 'kforge' || view === 'gsum' || view === 'jwshop' || view === 'pass') { gearMigrate(); KF = await campPack('kf'); }
+    if (view === 'kforge' || view === 'gsum' || view === 'jwshop' || view === 'pass' || view === 'gearbook') { gearMigrate(); KF = await campPack('kf'); }
     const html = view === 'album' ? albumHtml(arg[0]) : view === 'jwshop' ? jwShopHtml() : view === 'pass' ? passHtml() : view === 'kforge' ? kforgeHtml() : view === 'gsum' ? gsumHtml() : view === 'kfcards' ? kfCardsHtml() : view === 'kfrates' ? kfRatesHtml() : view === 'grates' ? gratesHtml() : view === 'gearbook' ? gearbookHtml() : view === 'home' ? homeHtml(arg[0]) : view === 'river' ? riverHtml() : view === 'cook' ? cookHtml(arg[0]) : view === 'exped' ? expedHtml(arg[0], arg[1]) : view === 'beast' ? beastHtml(arg[0]) : view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml(arg[0] || 'foe') : view === 'forge' ? forgeHtml() : view === 'fuse' ? fuseHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'daily' ? dailyHtml()
       : view === 'summon' ? poolHtml('chars') : view === 'boutique' ? poolHtml('outfits') : view === 'rates' ? ratesHtml(arg[0]) : view === 'chars' ? charsHtml() : view === 'wardrobe' ? wardrobeHtml() : view === 'quests' ? questsHtml()
       : view === 'xmas' ? xmasHtml(arg[0] || 'quest') : view === 'build' ? buildHtml() : view === 'titles' ? titlesHtml() : view === 'mainstory' ? mainStoryHtml() : view === 'settings' ? settingsHtml()
