@@ -1749,6 +1749,69 @@ html.text-l .story .st-box { font-size: 19px; } html.text-l .sheet { font-size: 
 .rv-pet { position: absolute; left: 64%; bottom: 13%; width: 14%; transform: translateX(-50%); image-rendering: pixelated; pointer-events: none; }
 .rv-now { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 3px 10px 3px 3px; white-space: nowrap; border-radius: 99px; background: #140a04d9; border: 1px solid #ffd66b; color: #ffe9a8; font-size: clamp(11px, 3.6cqw, 15px); }
 .rv-now img { width: clamp(22px, 7cqw, 32px); }
+
+/* ===== 8.48 王者鍛爐＋裝備召喚 ===== */
+.gx.kf, .gx.gs { background: #120a1c center / cover no-repeat; }
+.rb-common { --rb: #9aa3ad; } .rb-rare { --rb: #4aa8ff; } .rb-epic { --rb: #b468ff; } .rb-legend { --rb: #ffb52e; } .rb-mythic { --rb: #ff4f8b; }
+.kf-wheel { position: absolute; z-index: 3; left: 50%; top: 40%; width: min(84cqw, 50cqh); aspect-ratio: 1; transform: translate(-50%, -50%); }
+.kf-ring { position: absolute; inset: 9%; border-radius: 50%; border: 3px dashed rgba(255, 200, 110, .45); box-shadow: 0 0 30px rgba(255, 140, 40, .25) inset; animation: kfRing 30s linear infinite; }
+@keyframes kfRing { to { transform: rotate(360deg); } }
+.kf-slot { position: absolute; width: 17%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 12px; background: rgba(14, 6, 26, .82); border: 3px solid var(--rb, #888); box-shadow: 0 0 8px var(--rb, #888); display: flex; align-items: center; justify-content: center; transition: transform .08s; }
+.kf-slot img { width: 82%; height: 82%; object-fit: contain; }
+.kf-slot.hot { transform: translate(-50%, -50%) scale(1.28); background: #fff3c4; box-shadow: 0 0 22px 6px var(--rb), 0 0 4px #fff; z-index: 2; }
+.kf-ptr { position: absolute; left: 50%; top: 50%; width: 22%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(#ffe7a0, #ff9a2e 55%, transparent 72%); opacity: .55; animation: kfPulse 1.4s ease-in-out infinite; pointer-events: none; }
+@keyframes kfPulse { 50% { opacity: .9; transform: translate(-50%, -50%) scale(1.12); } }
+.kf-wheel.strike .kf-ptr { animation: kfStrike .42s ease-out; }
+@keyframes kfStrike { 0% { opacity: 1; transform: translate(-50%, -50%) scale(.6); } 40% { opacity: 1; transform: translate(-50%, -50%) scale(3.2); background: radial-gradient(#fff, #ffd66b 40%, transparent 70%); } 100% { opacity: .55; transform: translate(-50%, -50%) scale(1); } }
+.kf-wheel.strike { animation: shake .3s; }
+.kf-bar { display: flex; align-items: center; gap: 4px; justify-content: center; align-self: center; width: min(100%, 360px); box-sizing: border-box; padding: 5px 10px; border-radius: 99px; background: rgba(12, 4, 22, .78); border: 1px solid #c99a3a; }
+.kf-bar i { flex: 1; max-width: 26px; height: 10px; border-radius: 3px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 220, 140, .6); }
+.kf-bar i.on { background: linear-gradient(#ffe7a0, #e89a2a); box-shadow: 0 0 6px #ffb52e; }
+.kf-bar img { width: 26px; height: 26px; }
+.gx-pull.kf-king { width: 100%; min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 6px; background: linear-gradient(#a45bff, #5d1fb5); border: 2px solid #e2c2ff; color: #fff; font-size: 17px; border-radius: 14px; box-shadow: 0 0 14px rgba(170, 90, 255, .6); }
+.gx-pull.kf-king:disabled { filter: grayscale(.7) brightness(.7); box-shadow: none; }
+.gx-pull .ic { width: 22px; height: 22px; vertical-align: middle; }
+.kf-cur { display: flex; gap: 6px; }
+.kfc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+@media (min-width: 600px) { .kfc-grid { grid-template-columns: repeat(4, 1fr); } }
+.kfc { position: relative; display: flex; flex-direction: column; align-items: center; padding: 6px 4px; border-radius: 10px; background: rgba(14, 6, 26, .92); border: 2px solid var(--rb); text-align: center; }
+.kfc img { width: 40px; height: 40px; } .kfc b { font-size: 13px; } .kfc small { font-size: 11px; color: #ffe9b0; } .kfc span { font-size: 11px; color: #d8cdee; line-height: 1.2; }
+.kfc.none img { filter: grayscale(1) brightness(.6); } .kfc.none b, .kfc.none span { color: #9a90b0; } .kfc.max { box-shadow: 0 0 10px var(--rb); } .kfc.max small::after { content: " MAX"; color: #ffd66b; }
+.kfx { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: radial-gradient(#3a1c52, #0c0614 70%); }
+.kfx-list { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 520px; padding: 0 12px; }
+.kfx-card { position: relative; width: 150px; display: flex; flex-direction: column; align-items: center; padding: 12px 8px; border-radius: 14px; background: rgba(18, 8, 32, .9); border: 3px solid var(--rb); box-shadow: 0 0 18px var(--rb); text-align: center; animation: kfxIn .45s cubic-bezier(.2, 1.6, .4, 1) backwards; }
+.kfx-card img { width: 72px; height: 72px; } .kfx-card b { font-size: 18px; } .kfx-card small { font-size: 12px; color: #ffe9b0; } .kfx-card span { font-size: 13px; color: #e8dcff; }
+.kfx-list.many .kfx-card { width: 92px; padding: 6px 4px; } .kfx-list.many img { width: 42px; height: 42px; } .kfx-list.many b { font-size: 13px; } .kfx-list.many span { font-size: 10px; }
+.kfx-list.many .kfx-card:nth-child(n) { animation-delay: calc(var(--d, 0) * 1s); }
+.kfx-crit { position: absolute; top: -10px; left: 50%; transform: translateX(-50%) rotate(-6deg); white-space: nowrap; font-style: normal; font-size: 12px; font-weight: 900; background: #ff3d5a; color: #fff; padding: 1px 8px; border-radius: 8px; }
+@keyframes kfxIn { from { opacity: 0; transform: scale(.3) rotate(-12deg); } }
+.kfx-coin { position: relative; z-index: 2; display: flex; align-items: center; gap: 6px; font-size: 18px; color: #e2c2ff; margin: 0; } .kfx-coin img { width: 30px; height: 30px; }
+.kfx-tap { position: absolute; z-index: 2; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); left: 0; right: 0; text-align: center; color: #fff9; font-size: 13px; margin: 0; animation: kfPulse2 1.4s infinite; }
+@keyframes kfPulse2 { 50% { opacity: .4; } }
+.gs-banner { position: absolute; z-index: 3; left: 50%; top: 20%; transform: translateX(-50%); width: min(90cqw, 420px); display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 16px; background: linear-gradient(90deg, rgba(60, 10, 40, .88), rgba(20, 6, 36, .7)); border: 2px solid #ff4f8b; box-shadow: 0 0 22px rgba(255, 79, 139, .45); }
+.gs-banner img { width: 30%; max-width: 120px; aspect-ratio: 1; filter: drop-shadow(0 0 10px #ff4f8b); animation: gsFloat 2.4s ease-in-out infinite; }
+@keyframes gsFloat { 50% { transform: translateY(-6px); } }
+.gs-banner div { display: flex; flex-direction: column; gap: 2px; } .gs-banner small { color: #ff9cc0; font-size: 12px; } .gs-banner b { font-size: 24px; color: #fff; text-shadow: 0 0 8px #ff4f8b; } .gs-banner span { font-size: 13px; color: #f0e4ff; }
+.gs-pity { position: relative; height: 20px; border-radius: 10px; background: rgba(0, 0, 0, .5); border: 1px solid #ffb52e88; overflow: hidden; }
+.gs-pity i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #a5651a, #ffb52e); }
+.gs-pity span { position: relative; display: block; text-align: center; font-size: 12px; line-height: 18px; color: #fff; text-shadow: 0 1px 2px #000; }
+.gbook .tile { border: 2px solid var(--rb); } .gbook .stars { color: #ffd66b; font-size: 11px; letter-spacing: -1px; }
+.gres { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background-color: #0c0614; }
+.gres::before { content: ""; position: absolute; inset: 0; background: rgba(8, 3, 16, .35); }
+.gr-grid { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: min(96vw, 520px, 62vh); padding: 0 8px; }
+.gr-grid.one { grid-template-columns: 1fr; width: 170px; }
+.gr-card { position: relative; display: flex; flex-direction: column; align-items: center; padding: 6px 2px; border-radius: 10px; background: rgba(16, 6, 30, .9); border: 2px solid var(--rb); box-shadow: 0 0 10px var(--rb); text-align: center; animation: grFlip .5s ease-out backwards; }
+.gr-card img { width: 100%; max-width: 64px; aspect-ratio: 1; } .gr-grid.one .gr-card img { max-width: 120px; }
+.gr-card b { font-size: 11px; line-height: 1.15; } .gr-grid.one .gr-card b { font-size: 20px; } .gr-card small { font-size: 10px; color: #ffd66b; }
+.gr-card.r-legend, .gr-card.r-mythic { animation-name: grFlip, grGlow; animation-duration: .5s, 1.6s; animation-iteration-count: 1, infinite; }
+@keyframes grFlip { from { opacity: 0; transform: rotateY(90deg) scale(.7); } }
+@keyframes grGlow { 50% { box-shadow: 0 0 22px 4px var(--rb); } }
+.gr-new, .gr-up { position: absolute; top: -7px; right: -4px; font-style: normal; font-size: 9px; font-weight: 900; padding: 0 4px; border-radius: 6px; background: #ff3d5a; color: #fff; }
+.gr-up { background: #2a9d5c; }
+.gr-loadout { position: relative; z-index: 2; display: flex; align-items: flex-end; gap: 10px; padding: 8px 14px; border-radius: 16px; background: rgba(14, 6, 26, .7); border: 1px solid #c99a3a88; }
+.gr-hero { width: 84px; height: 84px; object-fit: contain; }
+.gr-slot { display: flex; flex-direction: column; align-items: center; width: 56px; padding: 4px; border-radius: 10px; border: 2px solid var(--rb, #555); background: rgba(0, 0, 0, .35); }
+.gr-slot img { width: 44px; height: 44px; } .gr-slot small { font-size: 9px; color: #ffd66b; white-space: nowrap; }
 </style>
 
 <div id="app">
@@ -2884,8 +2947,25 @@ const EQUIP = {
   whistle:      { slot: 'charm',  name: '骨哨',     fx: { startMeter: -3 },                 text: '每層起始量表 −3%',          unlock: null },
   circuitCharm: { slot: 'charm',  name: '電路護符', fx: { matRate: .3 },                    text: '素材掉率 +30%',             unlock: { circuit: 10, bone: 6, coin: 800 } },
   abyssEye:     { slot: 'charm',  name: '深淵之眼', fx: { reveal: 1 },                      text: '每層開局看穿 1 格',          unlock: { shard: 10, essence: 3, coin: 1500 } },
+  huntKnife:    { slot: 'weapon', name: '獵刀',     fx: { enemyLoot: .2 },                  text: '敵人戰利品 +20%' },
+  demonSpear:   { slot: 'weapon', name: '破魔槍',   fx: { bossCut: 8 },                     text: '王的戰力 −8' },
+  dragonFang:   { slot: 'weapon', name: '龍牙劍',   fx: { dmgCut: 1, enemyLoot: .25 },      text: '敵人傷害 −1、敵人戰利品 +25%' },
+  sakuraBlade:  { slot: 'weapon', name: '炎櫻太刀', fx: { dmgCut: 2, valorBonus: 1, enemyLoot: .3 }, text: '敵人傷害 −2、擊敗敵人戰意 +1、敵人戰利品 +30%' },
+  leatherVest:  { slot: 'armor',  name: '皮革背心', fx: { maxHp: 1, trapCut: 2 },           text: '最大血量 +1、陷阱的量表 −2%' },
+  guardMail:    { slot: 'armor',  name: '守護者鎧', fx: { maxHp: 3 },                       text: '最大血量 +3' },
+  holyMail:     { slot: 'armor',  name: '聖騎士鎧', fx: { maxHp: 3, heal: 1 },              text: '最大血量 +3、下樓多回 1 血' },
+  phoenixRobe:  { slot: 'armor',  name: '鳳凰羽衣', fx: { maxHp: 4, heal: 2, keep: .1 },    text: '最大血量 +4、下樓多回 2 血、崩塌時多保留 10%' },
+  clover:       { slot: 'charm',  name: '幸運草',   fx: { gemRate: .2 },                    text: '扭蛋幣掉率 +20%' },
+  vaultKey:     { slot: 'charm',  name: '金庫鑰匙', fx: { keep: .15 },                      text: '崩塌時多保留 15%' },
+  starDial:     { slot: 'charm',  name: '星辰羅盤', fx: { reveal: 2 },                      text: '每層開局看穿 2 格' },
+  kingHeart:    { slot: 'charm',  name: '王者之心', fx: { treasure: .3, startMeter: -4 },   text: '寶物價值 +30%、每層起始量表 −4%' },
   greedSigil:   { slot: 'charm',  name: '貪婪印記', fx: { treasure: .25, startMeter: 5 },   text: '寶物價值 +25%',             minus: '每層起始量表 +5%', unlock: { essence: 6, shard: 10, coin: 2500 } },
 };
+// 8.48 裝備召喚的稀有度（抽到的機率看這個；和地城裡撿到時骰的稀有度是兩回事）
+const GEAR_TIER = { boneBlade: 'common', boneMail: 'common', whistle: 'common', plasma: 'rare', cloak: 'rare', circuitCharm: 'rare', huntKnife: 'rare', leatherVest: 'rare', clover: 'rare',
+  abyssBlade: 'epic', voidMail: 'epic', abyssEye: 'epic', demonSpear: 'epic', guardMail: 'epic', vaultKey: 'epic', zanshin: 'legend', shell: 'legend', greedSigil: 'legend',
+  dragonFang: 'legend', holyMail: 'legend', starDial: 'legend', sakuraBlade: 'mythic', phoenixRobe: 'mythic', kingHeart: 'mythic' };
+for (const [id, t] of Object.entries(GEAR_TIER)) EQUIP[id].tier = t;
 // 隨機詞條：稀有 1 條、史詩 2 條、傳說 2 條（數值 ×1.5）
 const AFFIXES = {
   treasure:   { v: .1,  text: v => `寶物 +${Math.round(v * 100)}%` },
@@ -2900,10 +2980,10 @@ const AFFIXES = {
 const AFFIX_COUNT = { common: 0, rare: 1, epic: 2, legend: 2 };
 // 裝備掉落：寶物骰到稀有以上 12%、精英 25%、守門者 50%、封印格 40%、王必掉
 const GEAR_FROM_TREASURE = .12, GEAR_FROM_ELITE = .25, GEAR_FROM_GATE = .5, GEAR_FROM_SEALED = .4;
-const gearPool = () => Object.keys(EQUIP).filter(id => !EQUIP[id].unlock || (meta.blueprints || []).includes(id));
+const gearPool = () => Object.keys(EQUIP).filter(id => meta.gstar ? meta.gstar[id] : EQUIP[id].tier === 'common');   // 8.48：抽到的裝備才會掉
 // 工坊強化：每一型裝備 0–10 級；每級讓撿到的這型裝備效果 +10%、詞條 +5%，而且有 4% 的機率稀有度升一階
 const FORGE_MAX = 10;
-const forgeLv = id => (meta.forge && meta.forge[id]) || 0;
+const forgeLv = id => meta.gstar ? Math.round(Math.max(0, ((meta.gstar[id] || 1) - 1) * 2.5)) : (meta.forge && meta.forge[id]) || 0;   // 8.48：星級換成強化等級（5 星＝10 級）
 const FORGE_MAT = { weapon: 'bone', armor: 'circuit', charm: 'shard' };
 const forgeCost = id => { const l = forgeLv(id); const c = { coin: Math.round(250 * Math.pow(1.5, l) / 10) * 10, [FORGE_MAT[EQUIP[id].slot]]: 3 + 2 * l }; if (l >= 4) c.essence = l - 3; return c; };
 const RAR_STEP = { common: 'rare', rare: 'epic', epic: 'legend', legend: 'legend' };
@@ -2920,13 +3000,233 @@ const scaleFx = (v, lv) => { if (!lv || v === 1 && false) return v; const x = v 
 const gearFx = g => { const o = {}; for (const [k, v] of Object.entries(EQUIP[g.base].fx)) o[k] = k === 'decoy' || v < 0 ? v : scaleFx(v, g.lv || 0); for (const a of g.affixes) o[a.k] = (o[a.k] || 0) + a.v; return o; };
 function gfx(key) {                                               // 身上裝備＋天賦＋寵物的效果加總
   if (!R || !R.gear) return 0;
-  let sum = talFx(key) + petFx(key) + setFx(key) + doorFx(key) + relicFx(key) + foodFx(key) + homeFx(key);
+  let sum = talFx(key) + petFx(key) + setFx(key) + doorFx(key) + relicFx(key) + foodFx(key) + homeFx(key) + kfFx(key);
   for (const g of Object.values(R.gear)) if (g) sum += gearFx(g)[key] || 0;
   return sum;
 }
 const gearLines = g => [EQUIP[g.base].text + (g.lv ? `（強化 +${g.lv * 10}%）` : ''), ...g.affixes.map(a => AFFIXES[a.k].text(a.v))];
 const gearCard = g => `<div class="gcard ${RAR_CLASS[g.rar]}"><img src="${sprUrl('gear-' + g.base)}" alt=""><b>${EQUIP[g.base].name}${g.lv ? ' +' + g.lv : ''}</b><small>${RARITY_NAME[g.rar]}｜${SLOTS[EQUIP[g.base].slot]}</small>` +
   gearLines(g).map(t => `<span>${t}</span>`).join('') + (EQUIP[g.base].minus ? `<span class="cost">${EQUIP[g.base].minus}</span>` : '') + `</div>`;
+// ===== 王者鍛爐（8.48）：花金幣強化，隨機抽一張強化卡，那一項永久 +1 級；每 10 次給 1 枚王者幣，5 枚＝保底傳說的王者強化 =====
+const KF_RATES = { common: .5, rare: .3, epic: .14, legend: .05, mythic: .01 };
+const KF_MAX = { common: 20, rare: 15, epic: 10, legend: 5, mythic: 3 };
+const KF_CRIT = .1, KF_COIN_EVERY = 10, KF_KING = 5;
+// [名稱, 稀有度, 效果, 每級數值]；整數效果（血量、看穿⋯⋯）用小數累積，滿整數才生效
+const KF_CARDS = {
+  c_eye:    ['鑑定術', 'common', 'treasure', .004],   c_scav:   ['拾荒本能', 'common', 'treasure', .004],
+  c_body:   ['鍛鍊體魄', 'common', 'maxHp', .1],      c_meal:   ['粗茶淡飯', 'common', 'maxHp', .1],
+  c_step:   ['腳步輕盈', 'common', 'trapCut', .1],    c_glove:  ['採集手套', 'common', 'matRate', .01],
+  c_bag:    ['拾荒袋', 'common', 'matRate', .01],     c_frisk:  ['搜身', 'common', 'enemyLoot', .01],
+  c_purse:  ['零錢包', 'common', 'startLoot', 1],     c_lucky:  ['幸運硬幣', 'common', 'gemRate', .01],
+  c_pack:   ['打包術', 'common', 'evacBonus', .003],  c_belt:   ['藏錢腰帶', 'common', 'keep', .003],
+  c_breath: ['深呼吸', 'common', 'startMeter', -.1],  c_study:  ['研究王', 'common', 'bossCut', .2],
+  c_shout:  ['吶喊', 'common', 'valorBonus', .05],
+  r_gem:    ['寶石學', 'rare', 'treasure', .006],      r_nose:   ['黃金嗅覺', 'rare', 'treasure', .006],
+  r_wall:   ['鐵壁', 'rare', 'maxHp', .14],            r_aid:    ['急救包', 'rare', 'heal', .07],
+  r_trap:   ['陷阱學', 'rare', 'trapCut', .14],        r_loot:   ['戰利品專家', 'rare', 'enemyLoot', .015],
+  r_vein:   ['礦脈直覺', 'rare', 'matRate', .015],     r_calm:   ['冷靜', 'rare', 'startMeter', -.14],
+  r_hide:   ['皮甲', 'rare', 'dmgCut', .067],          r_bet:    ['賭性', 'rare', 'greedHigh', .01],
+  r_post:   ['快遞', 'rare', 'evacBonus', .005],       r_safe:   ['保險箱', 'rare', 'keep', .005],
+  r_crys:   ['水晶眼', 'rare', 'gemRate', .015],       r_leech:  ['吸血', 'rare', 'eliteHeal', .067],
+  r_red:    ['開局紅包', 'rare', 'startLoot', 2],
+  e_midas:  ['點金指', 'epic', 'treasure', .01],       e_map:    ['寶藏地圖', 'epic', 'treasure', .01],
+  e_giant:  ['巨人之血', 'epic', 'maxHp', .2],         e_hawk:   ['鷹眼', 'epic', 'reveal', .1],
+  e_slay:   ['弒王術', 'epic', 'bossCut', .5],         e_will:   ['鋼鐵意志', 'epic', 'dmgCut', .1],
+  e_regen:  ['再生', 'epic', 'heal', .1],              e_zen:    ['禪定', 'epic', 'startMeter', -.2],
+  e_bomb:   ['拆彈專家', 'epic', 'trapCut', .2],       e_greed:  ['貪婪之心', 'epic', 'greedHigh', .02],
+  e_win:    ['凱旋', 'epic', 'evacBonus', .01],        e_vault:  ['金庫', 'epic', 'keep', .01],
+  e_roar:   ['戰吼', 'epic', 'floorValor', .1],        e_rage:   ['狂戰', 'epic', 'valorBonus', .1],
+  l_king:   ['王者之財', 'legend', 'treasure', .02],   l_dragon: ['龍之心', 'legend', 'maxHp', .4],
+  l_far:    ['千里眼', 'legend', 'reveal', .2],        l_eternal:['不滅金庫', 'legend', 'keep', .02],
+  l_song:   ['凱歌', 'legend', 'evacBonus', .02],      l_still:  ['止水', 'legend', 'startMeter', -.4],
+  l_iron:   ['不壞之身', 'legend', 'dmgCut', .2],      l_star:   ['星之加護', 'legend', 'gemRate', .04],
+  l_hunt:   ['獵王', 'legend', 'enemyLoot', .04],      l_sense:  ['預知危險', 'legend', 'firstTrapFree', .2],
+  m_god:    ['神之手', 'mythic', 'treasure', .05],     m_phoenix:['不死鳥之羽', 'mythic', 'maxHp', 1],
+  m_time:   ['時之靜止', 'mythic', 'startMeter', -1],  m_all:    ['全知', 'mythic', 'reveal', .34],
+  m_vault:  ['永恆寶庫', 'mythic', 'keep', .05],       m_abyss:  ['深淵貪欲', 'mythic', 'greedHigh', .1],
+};
+const KF_INT = new Set(['maxHp', 'heal', 'reveal', 'dmgCut', 'bossCut', 'valorBonus', 'eliteHeal', 'floorValor', 'firstTrapFree', 'startMeter', 'trapCut']);
+const KF_IC = { treasure: 'treasure', maxHp: 'ui-heart', trapCut: 'trap', matRate: 'mat-bone', enemyLoot: 'ui-swords', startLoot: 'ui-coin', gemRate: 'ui-gem', evacBonus: 'ui-run',
+  keep: 'ui-vault', startMeter: 'ui-stairs', bossCut: 'boss-boneKing', valorBonus: 'ui-combo', heal: 'item-stabilizer', dmgCut: 'slot-armor', greedHigh: 'ui-coin', eliteHeal: 'ui-heart',
+  reveal: 'item-peek', floorValor: 'ui-swords', firstTrapFree: 'relic-trapGloves' };
+const KF_TXT = { treasure: '寶物價值', maxHp: '最大血量', trapCut: '陷阱量表 −', matRate: '素材掉率', enemyLoot: '敵人戰利品', startLoot: '每層開局金幣', gemRate: '扭蛋幣掉率',
+  evacBonus: '撤離時戰利品', keep: '崩塌時多保留', startMeter: '起始量表', bossCut: '王的戰力 −', valorBonus: '擊敗敵人戰意', heal: '下樓回血', dmgCut: '受到傷害 −',
+  greedHigh: '量表 60% 以上寶物', eliteHeal: '擊敗精英回血', reveal: '每層開局看穿', floorValor: '每層開局戰意', firstTrapFree: '每層第一個陷阱不漲量表' };
+const KF_PCT = new Set(['treasure', 'matRate', 'enemyLoot', 'gemRate', 'evacBonus', 'keep', 'greedHigh']);
+const kfState = () => (meta.kf = meta.kf || { n: 0, lv: {}, kc: 0, over: 0 });
+const kfLv = id => kfState().lv[id] || 0;
+const kfCost = (n = kfState().n) => Math.round((150 + 15 * n + .25 * n * n) / 10) * 10;   // 越來越貴、沒有上限
+const kfCost10 = () => { let s = 0; for (let i = 0; i < 10; i++) s += kfCost(kfState().n + i); return s; };
+const kfVal = (key, v) => KF_PCT.has(key) ? `${v > 0 ? '+' : ''}${Math.round(v * 1000) / 10}%` : key === 'startMeter' ? `${Math.round(v * 10) / 10}%` : key === 'firstTrapFree' ? (v >= 1 ? '開啟' : `${Math.round(v * 100)}%`) : `${v > 0 && !KF_TXT[key].endsWith('−') ? '+' : ''}${Math.round(v * 100) / 100}`;
+const kfLine = (id, lv = kfLv(id)) => { const [, , key, per] = KF_CARDS[id]; return `${KF_TXT[key]} ${kfVal(key, per * lv)}`; };
+function kfFx(key) {
+  if (!R || R.tower || !meta.kf) return 0;                       // 挑戰塔不吃
+  let s = 0; for (const [id, [, , k, per]] of Object.entries(KF_CARDS)) if (k === key) s += per * kfLv(id);
+  if (key === 'treasure') s += .001 * (meta.kf.over || 0);       // 超限：寶物 +0.1%／次，沒有上限
+  return KF_INT.has(key) ? Math.trunc(s + (s < 0 ? -1e-9 : 1e-9)) : s;
+}
+function kfRoll(king) {
+  const S = kfState(), open = r => Object.keys(KF_CARDS).filter(id => KF_CARDS[id][1] === r && kfLv(id) < KF_MAX[r]);
+  let r = king ? (rnd() < .2 ? 'mythic' : 'legend') : pickW(KF_RATES);
+  let pool = open(r);
+  if (!pool.length && king) pool = open(r === 'mythic' ? 'legend' : 'mythic');
+  if (!pool.length) pool = Object.keys(KF_CARDS).filter(id => kfLv(id) < KF_MAX[KF_CARDS[id][1]]);
+  if (!pool.length) { S.over = (S.over || 0) + 1; return { over: true }; }
+  const id = pickOne(pool), crit = rnd() < KF_CRIT, before = kfLv(id), max = KF_MAX[KF_CARDS[id][1]];
+  S.lv[id] = Math.min(max, before + (crit ? 2 : 1));
+  return { id, crit: crit && S.lv[id] - before > 1, lv: S.lv[id] };
+}
+function kfPay(times) {                                         // 付金幣、算次數；每 10 次給 1 枚王者幣
+  const S = kfState(); let coins = 0;
+  for (let i = 0; i < times; i++) { meta.vault -= kfCost(S.n); S.n++; if (S.n % KF_COIN_EVERY === 0) { S.kc++; coins++; } }
+  return coins;
+}
+const kfDone = () => Object.keys(KF_CARDS).filter(id => kfLv(id) >= KF_MAX[KF_CARDS[id][1]]).length;
+let kfWheel = null;
+function kforgeHtml() {
+  const S = kfState(), cost = kfCost(), c10 = kfCost10(), seg = S.n % KF_COIN_EVERY;
+  if (!kfWheel) kfWheel = shuffle(Object.keys(KF_CARDS)).slice(0, 12);
+  const N = kfWheel.length;
+  const slots = kfWheel.map((id, i) => { const a = i / N * Math.PI * 2 - Math.PI / 2, [, r, key] = KF_CARDS[id];
+    return `<div class="kf-slot ${RAR_CLASS[r]} rb-${r}" data-i="${i}" style="left:${50 + 41 * Math.cos(a)}%;top:${50 + 41 * Math.sin(a)}%"><img src="${sprUrl(KF_IC[key])}" alt=""></div>`; }).join('');
+  return `<div class="gx kf" style="background-image:url(${kfImg('bg-kforge')})">
+    <button class="gx-round gx-back" data-v="view:hub" aria-label="返回"><img src="ui/gx-ic-back.webp" alt=""></button>
+    <div class="gx-cur kf-cur">${vaultChip()}<span class="chip"><img src="${sprUrl('ui-kcoin')}" alt="王者幣">${S.kc}</span></div>
+    <div class="kf-wheel"><div class="kf-ring"></div>${slots}<div class="kf-ptr"></div></div>
+    <div class="gx-panel kf-panel">
+      <div class="kf-bar" title="每強化 ${KF_COIN_EVERY} 次得 1 枚王者幣">${Array.from({ length: KF_COIN_EVERY }, (_, i) => `<i class="${i < seg ? 'on' : ''}"></i>`).join('')}<img src="${sprUrl('ui-kcoin')}" alt=""></div>
+      <div class="gx-pulls">
+        <button class="gx-pull one kf-gold" data-v="kfgo:1" ${meta.vault < cost ? 'disabled' : ''}><img class="ic" src="${sprUrl('ui-coin')}" alt="">${cost}</button>
+        <button class="gx-pull ten kf-gold10" data-v="kfgo:10" ${meta.vault < c10 ? 'disabled' : ''}>×10<small><img class="ic" src="${sprUrl('ui-coin')}" alt="">${c10}</small></button>
+      </div>
+      <button class="gx-pull kf-king" data-v="kfgo:king" ${S.kc < KF_KING ? 'disabled' : ''}><img class="ic" src="${sprUrl('ui-kcoin')}" alt="">${KF_KING}　保底傳說</button>
+      <div class="gx-icons">${kfIcon('view:kfcards', 'ui-trophy', `強化卡 ${kfDone()}/${Object.keys(KF_CARDS).length}`)}${kfIcon('view:kfrates', 'ui-combo', '機率')}${kfIcon('view:gsum', 'ui-gticket', '裝備召喚')}${kfIcon('view:fuse', 'ui-relic', '合成書')}</div>
+    </div></div>`;
+}
+const kfIcon = (v, spr, label) => `<button class="gx-round kf-ic" data-v="${v}" aria-label="${label}"><img src="${sprUrl(spr)}" alt=""><small>${label}</small></button>`;
+function kfCardsHtml() {
+  const order = ['mythic', 'legend', 'epic', 'rare', 'common'];
+  const ids = Object.keys(KF_CARDS).sort((a, b) => order.indexOf(KF_CARDS[a][1]) - order.indexOf(KF_CARDS[b][1]));
+  const P = paged('kfc', ids.map(id => { const [name, r, key] = KF_CARDS[id], lv = kfLv(id), max = KF_MAX[r];
+    return `<div class="kfc ${RAR_CLASS[r]} rb-${r} ${lv ? '' : 'none'} ${lv >= max ? 'max' : ''}"><img src="${sprUrl(KF_IC[key])}" alt=""><b>${name}</b><small>${lv}/${max}</small><span>${kfLine(id, Math.max(1, lv))}${lv ? '' : '／級'}</span></div>`; }), 12);
+  const S = kfState();
+  return `<div class="hub-top"><h2>強化卡</h2><span class="chip">強化 ${S.n} 次${S.over ? `｜超限 ${S.over}` : ''}</span></div><div class="kfc-grid">${P.list.join('')}</div>${P.nav}<button class="choice back" data-v="view:kforge">◀ 返回</button>`;
+}
+function kfRatesHtml() {
+  return `<div class="hub-top"><h2>王者鍛爐</h2></div><table class="rates">` + Object.entries(KF_RATES).map(([r, p]) => `<tr><td class="${RAR_CLASS[r]}">${RARITY_NAME[r]}</td><td>${Math.round(p * 1000) / 10}%</td><td><small>${Object.keys(KF_CARDS).filter(id => KF_CARDS[id][1] === r).length} 張｜最高 ${KF_MAX[r]} 級</small></td></tr>`).join('') +
+    `</table><p class="hint">金幣強化：抽一張強化卡 +1 級，${Math.round(KF_CRIT * 100)}% 大成功 +2 級。費用每次都會變貴（下一次 ${kfCost()}）。<br>每強化 ${KF_COIN_EVERY} 次得 1 枚王者幣；${KF_KING} 枚王者幣＝王者強化：必出傳說，20% 神話。<br>全部滿級後抽到的變成「超限」：寶物價值 +0.1%，沒有上限。挑戰塔不吃這些加成。</p><button class="choice back" data-v="view:kforge">◀ 返回</button>`;
+}
+// 轉盤演出：亮光繞一圈慢下來，停在結果那格；鐵鎚敲下、卡片跳出來
+async function kfSpin(results) {
+  const wheel = document.querySelector('.kf-wheel'); if (!wheel || SIM) return;
+  const slots = [...wheel.querySelectorAll('.kf-slot')], N = slots.length;
+  const first = results.find(x => x.id);
+  const target = Math.floor(rnd() * N);
+  if (first) { const [, r, key] = KF_CARDS[first.id]; const s = slots[target]; s.className = `kf-slot ${RAR_CLASS[r]} rb-${r}`; s.querySelector('img').src = sprUrl(KF_IC[key]); kfWheel[target] = first.id; }
+  const fast = results.length > 1, steps = (fast ? 1 : 2) * N + target;
+  let i = 0;
+  for (; i <= steps; i++) {
+    slots.forEach(s => s.classList.remove('hot')); slots[i % N].classList.add('hot');
+    tone(600 + (i % N) * 30, .02, 'square', .03);
+    await sleep(fast ? 22 : 30 + Math.pow(i / steps, 3) * 220);
+  }
+  wheel.classList.add('strike'); sfx.epic(); buzz([30, 30, 90]); await sleep(420); wheel.classList.remove('strike');
+}
+async function kfShow(results, coins) {
+  if (SIM) return;
+  const best = ['mythic', 'legend', 'epic', 'rare', 'common'].find(r => results.some(x => x.id && KF_CARDS[x.id][1] === r)) || 'common';
+  const el = xsOpen('kfx r-' + best);
+  const card = x => { if (x.over) return `<div class="kfx-card rb-legend"><img src="${sprUrl('treasure')}" alt=""><b>超限</b><small>寶物價值 +0.1%</small></div>`;
+    const [name, r, key] = KF_CARDS[x.id], max = KF_MAX[r];
+    return `<div class="kfx-card ${RAR_CLASS[r]} rb-${r}">${x.crit ? '<i class="kfx-crit">大成功 ×2</i>' : ''}<img src="${sprUrl(KF_IC[key])}" alt=""><b>${name}</b><small>${RARITY_NAME[r]}｜Lv ${x.lv}/${max}</small><span>${kfLine(x.id, x.lv)}</span></div>`; };
+  el.innerHTML = `<div class="sb-rays"></div><div class="kfx-list ${results.length > 1 ? 'many' : ''}">${results.map(card).join('')}</div>${coins ? `<p class="kfx-coin"><img src="${sprUrl('ui-kcoin')}" alt="">王者幣 +${coins}</p>` : ''}<p class="kfx-tap">點一下繼續</p>`;
+  if (best === 'legend' || best === 'mythic') { sfx.fanfare && sfx.fanfare(); buzz([60, 40, 60, 40, 200]); } else sfx.rare();
+  await new Promise(res => setTimeout(() => el.addEventListener('click', res, { once: true }), 350));
+  xsClose(el);
+}
+async function kfGo(mode) {
+  const S = kfState();
+  if (mode === 'king') { if (S.kc < KF_KING) return; S.kc -= KF_KING; const r = [kfRoll(true)]; store.set('fd.meta', meta); await kfSpin(r); await kfShow(r, 0); return; }
+  const n = +mode, need = n === 10 ? kfCost10() : kfCost(); if (meta.vault < need) return;
+  const coins = kfPay(n), res = []; for (let i = 0; i < n; i++) res.push(kfRoll(false));
+  store.set('fd.meta', meta); await kfSpin(res); await kfShow(res, coins);
+}
+
+// ===== 裝備召喚（8.48）：用鍛造券抽裝備；抽到的裝備才會在地城裡掉；重複的升星（最多 5 星） =====
+const GT_RATES = { common: .5, rare: .32, epic: .14, legend: .035, mythic: .005 };
+const GT_PITY = 50, GT_START = 10;
+const GT_DUPE = { common: { coin: 200 }, rare: { coin: 500 }, epic: { kc: 1 }, legend: { kc: 3 }, mythic: { kc: 5 } };
+const gStar = id => (meta.gstar && meta.gstar[id]) || 0;
+const gTier = id => EQUIP[id].tier;
+function gearMigrate() {                                        // 舊存檔：藍圖轉成裝備，舊強化等級轉成星級
+  if (meta.gstar) return;
+  meta.gstar = {};
+  for (const id of Object.keys(EQUIP)) if (gTier(id) === 'common' || (meta.blueprints || []).includes(id)) meta.gstar[id] = Math.min(5, 1 + Math.ceil(((meta.forge || {})[id] || 0) / 2.5));
+  meta.gt = (meta.gt || 0) + GT_START;
+}
+function gtPullOne(force) {
+  const G = meta; let r = force || pickW(GT_RATES);
+  if (!force && (G.gpity || 0) >= GT_PITY - 1) r = rnd() < .125 ? 'mythic' : 'legend';
+  G.gpity = r === 'legend' || r === 'mythic' ? 0 : (G.gpity || 0) + 1;
+  const id = pickOne(Object.keys(EQUIP).filter(k => gTier(k) === r)), st = gStar(id);
+  const p = { id, r, isNew: !st };
+  if (st < 5) { meta.gstar[id] = st + 1; p.star = st + 1; }
+  else { const d = GT_DUPE[r]; if (d.coin) meta.vault += d.coin; if (d.kc) kfState().kc += d.kc; p.conv = d; }
+  return p;
+}
+function gtPull(n) {
+  if ((meta.gt || 0) < n) return null;
+  meta.gt -= n; const out = [];
+  for (let i = 0; i < n; i++) out.push(gtPullOne());
+  if (n === 10 && !out.some(p => ['epic', 'legend', 'mythic'].includes(p.r))) {   // 十連保底一件史詩以上：把最後一抽換掉（退回它的星）
+    const last = out.pop(); if (last.star) { meta.gstar[last.id] = last.star - 1; if (!meta.gstar[last.id]) delete meta.gstar[last.id]; } else if (last.conv) { if (last.conv.coin) meta.vault -= last.conv.coin; }
+    out.push(gtPullOne('epic'));
+  }
+  stat('gearPulls', n); store.set('fd.meta', meta); return out;
+}
+const GT_FEAT = ['sakuraBlade', 'phoenixRobe', 'kingHeart'];
+function gsumHtml() {
+  const feat = GT_FEAT[WEEK_N % GT_FEAT.length], E = EQUIP[feat], t = meta.gt || 0, left = GT_PITY - (meta.gpity || 0);
+  return `<div class="gx gs" style="background-image:url(${kfImg('bg-gsum')})">
+    <button class="gx-round gx-back" data-v="view:kforge" aria-label="返回"><img src="ui/gx-ic-back.webp" alt=""></button>
+    <div class="gx-cur"><span class="chip"><img src="${sprUrl('ui-gticket')}" alt="鍛造券">${t}</span></div>
+    <div class="gs-banner r-mythic"><img src="${sprUrl('gear-' + feat)}" alt=""><div><small>本週神話</small><b>${E.name}</b><span>${E.text}</span></div></div>
+    <div class="gx-panel">
+      <div class="gs-pity"><i style="width:${(GT_PITY - left) / GT_PITY * 100}%"></i><span>${left} 抽內必出傳說</span></div>
+      <div class="gx-pulls">
+        <button class="gx-pull one" data-v="gpull:1" ${t < 1 ? 'disabled' : ''}><img class="ic" src="${sprUrl('ui-gticket')}" alt="">×1</button>
+        <button class="gx-pull ten" data-v="gpull:10" ${t < 10 ? 'disabled' : ''}><img class="ic" src="${sprUrl('ui-gticket')}" alt="">×10</button>
+      </div>
+      <div class="gx-icons">${kfIcon('view:grates', 'ui-combo', '機率')}${kfIcon('view:gearbook', 'slot-weapon', `裝備 ${Object.keys(meta.gstar || {}).length}/${Object.keys(EQUIP).length}`)}${kfIcon('view:kforge', 'ui-kcoin', '王者鍛爐')}</div>
+    </div></div>`;
+}
+function gratesHtml() {
+  return `<div class="hub-top"><h2>裝備召喚</h2></div><table class="rates">` + Object.entries(GT_RATES).map(([r, p]) => `<tr><td class="${RAR_CLASS[r]}">${RARITY_NAME[r]}</td><td>${Math.round(p * 1000) / 10}%</td><td><small>${Object.keys(EQUIP).filter(id => gTier(id) === r).map(id => EQUIP[id].name).join('、')}</small></td></tr>`).join('') +
+    `</table><p class="hint">${GT_PITY} 抽內必出傳說以上；十連必有一件史詩以上。抽到的裝備才會在地城裡撿到；重複的升星（最多 5 星，每星效果和詞條更強、稀有度升階機率更高），滿星再抽到換成金幣或王者幣。<br>鍛造券：一開始送 ${GT_START} 張；打倒王 +1、守門者有機率掉、每日首勝 +2。</p><button class="choice back" data-v="view:gsum">◀ 返回</button>`;
+}
+function gearbookHtml() {
+  const order = ['mythic', 'legend', 'epic', 'rare', 'common'];
+  const ids = Object.keys(EQUIP).sort((a, b) => Object.keys(SLOTS).indexOf(EQUIP[a].slot) - Object.keys(SLOTS).indexOf(EQUIP[b].slot) || order.indexOf(gTier(a)) - order.indexOf(gTier(b)));
+  const P = paged('gbook', ids.map(id => { const st = gStar(id), r = gTier(id);
+    return `<button class="tile ${RAR_CLASS[r]} rb-${r} ${st ? '' : 'unknown'}" data-v="info:gear:${id}"><img class="${st ? '' : 'sil'}" src="${sprUrl('gear-' + id)}" alt=""><span class="nm">${EQUIP[id].name}</span><small class="stars">${st ? '★'.repeat(st) + '☆'.repeat(5 - st) : RARITY_NAME[r]}</small></button>`; }), 12);
+  return `<div class="hub-top"><h2>裝備</h2><span class="chip"><img src="${sprUrl('ui-gticket')}" alt="">${meta.gt || 0}</span></div><div class="grid4 gbook">${P.list.join('')}</div>${P.nav}<button class="choice back" data-v="view:gsum">◀ 返回</button>`;
+}
+// D：十連結果。卡片一張一張翻開；下面是三個欄位目前最強的裝備
+async function gtShow(res) {
+  if (SIM || !res) return;
+  const top = ['mythic', 'legend', 'epic', 'rare', 'common'].find(r => res.some(p => p.r === r));
+  const el = xsOpen('gres r-' + top, kfImg('bg-gres'));
+  const card = (p, i) => `<div class="gr-card ${RAR_CLASS[p.r]} rb-${p.r}" style="animation-delay:${i * (res.length > 1 ? .12 : 0) + .2}s">${p.isNew ? '<i class="gr-new">NEW</i>' : p.star ? '<i class="gr-up">★+1</i>' : ''}<img src="${sprUrl('gear-' + p.id)}" alt=""><b>${EQUIP[p.id].name}</b><small>${p.star ? '★'.repeat(p.star) : p.conv ? (p.conv.coin ? `金幣 +${p.conv.coin}` : `王者幣 +${p.conv.kc}`) : ''}</small></div>`;
+  const best = s => Object.keys(meta.gstar).filter(id => EQUIP[id].slot === s).sort((a, b) => ['common', 'rare', 'epic', 'legend', 'mythic'].indexOf(gTier(b)) - ['common', 'rare', 'epic', 'legend', 'mythic'].indexOf(gTier(a)) || gStar(b) - gStar(a))[0];
+  const slotBox = s => { const id = best(s); return `<div class="gr-slot ${id ? RAR_CLASS[gTier(id)] + ' rb-' + gTier(id) : ''}"><img src="${sprUrl(id ? 'gear-' + id : 'slot-' + s)}" alt=""><small>${id ? '★'.repeat(gStar(id)) : SLOTS[s]}</small></div>`; };
+  el.innerHTML = `<div class="sb-rays"></div><div class="gr-grid ${res.length > 1 ? '' : 'one'}">${res.map(card).join('')}</div>
+    <div class="gr-loadout"><img class="gr-hero" src="${animUrl(heroSpr(meta.char || 'ronin'))}" alt="">${Object.keys(SLOTS).map(slotBox).join('')}</div><p class="kfx-tap">點一下繼續</p>`;
+  if (top === 'legend' || top === 'mythic') { sfx.fanfare && sfx.fanfare(); buzz([60, 40, 60, 40, 200]); } else sfx.epic();
+  await new Promise(res2 => setTimeout(() => el.addEventListener('click', res2, { once: true }), 600 + res.length * 120));
+  xsClose(el);
+}
+
+let KF = {}; const kfImg = n => KF[n] || '';
 function equipGear(g) {
   if (g.rar === 'legend') unlockAch('legendGear');
   const slot = EQUIP[g.base].slot, before = gfx('maxHp');
@@ -3063,6 +3363,7 @@ function heartbeat() {
 async function boardFx(name, ms) { const b = $('board'); b.classList.add(name); await sleep(ms); }
 let meta = Object.assign({ vault: 0, best: 0, runs: 0, up: {}, chars: ['ronin'], char: 'ronin', bossBeat: 0, shortcuts: [1], startFloor: 1, flags: {}, codex: {}, mats: {}, blueprints: [] }, store.get('fd.meta') || {});
 
+gearMigrate();
 function newRun(challenge = null, tower = null, weekly = false) {
   $('board').classList.remove('crumble', 'enter');
   activeChallenge = challenge;
@@ -5241,6 +5542,7 @@ async function openTile(t, primary) {
     R.hp -= dmg; F.loot += v; sfx.bad(); buzz([60, 40, 120]); shakeBoard();
     if (R.hp <= 0 && !(await phoenixSave())) { R.hp = 0; await showReveal('👺', '被守門者擊倒', `受傷 −${dmg} 血`, 'bad', 800); await collapse('你倒在守門者面前'); return false; }
     F.gateDone = true;
+    if (!R.challenge && rnd() < .15) { meta.gt = (meta.gt || 0) + 1; setTimeout(() => toast('🎫 鍛造券 +1', 1600), 1400); }
     R.valor = Math.min(VALOR_MAX, R.valor + 2);
     await sleep(150); sfx.epic();
     await showReveal('👺', `擊敗守門者｜史詩戰利品 +${v}`, `受傷 −${dmg} 血｜⚔️ 戰意 +2`, 'epic', 1200);
@@ -5748,7 +6050,7 @@ function summaryHtml(kind, reason, total, rows) {
     <button class="choice primary" data-v="new">回小鎮</button>`;
 }
 // A3：建築選單的室內場景（背景）和場景裡的物件（卷軸、便條、書…）
-const ROOM = { upg: 'dojo', talent: 'talent', forge: 'forge', fuse: 'forge', quests: 'board', ach: 'board', titles: 'board', daily: 'board', tower: 'tower', weekly: 'board',
+const ROOM = { upg: 'dojo', talent: 'talent', forge: 'forge', fuse: 'forge', kfcards: 'forge', kfrates: 'forge', grates: 'forge', gearbook: 'forge', quests: 'board', ach: 'board', titles: 'board', daily: 'board', tower: 'tower', weekly: 'board',
   codex: 'library', titles: 'board', mainstory: 'board', settings: 'board', summon: 'temple', rates: 'temple', boutique: 'boutique', wardrobe: 'boutique', login: 'post', pets: 'pets', build: 'build', exped: 'board', beast: 'library' };
 const qt = (k, v, img, nm, dot) => isOpen(k) ? `<button class="tile" data-v="${v}"><img src="${img}" alt=""><span class="nm">${nm}</span>${dot ? '<i class="dot"></i>' : ''}</button>`
   : `<button class="tile locked" data-v="locked:${k}"><img src="${img}" alt=""><span class="nm lock-tag">${lockHint(k)}</span></button>`;
@@ -5908,6 +6210,7 @@ async function fightBoss(t, k) {
   vfxAt('boom', k, 3.2); await sleep(380);
   await showReveal(B.icon, `擊敗${B.name}！`, '', 'legend', 1200);
   F.boss.dead = true; F.boss.strength = 0;
+  if (!R.tower && !R.weekly && !R.challenge) { meta.gt = (meta.gt || 0) + 1; setTimeout(() => toast('🎫 鍛造券 +1', 1600), 600); }
   meta.bossBeat = Math.max(meta.bossBeat, R.floor);
   t.type = 'stairs'; t.open = true; F.player = k; F.stairsFound = true;
   // 5.1 王的寶藏：史詩寶物（×2）＋ 1 個道具 ＋ 遺物三選一
@@ -6005,8 +6308,8 @@ async function evacuate() {
   let bonusRow = questRow('evac');
   if (R.quest && R.quest.done) { meta.vault += R.quest.coin; addGems(R.quest.ticket); stat('questDone', 1); }
   if (!R.tower && !R.weekly && meta.fwDay !== today()) {
-    meta.fwDay = today(); const fc = FW_COIN(meta.best); meta.vault += fc; addGems(FW_TICKET);
-    bonusRow += `<p class="quest-row fw"><img src="${sprUrl('ui-trophy')}" alt="">每日首勝｜<img class="ic" src="${sprUrl('ui-coin')}" alt="">${fc}${FW_TICKET ? ` <img class="ic" src="${sprUrl('ui-gem')}" alt="">${FW_TICKET}` : ''}</p>`;
+    meta.fwDay = today(); const fc = FW_COIN(meta.best); meta.vault += fc; addGems(FW_TICKET); meta.gt = (meta.gt || 0) + 2;
+    bonusRow += `<p class="quest-row fw"><img src="${sprUrl('ui-trophy')}" alt="">每日首勝｜<img class="ic" src="${sprUrl('ui-coin')}" alt="">${fc}${FW_TICKET ? ` <img class="ic" src="${sprUrl('ui-gem')}" alt="">${FW_TICKET}` : ''} <img class="ic" src="${sprUrl('ui-gticket')}" alt="">2</p>`;
   }
   store.del('fd.run'); store.set('fd.meta', meta);
   await trIn('gate'); trOut();
@@ -6484,13 +6787,11 @@ function fuseHtml() {
   return `<div class="hub-top"><h2>遺物合成</h2></div><div class="fu-book">${rows}</div>${nav}<p class="hint">在這裡學會配方，之後在地城同時拿到兩個材料，就會自動合成。</p><button class="choice back" data-v="view:forge">◀ 返回</button>`;
 }
 function gearInfoHtml(id) {
-  const e = EQUIP[id], own = unlocked(id), lv = forgeLv(id);
-  let h = `<div class="info"><img class="big-ic ${own ? '' : 'sil'}" src="${sprUrl('gear-' + id)}" alt=""><h2>${e.name}${own ? ' +' + lv : ''}</h2><small>${SLOTS[e.slot]}</small>
-    <p>${e.text}${lv ? `（強化 +${lv * 10}%）` : ''}</p>${e.minus ? `<p class="cost">代價：${e.minus}</p>` : ''}</div>`;
-  if (!own) h += `<p class="recipe">${costHtml(e.unlock)}</p><button class="choice primary" data-v="unlock:${id}" ${haveFor(e.unlock) ? '' : 'disabled'}>解鎖藍圖</button>`;
-  else if (lv < FORGE_MAX) h += `<p class="hint">下一級：效果 +10%、詞條 +5%、稀有度升階機率 +4%</p><p class="recipe">${costHtml(forgeCost(id))}</p><button class="choice primary" data-v="forge:${id}" ${haveFor(forgeCost(id)) ? '' : 'disabled'}>強化到 +${lv + 1}</button>`;
-  else h += `<p class="hint">已經強化到最高</p>`;
-  return h + `<button class="choice back" data-v="view:forge">◀ 返回</button>`;
+  const e = EQUIP[id], st = gStar(id), r = gTier(id), lv = forgeLv(id);
+  return `<div class="info"><img class="big-ic ${st ? '' : 'sil'}" src="${sprUrl('gear-' + id)}" alt=""><h2 class="${RAR_CLASS[r]}">${e.name}</h2><small>${RARITY_NAME[r]}｜${SLOTS[e.slot]}｜${st ? '★'.repeat(st) + '☆'.repeat(5 - st) : '還沒抽到'}</small>
+    <p>${e.text}${st && lv ? `（星級加成 +${lv * 10}%）` : ''}</p>${e.minus ? `<p class="cost">代價：${e.minus}</p>` : ''}
+    <p class="hint">${st ? `會在地城裡掉落。${st < 5 ? '再抽到一次升 1 星：效果更強、詞條更強、撿到時升階機率更高。' : '已滿星，再抽到換成金幣或王者幣。'}` : '在裝備召喚抽到後，才會在地城裡掉落。'}</p></div>
+    <button class="choice back" data-v="view:gearbook">◀ 返回</button>`;
 }
 // ============ 5.7 每日登入（7 天一輪，錯過不會歸零） ============
 const LOGIN_REWARDS = [
@@ -6850,7 +7151,7 @@ function hubHtml() {
   const said = talkLine; talkLine = '';
   const dot = on => on ? '<i class="dot"></i>' : '';
   const canUp = Object.keys(UPGRADES).some(upgReady);
-  const canForge = Object.keys(EQUIP).some(k => unlocked(k) ? forgeLv(k) < FORGE_MAX && haveFor(forgeCost(k)) : haveFor(EQUIP[k].unlock));
+  const canForge = (meta.gt || 0) >= 1 || (meta.kf && meta.kf.kc >= KF_KING);
   const B = (cls, v, spot, label, on, lk) => lk && !isOpen(lk)
     ? `<button class="bld ${cls} locked" data-v="locked:${lk}" aria-label="${label}（還沒開放）"><span class="lock-tag px-text"><img class="lk" src="ui/lock.webp" alt="">${lockHint(lk)}</span></button>`
     : `<button class="bld ${cls}" data-v="${v}" aria-label="${label}">${dot(on)}</button>`;
@@ -6948,14 +7249,16 @@ async function camp() {
   for (;;) {
     if (view === 'exped' || view === 'beast') GUILD = await bigPack('guild');
     if (view === 'home' || view === 'cook' || view === 'river') HOME = await bigPack('home');
-    const html = view === 'home' ? homeHtml(arg[0]) : view === 'river' ? riverHtml() : view === 'cook' ? cookHtml(arg[0]) : view === 'exped' ? expedHtml(arg[0], arg[1]) : view === 'beast' ? beastHtml(arg[0]) : view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml(arg[0] || 'foe') : view === 'forge' ? forgeHtml() : view === 'fuse' ? fuseHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'daily' ? dailyHtml()
+    if (view === 'forge') view = 'kforge';
+    if (view === 'kforge' || view === 'gsum') { gearMigrate(); KF = await bigPack('kf'); }
+    const html = view === 'kforge' ? kforgeHtml() : view === 'gsum' ? gsumHtml() : view === 'kfcards' ? kfCardsHtml() : view === 'kfrates' ? kfRatesHtml() : view === 'grates' ? gratesHtml() : view === 'gearbook' ? gearbookHtml() : view === 'home' ? homeHtml(arg[0]) : view === 'river' ? riverHtml() : view === 'cook' ? cookHtml(arg[0]) : view === 'exped' ? expedHtml(arg[0], arg[1]) : view === 'beast' ? beastHtml(arg[0]) : view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml(arg[0] || 'foe') : view === 'forge' ? forgeHtml() : view === 'fuse' ? fuseHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'daily' ? dailyHtml()
       : view === 'summon' ? poolHtml('chars') : view === 'boutique' ? poolHtml('outfits') : view === 'rates' ? ratesHtml(arg[0]) : view === 'chars' ? charsHtml() : view === 'wardrobe' ? wardrobeHtml() : view === 'quests' ? questsHtml()
       : view === 'xmas' ? xmasHtml(arg[0] || 'quest') : view === 'build' ? buildHtml() : view === 'titles' ? titlesHtml() : view === 'mainstory' ? mainStoryHtml() : view === 'settings' ? settingsHtml()
       : view === 'weekly' ? weeklyHtml() : view === 'dust' ? dustShopHtml() : view === 'talent' ? talentHtml() : view === 'pets' ? petsHtml() : view === 'tower' ? towerHtml(arg[0])
       : view === 'info' ? (arg[0] === 'gear' ? gearInfoHtml(arg[1]) : arg[0] === 'ach' ? achInfoHtml(arg[1]) : arg[0] === 'char' ? charInfoHtml(arg[1], arg[2]) : infoHtml(...arg)) : hubHtml();
     $('modal').dataset.room = ROOM[view] || '';   // A3：每棟建築自己的室內場景
     $('modal').classList.toggle('campfull', view === 'hub');
-    $('modal').classList.toggle('gachafull', view === 'summon' || view === 'boutique');
+    $('modal').classList.toggle('gachafull', view === 'summon' || view === 'boutique' || view === 'kforge' || view === 'gsum');
     $('modal').classList.toggle('intown', view !== 'hub');
     const shown = modal(`<div class="camp camp-${view}">${html}</div>`);
     if (view === 'hub') { initTownScroll(); townTips(); }
@@ -7049,6 +7352,8 @@ async function camp() {
       if (!unlocked(a) && haveFor(e.unlock)) { payFor(e.unlock); (meta.blueprints = meta.blueprints || []).push(a); sfx.epic(); buzz([40, 60, 120]); }
     }
     else if (kind === 'none') { view = 'forge'; }
+    else if (kind === 'kfgo') { await kfGo(a); view = 'kforge'; continue; }
+    else if (kind === 'gpull') { gearMigrate(); await gtShow(gtPull(+a)); view = 'gsum'; continue; }
     else if (kind === 'fuse') { const f = FUSIONS[a]; if (f && !fuseKnown(a) && haveFor(f.cost)) { payFor(f.cost); (meta.recipes = meta.recipes || {})[a] = 1; sfx.epic(); buzz([30, 40, 80]); toast(`📖 學會了「${f.name}」的配方`); } view = 'fuse'; }
     else if (kind === 'forge') { if (forgeLv(a) < FORGE_MAX && haveFor(forgeCost(a))) { payFor(forgeCost(a)); (meta.forge = meta.forge || {})[a] = forgeLv(a) + 1; sfx.epic(); buzz([30, 40, 80]); } }
     else if (kind === 'up') {
