@@ -3666,7 +3666,7 @@ let actx, master, musicBus, sfxBus, musicFilter, noiseBuf;
 const SND_MODES = ['all', 'sfx', 'off'];
 const sndMode = () => (meta && meta.snd) || 'all';
 // E2 設定：音樂／音效音量、震動、快速模式、劇情自動播放、文字大小
-const OPT_DEF = { music: 1, sfx: 1, amb: .6, vib: true, fast: false, auto: false, text: 'm' };
+const OPT_DEF = { music: 1, sfx: 1, voice: 1, amb: .6, vib: true, fast: false, auto: false, text: 'm' };
 const opt = () => { try { return Object.assign({}, OPT_DEF, (meta && meta.opt) || {}); } catch { return OPT_DEF; } };
 const FAST = () => opt().fast;
 function applyOpt() { document.documentElement.classList.toggle('text-l', opt().text === 'l'); applySnd(); }
@@ -3743,6 +3743,34 @@ function sfxDecode() {
   if (!actx) return;
   for (const k of Object.keys(SFX_RAW)) { const raw = SFX_RAW[k]; delete SFX_RAW[k]; actx.decodeAudioData(raw).then(b => SFX_BUF[k] = b).catch(() => {}); }
 }
+// ---- D1 角色語音（Higgsfield seed_audio，sfx/voice.json，約 1.5MB）：開場後慢慢載，載好才會說話 ----
+const VOICE_RAW = {}, VOICE_BUF = {}; let voiceBus = null, voiceSrc = null, voiceLoading = null;
+function voiceLoad() {
+  if (voiceLoading || SIM) return voiceLoading;
+  return voiceLoading = fetch('sfx/voice.json').then(r => r.ok ? r.json() : {}).then(p => { for (const [k, uri] of Object.entries(p)) VOICE_RAW[k] = uri; voiceDecode(); }).catch(() => {});
+}
+function voiceDecode(only) {
+  if (!actx) return;
+  for (const k of only ? [only] : Object.keys(VOICE_RAW)) { const uri = VOICE_RAW[k]; if (!uri) continue; delete VOICE_RAW[k];
+    actx.decodeAudioData(Uint8Array.from(atob(uri.split(',')[1]), c => c.charCodeAt(0)).buffer).then(b => VOICE_BUF[k] = b).catch(() => {}); }
+}
+function playVoice(k, delay = 0) {                                 // 同時只講一句：新的一句會打斷上一句
+  try { if (SIM || sndMode() === 'off' || !opt().voice) return; audio(); voiceLoad(); voiceDecode();
+    const b = VOICE_BUF[k]; if (!b) return;
+    if (!voiceBus) { voiceBus = actx.createGain(); voiceBus.connect(master); }
+    voiceBus.gain.value = 1.15 * opt().voice;
+    if (voiceSrc) try { voiceSrc.stop(); } catch {}
+    const s = actx.createBufferSource(); s.buffer = b; s.connect(voiceBus); s.start(actx.currentTime + delay); voiceSrc = s;
+  } catch {}
+}
+// 小鎮台詞是從 LINES 隨機挑的；有錄音的那幾句才出聲
+function voiceKeyFor(id, text) {
+  const L = LINES[id]; if (!L || !text) return '';
+  const i = L.town.indexOf(text); if (i >= 0) return `${id}.town${i}`;
+  for (const k of ['start', 'evac']) if (L[k] === text) return `${id}.${k}`;
+  return '';
+}
+setTimeout(voiceLoad, 6000);
 function playSample(k, rate = 1, vol = .55, delay = 0) {
   try { audio(); sfxDecode(); const b = SFX_BUF[k]; if (!b || sndMode() === 'off') return !!b;
     const s = actx.createBufferSource(), g = actx.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol;
@@ -5197,7 +5225,7 @@ function settingsHtml() {
   const slider = (k, label) => `<label class="opt-slider"><span>${label}</span><input type="range" min="0" max="100" step="5" value="${Math.round(o[k] * 100)}" data-opt="${k}"><b>${Math.round(o[k] * 100)}</b></label>`;
   return `<div class="hub-top"><h2>設定</h2></div><div class="opt-list">
     <button class="choice opt-row" data-v="sndmode"><span>聲音</span><b>${SND_NAME[sndMode()].replace('聲音：', '')}</b></button>
-    ${slider('music', '音樂音量')}${slider('sfx', '音效音量')}${slider('amb', '環境音量')}
+    ${slider('music', '音樂音量')}${slider('sfx', '音效音量')}${slider('voice', '語音音量')}${slider('amb', '環境音量')}
     ${tog('vib', '震動')}${tog('fast', '快速模式（縮短開獎和轉場演出）')}${tog('auto', '劇情自動播放')}
     <button class="choice opt-row" data-v="opt:text:${o.text === 'l' ? 'm' : 'l'}"><span>文字大小</span><b>${o.text === 'l' ? '大' : '標準'}</b></button>
   </div><button class="choice back" data-v="view:hub">◀ 返回</button>`;
@@ -5208,6 +5236,7 @@ document.addEventListener('input', e => {   // 音量滑桿：拖動就生效，
   const b = e.target.parentNode.querySelector('b'); if (b) b.textContent = e.target.value;
   clearTimeout(document.__optT); document.__optT = setTimeout(() => store.set('fd.meta', meta), 300);
   if (k === 'sfx') playSample('click', 1, .55);
+  if (k === 'voice') { clearTimeout(document.__vT); document.__vT = setTimeout(() => playVoice(meta.char + '.start'), 250); }
 });
 function mainStoryHtml() {
   const chs = MAIN_TITLE.map((t, i) => mainOpen(i)
@@ -5244,6 +5273,7 @@ let sayTimer = 0;
 function say(key, custom) {
   if (!R || !LINES[R.char]) return;
   const text = custom || LINES[R.char][key]; if (!text) return;
+  if (!custom) playVoice(R.char + '.' + key);
   let el = $('sayBox');
   if (!el) { el = document.createElement('div'); el.id = 'sayBox'; el.className = 'say'; $('board').appendChild(el); }
   el.innerHTML = `<img src="${animUrl(runSpr())}" alt=""><span class="px-text">${text}</span>`;
@@ -6241,7 +6271,7 @@ const matsRow = kept => {
 };
 const bankedRow = () => R.banked ? `<tr><td>途中自動入袋（已在金庫）</td><td>${Math.round(R.banked)}</td></tr>` : '';
 async function collapse(reason) {
-  sfx.collapse(); buzz([200, 80, 300]); shakeBoard();
+  sfx.collapse(); buzz([200, 80, 300]); shakeBoard(); playVoice(R.char + '.collapse', .5);
   if (R.floor >= 5) meta.flags.collapse5 = true;
   // 逆轉沙漏：回到 3 步之前
   if ((hasM('hourglass') || isChar('witch')) && !R.hourglassUsed && hist.length) {
@@ -6319,6 +6349,7 @@ async function evacuate() {
   R.lastKind = 'evac';
   const dailyRow = bonusRow + finishDaily(loot + sell) + xmasFinish('evac') + towerFinish('evac', loot) + weeklyFinish('evac', loot);
   setTimeout(() => resultFx(loot + sell, record), 30);
+  playVoice(R.char + '.evac', .4);
   await modal(summaryHtml('evac', '', loot + sell, dailyRow + `<table><tr><td>戰利品</td><td>${loot}</td></tr>${sell ? `<tr><td>剩下的道具</td><td>${sell}</td></tr>` : ''}${bankedRow()}</table>${matsRow(true)}`));
   busy = false; peekMode = false; await camp();
 }
@@ -7085,6 +7116,8 @@ async function pullPool(k, n) {
   const lines = prizes.map(p => ({ p, text: applyPull(p) }));
   store.set('fd.meta', meta);
   for (const { p } of lines) if (rarAtLeast(p.rar, 'legend')) await revealCinematic(p);   // 傳說、神話一個一個演
+  const vc = lines.map(l => l.p).filter(p => p.pool === 'chars').sort((a, b) => RAR_ORDER.indexOf(b.rar) - RAR_ORDER.indexOf(a.rar))[0];
+  if (vc) playVoice(vc.id + '.town0', .2);                         // 抽到角色：最稀有的那位打招呼
   if (n === 1 && rarAtLeast(lines[0].p.rar, 'legend')) return;
   if (n === 1) {
     const { p, text } = lines[0];
@@ -7149,6 +7182,7 @@ async function townNpcTap(id) {
 function hubHtml() {
   const id = meta.char, G = gachaState();
   const said = talkLine; talkLine = '';
+  if (said) playVoice(voiceKeyFor(id, said), .3);
   const dot = on => on ? '<i class="dot"></i>' : '';
   const canUp = Object.keys(UPGRADES).some(upgReady);
   const canForge = (meta.gt || 0) >= 1 || (meta.kf && meta.kf.kc >= KF_KING);
