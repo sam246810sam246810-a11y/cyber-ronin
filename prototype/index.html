@@ -325,6 +325,7 @@ html[data-zone="neon"] .board .mist { filter: hue-rotate(260deg) saturate(2); op
 .pen-pet.rug { width: 34%; } .pen-pet.rug .pp { left: 6%; width: 88%; bottom: 0; filter: drop-shadow(0 0 10px rgba(255, 214, 107, .7)); }
 .pen-pet.locked .pp, .pet-info .pi-face.locked img { filter: brightness(0) drop-shadow(0 0 1px #ffe9b0) drop-shadow(0 0 1px #ffe9b0); opacity: .75; } .pen-pet.locked::after { content: '?'; position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); font-size: 22px; color: #ffe9b0; text-shadow: 0 2px 0 #3a1e08; }
 .pen-arrow { position: absolute; left: 50%; top: -14%; transform: translateX(-50%); color: var(--gold); font-style: normal; font-size: 18px; text-shadow: 0 2px 0 #3a1e08; animation: penbob .8s ease-in-out infinite alternate; }
+.pen-gift { position: absolute; left: 50%; top: -30%; width: 52%; transform: translateX(-50%); image-rendering: pixelated; filter: drop-shadow(0 0 6px #ffd66b); animation: penbob .7s ease-in-out infinite alternate; }
 @keyframes penbob { to { top: -4%; } }
 .pen-pet:not(.locked) .pp { animation: penidle 2.6s ease-in-out infinite; transform-origin: center bottom; } .pen-pet:nth-child(2n) .pp { animation-delay: -1.1s; } .pen-pet:nth-child(3n) .pp { animation-delay: -1.9s; }
 @keyframes penidle { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, .97); } }
@@ -7974,6 +7975,18 @@ function hatchEgg(i) {
   meta.pets[id] = Math.min(PET_MAX, petLv(id) + 1); if (!meta.pet) meta.pet = id;
   return { id, isNew };
 }
+// 8.75 寵物每天帶小禮物回來：每隻一天一次，等級越高越多；在小屋點牠頭上的禮物收下
+const petGiftReady = id => petLv(id) > 0 && (meta.pgift || {})[id] !== today();
+function petGift(id) {
+  if (!petGiftReady(id)) return;
+  meta.pgift = meta.pgift || {}; meta.pgift[id] = today();
+  const l = petLv(id), h = hashStr('pg:' + id + today()) % 10;
+  let t;
+  if (h < 6) { const g = 120 * l + 80; meta.vault += g; t = `金幣 +${g}`; }
+  else if (h < 9) { const m = pickOne(['bone', 'circuit', 'shard']), n = 1 + Math.ceil(l / 2); meta.mats = meta.mats || {}; meta.mats[m] = (meta.mats[m] || 0) + n; t = `${MATS[m].name} +${n}`; }
+  else { meta.mats = meta.mats || {}; meta.mats.essence = (meta.mats.essence || 0) + 1; t = '魂晶 +1'; }
+  store.set('fd.meta', meta); sfx.rare(); buzz([20, 40]); toast(`🎁 ${PETS[id].name} 帶回來：${t}`, 1600);
+}
 // 寵物小屋（概念 B）：出戰的那隻坐在中央地毯，其他在墊子上；右上蛋籃；點寵物看下面的資訊卡，再點一次摸摸牠
 const PEN_SPOTS = [[22, 30], [78, 50], [20, 62], [80, 80], [24, 92], [50, 30]];   // 地毯以外的墊子位置（%）
 let petSel = null;
@@ -7982,7 +7995,8 @@ function petsHtml() {
   if (!petSel || !PETS[petSel]) petSel = meta.pet || ids.find(petLv) || ids[0];
   const others = ids.filter(id => id !== meta.pet);
   const pet = (id, x, y, rug) => { const l = petLv(id), sel = id === petSel;
-    return `<button class="pen-pet ${rug ? 'rug' : ''} ${sel ? 'sel' : ''} ${l ? '' : 'locked'}" ${sel && l ? '' : `data-v="psel:${id}"`} aria-label="${l ? PETS[id].name : '？？？'}" style="left:${x}%;top:${y}%">${rug ? '' : `<img class="cush" src="${sprUrl('pet-cushion')}" alt="">`}<img class="pp ${sel && l ? 'pat' : ''} ${petFed === id ? 'fed' : ''}" src="${animUrl(petSprite(id))}" alt="">${sel ? '<i class="pen-arrow">▼</i>' : ''}</button>`; };
+    const gift = petGiftReady(id);
+    return `<button class="pen-pet ${rug ? 'rug' : ''} ${sel ? 'sel' : ''} ${l ? '' : 'locked'}" ${gift ? `data-v="pgift:${id}"` : sel && l ? '' : `data-v="psel:${id}"`} aria-label="${l ? PETS[id].name : '？？？'}" style="left:${x}%;top:${y}%">${rug ? '' : `<img class="cush" src="${sprUrl('pet-cushion')}" alt="">`}<img class="pp ${sel && l ? 'pat' : ''} ${petFed === id ? 'fed' : ''}" src="${animUrl(petSprite(id))}" alt="">${gift ? `<img class="pen-gift" src="${sprUrl('gift-gold')}" alt="禮物">` : sel ? '<i class="pen-arrow">▼</i>' : ''}</button>`; };
   const nest = `<button class="pen-nest ${ready >= 0 ? 'ready' : ''}" data-v="${ready >= 0 ? 'hatch:' + ready : 'nest'}" aria-label="寵物蛋"><img src="${sprUrl('pet-nest')}" alt="">${eggs.slice(0, 3).map((e, i) => `<img class="egg e${i}" src="${sprUrl(e.left ? 'pet-egg' : 'pet-egg-crack')}" alt="">`).join('')}${eggs.length ? `<b>${eggs.length}</b>` : ''}</button>`;
   const id = petSel, P = PETS[id], l = petLv(id), on = meta.pet === id;
   const pips = Array.from({ length: PET_MAX }, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('');
@@ -8054,7 +8068,7 @@ function districtHtml() {
   }).join('');
   // 出戰中的那隻跟在角色旁邊，不會同時出現在小屋
   const pets = Object.keys(PETS).filter(id => petLv(id) && id !== meta.pet).slice(0, PET_SPOTS.length).map((id, i) => `<img class="d-pet" src="${animUrl(petSprite(id))}" alt="" style="left:${PET_SPOTS[i][0]}%;top:${PET_SPOTS[i][1]}%;width:10%;animation-delay:-${i * .5}s">`).join('');
-  return `<div class="district">${facs}${isOpen('pets') ? plot('pets', 'bd-pethouse', 'view:pets', '', '寵物小屋', (meta.eggs || []).some(e => !e.left)) + pets : ''}</div>`;
+  return `<div class="district">${facs}${isOpen('pets') ? plot('pets', 'bd-pethouse', 'view:pets', '', '寵物小屋', (meta.eggs || []).some(e => !e.left) || Object.keys(PETS).some(petGiftReady)) + pets : ''}</div>`;
 }
 let townScrollY = null;
 function initTownScroll() {
@@ -8629,7 +8643,7 @@ function hubHtml() {
     ${charStars(id) >= 5 ? `<img class="town-aura" src="${animUrl('aura-awaken')}" alt="">` : ''}${meta.pet && petLv(meta.pet) ? `<img class="town-pet" src="${animUrl(petSprite(meta.pet))}" alt="">` : ''}${townLife()}${merchHere() ? `<button class="town-merch" data-v="view:merch" aria-label="流浪貓商人"><img src="${sprUrl('npc-catmerch')}" alt="">${merchBought().length < 3 ? '<i class="dot"></i>' : ''}</button>` : ''}<button class="town-hero" id="townHero" data-v="view:chars" aria-label="${CHARS[id].name}：角色與服裝" style="left:50%;top:88%;width:26%"><img src="${animUrl(heroSpr(id))}" alt="">${said ? `<span class="town-say">${said}</span>` : ''}</button>
   </div>${districtHtml()}</div><div class="daytint"></div>${SNOWY ? '<div class="town-snow2" aria-hidden="true"></div>' : SEASON === 'autumn' ? '<div class="town-snow leaves" aria-hidden="true"></div>' : ''}
   ${profHtml()}<div class="town-top">${staChip()}${noCloud() && meta.runs ? `<button class="chip save-warn" data-v="savecode" aria-label="進度沒有備份：點這裡複製存檔碼"><img src="${sprUrl('ui-vault')}" alt=""><b>!</b></button>` : ''}${vaultChip()}${gemChip()}${fitChip()}${XMAS ? snowChip() : ''}</div>
-  <div class="town-btns"><button class="snd-mini" data-v="snd" aria-label="聲音">${sndIcon(sndMode())}</button>${isOpen('river') ? `<button class="snd-mini" data-v="view:river" aria-label="河畔營地"><img src="${sprUrl('ui-river')}" alt="" style="width:100%">${fishLeft() >= FISH_DAILY ? '<i class="dot"></i>' : ''}</button>` : ''}${isOpen('home') ? `<button class="snd-mini" data-v="view:home" aria-label="我的家"><img src="${sprUrl('ui-home')}" alt="" style="width:100%"></button>` : ''}${isOpen('pets') ? '' : '<!--'}<button class="snd-mini" data-v="view:pets" aria-label="寵物小屋"><img src="${sprUrl('pet-house')}" alt="" style="width:100%;image-rendering:pixelated">${(meta.eggs || []).some(e => !e.left) ? '<i class="dot"></i>' : ''}</button>${isOpen('pets') ? '' : '-->'}${isOpen('build') ? '' : '<!--'}<button class="snd-mini" data-v="view:build" aria-label="小鎮發展"><img src="${sprUrl('ui-build')}" alt="" style="width:100%;image-rendering:pixelated">${Object.entries(FACILITIES).some(([id, f]) => facLv(id) < 3 && meta.vault >= f.cost[facLv(id)] && (meta.best || 0) >= (f.floor[facLv(id)] || 0)) ? '<i class="dot"></i>' : ''}</button>${isOpen('build') ? '' : '-->'}</div>`;
+  <div class="town-btns"><button class="snd-mini" data-v="snd" aria-label="聲音">${sndIcon(sndMode())}</button>${isOpen('river') ? `<button class="snd-mini" data-v="view:river" aria-label="河畔營地"><img src="${sprUrl('ui-river')}" alt="" style="width:100%">${fishLeft() >= FISH_DAILY ? '<i class="dot"></i>' : ''}</button>` : ''}${isOpen('home') ? `<button class="snd-mini" data-v="view:home" aria-label="我的家"><img src="${sprUrl('ui-home')}" alt="" style="width:100%"></button>` : ''}${isOpen('pets') ? '' : '<!--'}<button class="snd-mini" data-v="view:pets" aria-label="寵物小屋"><img src="${sprUrl('pet-house')}" alt="" style="width:100%;image-rendering:pixelated">${(meta.eggs || []).some(e => !e.left) || Object.keys(PETS).some(petGiftReady) ? '<i class="dot"></i>' : ''}</button>${isOpen('pets') ? '' : '-->'}${isOpen('build') ? '' : '<!--'}<button class="snd-mini" data-v="view:build" aria-label="小鎮發展"><img src="${sprUrl('ui-build')}" alt="" style="width:100%;image-rendering:pixelated">${Object.entries(FACILITIES).some(([id, f]) => facLv(id) < 3 && meta.vault >= f.cost[facLv(id)] && (meta.best || 0) >= (f.floor[facLv(id)] || 0)) ? '<i class="dot"></i>' : ''}</button>${isOpen('build') ? '' : '-->'}</div>`;
 }
 
 function upgHtml() {
@@ -8746,6 +8760,7 @@ async function camp() {
     if (kind === 'talreset') { meta.tal = {}; sfx.common(); store.set('fd.meta', meta); continue; }
     if (kind === 'pet') { meta.pet = meta.pet === a ? null : a; sfx.rare(); store.set('fd.meta', meta); continue; }
     if (kind === 'mbuy') { merchBuy(a); continue; }
+    if (kind === 'pgift') { petGift(a); petSel = a; continue; }
     if (kind === 'psel') { petSel = a; tone(700, .05, 'triangle', .04); continue; }
     if (kind === 'nest') { const e = meta.eggs || []; toast(e.length ? `🥚 ×${e.length}　最快再冒險 ${Math.min(...e.map(x => x.left))} 趟孵化` : '🥚 冒險時打倒敵人、開寶箱可能撿到蛋', 1800); continue; }
     if (kind === 'feed') { const l = petLv(a); if (l && l < PET_MAX && meta.vault >= petFeedCost(l)) { meta.vault -= petFeedCost(l); meta.pets[a] = l + 1; petFed = a; sfx.epic(); toast(`${PETS[a].name} 吃得好開心！升到 Lv ${l + 1}`, 1600); store.set('fd.meta', meta); if (l + 1 >= PET_MAX) await petEvolve(a); } store.set('fd.meta', meta); continue; }
