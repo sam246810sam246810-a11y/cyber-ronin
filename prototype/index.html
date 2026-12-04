@@ -314,6 +314,32 @@ html[data-zone="neon"] .board .mist { filter: hue-rotate(260deg) saturate(2); op
 #modal[data-room="post"] { background: #120a1c url("ui/room-post.webp") center / cover no-repeat; }
 #modal[data-room="pets"] { background: #120a1c url("ui/room-pets.webp") center / cover no-repeat; }
 #modal[data-room="build"] { background: #120a1c url("ui/room-build.webp") center / cover no-repeat; }
+#modal[data-room="fac-spring"] { background: #120a1c url("ui/room-spring.webp") center / cover no-repeat; }
+#modal[data-room="fac-tavern"] { background: #120a1c url("ui/room-tavern.webp") center / cover no-repeat; }
+#modal[data-room="fac-well"] { background: #120a1c url("ui/room-well.webp") center / cover no-repeat; }
+#modal[data-room="fac-market"] { background: #120a1c url("ui/room-market.webp") center / cover no-repeat; }
+.fac-card { display: flex; gap: 12px; align-items: center; margin: 8px 4px; padding: 12px 14px; background: rgba(14, 7, 22, .8); box-shadow: inset 0 0 0 2px var(--gold-dk), 0 4px 0 rgba(0, 0, 0, .4); }
+.fac-card .fac-ic { width: 64px; height: 64px; image-rendering: pixelated; flex: none; }
+.fac-card b { font-size: 20px; color: var(--gold); margin-right: 8px; }
+.fac-card p { margin: 6px 0 2px; font-size: 15px; color: #f3e6c8; }
+.fac-card small { font-size: 12px; color: #c9b892; }
+.fac-pips { display: inline-flex; gap: 3px; vertical-align: middle; }
+.fac-pips i { width: 14px; height: 8px; background: #2b2238; box-shadow: inset 0 0 0 1px #000; }
+.fac-pips i.on { background: linear-gradient(#ffe38a, #d99a1e); }
+.fac-sub { margin: 10px 4px 4px; font-size: 14px; color: #ffe9b0; text-shadow: 1px 1px 0 #000, 0 0 4px #000; text-align: center; }
+.fac-row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 4px; }
+.fac-act { display: flex; align-items: center; gap: 10px; width: calc(100% - 8px); margin: 8px 4px; padding: 10px 12px; border: 0; cursor: pointer; font: inherit; color: #fff3dc; text-align: left;
+  background: linear-gradient(#5a2f86, #3a1d5c); box-shadow: inset 0 0 0 2px #c79bff, 0 4px 0 #1c0c2c; }
+.fac-act img { width: 44px; height: 44px; image-rendering: pixelated; flex: none; }
+.fac-act b { display: block; font-size: 17px; }
+.fac-act small { font-size: 12px; opacity: .85; }
+.fac-act:disabled { filter: grayscale(.7) brightness(.75); cursor: default; }
+.fac-act.sm { flex-direction: column; text-align: center; gap: 4px; padding: 8px 4px; margin: 0; width: auto; }
+.fac-act.sm b { font-size: 14px; }
+.fac-act.sm small { font-size: 11px; line-height: 1.3; }
+.fac-act small img.ic { width: 16px; height: 16px; vertical-align: -3px; }
+.fac-act.sel { box-shadow: inset 0 0 0 3px #c8ff6a, 0 4px 0 #1c0c2c; filter: none; }
+.fac-up { margin-top: 10px; }
 #modal[data-room="talent"] { background: #120a1c url("ui/room-talent.webp") center / cover no-repeat; }
 #modal[data-room="win"] { background: #120a1c url("ui/stage-win.webp") center top / cover no-repeat; }
 #modal[data-room="lose"] { background: #0a0d14 url("ui/stage-lose.webp") center top / cover no-repeat; }
@@ -4021,6 +4047,12 @@ function newRun(challenge = null, tower = null, weekly = false) {
   for (let i = 0; i < Math.floor((lvl('supply') + 2) / 3) + [0, 1, 1, 2][facLv('tavern')]; i++) if (R.bag.length < bagSize()) R.bag.push(randomItem());
   if (meta.joeItem && ITEMS[meta.joeItem] && !D) { if (R.bag.length < bagSize()) R.bag.push(meta.joeItem); else R.bag[R.bag.length - 1] = meta.joeItem; meta.joeItem = null; store.set('fd.meta', meta); }   // 老喬的特價品
   if (!D) { R.maxHp += Math.max(0, facLv('tavern') - 1); R.hp = R.maxHp; }
+  if (!D && meta.drink && DRINKS[meta.drink]) {                    // 酒館的今日特調：下一局生效一次
+    if (meta.drink === 'ale') { R.maxHp += 1; R.hp = R.maxHp; }
+    if (meta.drink === 'mead' && R.bag.length < bagSize()) R.bag.push(randomItem());
+    if (meta.drink === 'gold') R.drinkGold = true;
+    R.drinkName = DRINKS[meta.drink].name; meta.drink = null; store.set('fd.meta', meta);
+  }
   eatMeal();
   window._lastHp = null; lastTile = null;
   R.pet = !D && meta.pet && petLv(meta.pet) ? { id: meta.pet, lv: petLv(meta.pet) } : null;
@@ -7510,7 +7542,7 @@ async function evacuate() {
   if (!await walk(F.exit, '回程途中崩塌了')) return;
   if (m0 >= 85) meta.flags.evac85 = true;
   checkRunQuest(true);
-  const loot = Math.round((F.loot + R.carried) * (1 + gfx('evacBonus')));
+  const loot = Math.round((F.loot + R.carried) * (1 + gfx('evacBonus') + (R.drinkGold ? .1 : 0)));
   for (const [k, n] of Object.entries(R.mats || {})) meta.mats[k] = (meta.mats[k] || 0) + n;   // 5.6 素材撤離才入袋
   jwBank(); if (!R.tower && !R.challenge) { spAdd('evac'); spXp(SP_EVAC); }
   const sell = R.bag.reduce((s, it) => s + ITEM_SELL[ITEMS[it].rarity], 0);
@@ -7942,8 +7974,9 @@ function districtHtml() {
   const plot = (id, img, v, cls, label, dot) => { const [x, y, w] = PLOTS[id]; return `<button class="plot ${cls}" data-v="${v}" aria-label="${label}" style="left:${x}%;top:${y}%;width:${w}%"><img src="ui/${img}${SNOWY ? '-x' : ''}.webp" alt="" loading="lazy">${dot ? '<i class="dot"></i>' : ''}</button>`; };
   const facs = !isOpen('build') ? '' : Object.entries(FACILITIES).map(([id, f]) => {
     const l = facLv(id);
-    if (!l) return plot(id, 'bd-site', 'view:build', 'site', `${f.name}（還沒蓋）`, meta.vault >= f.cost[0]);
-    return plot(id, `bd-${id}${l >= 3 ? 3 : 1}`, id === 'well' && meta.wishDay !== today() ? 'wish' : 'view:build', 'lv' + l, `${f.name} Lv ${l}`, id === 'well' && meta.wishDay !== today());
+    if (!l) return plot(id, 'bd-site', 'view:fac:' + id, 'site', `${f.name}（還沒蓋）`, meta.vault >= f.cost[0]);
+    const todo = id === 'well' ? meta.wishDay !== today() : id === 'spring' ? meta.soakDay !== today() : id === 'tavern' ? meta.drinkDay !== today() : false;
+    return plot(id, `bd-${id}${l >= 3 ? 3 : 1}`, 'view:fac:' + id, 'lv' + l, `${f.name} Lv ${l}`, todo);
   }).join('');
   // 出戰中的那隻跟在角色旁邊，不會同時出現在小屋
   const pets = Object.keys(PETS).filter(id => petLv(id) && id !== meta.pet).slice(0, PET_SPOTS.length).map((id, i) => `<img class="d-pet" src="${animUrl(petSprite(id))}" alt="" style="left:${PET_SPOTS[i][0]}%;top:${PET_SPOTS[i][1]}%;width:10%;animation-delay:-${i * .5}s">`).join('');
@@ -7976,6 +8009,40 @@ function buildHtml() {
   const P = paged('build', rows, 2);
   return `<div class="hub-top"><h2>小鎮發展</h2>${vaultChip()}</div>` + P.list.join('') + P.nav + (facLv('well') ? `<button class="choice primary" data-v="wish" ${wishOk ? '' : 'disabled'}>${wishOk ? '向許願池許願' : '今天已經許過願了'}</button>` : '') +
     `<p class="hint">用金庫的金幣捐款建造；蓋好的設施會出現在小鎮下方的新開發區（往下滑），升到 3 級會變成豪華版</p><button class="choice back" data-v="view:hub">◀ 返回</button>`;
+}
+// 8.71 每棟設施自己的畫面：點小鎮下方的建築就進那棟，效果、專屬功能、升級都在裡面
+const DRINKS = {
+  ale:  { name: '熱麥酒', icon: 'drink-ale',  desc: '下一局最大血量 +1' },
+  mead: { name: '蜂蜜酒', icon: 'drink-mead', desc: '下一局多帶 1 個道具' },
+  gold: { name: '金幣酒', icon: 'drink-gold', desc: '下一局撤離時戰利品 +10%' },
+};
+const MKT_OFFERS = [['bone', 5, 500], ['circuit', 5, 500], ['shard', 5, 600], ['essence', 1, 900]];
+const mktToday = () => { const h = hashStr('mkt:' + today()); const a = MKT_OFFERS.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (h >>> (i * 3)) % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, 3); };
+const mktPrice = p => Math.round(p * (1 - .1 * facLv('market')));
+const mktBought = () => meta.mkt && meta.mkt.d === today() ? meta.mkt.got : [];
+function facHtml(id) {
+  const f = FACILITIES[id], l = facLv(id), max = l >= 3, cost = f.cost[l], gate = f.floor[l] || 0, gated = !max && (meta.best || 0) < gate;
+  const card = `<div class="fac-card"><img class="fac-ic" src="${sprUrl(f.icon)}" alt=""><div><b>${l ? `Lv ${l}` : '還沒蓋'}</b><span class="fac-pips">${[1, 2, 3].map(i => `<i class="${i <= l ? 'on' : ''}"></i>`).join('')}</span>
+    <p>${l ? f.fx(l) : `蓋好之後：${f.fx(1)}`}</p>${l && !max ? `<small>下一級：${f.fx(l + 1)}</small>` : ''}</div></div>`;
+  let act = '';
+  if (l && id === 'spring') { const ok = meta.soakDay !== today();
+    act = `<button class="fac-act" data-v="soak" ${ok ? '' : 'disabled'}><img src="${sprUrl('fac-soak')}" alt=""><span><b>${ok ? '泡湯' : '今天泡過了'}</b><small>體力 +${l}，每天一次</small></span></button>`; }
+  if (l && id === 'tavern') { const had = meta.drinkDay === today();
+    act = `<p class="fac-sub">今日特調${had ? `：已點「${DRINKS[meta.drink] ? DRINKS[meta.drink].name : ''}」，下一局生效` : '（每天選一杯，下一局生效）'}</p><div class="fac-row3">${Object.entries(DRINKS).map(([k, d]) =>
+      `<button class="fac-act sm ${meta.drink === k && had ? 'sel' : ''}" data-v="drink:${k}" ${had ? 'disabled' : ''}><img src="${sprUrl(d.icon)}" alt=""><span><b>${d.name}</b><small>${d.desc}</small></span></button>`).join('')}</div>`; }
+  if (l && id === 'well') { const ok = meta.wishDay !== today();
+    act = `<button class="fac-act" data-v="wish" ${ok ? '' : 'disabled'}><img src="${sprUrl('ui-coin')}" alt=""><span><b>${ok ? '丟一枚金幣許願' : '今天已經許過願了'}</b><small>金幣，${[0, 10, 20, 30][l]}% 機率得到扭蛋幣</small></span></button>`; }
+  if (l && id === 'market') { const got = mktBought();
+    act = `<p class="fac-sub">今日素材（每天換，打 ${10 - l} 折）</p><div class="fac-row3">${mktToday().map(([m, n, p], i) =>
+      `<button class="fac-act sm" data-v="mkt:${i}" ${got.includes(i) || meta.vault < mktPrice(p) ? 'disabled' : ''}><img src="${sprUrl('mat-' + m)}" alt=""><span><b>${MATS[m].name} ×${n}</b><small>${got.includes(i) ? '已買' : `<img class="ic" src="${sprUrl('ui-coin')}" alt="">${mktPrice(p)}`}</small></span></button>`).join('')}</div>`; }
+  const up = max ? '<p class="fac-sub">已經是豪華版（最高級）</p>' : `<button class="choice primary fac-up" data-v="build:${id}" ${gated || meta.vault < cost ? 'disabled' : ''}>${l ? '升級' : '建造'}｜${gated ? `第 ${gate} 層解鎖` : `<img class="ic" src="${sprUrl('ui-coin')}" alt="">${cost}`}</button>`;
+  return `<div class="hub-top"><h2>${f.name}</h2>${vaultChip()}</div>${card}${act}${up}<button class="choice back" data-v="view:hub">◀ 返回</button>`;
+}
+function facAct(kind, a) {
+  if (kind === 'soak' && facLv('spring') && meta.soakDay !== today()) { meta.soakDay = today(); const l = facLv('spring'); sta().n += l; sfx.rare(); buzz([30, 60]); toast(`泡得好舒服～體力 +${l}`, 1800); }
+  if (kind === 'drink' && facLv('tavern') && DRINKS[a] && meta.drinkDay !== today()) { meta.drinkDay = today(); meta.drink = a; sfx.rare(); toast(`${DRINKS[a].name}：${DRINKS[a].desc}`, 1800); }
+  if (kind === 'mkt' && facLv('market')) { const o = mktToday()[+a], got = mktBought(); if (o && !got.includes(+a) && meta.vault >= mktPrice(o[2])) { meta.vault -= mktPrice(o[2]); meta.mats[o[0]] = (meta.mats[o[0]] || 0) + o[1]; meta.mkt = { d: today(), got: got.concat(+a) }; sfx.bank(); toast(`${MATS[o[0]].name} +${o[1]}`, 1400); } }
+  store.set('fd.meta', meta);
 }
 function doWish() {
   if (!facLv('well') || meta.wishDay === today()) return;
@@ -8554,9 +8621,9 @@ async function camp() {
     const html = view === 'album' ? albumHtml(arg[0]) : view === 'jwshop' ? jwShopHtml() : view === 'pass' ? passHtml() : view === 'kforge' ? kforgeHtml() : view === 'gsum' ? gsumHtml() : view === 'kfcards' ? kfCardsHtml() : view === 'kfrates' ? kfRatesHtml() : view === 'grates' ? gratesHtml() : view === 'gearbook' ? gearbookHtml() : view === 'home' ? homeHtml(arg[0]) : view === 'river' ? riverHtml() : view === 'cook' ? cookHtml(arg[0]) : view === 'exped' ? expedHtml(arg[0], arg[1]) : view === 'beast' ? beastHtml(arg[0]) : view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml(arg[0] || 'foe') : view === 'forge' ? forgeHtml() : view === 'fuse' ? fuseHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'daily' ? dailyHtml()
       : view === 'summon' ? poolHtml('chars') : view === 'boutique' ? poolHtml('outfits') : view === 'rates' ? ratesHtml(arg[0]) : view === 'chars' ? charsHtml() : view === 'wardrobe' ? wardrobeHtml() : view === 'quests' ? questsHtml()
       : view === 'xmas' ? xmasHtml(arg[0] || 'quest') : view === 'build' ? buildHtml() : view === 'titles' ? titlesHtml() : view === 'mainstory' ? mainStoryHtml() : view === 'settings' ? settingsHtml()
-      : view === 'prof' ? profPageHtml() : view === 'weekly' ? weeklyHtml() : view === 'dust' ? dustShopHtml() : view === 'talent' ? talentHtml() : view === 'pets' ? petsHtml() : view === 'tower' ? towerHtml(arg[0])
+      : view === 'fac' ? facHtml(arg[0]) : view === 'prof' ? profPageHtml() : view === 'weekly' ? weeklyHtml() : view === 'dust' ? dustShopHtml() : view === 'talent' ? talentHtml() : view === 'pets' ? petsHtml() : view === 'tower' ? towerHtml(arg[0])
       : view === 'info' ? (arg[0] === 'gear' ? gearInfoHtml(arg[1]) : arg[0] === 'ach' ? achInfoHtml(arg[1]) : arg[0] === 'char' ? charInfoHtml(arg[1], arg[2]) : infoHtml(...arg)) : hubHtml();
-    $('modal').dataset.room = ROOM[view] || '';   // A3：每棟建築自己的室內場景
+    $('modal').dataset.room = view === 'fac' ? 'fac-' + arg[0] : ROOM[view] || '';   // A3：每棟建築自己的室內場景
     $('modal').classList.toggle('campfull', view === 'hub');
     $('modal').classList.toggle('gachafull', view === 'summon' || view === 'boutique' || view === 'kforge' || view === 'gsum' || view === 'jwshop' || view === 'pass');
     $('modal').classList.toggle('intown', view !== 'hub');
@@ -8588,7 +8655,8 @@ async function camp() {
     if (kind === 'weekly') { if (await staGate()) { weekly = true; break; } continue; }
     if (kind === 'xbuy') { xbuy(a); store.set('fd.meta', meta); continue; }
     if (kind === 'build') { const f = FACILITIES[a], l = facLv(a); if (f && l < 3 && meta.vault >= f.cost[l] && (meta.best || 0) >= (f.floor[l] || 0)) { meta.vault -= f.cost[l]; meta.fac = meta.fac || {}; meta.fac[a] = l + 1; sfx.bank(); buzz([30, 60, 120]); toast(`${f.name} 升到 Lv ${l + 1}！`, 1800); } store.set('fd.meta', meta); continue; }
-    if (kind === 'wish') { doWish(); store.set('fd.meta', meta); if (view !== 'build') view = 'hub'; continue; }
+    if (kind === 'wish') { doWish(); store.set('fd.meta', meta); if (view !== 'build' && view !== 'fac') view = 'hub'; continue; }
+    if (kind === 'soak' || kind === 'drink' || kind === 'mkt') { facAct(kind, a); continue; }
     if (kind === 'story') { $('modal').hidden = true; await storyScene(a, +b); continue; }
     if (kind === 'codexrw') { codexClaim(a, b); store.set('fd.meta', meta); continue; }
     if (kind === 'title') { meta.title = a; store.set('fd.meta', meta); continue; }
