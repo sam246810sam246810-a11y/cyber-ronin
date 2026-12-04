@@ -7333,7 +7333,7 @@ async function camp() {
     if (view === 'home' || view === 'cook' || view === 'river') HOME = await bigPack('home');
     if (view === 'forge') view = 'kforge';
     if (view === 'mainstory') { view = 'album'; arg = ['main']; }
-    if (view === 'album') ALB = await bigPack('album');
+    if (view === 'album') ALB = await bigPack('kf');                      // 相簿背景和鍛爐圖放在同一包（發布檔案數有上限）
     if (view === 'kforge' || view === 'gsum') { gearMigrate(); KF = await bigPack('kf'); }
     const html = view === 'album' ? albumHtml(arg[0]) : view === 'kforge' ? kforgeHtml() : view === 'gsum' ? gsumHtml() : view === 'kfcards' ? kfCardsHtml() : view === 'kfrates' ? kfRatesHtml() : view === 'grates' ? gratesHtml() : view === 'gearbook' ? gearbookHtml() : view === 'home' ? homeHtml(arg[0]) : view === 'river' ? riverHtml() : view === 'cook' ? cookHtml(arg[0]) : view === 'exped' ? expedHtml(arg[0], arg[1]) : view === 'beast' ? beastHtml(arg[0]) : view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml(arg[0] || 'foe') : view === 'forge' ? forgeHtml() : view === 'fuse' ? fuseHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'daily' ? dailyHtml()
       : view === 'summon' ? poolHtml('chars') : view === 'boutique' ? poolHtml('outfits') : view === 'rates' ? ratesHtml(arg[0]) : view === 'chars' ? charsHtml() : view === 'wardrobe' ? wardrobeHtml() : view === 'quests' ? questsHtml()
