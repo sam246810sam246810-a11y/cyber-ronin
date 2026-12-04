@@ -36,6 +36,10 @@
 :root[data-zone="maze"]      { --bg: #0e1220; --panel: #1c2438; --muted: #b8d4ec; --bg-img: url("ui/bg-maze.webp"); }
 :root[data-zone="canyon"]    { --bg: #100c1c; --panel: #221a36; --muted: #c4b8ec; --bg-img: url("ui/bg-canyon.webp"); }
 :root[data-zone="ghostship"] { --bg: #08141a; --panel: #142630; --muted: #a8d8d4; --bg-img: url("ui/bg-ghostship.webp"); }
+:root[data-zone="mines"]     { --bg: #120e1a; --panel: #241c30; --muted: #e0c4ec; --bg-img: url("ui/bg-mines.webp"); }
+:root[data-zone="castle"]    { --bg: #16060a; --panel: #2c0e16; --muted: #e8b0b8; --bg-img: url("ui/bg-castle.webp"); }
+:root[data-zone="lair"]      { --bg: #1a0c06; --panel: #321a0c; --muted: #f0c890; --bg-img: url("ui/bg-lair.webp"); }
+svg .rubble { fill: #1a1410; fill-opacity: .78; stroke: #6a5a48; stroke-width: .06; pointer-events: none; }
 svg .bolt { fill: #ffe14a; fill-opacity: .42; stroke: #fff7b0; stroke-width: .1; pointer-events: none; animation: boltBlink .45s steps(2) infinite; }
 @keyframes boltBlink { 50% { fill-opacity: .12; } }
 #svg.lampout { filter: brightness(.5) saturate(.6); transition: filter .8s; }
@@ -1527,7 +1531,7 @@ body:has(#modal.gachafull:not([hidden])) .toast { top: calc(env(safe-area-inset-
 .ar-red.later { fill: rgba(255, 140, 40, .32); stroke: #ffa04a; stroke-dasharray: .2 .12; animation: none; }
 .ar-safe { fill: rgba(255, 215, 90, .45); stroke: #ffe28a; stroke-width: .08; }
 .ar-water { fill: rgba(40, 140, 220, .42); }
-.ar-hz.volt { fill: rgba(120, 200, 255, .45); } .ar-hz.ice { fill: rgba(190, 235, 255, .6); } .ar-hz.lava { fill: rgba(255, 90, 20, .55); } .ar-hz.poison { fill: rgba(110, 220, 60, .5); } .ar-hz.sand { fill: rgba(220, 170, 80, .6); }
+.ar-hz.volt { fill: rgba(120, 200, 255, .45); } .ar-hz.ice { fill: rgba(190, 235, 255, .6); } .ar-hz.lava { fill: rgba(255, 90, 20, .55); } .ar-hz.poison { fill: rgba(110, 220, 60, .5); } .ar-hz.crystal { fill: rgba(240, 140, 230, .62); } .ar-hz.blood { fill: rgba(200, 10, 40, .55); } .ar-hz.sand { fill: rgba(220, 170, 80, .6); }
 .ar-hzt { font-size: .7px; text-anchor: middle; }
 .ar-tap { fill: none; stroke: rgba(255, 255, 255, .7); stroke-width: .05; stroke-dasharray: .14 .1; pointer-events: all; fill-opacity: 0; }
 .ar-c { cursor: default; } .ar-c.can { cursor: pointer; }
@@ -2046,9 +2050,9 @@ const TILES = [            // 3.1 / 4.5：出現比例、量表增加
   { type: 'event',    p: .15, gain: 4 },
   { type: 'clue',     p: .15, gain: 2 },
 ];
-const GAIN = { treasure: 5, enemy: 6, trap: 15, event: 4, clue: 2, stairs: 3, key: 3, rune: 3, pillar: 7, boss: 8, mythic: 5, fog: 2, gate: 6, sealed: 5, coffin: 5, camera: 0, crystal: 12, iceChest: 10, vent: 0, feather: 3, crack: 6, pearl: 6, cog: 4, fairyRing: 3, starShard: 4, scarab: 3, herb: 2, prism: 4, stormRod: 4, shipLamp: 3 };
-const ICON = { treasure: '💰', enemy: '👹', trap: '⚠️', event: '❓', clue: '🔍', stairs: '🕳️', key: '🗝️', rune: '🪬', exit: '🚪', start: '', pillar: '🗿', boss: '👑', mythic: '🔴', closed: '⛔', gate: '👺', sealed: '🔒', coffin: '⚰️', camera: '📹', crystal: '💠', iceChest: '❄️', vent: '🌋', feather: '🪶', pearl: '⟪pearl⟫', cog: '⟪cog⟫', fairyRing: '⟪fairyRing⟫', starShard: '⟪starShard⟫', scarab: '⟪scarab⟫', herb: '⟪herb⟫', prism: '⟪prism⟫', stormRod: '⟪stormRod⟫', shipLamp: '⟪shipLamp⟫', crack: '🧱' };
-const NAME = { treasure: '寶物', enemy: '敵人', trap: '陷阱', event: '事件', clue: '線索', stairs: '下樓口', key: '鑰匙', rune: '符文石', pillar: '封印柱', boss: '王', mythic: '神話', closed: '關閉的撤離口', gate: '守門者', sealed: '封印格', coffin: '棺材', camera: '監視器', crystal: '深淵結晶', iceChest: '冰封寶箱', vent: '熔岩噴口', feather: '風之羽毛', pearl: '海神珍珠', cog: '發條齒輪', fairyRing: '妖精環', starShard: '星辰碎片', scarab: '黃金聖甲蟲', herb: '解毒草', prism: '稜鏡', stormRod: '避雷針', shipLamp: '幽靈燈籠', crack: '裂開的牆' };
+const GAIN = { treasure: 5, enemy: 6, trap: 15, event: 4, clue: 2, stairs: 3, key: 3, rune: 3, pillar: 7, boss: 8, mythic: 5, fog: 2, gate: 6, sealed: 5, coffin: 5, camera: 0, crystal: 12, iceChest: 10, vent: 0, feather: 3, crack: 6, pearl: 6, cog: 4, fairyRing: 3, starShard: 4, scarab: 3, herb: 2, prism: 4, stormRod: 4, shipLamp: 3, oreCart: 4, holyWater: 3, dragonScale: 5 };
+const ICON = { treasure: '💰', enemy: '👹', trap: '⚠️', event: '❓', clue: '🔍', stairs: '🕳️', key: '🗝️', rune: '🪬', exit: '🚪', start: '', pillar: '🗿', boss: '👑', mythic: '🔴', closed: '⛔', gate: '👺', sealed: '🔒', coffin: '⚰️', camera: '📹', crystal: '💠', iceChest: '❄️', vent: '🌋', feather: '🪶', pearl: '⟪pearl⟫', cog: '⟪cog⟫', fairyRing: '⟪fairyRing⟫', starShard: '⟪starShard⟫', scarab: '⟪scarab⟫', herb: '⟪herb⟫', prism: '⟪prism⟫', stormRod: '⟪stormRod⟫', shipLamp: '⟪shipLamp⟫', oreCart: '⟪oreCart⟫', holyWater: '⟪holyWater⟫', dragonScale: '⟪dragonScale⟫', crack: '🧱' };
+const NAME = { treasure: '寶物', enemy: '敵人', trap: '陷阱', event: '事件', clue: '線索', stairs: '下樓口', key: '鑰匙', rune: '符文石', pillar: '封印柱', boss: '王', mythic: '神話', closed: '關閉的撤離口', gate: '守門者', sealed: '封印格', coffin: '棺材', camera: '監視器', crystal: '深淵結晶', iceChest: '冰封寶箱', vent: '熔岩噴口', feather: '風之羽毛', pearl: '海神珍珠', cog: '發條齒輪', fairyRing: '妖精環', starShard: '星辰碎片', scarab: '黃金聖甲蟲', herb: '解毒草', prism: '稜鏡', stormRod: '避雷針', shipLamp: '幽靈燈籠', oreCart: '礦車', holyWater: '聖水', dragonScale: '龍鱗', crack: '裂開的牆' };
 const GREED = 70, SAFE_ZONE = 25, STEP_COST = 2, FLOOR_MULT = .10;
 const KEEP_FLOOR = .2, KEEP_CARRIED = 1;   // 降難度：崩塌只輸這一層，之前樓層的戰利品全部保留          // 4.3
 const RARITY_VALUE = { common: 10, rare: 20, epic: 40, legend: 80 };
@@ -2548,7 +2552,7 @@ function beastHtml(id) {
 // ===== B1 派遣：把沒出戰的角色派去到過的區域，過一段時間帶金幣和素材回來 =====
 const EXP_DUR = { 1: { gold: 60, mat: [1, 1], gem: 0 }, 4: { gold: 200, mat: [2, 3], gem: 0 }, 8: { gold: 380, mat: [4, 4], gem: .3 } };
 const EXP_RAR = { common: 1, rare: 1.15, epic: 1.3, legend: 1.5, mythic: 1.8 };
-const EXP_PIN = { crypt: [37, 14], neon: [66, 26], abyss: [27, 38], frost: [76, 46], lava: [35, 61], sky: [58, 75], sunken: [42, 84], clock: [70, 90], fairy: [30, 94], void: [62, 104], pyramid: [36, 112], swamp: [68, 120], maze: [34, 128], canyon: [64, 136], ghostship: [40, 144] };
+const EXP_PIN = { crypt: [37, 14], neon: [66, 26], abyss: [27, 38], frost: [76, 46], lava: [35, 61], sky: [58, 75], sunken: [42, 84], clock: [70, 90], fairy: [30, 94], void: [62, 104], pyramid: [36, 112], swamp: [68, 120], maze: [34, 128], canyon: [64, 136], ghostship: [40, 144], mines: [66, 152], castle: [36, 160], lair: [62, 168] };
 const EXP_SLOTS = 2;
 const expList = () => (meta.exped = meta.exped || []);
 const expAway = id => (meta.exped || []).some(e => e.c === id);
@@ -2829,10 +2833,11 @@ Object.assign(SPRITE, {
 Object.assign(SPRITE, {
   '⛔': 'ic-closed', '🧘': 'ic-calm', '🔐': 'ic-vault', '🧠': 'ic-brain', '🤝': 'ic-deal', '🎖': 'ic-medal', '👢': 'ic-boots', '🧿': 'ic-amulet', '🗺️': 'ic-oldmap', '🛡️': 'ic-shield', '🛡': 'ic-shield', '🔪': 'ic-knife', '🔮': 'ic-orb', '🪤': 'ic-beartrap', '🩸': 'ic-blood', '👝': 'ic-pouch', '🤿': 'ic-diver', '❤️‍🔥': 'ic-fireheart', '🧨': 'ic-dynamite', '📖': 'ic-allseeing', '🚩': 'ic-warflag', '🃏': 'ic-joker', '🗡️': 'ic-blade', '🌃': 'ic-neon', '🌑': 'ic-eclipse', '☁️': 'ic-skyruin', '📜': 'ic-quest', '🐸': 'ic-toad', '🐰': 'ic-bunny', '🂡': 'ic-cardback', '🂠': 'ic-cardback', '📕': 'ic-codex', '🥚': 'ic-egg', '🎄': 'ic-xmastree',
 });   // 質感提升 A2：剩下的系統表情符號全部換成 Higgsfield 圖示
-Object.assign(SPRITE, Object.fromEntries(['ghost', 'scorpion', 'cloaker', 'repairBot', 'devourer', 'watcher', 'iceWisp', 'wolf', 'fireElem', 'salamander', 'thunderbird', 'sentinel', 'merfolk', 'gearBot', 'pixie', 'voidling', 'mummy', 'toad', 'mirrorKnight', 'stormImp', 'pirateGhost'].map(n => ['⟪f-' + n + '⟫', 'f-' + n])),
+Object.assign(SPRITE, Object.fromEntries(['ghost', 'scorpion', 'cloaker', 'repairBot', 'devourer', 'watcher', 'iceWisp', 'wolf', 'fireElem', 'salamander', 'thunderbird', 'sentinel', 'merfolk', 'gearBot', 'pixie', 'voidling', 'mummy', 'toad', 'mirrorKnight', 'stormImp', 'pirateGhost', 'crystalSpider', 'vampireBat', 'wyrmling'].map(n => ['⟪f-' + n + '⟫', 'f-' + n])),
   { '⟪pearl⟫': 'pearl', '⟪cog⟫': 'cog', '⟪fairyRing⟫': 'fairyRing', '⟪boss-seaQueen⟫': 'boss-seaQueen', '⟪boss-clockLord⟫': 'boss-clockLord', '⟪boss-fairyQueen⟫': 'boss-fairyQueen',
     '⟪starShard⟫': 'starShard', '⟪scarab⟫': 'scarab', '⟪herb⟫': 'herb', '⟪boss-starWeaver⟫': 'boss-starWeaver', '⟪boss-pharaoh⟫': 'boss-pharaoh', '⟪boss-hydra⟫': 'boss-hydra',
-    '⟪prism⟫': 'prism', '⟪stormRod⟫': 'stormRod', '⟪shipLamp⟫': 'shipLamp', '⟪boss-mirrorWitch⟫': 'boss-mirrorWitch', '⟪boss-stormLord⟫': 'boss-stormLord', '⟪boss-ghostCaptain⟫': 'boss-ghostCaptain' },
+    '⟪prism⟫': 'prism', '⟪stormRod⟫': 'stormRod', '⟪shipLamp⟫': 'shipLamp', '⟪boss-mirrorWitch⟫': 'boss-mirrorWitch', '⟪boss-stormLord⟫': 'boss-stormLord', '⟪boss-ghostCaptain⟫': 'boss-ghostCaptain',
+    '⟪oreCart⟫': 'oreCart', '⟪holyWater⟫': 'holyWater', '⟪dragonScale⟫': 'dragonScale', '⟪boss-crystalGolem⟫': 'boss-crystalGolem', '⟪boss-vampireLord⟫': 'boss-vampireLord', '⟪boss-elderDragon⟫': 'boss-elderDragon' },
   { '⟪heir-ledger⟫': 'heir-ledger', '⟪heir-crest⟫': 'heir-crest', '⟪heir-lantern⟫': 'heir-lantern' });   // B1 新敵人、C1 傳家寶
 Object.assign(SPRITE, Object.fromEntries(NEW_RELIC_IDS.map(id => ['⟪' + id + '⟫', 'relic-' + id])));
 // 165 張小圖示打包在 sprites/pack.json（遊戲頁有檔案數上限）；讀不到圖包時（例如本機直接開檔）退回個別的 PNG
@@ -2981,6 +2986,7 @@ function reduceMeter(amt, min) {                                  // 逆轉沙�
 const floorMult = () => 1 + FLOOR_MULT * (R.floor - 1);
 function treasureValue(rar, before) {
   let v = RARITY_VALUE[rar] * floorMult() * (1 + ((before || 0) >= 60 ? gfx('greedHigh') : 0)) * (1 + .1 * has('coin') + .1 * has('ledger') + .15 * fz('goldBell')) * (fz('abyssGreed') ? 1.25 : 1) * (1 + R.eventBonus) * (1 + zfx('treasure')) * (F && F.timeWarp === 'past' ? 2 : 1) * (1 + gfx('treasure') + modv('treasure') + wv('treasure') + outfitFx('treasure') + facLv('market') * .02 + (isChar('kitsune') ? .35 : 0) + (isChar('noel') ? (s3('noel') ? .2 : .15) : 0) + (isChar('sakura') ? .15 : 0) + (isChar('dragoon') ? .15 : 0) + (myStar() >= 5 ? .1 : 0) + (s3('ronin') ? .05 : 0) + (isChar('kitsune') && s3('kitsune') ? .1 : 0) + (isChar('bunny') ? .55 + ((before || 0) >= 60 ? .2 : 0) : 0) + (isChar('jeweler') ? .5 : 0) + bondTreasure(R.char)) * modv('treasureMult', 1);
+  v *= 1 + (F && F.moon ? F.moon * .1 : 0);                         // 血月城堡：血月疊加
   v *= 1 + (R && R.hp <= 3 ? gfx('lowHpLoot') : 0) + gfx('deepLoot') * Math.floor((R ? R.floor : 1) / 10);
   if (has('blade')) v *= 2;
   if (has('midasHand')) v *= 1.8;
@@ -3045,6 +3051,9 @@ const FOES = {
   mirrorKnight: { icon: '⟪f-mirrorKnight⟫', name: '鏡像騎士', w: 15, dmg: [2, 4], gain: 5,  zone: 'maze',   lootMult: 1.5, shatter: true, desc: '鏡之迷宮限定。戰利品 ×1.5；打倒時這層的幻象全部碎掉' },
   stormImp:    { icon: '⟪f-stormImp⟫',    name: '雷精靈',   w: 15, dmg: [2, 3], gain: 5,  zone: 'canyon', lootMult: 1.4, ground: true, desc: '雷雲峽谷限定。戰利品 ×1.4；打倒時把正在瞄準的落雷吸走' },
   pirateGhost: { icon: '⟪f-pirateGhost⟫', name: '幽靈海盜', w: 15, dmg: [2, 3], gain: 5,  zone: 'ghostship', lootMult: 1.4, lamp: 4, desc: '幽靈船限定。戰利品 ×1.4；打倒時燈油 +4' },
+  crystalSpider: { icon: '⟪f-crystalSpider⟫', name: '水晶蜘蛛', w: 15, dmg: [2, 3], gain: 5, zone: 'mines', lootMult: 1.3, reveal: 1, desc: '水晶礦坑限定。戰利品 ×1.3；打倒時看穿周圍 1 圈' },
+  vampireBat:  { icon: '⟪f-vampireBat⟫',  name: '吸血蝙蝠', w: 15, dmg: [2, 3], gain: 5,  zone: 'castle', lootMult: 1.3, leech: 1, desc: '血月城堡限定。戰利品 ×1.3；打倒時吸回 1 血' },
+  wyrmling:    { icon: '⟪f-wyrmling⟫',    name: '幼龍',     w: 15, dmg: [2, 4], gain: 6,  zone: 'lair',   lootMult: 2, wrath: 1, desc: '巨龍巢穴限定。戰利品 ×2，但打倒時龍怒 +1' },
 };
 const ELITE_RATE = .15, ELITE_FROM = 3;   // 第 3 層起 15% 的敵人是精英：傷害 +1、戰利品升一階、戰意 +2、40% 掉道具
 const RAR_UP = { common: 'rare', rare: 'epic', epic: 'epic' };
@@ -3081,8 +3090,14 @@ const ZONES = {
            desc: '落雷：每翻 4 格，雷雲瞄準你旁邊 2 格（閃黃光）。下一翻就會打下來：站在上面 −1 血、量表 +5%；沒人的格子被打開看穿。⚡ 避雷針看得到：雷不再打，還有一筆戰利品。出現新敵人 雷精靈。' },
   ghostship: { no: 15, from: 71, icon: '👻', name: '幽靈船', boss: 'ghostCaptain', special: 'shipLamp', foe: 'pirateGhost', fx: { treasure: .5 },
            desc: '燈油：進來時燈油 12，每翻一格 −1。燈油用完就一片漆黑，每翻一格量表多 +2%。🏮 幽靈燈籠看得到：燈油補到 12，還有一筆戰利品。幽靈海盜也會掉燈油。' },
+  mines:   { no: 16, from: 76, icon: '⛏️', name: '水晶礦坑', boss: 'crystalGolem', special: 'oreCart', foe: 'crystalSpider', fx: { treasure: .5 },
+           desc: '崩落：每翻 5 格礦坑震一次，離你 2 格以外有 2 格蓋著的格子塌掉（裡面的東西沒了，也不能再翻；撤離口、鑰匙、符文石不會塌）。看到寶物要快拿。🛒 礦車看得到：礦坑不再崩落，還有一大筆戰利品。出現新敵人 水晶蜘蛛。' },
+  castle:  { no: 17, from: 81, icon: '🦇', name: '血月城堡', boss: 'vampireLord', special: 'holyWater', foe: 'vampireBat', fx: { treasure: .5 },
+           desc: '血月：每翻 6 格血月升起一次，−1 血（最少留 1 血），但這層寶物價值 +10%（一直疊加）。待越久越痛也越肥。💧 聖水看得到：血月不再升起，回 2 血（已經疊的加成保留）。出現新敵人 吸血蝙蝠。' },
+  lair:    { no: 18, from: 86, icon: '🐉', name: '巨龍巢穴', boss: 'elderDragon', special: 'dragonScale', foe: 'wyrmling', fx: { treasure: .6 },
+           desc: '龍怒：寶物特別多也特別值錢，但每翻開一個寶物龍怒 +1。龍怒到 5，巨龍噴火：量表 +12%，燒掉 3 格蓋著的寶物，龍怒歸零。🐲 龍鱗看得到：巨龍不再噴火，還有一筆史詩戰利品。出現新敵人 幼龍。' },
 };
-const ZONE_ORDER = ['crypt', 'neon', 'abyss', 'frost', 'lava', 'sky', 'sunken', 'clock', 'fairy', 'void', 'pyramid', 'swamp', 'maze', 'canyon', 'ghostship'], ZONE_LEN = 5;
+const ZONE_ORDER = ['crypt', 'neon', 'abyss', 'frost', 'lava', 'sky', 'sunken', 'clock', 'fairy', 'void', 'pyramid', 'swamp', 'maze', 'canyon', 'ghostship', 'mines', 'castle', 'lair'], ZONE_LEN = 5;
 const zoneOf = f => ZONE_ORDER[Math.floor((f - 1) / ZONE_LEN) % ZONE_ORDER.length];
 const loopOf = f => Math.floor((f - 1) / (ZONE_LEN * ZONE_ORDER.length));     // 第幾輪（0 是第一輪）
 const zoneFx = (f, k, d = 0) => { const v = ZONES[zoneOf(f)].fx; return v && v[k] !== undefined ? v[k] : d; };
@@ -3118,6 +3133,9 @@ const BOSSES = {
   mirrorWitch: { icon: '⟪boss-mirrorWitch⟫', name: '鏡之魔女', pillar: '⟪prism⟫', pillarName: '稜鏡', cut: 9, tileCut: -1, rule: () => '鏡像：攻擊會同時打你和鏡子另一邊' },
   stormLord:   { icon: '⟪boss-stormLord⟫', name: '雷霆之王', pillar: '⟪stormRod⟫', pillarName: '避雷針', cut: 9, tileCut: -1, rule: () => '雷雲：場上的格子會一直通電' },
   ghostCaptain:{ icon: '⟪boss-ghostCaptain⟫', name: '幽靈船長', pillar: '⟪shipLamp⟫', pillarName: '幽靈燈籠', cut: 9, tileCut: -1, rule: () => '濃霧：翻開的格子會被蓋回去' },
+  crystalGolem:{ icon: '⟪boss-crystalGolem⟫', name: '水晶魔像', pillar: '⟪oreCart⟫', pillarName: '礦車', cut: 9, tileCut: -1, rule: () => '水晶尖刺：打中的格子長出水晶' },
+  vampireLord: { icon: '⟪boss-vampireLord⟫', name: '吸血鬼伯爵', pillar: '⟪holyWater⟫', pillarName: '聖水', cut: 9, tileCut: -1, rule: () => '吸血：王會回血' },
+  elderDragon: { icon: '⟪boss-elderDragon⟫', name: '遠古巨龍', pillar: '⟪dragonScale⟫', pillarName: '龍鱗', cut: 9, tileCut: -1, rule: () => '龍息：一整條線燒成熔岩' },
 };
 // 蓋著的格子被看穿時顯示的樣子（寶箱怪會偽裝成寶物）
 const seenIcon = t => t.type === 'enemy' && t.foe ? ((t.foe === 'mimic' || FOES[t.foe].disguise) ? ICON.treasure : FOES[t.foe].icon)
@@ -3153,6 +3171,9 @@ const ZONE_WEATHER = {
   maze:    { clear: 4, aurora: 2, mist: 2, meteor: .6 },
   canyon:  { storm: 5, rain: 3, clear: 1, heat: .6 },
   ghostship: { mist: 5, rain: 2, storm: 1, clear: 1 },
+  mines:   { clear: 4, mist: 2, aurora: 1, meteor: 1 },
+  castle:  { clear: 2, mist: 3, storm: 2, rain: 2 },
+  lair:    { heat: 5, clear: 2, meteor: 1, storm: .6 },
 };
 const wv = (k, d = 0) => (F && F.weather && WEATHERS[F.weather].fx[k] !== undefined) ? WEATHERS[F.weather].fx[k] : d;
 async function thunderStrike() {
@@ -3206,7 +3227,7 @@ const MATS = {
   shard:   { name: '深淵碎晶', desc: '深淵的素材' },
   essence: { name: '魂晶',     desc: '稀有素材：精英、守門者、王、封印格' },
 };
-const ZONE_MAT = { crypt: 'bone', neon: 'circuit', abyss: 'shard', frost: 'shard', lava: 'bone', sky: 'circuit', sunken: 'shard', clock: 'circuit', fairy: 'bone', void: 'shard', pyramid: 'bone', swamp: 'circuit', maze: 'shard', canyon: 'circuit', ghostship: 'bone' };
+const ZONE_MAT = { crypt: 'bone', neon: 'circuit', abyss: 'shard', frost: 'shard', lava: 'bone', sky: 'circuit', sunken: 'shard', clock: 'circuit', fairy: 'bone', void: 'shard', pyramid: 'bone', swamp: 'circuit', maze: 'shard', canyon: 'circuit', ghostship: 'bone', mines: 'shard', castle: 'bone', lair: 'circuit' };
 const SLOTS = { weapon: '武器', armor: '護甲', charm: '飾品' };
 // 裝備的「型」：每一型是一種打法，沒有誰比較強。稀有度只決定詞條的數量和強度。
 // unlock：在營地工坊用素材把這一型加進掉落池（一開始只有三把骨製的）
@@ -3745,7 +3766,8 @@ const ZONE_PFX = { crypt: { i: 0, n: 16, kind: 'drift' }, neon: { i: 1, n: 18, k
   frost: { i: 3, n: 22, kind: 'snow' }, lava: { i: 4, n: 18, kind: 'ember' }, sky: { i: 5, n: 6, kind: 'cloud' },
   sunken: { i: 2, n: 16, kind: 'rise' }, clock: { i: 4, n: 10, kind: 'ember' }, fairy: { i: 3, n: 16, kind: 'drift' },
   void: { i: 3, n: 20, kind: 'snow' }, pyramid: { i: 4, n: 14, kind: 'drift' }, swamp: { i: 2, n: 14, kind: 'rise' },
-  maze: { i: 3, n: 14, kind: 'drift' }, canyon: { i: 1, n: 20, kind: 'rain' }, ghostship: { i: 2, n: 16, kind: 'rise' } };
+  maze: { i: 3, n: 14, kind: 'drift' }, canyon: { i: 1, n: 20, kind: 'rain' }, ghostship: { i: 2, n: 16, kind: 'rise' },
+  mines: { i: 3, n: 12, kind: 'drift' }, castle: { i: 0, n: 14, kind: 'drift' }, lair: { i: 4, n: 20, kind: 'ember' } };
 let zonePfxNow = null;
 function zonePfx(zone) {
   if (SIM) return;
@@ -3981,6 +4003,9 @@ function newFloor() {
     if (zz === 'maze') { F.mirror = true; for (const t of shuffle(Object.values(F.tiles).filter(t => !t.known && !t.open && ['clue', 'trap', 'enemy'].includes(t.type))).slice(0, 3)) t.mirage = true; }
     if (zz === 'canyon') { F.boltOn = true; F.bolt = []; }
     if (zz === 'ghostship') F.lamp = 12;
+    if (zz === 'mines') { F.quakeOn = true; F.rubbleN = 0; }
+    if (zz === 'castle') { F.moonOn = true; F.moon = 0; }
+    if (zz === 'lair') F.wrath = 0;
   }
   if (door) {
     const D = DOORS[door]; F.door = door; F.doorShown = doorShown;
@@ -4000,6 +4025,7 @@ const ALTAR_FACE = {   // 各區祭壇上表面內框的範圍（原圖像素 x0
   sunken: [35, 45, 605, 295], clock: [30, 45, 610, 330], fairy: [30, 45, 610, 320],
   void: [30, 45, 610, 320], pyramid: [30, 45, 610, 320], swamp: [30, 45, 610, 320],
   maze: [30, 45, 610, 320], canyon: [30, 45, 610, 320], ghostship: [30, 45, 610, 320],
+  mines: [30, 45, 610, 320], castle: [30, 45, 610, 320], lair: [30, 45, 610, 320],
 };
 function placeAltar() {
   const a = $('altar'), b = $('board'), cells = $('svg').querySelectorAll('.cell'); if (!a || !cells.length) return;
@@ -4033,7 +4059,7 @@ function save() { store.set('fd.run', { R, F }); store.set('fd.meta', meta); }
 
 // ============ 地圖 ============
 const neighbors = t => DIRS.map(([dq, dr]) => F.tiles[key(t.q + dq, t.r + dr)]).filter(Boolean);
-const flippable = t => !t.open && neighbors(t).some(n => n.open);
+const flippable = t => !t.open && !t.rubble && neighbors(t).some(n => n.open);
 function pathSteps(fromK, toK) {                                  // 只走已翻開的格子
   if (fromK === toK) return 0;
   const seen = new Set([fromK]); let frontier = [fromK], d = 0;
@@ -4313,6 +4339,9 @@ const TRACKS = {
   maze:    { bpm: 90, root: 62, scale: 'min', prog: [0, 5, 3, 4, 0, 5, 6, 4], lead: 'sine', bass: 'triangle', drums: 1, arp: 1, density: .45 },
   canyon:  { bpm: 140, root: 52, scale: 'min', prog: [0, 6, 5, 4, 0, 6, 5, 4], lead: 'square', bass: 'sawtooth', drums: 2, arp: 1, density: .6 },
   ghostship: { bpm: 110, root: 57, scale: 'dor', prog: [0, 3, 4, 0, 5, 3, 4, 4], lead: 'triangle', bass: 'triangle', drums: 1, arp: 0, density: .5 },
+  mines:   { bpm: 112, root: 67, scale: 'maj', prog: [0, 3, 4, 0, 5, 3, 1, 4], lead: 'triangle', bass: 'triangle', drums: 1, arp: 1, density: .5 },
+  castle:  { bpm: 120, root: 48, scale: 'hmin', prog: [0, 5, 3, 4, 0, 5, 6, 4], lead: 'square', bass: 'sawtooth', drums: 1, arp: 1, density: .5 },
+  lair:    { bpm: 128, root: 50, scale: 'min', prog: [0, 6, 5, 4, 0, 6, 5, 4], lead: 'square', bass: 'sawtooth', drums: 2, arp: 0, density: .6 },
 };
 // 背景音樂主要用 music/ 裡的音檔；讀不到時才用上面的合成旋律
 const FILE_VOL = .34;
@@ -4496,6 +4525,7 @@ function render() {
     if (glyph && t.type === 'trap' && t.chain && (t.open || F.flash)) glyph = '💀';
     if (t.fogged) glyph = '🌫️';
     if (t.mirage && !t.open) glyph = ICON.treasure;                  // 鏡之迷宮的幻象：看起來是寶物
+    if (t.rubble) glyph = zoneOf(R.floor) === 'lair' ? '🔥' : '🪨';     // 礦坑崩落／龍息燒掉
     if (t.flood && !t.open) glyph = '';                              // 泡在水裡看不見
     if (t.again) glyph = t.foe && t.foe !== 'skeleton' ? FOES[t.foe].icon : '🦴';
     const zone = zoneOf(R.floor), here = k === F.player;
@@ -4513,7 +4543,7 @@ function render() {
     const hero = here ? `<image class="spr pedestal" href="sprites/pedestal.png" x="-.9" y="-.2" width="1.8" height="1.39"/>` + `<g transform="scale(${F.face || 1},1)">` + (R.pet ? `<image class="spr pet-spr${pf.cls}" style="${pf.delay}" href="${animUrl(petSprite(R.pet.id, R.pet.lv))}" x=".3" y="-.62" width="1" height="1"/>` : '') + `<image class="spr hero-spr${hf.cls}" style="${hf.delay}" href="${animUrl(runSpr())}" x="-1.25" y="-2.15" width="2.5" height="2.5"/></g>` : '';
     const tf = fxAttr(k), order = ((t.q * 7 + t.r * 13) % 23 + 23) % 23;
     html += `<g class="cell ${can || ((t.fogged || t.again) && !busy) ? 'can' : ''}" data-k="${k}" transform="translate(${x},${y})"><g class="cin${tf.cls}" style="--i:${order};${tf.delay}">` +
-      floorImg + `<polygon class="hex skin ${cls}" points="${pts}"/>` + (t.flood && !t.open ? `<polygon class="flood" points="${pts}" transform="scale(.9)"/>` : '') + (t.sand && !t.open ? `<polygon class="sand" points="${pts}" transform="scale(.9)"/>` : '') + (t.bolt && !t.open ? `<polygon class="bolt" points="${pts}" transform="scale(.9)"/>` : '') + (t.mirage && !t.open ? `<polygon class="mirage" points="${pts}" transform="scale(.86)"/>` : '') + (here ? `<polygon class="player" points="${pts}" transform="scale(.94)"/>` : '') + art + hero +
+      floorImg + `<polygon class="hex skin ${cls}" points="${pts}"/>` + (t.flood && !t.open ? `<polygon class="flood" points="${pts}" transform="scale(.9)"/>` : '') + (t.sand && !t.open ? `<polygon class="sand" points="${pts}" transform="scale(.9)"/>` : '') + (t.bolt && !t.open ? `<polygon class="bolt" points="${pts}" transform="scale(.9)"/>` : '') + (t.mirage && !t.open ? `<polygon class="mirage" points="${pts}" transform="scale(.86)"/>` : '') + (t.rubble ? `<polygon class="rubble" points="${pts}" transform="scale(.9)"/>` : '') + (here ? `<polygon class="player" points="${pts}" transform="scale(.94)"/>` : '') + art + hero +
       (t.type === 'boss' && !t.open ? `<text class="power" y=".62">${F.boss.strength}</text>` : '') +
       (t.open && t.elite ? `<text class="power" x=".45" y="-.45">⭐</text>` : '') +
       '</g></g>';
@@ -4540,7 +4570,10 @@ function render() {
   $('hpMax').textContent = R.maxHp;
   $('matImg').src = sprUrl('mat-' + ZONE_MAT[zoneOf(R.floor)]);
   $('modChip').hidden = !F.mod;
-  const zx = F.mirror ? ['prism', Object.values(F.tiles).filter(t => t.mirage && !t.open).length, false]
+  const zx = F.quakeOn != null ? ['oreCart', F.quakeOn ? 5 - F.flips % 5 : '✓', F.quakeOn && F.flips % 5 === 4]
+    : F.moonOn != null ? ['holyWater', `+${F.moon * 10}%`, F.moonOn && F.flips % 6 === 5]
+    : F.wrath != null ? ['dragonScale', F.wrathLock ? '🔒' : `${F.wrath}/5`, !F.wrathLock && F.wrath >= 4]
+    : F.mirror ? ['prism', Object.values(F.tiles).filter(t => t.mirage && !t.open).length, false]
     : F.boltOn != null ? ['stormRod', F.boltOn ? (F.bolt.length ? '⚡' : 4 - F.flips % 4) : '✓', F.boltOn && (F.bolt.length > 0 || F.flips % 4 === 3)]
     : F.lamp != null ? ['shipLamp', F.lamp, F.lamp <= 3]
     : F.grav != null ? ['starShard', F.gravLock ? '🔒' : `<svg class="garr" viewBox="0 0 10 10" style="--a:${gravDeg(F.grav)}deg"><path d="M.5 3.4h5V1l4 4-4 4V6.6h-5z"/></svg>`, !F.gravLock && F.flips % 5 === 4]
@@ -5688,8 +5721,8 @@ async function storyScene(id, ch) {
 }
 
 // ===== A1 主線劇情「地城的心臟」：第一次出發播序章；第一次進入每一區播該章（墓穴是第 2 層） =====
-const MAIN_CH = { crypt: 1, neon: 2, abyss: 3, frost: 4, lava: 5, sky: 6, sunken: 7, clock: 8, fairy: 9, void: 10, pyramid: 11, swamp: 12, maze: 13, canyon: 14, ghostship: 15 };
-const MAIN_TITLE = ['序章　會呼吸的地城', '第一章　地下墓穴', '第二章　霓虹廢城', '第三章　深淵', '第四章　冰封洞窟', '第五章　熔岩熔爐', '第六章　天空遺跡', '第七章　沉沒神殿', '第八章　機械鐘塔', '第九章　妖精森林', '第十章　星界虛空', '第十一章　沙漠金字塔', '第十二章　毒沼', '第十三章　鏡之迷宮', '第十四章　雷雲峽谷', '第十五章　幽靈船'];
+const MAIN_CH = { crypt: 1, neon: 2, abyss: 3, frost: 4, lava: 5, sky: 6, sunken: 7, clock: 8, fairy: 9, void: 10, pyramid: 11, swamp: 12, maze: 13, canyon: 14, ghostship: 15, mines: 16, castle: 17, lair: 18 };
+const MAIN_TITLE = ['序章　會呼吸的地城', '第一章　地下墓穴', '第二章　霓虹廢城', '第三章　深淵', '第四章　冰封洞窟', '第五章　熔岩熔爐', '第六章　天空遺跡', '第七章　沉沒神殿', '第八章　機械鐘塔', '第九章　妖精森林', '第十章　星界虛空', '第十一章　沙漠金字塔', '第十二章　毒沼', '第十三章　鏡之迷宮', '第十四章　雷雲峽谷', '第十五章　幽靈船', '第十六章　水晶礦坑', '第十七章　血月城堡', '第十八章　巨龍巢穴'];
 const MAIN_STORY = [
   [['n', '冒險者小鎮的地底下，有一座會呼吸的地城。'], ['n', '每當有人貪心多翻一格，它就會崩塌一次，把貪心的人連同寶物一起吞下去。'], ['n', '沒有人知道它有多深，也沒有人知道最底下有什麼。'], ['v', '……再深一點……再多拿一點……'], ['h:nervous', '剛剛……是誰在說話？']],
   [['n', '地下墓穴，古代王國的長眠之地。'], ['n', '牆縫裡爬滿暗紅色的根，像血管一樣微微跳動。'], ['n', '墓穴深處，骨王的王座上嵌著一塊發光的紅色碎片。'], ['v', '那是……我的一部分。把它帶來給我……'], ['h:nervous', '這些根……是從更下面長上來的？']],
@@ -5706,7 +5739,10 @@ const MAIN_STORY = [
   [['n', '金字塔的地下水道通往一片腐爛的沼澤。'], ['n', '水是綠色的，冒著泡；紅色的根在水底一下、一下地脈動。'], ['h:hurt', '這裡的空氣……吸一口就頭暈。'], ['v', '這是我的血。你離我越來越近了，所以會越來越痛。'], ['n', '沼澤中央，九頭蛇抬起三顆頭，守著通往更深處的門。']],
   [['n', '九頭蛇守著的門後面，是一條一模一樣的走廊。再後面，又是一條。'], ['n', '四面八方都是鏡子，每一面裡都站著你。'], ['h:nervous', '……那個我，剛剛是不是笑了？'], ['v', '我照出你最想要的東西。你一定會伸手去拿。'], ['n', '鏡子深處，一個穿著玻璃禮服的魔女，用你的臉看著你。']],
   [['n', '最後一面鏡子碎掉，冷風從裂縫灌進來。'], ['n', '外面是一道看不到底的峽谷，雷雲在腳下翻滾。'], ['h:hurt', '耳朵……被雷聲震得好痛。'], ['v', '地城的心跳，就是你聽到的雷聲。一下、一下，越來越近了。'], ['n', '峽谷盡頭的岩石王座上，雷霆之王舉起了手。']],
-  [['n', '雷雲散去，峽谷底下是一片看不到邊的黑色海洋——在地底下。'], ['n', '一艘破爛的船從霧裡靠岸，桅杆上的燈籠閃著青綠色的火。'], ['h:nervous', '這艘船……是要載我去哪裡？'], ['v', '上一個想走到最深處的人，現在是這艘船的船長。'], ['n', '甲板上，幽靈船長慢慢轉過頭，空洞的眼睛裡亮起綠光。'], ['n', '——主線待續——']],
+  [['n', '雷雲散去，峽谷底下是一片看不到邊的黑色海洋——在地底下。'], ['n', '一艘破爛的船從霧裡靠岸，桅杆上的燈籠閃著青綠色的火。'], ['h:nervous', '這艘船……是要載我去哪裡？'], ['v', '上一個想走到最深處的人，現在是這艘船的船長。'], ['n', '甲板上，幽靈船長慢慢轉過頭，空洞的眼睛裡亮起綠光。']],
+  [['n', '幽靈船擱淺在一片會發光的岩壁旁，船底被水晶刺穿了。'], ['n', '整座礦坑都是水晶，像血管一樣往下延伸，一閃一閃。'], ['h:nervous', '頭上一直有碎石掉下來……這裡隨時會塌。'], ['v', '這些水晶是我的骨頭。你每敲一下，我都會痛。'], ['n', '礦坑最深處，一座水晶魔像慢慢站了起來。']],
+  [['n', '水晶的光漸漸變成紅色。抬頭一看，天花板上掛著一輪血紅色的月亮。'], ['n', '月亮底下是一座古堡，窗戶裡點著紅色的蠟燭。'], ['h:hurt', '……被那個月亮照到，傷口就會痛。'], ['v', '城堡的主人很久以前就是我的僕人。他喝的是我的血。'], ['n', '大廳盡頭，吸血鬼伯爵舉起酒杯，對你行了一個禮。']],
+  [['n', '城堡的地下室，堆滿了數不清的金幣。'], ['n', '金幣山上，躺著一條比城堡還大的龍。牠在睡覺，但每呼吸一次，地面就跟著震動。'], ['h:nervous', '那個震動……和地城的心跳是一樣的節奏。'], ['v', '牠守著的不是金幣。牠守著的是通往我的最後一道門。'], ['n', '巨龍睜開了一隻眼睛。'], ['n', '——主線待續——']],
 ];
 // 劇情播放器：n 旁白、v 心臟的低語、h 主角、其他是 NPC 代號；最後一句可以帶選項，回傳選到的值
 async function vnPlay(bg, lines, choices, heroId) {
@@ -6305,7 +6341,7 @@ async function openTile(t, primary) {
     await showReveal(B.pillar, `${B.pillarName}碎裂`, `${B.name}的戰力 −${B.cut}${B.shield && F.boss.broken === B.shield ? '｜護盾解除！' : ''}`, 'rare', 700);
   } else if (t.type === 'crack') {
     if (!await secretRoom(before)) return false;
-  } else if (['coffin', 'camera', 'crystal', 'iceChest', 'vent', 'feather', 'pearl', 'cog', 'fairyRing', 'starShard', 'scarab', 'herb', 'prism', 'stormRod', 'shipLamp'].includes(t.type)) {
+  } else if (['coffin', 'camera', 'crystal', 'iceChest', 'vent', 'feather', 'pearl', 'cog', 'fairyRing', 'starShard', 'scarab', 'herb', 'prism', 'stormRod', 'shipLamp', 'oreCart', 'holyWater', 'dragonScale'].includes(t.type)) {
     if (!await openSpecial(t, before)) return false;
   } else if (t.type === 'key') {
     F.keyFound = true; sfx.rare(); buzz(30);
@@ -6431,6 +6467,8 @@ async function fightFoe(t, before) {
   if (d.poison && F.poison != null) { F.poison = Math.min(3, F.poison + d.poison); notes.push(`☠️ 中毒 ${F.poison}`); }
   if (d.shatter) { let n = 0; for (const x of Object.values(F.tiles)) if (x.mirage) { x.mirage = false; n++; } if (n) notes.push(`🪞 ${n} 個幻象碎了`); }
   if (d.ground && F.bolt && F.bolt.length) { for (const k2 of F.bolt) if (F.tiles[k2]) F.tiles[k2].bolt = false; F.bolt = []; notes.push('⚡ 落雷被吸走了'); }
+  if (d.leech) { const h = Math.min(d.leech, R.maxHp - R.hp); if (h > 0) { R.hp += h; notes.push(`🦇 吸回 ${h} 血`); } }
+  if (d.wrath && F.wrath != null && !F.wrathLock) { F.wrath = Math.min(5, F.wrath + d.wrath); notes.push(`🐉 龍怒 ${F.wrath}/5`); }
   if (d.lamp && F.lamp != null) { F.lamp = Math.min(15, F.lamp + d.lamp); notes.push(`🏮 燈油 +${d.lamp}`); }
   if (d.tick && F.clock != null) { F.clock += d.tick; notes.push(`⏰ +${d.tick}`); }
   if (d.heal) { const h = Math.min(d.heal, R.maxHp - R.hp); R.hp += h; if (h) notes.push(`回 ${h} 血`); }
@@ -6466,6 +6504,7 @@ async function zonePreFlip(t) {
   if (F.poison) F.meter += F.poison;
   if (t.mirage) { t.mirage = false; F.meter += 4; sfx.bad(); fxSet(key(t.q, t.r), 'swap', 600); toast('🪞 是幻象！鏡子碎了：量表 +4%', 1200); }
   if (F.lamp === 0) F.meter += 2;
+  if (F.wrath != null && !F.wrathLock && t.type === 'treasure' && !t.mirage) F.wrath++;
 }
 async function zoneTick() {
   if (!F || F.boss) return true;
@@ -6509,6 +6548,24 @@ async function zoneTick() {
       F.bolt = shuffle(c).slice(0, 2).map(x => { x.bolt = true; return key(x.q, x.r); });
       if (F.bolt.length) { sfx.bad(); toast('⛈️ 雷雲瞄準了閃黃光的格子：下一翻會打下來', 1500); render(); }
     }
+  }
+  if (F.quakeOn && F.flips % 5 === 0 && F.rubbleN < 8) {          // 水晶礦坑：崩落
+    const me = F.tiles[F.player], keep = new Set(['stairs', 'key', 'rune', 'gate', 'boss', 'sealed', 'mythic', 'oreCart', 'exit', 'start']);
+    const c = Object.values(F.tiles).filter(x => !x.open && !x.rubble && !keep.has(x.type) && !neighbors(x).some(n => keep.has(n.type) && !n.open) && me && hexDist(x, me) >= 2);   // 重要格旁邊不塌，避免被圍死
+    const n = shuffle(c).slice(0, 2); for (const x of n) { x.rubble = true; x.known = true; x.fog = false; x.mirage = false; F.rubbleN++; }
+    if (n.length) { sfx.bad(); shakeBoard(); buzz([60, 30, 60]); toast(`⛏️ 礦坑崩落！${n.length} 格塌掉了`, 1400); render(); }
+  }
+  if (F.moonOn && F.flips % 6 === 0) {                               // 血月城堡：血月
+    F.moon++; R.hp = Math.max(1, R.hp - 1); sfx.bad(); buzz([40, 40, 80]);
+    toast(`🦇 血月升起：−1 血｜這層寶物 +${F.moon * 10}%`, 1500); render();
+  }
+  if (F.wrath != null && !F.wrathLock && F.wrath >= 5) {             // 巨龍巢穴：龍息
+    F.wrath = 0; F.meter += 12;
+    const n = shuffle(Object.values(F.tiles).filter(x => !x.open && !x.rubble && x.type === 'treasure')).slice(0, 3);
+    for (const x of n) { x.rubble = true; x.known = true; x.fog = false; }
+    sfx.roar ? sfx.roar() : sfx.bad(); buzz([120, 60, 160]); render();
+    await showReveal('⟪dragonScale⟫', '巨龍噴火了！', `量表 +12%｜燒掉 ${n.length} 格寶物`, 'bad', 1000);
+    if (!await checkOverflow()) return false;
   }
   if (F.lamp != null && F.lamp > 0) { F.lamp--; if (F.lamp === 0) { sfx.bad(); toast('🏮 燈油用完了：一片漆黑，每翻一格量表多 +2%', 1600); } else if (F.lamp === 3) toast('🏮 燈油只剩 3', 1000); render(); }
   if (F.poison != null && F.flips % 6 === 0 && F.poison < 3) { F.poison++; sfx.bad(); toast(`☠️ 毒氣：中毒 ${F.poison} 層（每翻一格量表 +${F.poison}%）`, 1500); render(); }
@@ -6605,6 +6662,23 @@ async function openSpecial(t, before) {
     if (F.lamp != null) F.lamp = Math.max(F.lamp, 12);
     const v = Math.round(treasureValue('rare', before) * tileMult); F.loot += v;
     const ms = await fanfare('rare'); await showReveal('⟪shipLamp⟫', `幽靈燈籠 +${v}`, F.lamp != null ? '燈油補到 12' : '', 'rare', ms);
+    return true;
+  }
+  if (t.type === 'oreCart') {
+    if (F.quakeOn != null) F.quakeOn = false;
+    const v = Math.round(treasureValue('rare', before) * 2 * tileMult); F.loot += v;
+    const ms = await fanfare('epic'); await showReveal('⟪oreCart⟫', `一整車水晶 +${v}`, F.quakeOn === false ? '礦坑不會再崩落了' : '', 'epic', ms);
+    return true;
+  }
+  if (t.type === 'holyWater') {
+    if (F.moonOn != null) F.moonOn = false; const h = Math.min(2, R.maxHp - R.hp); R.hp += h;
+    sfx.heal(); await showReveal('⟪holyWater⟫', '聖水的光', `${F.moonOn === false ? '血月不會再升起｜' : ''}回 ${h} 血`, 'rare', 900);
+    return true;
+  }
+  if (t.type === 'dragonScale') {
+    if (F.wrath != null) { F.wrathLock = true; F.wrath = 0; }
+    const v = Math.round(treasureValue('epic', before) * tileMult); F.loot += v;
+    const ms = await fanfare('epic'); await showReveal('⟪dragonScale⟫', `龍鱗 +${v}`, F.wrathLock ? '巨龍不會再噴火了' : '', 'epic', ms);
     return true;
   }
   if (t.type === 'herb') {
@@ -6756,6 +6830,14 @@ const AR_BOSS_RULE = {
   ghostCaptain:{ tip: '濃霧：每 3 回合翻開的格子被蓋回去；幽靈砲擊打完會叫出幽靈船員',
                 tick: S => { if (S.turn % 3 === 0) S.refog(); },
                 sig: { name: '幽靈砲擊', icon: 'f-pirateGhost', delay: 2, dmg: D => D + 1, hits: 1, w: 3, cells: S => arShuffle(S.cellsWhere(k => k !== S.me)).slice(0, 8).concat(S.me), after: S => S.spawn('minion', 1) } },
+  crystalGolem:{ tip: '水晶尖刺：打中的格子長出水晶 3 回合不能走，小心被圍住',
+                sig: { name: '水晶尖刺', icon: 'f-crystalSpider', delay: 1, dmg: D => D, hits: 1, w: 3, cells: S => S.cellsWhere(k => arDist(k, S.me) <= 1 || rnd() < .12), after: (S, hit) => S.mark(arShuffle(hit.filter(k => k !== S.me)).slice(0, 3), 'crystal', 3) } },
+  vampireLord:{ tip: '吸血：每 3 回合王回 4 血；血之饗宴咬兩下，咬過的格子留下血池 3 回合（站上去 −1 血）',
+                tick: S => { if (S.turn % 3 === 0 && S.hp > 0) S.hp = Math.min(F.boss.strength, S.hp + 4); },
+                sig: { name: '血之饗宴', icon: 'f-vampireBat', delay: 1, dmg: D => Math.max(1, D - 1), hits: 2, w: 3, cells: S => [S.me, ...arShuffle(arNb(S.me).filter(k => S.walk(k))).slice(0, 3)], after: (S, hit) => S.mark(hit, 'blood', 3) } },
+  elderDragon:{ tip: '龍息：沿著兩條斜線燒過來，燒過的地方變熔岩；每回合多一格熔岩',
+                tick: S => S.mark(arShuffle(S.cellsWhere(k => k !== S.me && !S.haz[k])).slice(0, 1), 'lava', 6),
+                sig: { name: '龍息', icon: 'f-wyrmling', delay: 2, dmg: D => D + 2, hits: 1, w: 3, cells: S => { const [q, r] = arQR(S.me); return S.cellsWhere(k => { const [a, b] = arQR(k); return a === q || a + b === q + r; }); }, after: (S, hit) => S.mark(arShuffle(hit.filter(k => k !== S.me)).slice(0, 3), 'lava', 4) } },
 };
 function arPickIntent(S, kind) {
   const R0 = AR_BOSS_RULE[kind] || {};
@@ -6797,7 +6879,7 @@ async function bossDuel(B, kind) {
   const S = {
     me: arKey(-1, 2), hp: F.boss.strength, open: {}, loot: {}, haz: {}, turn: 0, pow: 0, guard: false, brace: false, phase: 1,
     wind: 0, tide: AR_R + 1, clock: 6, safe: null, lastMove: null, intent: null, left: 0, hitCells: new Set(), log: '看清楚紅色的格子。站在紅區就要格擋。',
-    walk(k) { return all.includes(k) && !bossCells.has(k) && !['volt', 'ice', 'minion'].includes((this.haz[k] || {}).t); },
+    walk(k) { return all.includes(k) && !bossCells.has(k) && !['volt', 'ice', 'minion', 'crystal'].includes((this.haz[k] || {}).t); },
     cellsWhere(f) { return all.filter(k => !bossCells.has(k) && f(k)); },
     mark(ks, t, n) { for (const k of ks) if (!bossCells.has(k) && k !== this.me) this.haz[k] = { t, n }; },
     spawn(t, n) { this.mark(arShuffle(this.cellsWhere(k => k !== this.me && !this.haz[k] && arDist(k, this.me) <= 3)).slice(0, n), t, 99); },
@@ -6834,7 +6916,7 @@ async function bossDuel(B, kind) {
         inner = `<image href="${sprUrl((op ? 'open-' : 'floor-') + zone)}" x="-.85" y="${op ? -.9 : -.98}" width="1.7" height="${op ? 1.877 : 1.853}" preserveAspectRatio="none"/>`;
         if (wetAt(k)) inner += `<polygon class="ar-water" points="${pts}"/>`;
         if (hz) inner += hz.t === 'minion' ? `<image href="${sprUrl({ pharaoh: 'f-mummy', ghostCaptain: 'f-pirateGhost' }[kind] || 'skeleton')}" x="-.6" y="-.75" width="1.2" height="1.2"/>`
-          : `<polygon class="ar-hz ${hz.t}" points="${pts}"/><text class="ar-hzt" y=".3">${{ volt: '⚡', ice: '🧊', lava: '🔥', poison: '☠️', sand: '⏳' }[hz.t]}</text>`;
+          : `<polygon class="ar-hz ${hz.t}" points="${pts}"/><text class="ar-hzt" y=".3">${{ volt: '⚡', ice: '🧊', lava: '🔥', poison: '☠️', sand: '⏳', crystal: '💎', blood: '🩸' }[hz.t]}</text>`;
         if (S.safe && S.safe.has(k)) inner += `<polygon class="ar-safe" points="${pts}"/>`;
         if (M && M.hits && S.hitCells.has(k)) inner += `<polygon class="ar-red ${S.left > 1 ? 'later' : ''}" points="${pts}"/>`;
         if (here) inner += `<image class="ar-hero" href="${animUrl(runSpr())}" x="-1.1" y="-1.9" width="2.2" height="2.2"/>`;
@@ -6924,10 +7006,11 @@ async function bossDuel(B, kind) {
         if (h.t === 'minion' && arDist(hk, S.me) === 1) { R.hp -= 1; notes.push('骸骨 −1'); }
         if (h.t === 'lava' && hk === S.me) { R.hp -= 1; notes.push('熔岩 −1'); }
         if (h.t === 'poison' && hk === S.me) { R.hp -= 1; notes.push('毒池 −1'); }
+        if (h.t === 'blood' && hk === S.me) { R.hp -= 1; notes.push('血池 −1'); }
         if (h.t === 'sand' && hk === S.me) { F.meter += 4; notes.push('流沙 量表 +4%'); }
         if (--h.n <= 0) delete S.haz[hk];
       }
-      if (S.haz[S.me] && !['lava', 'poison', 'sand'].includes(S.haz[S.me].t)) delete S.haz[S.me];
+      if (S.haz[S.me] && !['lava', 'poison', 'sand', 'blood'].includes(S.haz[S.me].t)) delete S.haz[S.me];
       S.log = notes.join('｜');
       if (S.hp <= 0) { draw(); await sleep(350); return true; }
       if (R.hp <= 0 && !(await phoenixSave())) { R.hp = 0; draw(); await sleep(700); return false; }
@@ -8442,7 +8525,7 @@ $('btnSnd').innerHTML = sndIcon(sndMode()); $('btnSnd').title = SND_NAME[sndMode
 $('btnDown').onclick = descend;
 $('bag').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) useItem(+b.dataset.i); });
 $('relics').addEventListener('click', showRelicList);
-$('zxChip').addEventListener('click', () => toast(F.mirror ? `🪞 翻開一格，對稱的另一格也會被看穿｜看起來是寶物的格子可能是幻象（翻開量表 +4%）｜💎 稜鏡打破幻象` : F.boltOn != null ? `⛈️ 每翻 4 格雷雲瞄準你旁邊 2 格（黃光），下一翻打下來：站在上面 −1 血、量表 +5%｜⚡ 避雷針讓雷停下` : F.lamp != null ? `🏮 燈油 ${F.lamp}：每翻一格 −1，用完每翻一格量表多 +2%｜幽靈燈籠補滿、幽靈海盜掉燈油` : F.grav != null ? `🌌 箭頭是重力方向：順著翻量表 −2%、逆著翻 +3%｜每翻 5 格轉一次${F.gravLock ? '（已鎖住）' : ''}` : F.sandOn != null ? `🏜️ 每翻 4 格，附近冒出 2 格流沙：翻開量表 +5%、獎勵 ×1.5｜聖甲蟲讓流沙消失` : F.poison != null ? `☠️ 中毒 ${F.poison} 層：每翻一格量表多 +${F.poison}%｜每翻 6 格或踩陷阱 +1 層，解毒草解掉` : F.clock != null ? `⏰ 時鐘還剩 ${F.clock} 下：歸零時量表 +15%｜⚙️ 齒輪 +6` : F.tide != null ? `🌊 水位 ${F.tide}/3：每翻 5 格漲一排，泡水的格子翻開量表 +3%｜🫧 珍珠退潮` : `🍄 每翻 4 格，妖精互換兩格（下次還有 ${F.swapOn ? 4 - F.flips % 4 : '—'} 翻）｜妖精環讓她們停手`, 2600));
+$('zxChip').addEventListener('click', () => toast(F.quakeOn != null ? `⛏️ 每翻 5 格礦坑震一次，遠處 2 格塌掉（東西沒了）${F.quakeOn ? `｜還有 ${5 - F.flips % 5} 翻` : '｜已停止'}｜🛒 礦車讓礦坑停下` : F.moonOn != null ? `🦇 每翻 6 格血月升起：−1 血，這層寶物 +10%（目前 +${F.moon * 10}%）｜💧 聖水讓血月停下` : F.wrath != null ? `🐉 每翻開一個寶物龍怒 +1，到 5 噴火：量表 +12%、燒掉 3 格寶物｜目前 ${F.wrath}/5${F.wrathLock ? '（龍鱗：不再噴火）' : ''}` : F.mirror ? `🪞 翻開一格，對稱的另一格也會被看穿｜看起來是寶物的格子可能是幻象（翻開量表 +4%）｜💎 稜鏡打破幻象` : F.boltOn != null ? `⛈️ 每翻 4 格雷雲瞄準你旁邊 2 格（黃光），下一翻打下來：站在上面 −1 血、量表 +5%｜⚡ 避雷針讓雷停下` : F.lamp != null ? `🏮 燈油 ${F.lamp}：每翻一格 −1，用完每翻一格量表多 +2%｜幽靈燈籠補滿、幽靈海盜掉燈油` : F.grav != null ? `🌌 箭頭是重力方向：順著翻量表 −2%、逆著翻 +3%｜每翻 5 格轉一次${F.gravLock ? '（已鎖住）' : ''}` : F.sandOn != null ? `🏜️ 每翻 4 格，附近冒出 2 格流沙：翻開量表 +5%、獎勵 ×1.5｜聖甲蟲讓流沙消失` : F.poison != null ? `☠️ 中毒 ${F.poison} 層：每翻一格量表多 +${F.poison}%｜每翻 6 格或踩陷阱 +1 層，解毒草解掉` : F.clock != null ? `⏰ 時鐘還剩 ${F.clock} 下：歸零時量表 +15%｜⚙️ 齒輪 +6` : F.tide != null ? `🌊 水位 ${F.tide}/3：每翻 5 格漲一排，泡水的格子翻開量表 +3%｜🫧 珍珠退潮` : `🍄 每翻 4 格，妖精互換兩格（下次還有 ${F.swapOn ? 4 - F.flips % 4 : '—'} 翻）｜妖精環讓她們停手`, 2600));
 $('wxChip').addEventListener('click', () => { const W = WEATHERS[F.weather || 'clear']; toast(`${W.name}｜${W.desc}`, 2400); });
 $('modChip').addEventListener('click', () => { if (F.mod && !busy) { const M = modDef(F.mod); toast(`${M.name}｜▲ ${M.good}｜▼ ${M.bad}`, 2600); } });
 

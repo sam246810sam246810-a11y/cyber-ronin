@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""切第 7–15 區的素材。
+"""切第 7–18 區的素材。
 
-用法：python3 tools/slice_zones2.py <素材資料夾> [--set 2|3]
+用法：python3 tools/slice_zones2.py <素材資料夾> [--set 2|3|4]
 素材檔：bg-*.png、altar-*.png、loom-*.png、tiles.png（3x2）、foes.png（3x2）、bosses.png（3x1）、decs.png（3x3）、story-ch7..9.png
 """
 import sys
@@ -17,6 +17,7 @@ SETS = {
     1: (["sunken", "clock", "fairy"], ["seaQueen", "clockLord", "fairyQueen"], ["f-merfolk", "f-gearBot", "f-pixie", "pearl", "cog", "fairyRing"], 7),
     2: (["void", "pyramid", "swamp"], ["starWeaver", "pharaoh", "hydra"], ["f-voidling", "f-mummy", "f-toad", "starShard", "scarab", "herb"], 10),
     3: (["maze", "canyon", "ghostship"], ["mirrorWitch", "stormLord", "ghostCaptain"], ["f-mirrorKnight", "f-stormImp", "f-pirateGhost", "prism", "stormRod", "shipLamp"], 13),
+    4: (["mines", "castle", "lair"], ["crystalGolem", "vampireLord", "elderDragon"], ["f-crystalSpider", "f-vampireBat", "f-wyrmling", "oreCart", "holyWater", "dragonScale"], 16),
 }
 Z, BOSS, ICONS, CH0 = SETS[1]
 
