@@ -1623,6 +1623,117 @@ html.text-l .story .st-box { font-size: 19px; } html.text-l .sheet { font-size: 
 .curse-ic { width: 18px; height: 18px; vertical-align: -4px; margin-right: 3px; image-rendering: auto; }
 .cost.curse-line, .sheet .cost.curse-line { color: #ff8ad8 !important; font-weight: bold; }
 .cost.curse-dark, .sheet .cost.curse-dark { color: #8a0a4e !important; font-weight: bold; }
+/* C3 我的家：房間＋家具托盤 */
+.hm-room { position: relative; width: min(100%, 440px, 42vh); aspect-ratio: 7 / 10; margin: 0 auto; background: #2a1608 center bottom / 100% auto no-repeat; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 2px #b8862e, 0 10px 22px rgba(0, 0, 0, .6); container-type: inline-size; }
+.hm-fu { position: absolute; transform: translateX(-50%); height: auto; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .45)); animation: hmIn .35s ease-out; }
+@keyframes hmIn { from { transform: translateX(-50%) scale(.6); opacity: 0; } }
+.hm-hero { position: absolute; left: 40%; bottom: 7%; width: 24%; transform: translateX(-50%); z-index: 4; image-rendering: pixelated; filter: drop-shadow(0 3px 3px #0008); pointer-events: none; }
+.hm-pet { position: absolute; left: 58%; bottom: 6%; width: 13%; transform: translateX(-50%); z-index: 4; image-rendering: pixelated; pointer-events: none; }
+.hm-hearth { position: absolute; left: 0; top: 4%; width: 26%; height: 40%; border: 0; background: radial-gradient(ellipse at 50% 70%, #ff9d3a33, transparent 70%); cursor: pointer; z-index: 2; }
+.hm-rod { position: absolute; left: 27%; bottom: 52%; width: 11%; padding: 0; border: 0; background: none; cursor: pointer; z-index: 2; }
+.hm-rod > img { width: 100%; transform: rotate(-12deg); filter: drop-shadow(0 2px 2px #0009); }
+.hm-tag { position: absolute; left: 50%; bottom: -4px; transform: translate(-50%, 100%); display: flex; align-items: center; gap: 2px; padding: 2px 7px 2px 3px; white-space: nowrap; font-size: clamp(11px, 3.4cqw, 15px); color: #fff4d0; background: linear-gradient(#7a1a20, #4a0a10); border: 2px solid #ffd66b; border-radius: 99px; box-shadow: 0 2px 6px #000a; animation: exPulse 1.6s ease-in-out infinite; }
+.hm-hearth .hm-tag { bottom: 8%; transform: translate(-50%, 0); }
+.hm-tag img { width: clamp(16px, 5cqw, 24px); }
+.hm-meal { position: absolute; left: 50%; top: 18%; width: 46%; transform: translateX(-50%); filter: drop-shadow(0 0 10px #ffcf33); animation: exBob 1.4s ease-in-out infinite; }
+.hm-cf { position: absolute; right: 2%; top: 2%; z-index: 6; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 3px; max-width: 62%; padding: 4px 7px; border-radius: 10px; background: #140a04cc; border: 1px solid #ffd66b88; color: #ffe9a8; font-size: clamp(11px, 3.4cqw, 15px); }
+.hm-cf b { color: #ff9ad1; margin-right: 2px; }
+.hm-cf i { font-style: normal; font-size: .85em; padding: 0 4px; border-radius: 99px; background: #ffffff1a; color: #9a8a78; }
+.hm-cf i.on { background: #ff9ad1; color: #3a0a20; }
+.hm-cf small { flex-basis: 100%; text-align: right; color: #d8cbb8; font-size: .85em; }
+.hm-panel { position: absolute; left: 4%; right: 4%; bottom: 3%; z-index: 7; display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 10px; background: linear-gradient(#2a1608f2, #140a04f2); border: 2px solid #ffd66b; box-shadow: 0 6px 18px #000c; animation: exUp .25s ease-out; }
+.hm-panel > img { width: 54px; height: 54px; object-fit: contain; }
+.hm-panel > div { flex: 1; display: flex; flex-direction: column; color: #ffe9a8; font-size: 15px; }
+.hm-panel small { color: #ff9ad1; }
+.hm-panel .choice { width: auto; margin: 0; padding: 8px 14px; }
+.hm-x { border: 0; background: #ffffff22; color: #fff; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; }
+.hm-tray { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; width: min(100%, 440px); margin: 8px auto 0; }
+.hm-card { position: relative; aspect-ratio: 1; padding: 3px 3px 14px; border-radius: 8px; border: 2px solid #6b5a4a; background: #1c120acc; cursor: pointer; }
+.hm-card:focus, .hm-hearth:focus, .hm-rod:focus, .ck-card:focus { outline: none; }
+.hm-card > img { width: 100%; height: 100%; object-fit: contain; filter: grayscale(.6) brightness(.75); }
+.hm-card.own > img { filter: none; }
+.hm-card.on { border-color: #ffd66b; box-shadow: 0 0 8px #ffb30088; }
+.hm-card.sel { border-color: #fff; }
+.hm-card small { position: absolute; left: 0; right: 0; bottom: 1px; display: flex; align-items: center; justify-content: center; gap: 1px; font-size: 11px; color: #ff9ad1; }
+.hm-card small.pr { color: #ffe08a; } .hm-card small img { width: 12px; }
+/* C1 料理 */
+.ck { position: relative; width: min(100%, 440px, 40vh); aspect-ratio: 3 / 4; margin: 0 auto; background: #2a1608 center 40% / cover no-repeat; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 2px #b8862e, 0 10px 22px rgba(0, 0, 0, .6); container-type: inline-size; display: flex; flex-direction: column; align-items: center; }
+.ck-slots { display: flex; gap: 4cqw; margin-top: 5cqw; }
+.ck-slot { position: relative; width: 19cqw; aspect-ratio: 1; border-radius: 10px; background: #140a04cc; border: 2px solid #c99a3a; display: flex; align-items: center; justify-content: center; }
+.ck-slot img { width: 78%; image-rendering: auto; }
+.ck-slot small { position: absolute; right: -4px; bottom: -6px; padding: 0 5px; border-radius: 99px; background: #2e7a3a; color: #fff; font-size: clamp(11px, 3.4cqw, 15px); font-weight: bold; }
+.ck-slot.short small { background: #a01f2a; }
+.ck-slot.short { border-color: #7a4a2a; }
+.ck-res { margin-top: auto; display: flex; flex-direction: column; align-items: center; padding: 6px 12px; border-radius: 12px; background: #140a04d9; border: 2px solid #ffd66b; color: #fff4d0; }
+.ck-res img { width: 26cqw; margin-top: -12cqw; filter: drop-shadow(0 0 10px #ffcf33); }
+.ck-res b { font-size: clamp(15px, 5cqw, 21px); }
+.ck-res small { font-size: clamp(12px, 3.8cqw, 16px); color: #ffe08a; }
+.ck .ck-go { width: auto; margin: 6px 0 4cqw; padding: 8px 26px; }
+.ck-hint { margin: auto 0 8cqw !important; padding: 6px 14px; border-radius: 99px; background: #140a04cc; color: #ffe9a8 !important; }
+.ck-now { position: absolute; left: 2%; top: 2%; display: flex; align-items: center; gap: 4px; padding: 2px 8px 2px 2px; border-radius: 99px; background: #140a04cc; border: 1px solid #ffd66b; color: #ffe9a8; font-size: clamp(11px, 3.4cqw, 14px); }
+.ck-now img { width: 26px; }
+.ck-list { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; width: min(100%, 440px); margin: 8px auto 0; }
+.ck-card { position: relative; display: flex; flex-direction: column; align-items: center; padding: 3px 2px; border-radius: 8px; border: 2px solid #6b5a4a; background: #1c120acc; cursor: pointer; color: #ffe9a8; }
+.ck-card img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+.ck-card small { font-size: clamp(9px, 2.6vw, 12px); white-space: nowrap; }
+.ck-card.on { border-color: #ffd66b; box-shadow: 0 0 8px #ffb30088; }
+.cookfx { display: flex; align-items: center; justify-content: center; }
+.cookfx::before { content: ""; position: absolute; inset: 0; background: radial-gradient(transparent 30%, #000a); }
+.cf-ings img { position: absolute; left: calc(50% + (var(--i) - (var(--n) - 1) / 2) * 22cqw); top: 14%; width: 18cqw; max-width: 110px; transform: translateX(-50%); animation: cfDrop 1.1s ease-in forwards; animation-delay: calc(var(--i) * .15s); }
+@keyframes cfDrop { 60% { opacity: 1; } to { left: 50%; top: 46%; transform: translateX(-50%) scale(.3) rotate(200deg); opacity: 0; } }
+.cf-steam { position: absolute; left: 50%; top: 40%; width: 60cqw; aspect-ratio: 1; transform: translate(-50%, -50%) scale(.3); border-radius: 50%; background: radial-gradient(#ffffffcc, #ffffff00 65%); opacity: 0; animation: cfPuff 1s ease-out 1.1s forwards; }
+@keyframes cfPuff { 50% { opacity: .9; } to { transform: translate(-50%, -60%) scale(1.4); opacity: 0; } }
+.cf-dish { position: relative; display: none; flex-direction: column; align-items: center; gap: 8px; padding: 20px; color: #fff4d0; text-align: center; }
+.cookfx.done .cf-dish { display: flex; animation: sbLit .45s both; }
+.cookfx.done .cf-ings { display: none; }
+.cf-dish > img { position: relative; width: min(46cqw, 260px); filter: drop-shadow(0 0 18px #ffcf33); }
+.cf-dish p { position: relative; margin: 0; font-size: 18px; color: #ffe08a; text-shadow: 0 2px 0 #000; }
+.cf-dish small { position: relative; color: #e8dcc8; font-size: 14px; }
+/* C2 釣魚 */
+.fishx { background-position: center bottom; }
+.fx-close { position: absolute; left: 12px; top: 12px; z-index: 5; width: 42px; height: 42px; border-radius: 50%; border: 2px solid #ffd66b; background: #140a04cc; color: #fff; font-size: 18px; cursor: pointer; }
+.fx-bait { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); display: flex; gap: 6px; padding: 6px 10px; border-radius: 99px; background: #140a04b3; }
+.fx-bait i { width: 14px; height: 14px; border-radius: 50%; background: #ffffff22; border: 2px solid #ffffff44; }
+.fx-bait i.on { background: radial-gradient(circle at 35% 35%, #fff, #ff5a4a 45%, #a01010); border-color: #fff; }
+.fx-hero { position: absolute; left: 18%; bottom: 13%; width: min(30cqw, 210px); transform: translateX(-50%); image-rendering: pixelated; filter: drop-shadow(0 4px 4px #0009); }
+.fx-rod { position: absolute; left: 20%; bottom: 19%; width: min(36cqw, 250px); clip-path: polygon(0 0, 100% 0, 100% 20%, 72% 20%, 72% 100%, 0 100%); filter: drop-shadow(0 3px 3px #0009); transform-origin: 10% 90%; transition: transform .3s; }
+.fishx[data-st="bite"] .fx-rod { transform: rotate(8deg); animation: fxTug .18s ease-in-out infinite alternate; }
+@keyframes fxTug { to { transform: rotate(12deg); } }
+.fx-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
+.fx-line line { stroke: #f4ead0; stroke-width: 1.5; }
+.fx-bob { position: absolute; left: 62%; top: 54%; width: 22px; height: 22px; transform: translate(-50%, -50%); opacity: 0; }
+.fx-bob i { position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(#fff 50%, #e02a2a 50%); box-shadow: 0 0 0 2px #0006; animation: fxBob 1.2s ease-in-out infinite; }
+.fx-bob::before, .fx-bob::after { content: ""; position: absolute; left: 50%; top: 70%; width: 60px; height: 18px; border: 2px solid #ffffffaa; border-radius: 50%; transform: translate(-50%, -50%) scale(.3); animation: fxRip 1.6s ease-out infinite; }
+.fx-bob::after { animation-delay: .8s; }
+@keyframes fxBob { 50% { transform: translateY(3px); } }
+@keyframes fxRip { to { transform: translate(-50%, -50%) scale(1.4); opacity: 0; } }
+.fishx[data-st="wait"] .fx-bob, .fishx[data-st="bite"] .fx-bob, .fishx[data-st="wait"] .fx-line, .fishx[data-st="bite"] .fx-line { opacity: 1; transition: opacity .2s .45s; }
+.fishx[data-st="bite"] .fx-bob i { animation: fxDip .25s ease-in-out infinite alternate; }
+@keyframes fxDip { to { transform: translateY(9px) scale(.85); } }
+.fx-bang { position: absolute; left: 62%; top: 44%; transform: translate(-50%, -50%) scale(0); font: bold 54px/1 sans-serif; color: #ffd34d; text-shadow: 0 3px 0 #7a1a00, 0 0 18px #ff9d00; }
+.fishx[data-st="bite"] .fx-bang { animation: fxBang .4s both; }
+@keyframes fxBang { 60% { transform: translate(-50%, -50%) scale(1.3); } to { transform: translate(-50%, -50%) scale(1); } }
+.fx-bar { position: absolute; right: 6%; top: 20%; height: 44%; width: clamp(44px, 5.5vh, 66px); border-radius: 99px; background: linear-gradient(90deg, #1a0e06, #3a2410, #1a0e06); border: 3px solid #c99a3a; box-shadow: 0 0 0 2px #000, 0 6px 16px #000a; overflow: hidden; opacity: .35; transition: opacity .2s; }
+.fishx[data-st="bite"] .fx-bar { opacity: 1; }
+.fx-zone { position: absolute; left: 4px; right: 4px; top: 40%; height: 20%; border-radius: 10px; background: linear-gradient(#ffe27a, #e09a10); box-shadow: 0 0 14px #ffcf33; }
+.fx-mark { position: absolute; left: -2px; right: -2px; top: 0; height: 9%; border-radius: 6px; background: #fff; box-shadow: 0 0 0 2px #2a1608, 0 0 10px #fff; }
+.fx-msg { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); padding: 6px 16px; border-radius: 99px; background: #140a04cc; color: #fff4d0; font-size: 18px; white-space: nowrap; opacity: 0; transition: opacity .2s; }
+.fx-msg.show { opacity: 1; } .fx-msg.hot { color: #ffd34d; border: 2px solid #ffd34d; } .fx-msg.bad { color: #ff9aa8; }
+.fx-btn { position: absolute; left: 80%; bottom: calc(12% + 14px); transform: translateX(-50%); z-index: 3; width: clamp(104px, 13vh, 160px); height: clamp(104px, 13vh, 160px); border-radius: 50%; border: 4px solid #ffd66b; background: radial-gradient(circle at 40% 35%, #c98a2a, #6a3a08); color: #fff4d0; font-size: clamp(20px, 2.8vh, 30px); font-weight: bold; text-shadow: 0 2px 0 #3a1c00; box-shadow: 0 0 0 3px #3a1c00, 0 0 22px #ffb30088; cursor: pointer; }
+.fishx[data-st="bite"] .fx-btn { animation: exPulse .5s ease-in-out infinite; background: radial-gradient(circle at 40% 35%, #ff7a3a, #a01f10); }
+.fx-btn:disabled { filter: grayscale(1) brightness(.7); }
+.fx-book { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 4px; padding: 5px 8px; border-radius: 12px; background: #140a04d9; border: 2px solid #c99a3a; }
+.fx-b { position: relative; width: min(10vw, 52px); aspect-ratio: 1; border-radius: 8px; background: #00000066; display: flex; align-items: center; justify-content: center; }
+.fx-b img { width: 90%; filter: brightness(0) opacity(.45); }
+.fx-b.got img { filter: none; }
+.fx-b.got.r-rare { box-shadow: inset 0 0 0 2px #4aa8ff; } .fx-b.got.r-epic { box-shadow: inset 0 0 0 2px #b46bff; } .fx-b.got.r-legend { box-shadow: inset 0 0 0 2px #ffb300; }
+.fx-b i { position: absolute; right: -3px; bottom: -4px; font-style: normal; font-size: 11px; padding: 0 4px; border-radius: 99px; background: #2e7a3a; color: #fff; }
+.fx-pop { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 22px; border-radius: 16px; background: #140a04e6; border: 3px solid #ffd66b; color: #fff4d0; overflow: hidden; animation: fxJump .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+.fx-pop.bye { animation: xsOut .3s forwards; }
+.fx-pop img { position: relative; width: min(46vw, 230px); filter: drop-shadow(0 0 14px #ffffff88); animation: exBob 1s ease-in-out infinite; }
+.fx-pop b { position: relative; font-size: 24px; } .fx-pop small { position: relative; font-size: 15px; color: #ffe08a; }
+.fx-pop.r-rare { border-color: #4aa8ff; } .fx-pop.r-epic { border-color: #b46bff; } .fx-pop.r-legend { border-color: #ffb300; box-shadow: 0 0 30px #ffb300; }
+@keyframes fxJump { from { transform: translate(-50%, 40%) scale(.3); opacity: 0; } }
 </style>
 
 <div id="app">
@@ -2214,6 +2325,175 @@ setInterval(() => {                                               // 派遣倒�
   });
 }, 1000);
 
+// ===== C1 料理、C2 釣魚、C3 個人房間（我的家）：圖都在 ui/home.json，進家裡才下載 =====
+let HOME = {};
+const homeImg = n => HOME[n] || '';
+// C2 釣魚：每天 6 次；越稀有的魚，金色區越窄、指針越快
+const FISH = {
+  sardine:  { name: '小銀魚', r: 'common', w: 30,  zone: 30, speed: 1.0 },
+  salmon:   { name: '鮭魚',   r: 'common', w: 26,  zone: 28, speed: 1.1 },
+  eel:      { name: '河鰻',   r: 'rare',   w: 14,  zone: 22, speed: 1.4 },
+  goldcarp: { name: '金鱗鯉', r: 'rare',   w: 12,  zone: 20, speed: 1.5 },
+  lantern:  { name: '燈籠魚', r: 'epic',   w: 7,   zone: 16, speed: 1.8 },
+  icefish:  { name: '冰晶魚', r: 'epic',   w: 6,   zone: 15, speed: 1.9 },
+  dragon:   { name: '龍魚',   r: 'legend', w: 2.5, zone: 11, speed: 2.3 },
+  moonkoi:  { name: '月光鯉', r: 'legend', w: 2.5, zone: 11, speed: 2.3 },
+};
+const FISH_DAILY = 6;
+const fishLeft = () => meta.fishDay === today() ? meta.fishLeft : FISH_DAILY;
+const fishInv = id => ((meta.fishInv || {})[id] || 0);
+const fishCaught = id => ((meta.fishBook || {})[id] || 0);
+// C1 料理：照食譜煮，出發前吃一道，效果持續下一趟冒險（每日挑戰和挑戰塔不算）
+const DISHES = {
+  skewer:     { name: '烤魚串',   ing: { sardine: 2 },              fx: { maxHp: 2 },                 text: '最大血量 +2' },
+  boneSoup:   { name: '骨頭湯',   ing: { bone: 3, salmon: 1 },      fx: { dmgCut: 1 },                text: '每場戰鬥少扣 1 血' },
+  neonJelly:  { name: '霓虹果凍', ing: { circuit: 3, eel: 1 },      fx: { reveal: 2 },                text: '每層開局看穿 2 格' },
+  goldFillet: { name: '黃金魚排', ing: { goldcarp: 1, icefish: 1 }, fx: { startMeter: -6 },           text: '每層起始量表 −6%' },
+  abyssStew:  { name: '深淵燉菜', ing: { shard: 3, lantern: 1 },    fx: { treasure: .15 },            text: '寶物價值 +15%' },
+  dragonPot:  { name: '龍魚火鍋', ing: { essence: 1, legendFish: 1 }, fx: { treasure: .25, maxHp: 2 }, text: '寶物價值 +25%、最大血量 +2' },
+};
+const ingHave = k => k === 'legendFish' ? fishInv('dragon') + fishInv('moonkoi') : MATS[k] ? (meta.mats[k] || 0) : fishInv(k);
+const ingIcon = k => k === 'legendFish' ? homeImg('f-dragon') : MATS[k] ? sprUrl('mat-' + k) : homeImg('f-' + k);
+const ingName = k => k === 'legendFish' ? '龍魚或月光鯉' : MATS[k] ? MATS[k].name : FISH[k].name;
+const canCook = id => Object.entries(DISHES[id].ing).every(([k, n]) => ingHave(k) >= n);
+function payIng(k, n) {
+  if (k === 'legendFish') { for (const f of ['dragon', 'moonkoi']) { const t = Math.min(n, fishInv(f)); meta.fishInv[f] -= t; n -= t; } return; }
+  if (MATS[k]) meta.mats[k] -= n; else meta.fishInv[k] -= n;
+}
+// C3 房間：買家具放進房間，舒適度到門檻有小加成；每個位置放一件
+const FURN = {
+  bed1:   { slot: 'bed',   name: '稻草床',     cost: 800,  c: 5 },  bed2:   { slot: 'bed',   name: '天蓬大床', cost: 8000, c: 15 },
+  shelf1: { slot: 'shelf', name: '小書架',     cost: 600,  c: 4 },  shelf2: { slot: 'shelf', name: '收藏書櫃', cost: 6000, c: 12 },
+  rug1:   { slot: 'rug',   name: '編織地毯',   cost: 500,  c: 3 },  rug2:   { slot: 'rug',   name: '魔法陣地毯', cost: 5000, c: 10 },
+  art1:   { slot: 'art',   name: '雙劍盾牌',   cost: 1200, c: 5 },  art2:   { slot: 'art',   name: '龍首標本', cost: 7000, c: 12 },
+  chair:  { slot: 'chair', name: '絨布扶手椅', cost: 2500, c: 7 },  chest:  { slot: 'chest', name: '寶箱',     cost: 1800, c: 6 },
+  lamp:   { slot: 'lamp',  name: '立燈',       cost: 700,  c: 4 },  plant:  { slot: 'plant', name: '盆栽',     cost: 600,  c: 4 },
+};
+// 每個位置在房間裡的位置：x 中心、y 底部、寬（都是房間的 %）、圖層
+const FU_POS = { art: [47, 31, 17, 1], shelf: [35, 46, 15, 1], lamp: [61, 46, 7, 1], rug: [44, 88, 44, 2], bed: [75, 79, 44, 3], chair: [17, 82, 25, 3], chest: [88, 99, 19, 5], plant: [8, 99, 14, 5] };
+const COMFORT = [[15, { startMeter: -2 }, '起始量表 −2%'], [30, { maxHp: 1 }, '最大血量 +1'], [50, { treasure: .05 }, '寶物 +5%'], [70, { heal: 1 }, '下樓多回 1 血']];
+const homeSet = () => (meta.home = meta.home || {});
+const furnOwned = id => !!((meta.furn || {})[id]);
+const comfort = () => Object.values(homeSet()).reduce((s, id) => s + (FURN[id] ? FURN[id].c : 0), 0);
+const homeFx = key => { if (!R || R.challenge || R.tower) return 0; let v = 0; for (const [n, f] of COMFORT) if (comfort() >= n && f[key]) v += f[key]; return v; };
+const foodFx = key => (R && R.meal && DISHES[R.meal] && DISHES[R.meal].fx[key]) || 0;
+function eatMeal() {                                              // newRun：普通的一趟出發時吃掉料理；舒適度和料理的血量上限
+  if (R.challenge || R.tower) return;
+  if (meta.meal && DISHES[meta.meal]) {
+    R.meal = meta.meal; meta.meal = null; store.set('fd.meta', meta);
+    if (!SIM) setTimeout(() => toast(`🍲 吃了${DISHES[R.meal].name}：${DISHES[R.meal].text}`, 2400), 3900);
+  }
+  const hp = foodFx('maxHp') + homeFx('maxHp'); if (hp) { R.maxHp += hp; R.hp = R.maxHp; }
+}
+
+function homeHtml(sel) {
+  const H = homeSet(), cf = comfort(), next = COMFORT.find(([n]) => cf < n);
+  const fu = Object.entries(H).filter(([s, id]) => FURN[id] && FU_POS[s]).map(([s, id]) => { const [x, y, w, z] = FU_POS[s];
+    return `<img class="hm-fu" src="${homeImg('fu-' + id)}" alt="${FURN[id].name}" style="left:${x}%;bottom:${100 - y}%;width:${w}%;z-index:${z}">`; }).join('');
+  const pet = meta.pet && petLv(meta.pet) ? `<img class="hm-pet" src="${animUrl(petSprite(meta.pet))}" alt="">` : '';
+  const tray = Object.entries(FURN).map(([id, f]) => { const own = furnOwned(id), on = H[f.slot] === id;
+    return `<button class="hm-card ${own ? 'own' : ''} ${on ? 'on' : ''} ${sel === id ? 'sel' : ''}" data-v="fu:${id}"><img src="${homeImg('fu-' + id)}" alt="">` +
+      (own ? `<small>♥${f.c}</small>` : `<small class="pr"><img src="${sprUrl('ui-coin')}" alt="">${f.cost >= 1000 ? f.cost / 1000 + 'k' : f.cost}</small>`) + `</button>`; }).join('');
+  let panel = '';
+  if (sel && FURN[sel]) { const f = FURN[sel], own = furnOwned(sel), on = H[f.slot] === sel;
+    panel = `<div class="hm-panel"><img src="${homeImg('fu-' + sel)}" alt=""><div><b>${f.name}</b><small>♥ 舒適度 +${f.c}</small></div>` +
+      (own ? `<button class="choice ${on ? '' : 'primary'}" data-v="fuput:${sel}">${on ? '收起' : '放上'}</button>`
+        : `<button class="choice primary" data-v="fubuy:${sel}" ${meta.vault >= f.cost ? '' : 'disabled'}><img class="ic" src="${sprUrl('ui-coin')}" alt="">${f.cost}</button>`) +
+      `<button class="hm-x" data-v="view:home" aria-label="關閉">✕</button></div>`; }
+  const meal = meta.meal && DISHES[meta.meal] ? `<img class="hm-meal" src="${homeImg('d-' + meta.meal)}" alt="${DISHES[meta.meal].name}">` : '';
+  return `<div class="hub-top"><h2>我的家</h2>${vaultChip()}</div>
+    <div class="hm-room" style="background-image:url(${homeImg('bg-room')})">${fu}
+      <button class="hm-hearth" data-v="view:cook" aria-label="料理">${meal}<span class="hm-tag"><img src="${homeImg('d-skewer')}" alt="">料理</span></button>
+      <button class="hm-rod" data-v="fish" aria-label="釣魚"><img src="${homeImg('rod')}" alt=""><span class="hm-tag"><img src="${homeImg('f-salmon')}" alt="">${fishLeft()}/${FISH_DAILY}</span></button>
+      <img class="hm-hero" src="${animUrl(heroSpr(meta.char))}" alt="">${pet}
+      <div class="hm-cf"><b>♥ ${cf}</b>${COMFORT.map(([n, , t]) => `<i class="${cf >= n ? 'on' : ''}" title="${t}">${n}</i>`).join('')}${next ? `<small>${next[0]}：${next[2]}</small>` : '<small>全部加成都有了</small>'}</div>
+      ${panel}</div>
+    <div class="hm-tray">${tray}</div>
+    <button class="choice back" data-v="view:hub">◀ 返回</button>`;
+}
+function cookHtml(sel) {
+  const id = DISHES[sel] ? sel : null, D = id && DISHES[id];
+  const slots = id ? Object.entries(D.ing).map(([k, n]) => `<div class="ck-slot ${ingHave(k) >= n ? 'ok' : 'short'}"><img src="${ingIcon(k)}" alt="${ingName(k)}"><small>${ingHave(k)}/${n}</small></div>`).join('')
+    : '<div class="ck-slot"></div><div class="ck-slot"></div>';
+  const list = Object.entries(DISHES).map(([k, d]) => `<button class="ck-card ${k === id ? 'on' : ''}" data-v="view:cook:${k}"><img src="${homeImg('d-' + k)}" alt="">${canCook(k) ? '<i class="dot"></i>' : ''}<small>${d.name}</small></button>`).join('');
+  const now = meta.meal && DISHES[meta.meal] ? `<div class="ck-now"><img src="${homeImg('d-' + meta.meal)}" alt="">${DISHES[meta.meal].name}</div>` : '';
+  return `<div class="hub-top"><h2>料理</h2></div>
+    <div class="ck" style="background-image:url(${homeImg('bg-kitchen')})">${now}
+      <div class="ck-slots">${slots}</div>
+      ${id ? `<div class="ck-res"><img src="${homeImg('d-' + id)}" alt=""><b>${D.name}</b><small>${D.text}</small></div>
+        <button class="choice primary ck-go" data-v="cookgo:${id}" ${canCook(id) ? '' : 'disabled'}>🔥 煮</button>` : '<p class="ck-hint">選一道料理</p>'}
+    </div>
+    <div class="ck-list">${list}</div>
+    <button class="choice back" data-v="view:home">◀ 返回</button>`;
+}
+async function cookGo(id) {
+  if (!canCook(id)) return;
+  const D = DISHES[id], ings = Object.entries(D.ing);
+  for (const [k, n] of ings) payIng(k, n);
+  meta.meal = id; meta.cooked = (meta.cooked || 0) + 1; store.set('fd.meta', meta);
+  sfx.rare(); buzz([20, 40, 20]);
+  const el = xsOpen('cookfx', homeImg('bg-kitchen'));
+  el.innerHTML = `<div class="cf-ings">${ings.map(([k], i) => `<img src="${ingIcon(k)}" style="--i:${i};--n:${ings.length}" alt="">`).join('')}</div>` +
+    `<div class="cf-steam"></div><div class="cf-dish"><div class="sb-rays"></div><img src="${homeImg('d-' + id)}" alt=""><div class="sb-ribbon">${D.name}</div><p>${D.text}</p><small>下一趟冒險有效</small></div>`;
+  setTimeout(() => { sfx.epic(); buzz([30, 50, 120]); el.classList.add('done'); }, 1500);
+  await new Promise(res => { let ok = false; setTimeout(() => ok = true, 1700); const done = () => { if (!ok) return; el.removeEventListener('click', done); xsClose(el); res(); }; el.addEventListener('click', done); setTimeout(() => { ok = true; done(); }, 4800); });
+}
+async function fishGame() {
+  HOME = await bigPack('home');
+  const el = xsOpen('fishx', homeImg('bg-river'));
+  const book = () => Object.keys(FISH).map(k => `<span class="fx-b ${fishCaught(k) ? 'got' : ''} r-${FISH[k].r}"><img src="${homeImg('f-' + k)}" alt="">${fishCaught(k) ? `<i>${fishInv(k)}</i>` : ''}</span>`).join('');
+  el.innerHTML = `<button class="fx-close" aria-label="關閉">✕</button><div class="fx-bait"></div>
+    <img class="fx-hero" src="${animUrl(heroSpr(meta.char))}" alt=""><img class="fx-rod" src="${homeImg('rod')}" alt="">
+    <svg class="fx-line"><line x1="0" y1="0" x2="0" y2="0"/></svg><div class="fx-bob"><i></i></div><div class="fx-bang">!</div>
+    <div class="fx-bar"><div class="fx-zone"></div><div class="fx-mark"></div></div>
+    <div class="fx-msg"></div><button class="fx-btn">拋竿</button><div class="fx-book">${book()}</div>`;
+  const $q = s => el.querySelector(s), btn = $q('.fx-btn'), msg = $q('.fx-msg'), bob = $q('.fx-bob'), bar = $q('.fx-bar'), mark = $q('.fx-mark'), zone = $q('.fx-zone');
+  const bait = () => { $q('.fx-bait').innerHTML = Array.from({ length: FISH_DAILY }, (_, i) => `<i class="${i < fishLeft() ? 'on' : ''}"></i>`).join(''); };
+  const line = () => { const r = $q('.fx-rod').getBoundingClientRect(), b = bob.getBoundingClientRect(), o = el.getBoundingClientRect(), L = $q('.fx-line line');
+    L.setAttribute('x1', r.left + r.width * .92 - o.left); L.setAttribute('y1', r.top + r.height * .03 - o.top); L.setAttribute('x2', b.left + b.width / 2 - o.left); L.setAttribute('y2', b.top + b.height / 2 - o.top); };
+  const say = (t, cls = '') => { msg.textContent = t; msg.className = 'fx-msg show ' + cls; };
+  bait();
+  let state = 'idle', fish = null, raf = 0, timer = 0, t0 = 0, closed = false;
+  const setState = s => { state = s; el.dataset.st = s; };
+  setState('idle');
+  const stop = () => { cancelAnimationFrame(raf); clearTimeout(timer); };
+  const end = (txt, cls) => { stop(); setState('idle'); say(txt, cls); btn.textContent = fishLeft() ? '拋竿' : '明天再來'; btn.disabled = !fishLeft(); };
+  const catchFx = async f => {
+    const k = fish; meta.fishInv = meta.fishInv || {}; meta.fishBook = meta.fishBook || {};
+    const first = !fishCaught(k); meta.fishInv[k] = fishInv(k) + 1; meta.fishBook[k] = fishCaught(k) + 1; store.set('fd.meta', meta);
+    setState('catch'); sfx[f.r === 'common' ? 'rare' : f.r](); buzz([30, 50, 30, 50, 120]);
+    const pop = document.createElement('div'); pop.className = `fx-pop r-${f.r}`;
+    pop.innerHTML = `<div class="sb-rays"></div><img src="${homeImg('f-' + k)}" alt=""><b>${f.name}</b><small>${RARITY_NAME[f.r]}${first ? '｜新！' : ''}</small>`;
+    el.appendChild(pop); $q('.fx-book').innerHTML = book();
+    if (Object.keys(FISH).every(fishCaught) && !(meta.flags || {}).fishAll) { meta.flags.fishAll = 1; addGems(3); giveTitle('釣魚大師'); store.set('fd.meta', meta); }
+    await sleep(1900); pop.classList.add('bye'); setTimeout(() => pop.remove(), 300);
+    end('', '');
+  };
+  const loop = () => { const f = FISH[fish], t = (performance.now() - t0) / 1000, h = 9;
+    const p = (Math.sin(t * f.speed * Math.PI - Math.PI / 2) + 1) / 2 * (100 - h); mark.style.top = p + '%'; mark.dataset.p = p + h / 2; line(); raf = requestAnimationFrame(loop); };
+  const bite = () => {
+    const tot = Object.values(FISH).reduce((s, f) => s + f.w, 0); let x = Math.random() * tot;
+    fish = Object.keys(FISH).find(k => (x -= FISH[k].w) < 0) || 'sardine';
+    const f = FISH[fish]; setState('bite'); sfx.click && sfx.click(); buzz([60, 40, 60]); say('上鉤了！在金色區按下！', 'hot');
+    const zt = 8 + Math.random() * (84 - f.zone); zone.style.top = zt + '%'; zone.style.height = f.zone + '%'; zone.dataset.a = zt; zone.dataset.b = zt + f.zone;
+    btn.textContent = '收竿！'; t0 = performance.now(); loop();
+    timer = setTimeout(() => { if (state === 'bite') { sfx.bad(); end('魚跑掉了……', 'bad'); } }, 3600);
+  };
+  btn.onclick = () => {
+    if (closed) return;
+    if (state === 'idle') {
+      if (!fishLeft()) return;
+      const left = fishLeft() - 1; meta.fishDay = today(); meta.fishLeft = left; store.set('fd.meta', meta); bait();
+      setState('wait'); msg.className = 'fx-msg'; btn.textContent = '等待…'; sfx.common && sfx.common(); setTimeout(line, 520);
+      timer = setTimeout(bite, 1300 + Math.random() * 2000); return;
+    }
+    if (state === 'wait') { stop(); sfx.bad(); end('太早了，魚嚇跑了', 'bad'); return; }
+    if (state === 'bite') { stop(); const p = +mark.dataset.p; if (p >= +zone.dataset.a && p <= +zone.dataset.b) catchFx(FISH[fish]); else { sfx.bad(); end('差一點！魚跑掉了', 'bad'); } }
+  };
+  if (!fishLeft()) { btn.textContent = '明天再來'; btn.disabled = true; }
+  await new Promise(res => $q('.fx-close').onclick = () => { closed = true; stop(); xsClose(el); res(); });
+}
+
 // 第 7 節 神話：條件達成才進候選池；量表 80% 以上時，每翻一格有 6% 機率讓一格蓋著的格子「甦醒」成神話格
 const MYTH_SPAWN = .06;
 const MYTHS = {
@@ -2616,7 +2896,7 @@ const scaleFx = (v, lv) => { if (!lv || v === 1 && false) return v; const x = v 
 const gearFx = g => { const o = {}; for (const [k, v] of Object.entries(EQUIP[g.base].fx)) o[k] = k === 'decoy' || v < 0 ? v : scaleFx(v, g.lv || 0); for (const a of g.affixes) o[a.k] = (o[a.k] || 0) + a.v; return o; };
 function gfx(key) {                                               // 身上裝備＋天賦＋寵物的效果加總
   if (!R || !R.gear) return 0;
-  let sum = talFx(key) + petFx(key) + setFx(key) + doorFx(key) + relicFx(key);
+  let sum = talFx(key) + petFx(key) + setFx(key) + doorFx(key) + relicFx(key) + foodFx(key) + homeFx(key);
   for (const g of Object.values(R.gear)) if (g) sum += gearFx(g)[key] || 0;
   return sum;
 }
@@ -2774,6 +3054,7 @@ function newRun(challenge = null, tower = null, weekly = false) {
   for (let i = 0; i < Math.floor((lvl('supply') + 2) / 3) + [0, 1, 1, 2][facLv('tavern')]; i++) if (R.bag.length < bagSize()) R.bag.push(randomItem());
   if (meta.joeItem && ITEMS[meta.joeItem] && !D) { if (R.bag.length < bagSize()) R.bag.push(meta.joeItem); else R.bag[R.bag.length - 1] = meta.joeItem; meta.joeItem = null; store.set('fd.meta', meta); }   // 老喬的特價品
   if (!D) { R.maxHp += Math.max(0, facLv('tavern') - 1); R.hp = R.maxHp; }
+  eatMeal();
   window._lastHp = null; lastTile = null;
   R.pet = !D && meta.pet && petLv(meta.pet) ? { id: meta.pet, lv: petLv(meta.pet) } : null;
   R.partner = !D && meta.partner && meta.partner !== R.char && ownChar(meta.partner) ? meta.partner : null;
@@ -4781,6 +5062,7 @@ const UNLOCKS = {
   tower:    { best: 8, name: '深淵挑戰塔' },
   weekly:   { best: 10, name: '每週王' },
   exped:    { runs: 4, name: '派遣' },
+  home:     { runs: 2, sel: '.town-btns [data-v="view:home"]', name: '我的家', text: '我的家開放了！可以釣魚、煮料理，還能買家具布置房間。' },
 };
 const isOpen = k => { const u = UNLOCKS[k]; if (!u) return true;
   return (meta.runs || 0) >= (u.runs || 0) && (meta.best || 0) >= (u.best || 0) || (u.egg && ((meta.eggs || []).length || Object.keys(meta.pets || {}).length)); };
@@ -6551,7 +6833,7 @@ function hubHtml() {
     ${charStars(id) >= 5 ? `<img class="town-aura" src="${animUrl('aura-awaken')}" alt="">` : ''}${meta.pet && petLv(meta.pet) ? `<img class="town-pet" src="${animUrl(petSprite(meta.pet))}" alt="">` : ''}${townLife()}<button class="town-hero" id="townHero" data-v="view:chars" aria-label="${CHARS[id].name}：角色與服裝" style="left:50%;top:88%;width:26%"><img src="${animUrl(heroSpr(id))}" alt="">${said ? `<span class="town-say">${said}</span>` : ''}</button>
   </div>${districtHtml()}</div><div class="daytint"></div>${SNOWY ? '<img class="town-snow" src="fx/wx-snow.webp" alt="" aria-hidden="true">' : SEASON === 'autumn' ? '<div class="town-snow leaves" aria-hidden="true"></div>' : ''}
   <div class="town-top">${noCloud() && meta.runs ? `<button class="chip save-warn" data-v="savecode" aria-label="進度沒有備份：點這裡複製存檔碼"><img src="${sprUrl('ui-vault')}" alt=""><b>!</b></button>` : ''}${vaultChip()}${gemChip()}${fitChip()}${XMAS ? snowChip() : ''}</div>
-  <div class="town-btns"><button class="snd-mini" data-v="snd" aria-label="聲音">${sndIcon(sndMode())}</button>${isOpen('pets') ? '' : '<!--'}<button class="snd-mini" data-v="view:pets" aria-label="寵物小屋"><img src="${sprUrl('pet-house')}" alt="" style="width:100%;image-rendering:pixelated">${(meta.eggs || []).some(e => !e.left) ? '<i class="dot"></i>' : ''}</button>${isOpen('pets') ? '' : '-->'}${isOpen('build') ? '' : '<!--'}<button class="snd-mini" data-v="view:build" aria-label="小鎮發展"><img src="${sprUrl('ui-build')}" alt="" style="width:100%;image-rendering:pixelated">${Object.entries(FACILITIES).some(([id, f]) => facLv(id) < 3 && meta.vault >= f.cost[facLv(id)] && (meta.best || 0) >= (f.floor[facLv(id)] || 0)) ? '<i class="dot"></i>' : ''}</button>${isOpen('build') ? '' : '-->'}</div>`;
+  <div class="town-btns"><button class="snd-mini" data-v="snd" aria-label="聲音">${sndIcon(sndMode())}</button>${isOpen('home') ? `<button class="snd-mini" data-v="view:home" aria-label="我的家"><img src="${sprUrl('ui-home')}" alt="" style="width:100%">${fishLeft() >= FISH_DAILY ? '<i class="dot"></i>' : ''}</button>` : ''}${isOpen('pets') ? '' : '<!--'}<button class="snd-mini" data-v="view:pets" aria-label="寵物小屋"><img src="${sprUrl('pet-house')}" alt="" style="width:100%;image-rendering:pixelated">${(meta.eggs || []).some(e => !e.left) ? '<i class="dot"></i>' : ''}</button>${isOpen('pets') ? '' : '-->'}${isOpen('build') ? '' : '<!--'}<button class="snd-mini" data-v="view:build" aria-label="小鎮發展"><img src="${sprUrl('ui-build')}" alt="" style="width:100%;image-rendering:pixelated">${Object.entries(FACILITIES).some(([id, f]) => facLv(id) < 3 && meta.vault >= f.cost[facLv(id)] && (meta.best || 0) >= (f.floor[facLv(id)] || 0)) ? '<i class="dot"></i>' : ''}</button>${isOpen('build') ? '' : '-->'}</div>`;
 }
 
 function upgHtml() {
@@ -6630,7 +6912,8 @@ async function camp() {
   let view = canClaim() && meta.runs ? 'login' : 'hub', arg = [], challenge = null, tower = null, weekly = false;   // 今天還沒領就先打開簽到（第一次玩先看主畫面）
   for (;;) {
     if (view === 'exped' || view === 'beast') GUILD = await bigPack('guild');
-    const html = view === 'exped' ? expedHtml(arg[0], arg[1]) : view === 'beast' ? beastHtml(arg[0]) : view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml(arg[0] || 'foe') : view === 'forge' ? forgeHtml() : view === 'fuse' ? fuseHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'daily' ? dailyHtml()
+    if (view === 'home' || view === 'cook') HOME = await bigPack('home');
+    const html = view === 'home' ? homeHtml(arg[0]) : view === 'cook' ? cookHtml(arg[0]) : view === 'exped' ? expedHtml(arg[0], arg[1]) : view === 'beast' ? beastHtml(arg[0]) : view === 'upg' ? upgHtml() : view === 'codex' ? codexHtml(arg[0] || 'foe') : view === 'forge' ? forgeHtml() : view === 'fuse' ? fuseHtml() : view === 'login' ? loginHtml() : view === 'ach' ? achHtml() : view === 'daily' ? dailyHtml()
       : view === 'summon' ? poolHtml('chars') : view === 'boutique' ? poolHtml('outfits') : view === 'rates' ? ratesHtml(arg[0]) : view === 'chars' ? charsHtml() : view === 'wardrobe' ? wardrobeHtml() : view === 'quests' ? questsHtml()
       : view === 'xmas' ? xmasHtml(arg[0] || 'quest') : view === 'build' ? buildHtml() : view === 'titles' ? titlesHtml() : view === 'mainstory' ? mainStoryHtml() : view === 'settings' ? settingsHtml()
       : view === 'weekly' ? weeklyHtml() : view === 'dust' ? dustShopHtml() : view === 'talent' ? talentHtml() : view === 'pets' ? petsHtml() : view === 'tower' ? towerHtml(arg[0])
@@ -6709,6 +6992,11 @@ async function camp() {
     if (kind === 'pg') { PG[a] = +b; continue; }
     if (kind === 'demo') { const ids = Object.keys(P3), id = ids[(PG.demo = ((PG.demo ?? -1) + 1) % ids.length)]; await revealCinematic({ pool: OUTFITS[id] && !CHARS[id] ? 'outfits' : 'chars', id, rar: 'mythic' }); continue; }
     if (kind === 'talsel') { talSel = [a, +b]; sfx.click && sfx.click(); continue; }
+    if (kind === 'fu') { view = 'home'; arg = [a]; sfx.click && sfx.click(); continue; }
+    if (kind === 'fubuy') { const f = FURN[a]; if (f && !furnOwned(a) && meta.vault >= f.cost) { meta.vault -= f.cost; (meta.furn = meta.furn || {})[a] = 1; homeSet()[f.slot] = a; sfx.bank(); buzz([30, 60, 120]); toast(`${f.name} 放進房間了！舒適度 ${comfort()}`, 1800); } store.set('fd.meta', meta); view = 'home'; arg = []; continue; }
+    if (kind === 'fuput') { const f = FURN[a]; if (f && furnOwned(a)) { const H = homeSet(); if (H[f.slot] === a) delete H[f.slot]; else H[f.slot] = a; sfx.rare(); } store.set('fd.meta', meta); view = 'home'; arg = []; continue; }
+    if (kind === 'cookgo') { await cookGo(a); view = 'cook'; arg = [a]; continue; }
+    if (kind === 'fish') { await fishGame(); view = 'home'; arg = []; continue; }
     if (kind === 'xpc') { view = 'exped'; arg = [a, b]; sfx.click && sfx.click(); continue; }
     if (kind === 'xgo') { expStart(a, b, +c4); store.set('fd.meta', meta); view = 'exped'; arg = []; continue; }
     if (kind === 'xcol') { await expCollect(+a); view = 'exped'; arg = []; continue; }
@@ -6786,7 +7074,7 @@ $('modChip').addEventListener('click', () => { if (F.mod && !busy) { const M = m
 
 SPR_READY.then(() => {   // 等小圖示圖包載好才開始畫畫面
 preloadTown();
-setTimeout(() => bigPack("dng"), 6000);                             // 地城新功能的圖（岔路門、密室）先在背景下載
+setTimeout(() => bigPack("dng"), 6000); setTimeout(() => isOpen("home") && bigPack("home"), 12000);                             // 地城新功能的圖（岔路門、密室）先在背景下載
 const saved = store.get('fd.run');
 if (saved && saved.R && saved.F) {
   R = Object.assign({ relics: {}, legend: null, eventBonus: 0, banked: 0, maxHp: MAX_HP, char: 'ronin', mythics: [], events: 0, hourglassUsed: false, heartUsed: false, valor: 0, mats: {}, gear: {} }, saved.R);
